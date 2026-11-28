@@ -275,9 +275,23 @@ window.AI = (function () {
       'Uznaj (acceptable=true) każde słowo, którego rodzimy użytkownik angielskiego naturalnie użyłby w tym zdaniu w tym samym sensie — nawet jeśli oczekiwana odpowiedź jest częstsza (np. „There is no proof that…” = „There is no evidence that…”). Odrzucaj tylko, gdy zdanie staje się błędne, wyraźnie nienaturalne albo zmienia znaczenie. ' +
       'Jeśli uznajesz, w explanation krótko napisz, czym się różnią oba słowa (np. proof = rozstrzygający dowód, evidence = dowody, przesłanki). ' +
       'Napisz po polsku 1–2 krótkie zdania: jeśli źle — dlaczego i czym różni się od oczekiwanej odpowiedzi; jeśli dobrze — krótko potwierdź.\n' +
-      'Zwróć dokładnie: {"acceptable": true albo false, "explanation": "..."}';
-    const j = await callJSON(system, user + fmtJ('explanation'), 500, 25000, { type: 'object', required: ['acceptable', 'explanation'], properties: { acceptable: { type: 'boolean' }, explanation: STR } });
-    return { acceptable: !!j.acceptable, explanation: String(j.explanation || '') };
+      'Dodatkowo pole fits: true, jeśli odpowiedź Artura (nawet gdy znaczy co innego niż podpowiedź) tworzy poprawne, naturalne i sensowne zdanie; inaczej false. Gdy acceptable=false i fits=true, w explanation napisz krótko, co znaczy jego słowo i że chodziło o inne.\n' +
+      'Zwróć dokładnie: {"acceptable": true albo false, "fits": true albo false, "explanation": "..."}';
+    const j = await callJSON(system, user + fmtJ('explanation'), 500, 25000, { type: 'object', required: ['acceptable', 'fits', 'explanation'], properties: { acceptable: { type: 'boolean' }, fits: { type: 'boolean' }, explanation: STR } });
+    return { acceptable: !!j.acceptable, fits: !!j.fits, explanation: String(j.explanation || '') };
+  }
+
+  /* krótkie definicje po angielsku (bez użycia samego słowa) — krok „bez polskiego” w uzupełnianiu zdania */
+  async function enDefs(items) {
+    const system = 'You write very short, simple English learner-dictionary definitions (B1 level). Answer only through the tool.';
+    const user = 'For each item write ONE short definition (max 12 words) of the target word/phrase in the meaning used in the sentence and given in Polish. ' +
+      'Never use the target word itself or its forms in the definition. Use simple words. No examples.\n\n' +
+      items.map((x, i) => (i + 1) + '. word: "' + x.word + '" · Polish meaning: ' + x.pl + ' · sentence: "' + x.sentence + '"').join('\n') +
+      '\n\nFields: items — list in the same order: {n: number, def: definition}.';
+    const j = await callJSON(system, user, Math.min(2000, 150 + items.length * 50), 40000, { type: 'object', required: ['items'], properties: { items: { type: 'array', items: { type: 'object', required: ['n', 'def'], properties: { n: { type: 'integer' }, def: STR } } } } });
+    const out = items.map(() => null);
+    (j.items || []).forEach((r, k) => { const i = r.n >= 1 && r.n <= items.length ? r.n - 1 : k; if (i < items.length && !out[i] && r.def) out[i] = String(r.def).trim(); });
+    return out;
   }
 
   async function checkTypo(item, answer) {
@@ -790,7 +804,7 @@ window.AI = (function () {
 
   async function test() { await call('Odpowiadasz jednym słowem.', 'Napisz: OK', 10); return true; }
 
-  return { enabled, punctLines, guidePlan: smart(guidePlan), topicPack: smart(topicPack), askFree: smart(askFree), chatWords, memHook: smart(memHook), stubDrill: smart(stubDrill), hardDrill: smart(hardDrill), trVariants, checkAnswer: smart(checkAnswer), checkTypo, checkSentence, makeExamples, analyzeMistakes, explainPhrase: smart(explainPhrase), translateSentence, askAboutText: smart(askAboutText), trIntro: smart(trIntro), trJudge: smart(trJudge), trRetell: smart(trRetell), trBack, punctuate, newWords, translateBatch, judgeTranslation: smart(judgeTranslation), makeListening, makeTenseItems, makeDistractors, checkSentences, reviewSentence: smart(reviewSentence), talkTurn, talkHint, talkSummary: smart(talkSummary), explainMistake: smart(explainMistake), discussMistake: smart(discussMistake), simplifySentence, test, testSmart: async () => { smartErr = ''; await smart(test)(); if (smartErr) throw new AIError(400, smartErr); return true; }, smartErr: () => smartErr, bad: () => (Store.data.aiBad || null), lastModel: () => lastModel, lastAt: () => lastAt, humanError };
+  return { enabled, punctLines, guidePlan: smart(guidePlan), topicPack: smart(topicPack), askFree: smart(askFree), chatWords, memHook: smart(memHook), stubDrill: smart(stubDrill), hardDrill: smart(hardDrill), trVariants, checkAnswer: smart(checkAnswer), checkTypo, checkSentence, makeExamples, analyzeMistakes, explainPhrase: smart(explainPhrase), translateSentence, askAboutText: smart(askAboutText), trIntro: smart(trIntro), trJudge: smart(trJudge), trRetell: smart(trRetell), trBack, punctuate, newWords, translateBatch, judgeTranslation: smart(judgeTranslation), makeListening, makeTenseItems, makeDistractors, enDefs, checkSentences, reviewSentence: smart(reviewSentence), talkTurn, talkHint, talkSummary: smart(talkSummary), explainMistake: smart(explainMistake), discussMistake: smart(discussMistake), simplifySentence, test, testSmart: async () => { smartErr = ''; await smart(test)(); if (smartErr) throw new AIError(400, smartErr); return true; }, smartErr: () => smartErr, bad: () => (Store.data.aiBad || null), lastModel: () => lastModel, lastAt: () => lastAt, humanError };
 })();
 
 /* ---------- Mowa (syntezator przeglądarki) ---------- */

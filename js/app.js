@@ -1456,6 +1456,7 @@
     if (it.type === 'error' && it.premark && !S.premarked && S.phase === 'answer') { S.premarked = true; S.errSel = S.errTok.span[0]; }
     prefetchPL(S.queue.slice(S.pos, S.pos + 12).map(q => q.id));
     ensureDistr(S.queue.slice(S.pos + 1, S.pos + 15).map(q => q.id));
+    ensureDefs(S.queue.slice(S.pos + 1, S.pos + 15).map(q => q.id));
 
     let body = '', controls = '';
     const unsureBtn = '<button class="btn unsure' + (S.unsure ? ' pressed' : '') + '" id="unsure" aria-pressed="' + S.unsure + '"><span class="dot"></span><span>Nie jestem pewien — zgaduję</span>' + K('Alt+N') + '</button>';
@@ -1493,11 +1494,13 @@
     }
 
     else if (it.type === 'cloze') {
+      if (it.noPl && !enDef(it)) { const pr = ensureDefs([c.id]); if (pr && !S.defWait) { S.defWait = true; pr.then(() => { if (S && cur() === c && S.phase === 'answer') { S.defWait = false; renderExercise(); } }); } }
       const [a, b] = splitSentence(it.w.s);
       const words = it.w.answers[0].split(' ').length;
       const hintText = (it.noPl ? 'Znaczenie: ' + esc(it.w.pl) + '. ' : '') + 'Zaczyna się na „' + esc(it.w.answers[0][0]) + '”, ' + (words > 1 ? words + ' słowa.' : 'ma ' + it.w.answers[0].length + ' ' + plLit(it.w.answers[0].length) + '.');
       body =
-        (it.noPl && !fbFull ? '<div><div class="prompt-lbl">Uzupełnij zdanie — bez polskiej podpowiedzi</div><div class="prompt-word">?</div></div>' : '<div><div class="prompt-lbl">Uzupełnij zdanie słowem:</div><div class="prompt-word">' + esc(it.w.pl) + '</div></div>') +
+        (it.noPl && !fbFull && enDef(it) ? '<div><div class="prompt-lbl">Uzupełnij zdanie — podpowiedź po angielsku</div><div class="prompt-def">„' + esc(enDef(it)) + '”</div><div class="prompt-fl">zaczyna się na <b>' + esc(it.w.answers[0][0]) + '…</b></div></div>' :
+         it.noPl && !fbFull && DEF_BUSY[it.w.id] ? '<div><div class="prompt-lbl">Uzupełnij zdanie — podpowiedź po angielsku</div><div class="prompt-def"><span class="spinner"></span></div></div>' : '<div><div class="prompt-lbl">Uzupełnij zdanie słowem:</div><div class="prompt-word">' + esc(it.w.pl) + '</div></div>') +
         '<div class="sentence"><span>' + esc(a) + '</span><span class="gap inset deep">' + (fbFull ? esc(S.fb.fill) : '______') + '</span><span>' + esc(b) + '</span></div>' +
         '<button class="btn pill" id="speak">' + IC.speaker + ' Odsłuchaj zdanie ' + K(fbFull ? 'S' : 'Alt+S') + '</button>' +
         '<div class="answer-box"><label for="ans">Twoja odpowiedź</label>' +
@@ -2249,7 +2252,7 @@
     let m = matchAnswer(it.w.answers, ans), expl = '', aiErr = '';
     if (m === 'wrong' && AI.enabled()) {
       checking();
-      try { const r = await AI.checkAnswer(it.w, ans); expl = r.explanation; if (r.acceptable) m = 'ai-ok'; }
+      try { const r = await AI.checkAnswer(it.w, ans); expl = r.explanation; if (r.acceptable) m = 'ai-ok'; else if (r.fits && it.noPl) m = 'fits'; }
       catch (e) { aiErr = AI.humanError(e); }
       if (!guard()) return;
     } else if (m === 'typo' && AI.enabled()) {
@@ -2271,6 +2274,12 @@
   }
 
   function applyOutcome(c, it, m, elapsed, extra) {
+    if (m === 'fits') { // pasuje do zdania, ale to inne słowo — bez kary, wraca w tej sesji (upd284)
+      if (!S.finishing) S.queue.splice(Math.min(S.queue.length, S.pos + 4), 0, { id: c.id, isNew: false, relearn: true });
+      S.fb = Object.assign({ kind: 'fits', m, xp: 0, isFirst: false, fill: it.w.answers[0] }, extra);
+      if (S.fb.expl && AI.lastAt() >= S.cardStart) S.fb.mdl = AI.lastModel();
+      S.phase = 'feedback'; renderExercise(); Sound.play('uns'); return;
+    }
     const st = D().settings;
     const correct = !['wrong', 'idk', 'wrongplace'].includes(m);
     const slowLimit = st.slowSec * ({ cloze: 1, error: 1.5, order: 2, dictation: 2, speak: 2, translate: 3, particle: 1, tense_c: 1, tense_w: 1.5, tense_t: 3, choice: 1, pvwrite: 1 }[it.type] || 1) + lenBonus(it);
@@ -2370,11 +2379,13 @@
     if (fb.kind === 'bad') { cls = 'bad'; icon = IC.alert; title = 'Jeszcze nie.'; }
     else if (fb.kind === 'idk') { cls = 'info'; icon = IC.question; title = it.type === 'cloze' ? 'Nowe dla Ciebie:' : 'Rozwiązanie jest wyżej.'; }
     else if (fb.kind === 'uns') { cls = 'uns'; icon = IC.question; title = 'Trafione, choć na niepewno.'; }
+    else if (fb.kind === 'fits') { cls = 'info'; icon = IC.question; title = 'Pasuje do zdania, ale chodziło o inne słowo.'; }
     else if (fb.kind === 'typo') { cls = 'uns'; title = it.type === 'speak' ? 'Prawie.' : it.type === 'dictation' ? 'Prawie — drobne błędy.' : 'Prawie — literówka.'; }
 
     if (it.type === 'cloze') {
       const w = it.w;
-      if (fb.kind === 'bad') main = 'Poprawnie: <b>' + esc(w.answers[0]) + '</b> — ' + esc(w.pl) + '.';
+      if (fb.kind === 'fits') { main = 'Chodziło o <b>' + esc(w.answers[0]) + '</b> — ' + esc(w.pl) + '.'; smalls.push('Ty: <b>' + esc(fb.ans) + '</b>' + (fb.expl ? ' · ' + ai(fb.expl) : '')); smalls.push('Nie liczę tego jako błąd — słowo wróci jeszcze w tej sesji.'); }
+      else if (fb.kind === 'bad') main = 'Poprawnie: <b>' + esc(w.answers[0]) + '</b> — ' + esc(w.pl) + '.';
       else if (fb.kind === 'idk') main = esc(w.answers[0]) + ' — ' + esc(w.pl);
       else if (fb.kind === 'typo') {
         const a = U.norm(fb.ans), x = U.norm(w.answers[0]), al = U.align(a, x);
@@ -8179,7 +8190,7 @@
     const st = cardStep(c.id, raw.type), v = Object.assign({}, raw, { baseType: raw.type, step: st });
     const pl = (D().plCache || {})[c.id];
     switch (raw.type) {
-      case 'cloze': if (st > 0) { v.noPl = true; v.stepLabel = 'BEZ PODPOWIEDZI'; } break;
+      case 'cloze': if (st > 0) { v.noPl = true; v.stepLabel = 'PO ANGIELSKU'; } break;
       case 'order': if (st < 0) { v.prefill = true; v.stepLabel = 'ŁATWIEJ'; } else if (st > 0) { v.type = 'translate'; v.pl = pl || null; v.fromOrder = true; v.stepLabel = 'NAPISZ SAM'; } break;
       case 'dictation': if (st < 0) { v.hintLetters = true; v.stepLabel = 'Z PODPOWIEDZIĄ'; } else if (st > 0) { v.fast = true; v.stepLabel = 'SZYBCIEJ · RAZ'; } break;
       case 'speak': if (st < 0) { v.readAloud = true; v.stepLabel = 'PRZECZYTAJ'; } else if (st > 0) { v.fromPl = true; v.pl = pl || null; v.stepLabel = 'Z PAMIĘCI'; } break;
@@ -8205,7 +8216,7 @@
     return S.view;
   }
   const STEP_WORDS = {
-    cloze: { '-1': 'wybór z 4 słów', 0: 'wpisywanie słowa', 1: 'wpisywanie bez polskiej podpowiedzi' },
+    cloze: { '-1': 'wybór z 4 słów', 0: 'wpisywanie słowa', 1: 'wpisywanie z definicji po angielsku' },
     order: { '-1': 'kafelki z częścią ułożoną', 0: 'kafelki', 1: 'piszesz całe zdanie z polskiego' },
     dictation: { '-1': 'dyktando z pierwszymi literami', 0: 'dyktando', 1: 'dyktando szybciej, jedno odsłuchanie' },
     speak: { '-1': 'czytanie zdania na głos', 0: 'mówienie ze słowem', 1: 'mówienie z pamięci, z polskiego' },
@@ -8267,6 +8278,21 @@
       .catch(() => { need.forEach(id => { DISTR_ERR[id] = 1; }); })
       .then(() => { need.forEach(id => { delete DISTR_BUSY[id]; }); });
     need.forEach(id => { DISTR_BUSY[id] = pr; });
+    return pr;
+  }
+  /* definicje po angielsku do kroku „bez polskiego” (upd284) */
+  const DEF_BUSY = {}, DEF_ERR = {};
+  function enDef(it) { const d = (D().enDef || {})[it.w.id]; if (!d) return ''; const a = it.w.answers[0].toLowerCase(); return d.toLowerCase().indexOf(a) >= 0 ? d.replace(new RegExp(a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), '___') : d; }
+  function ensureDefs(ids) {
+    const dd = D().enDef = D().enDef || {};
+    const need = ids.map(id => { const it = itemFor(id); return it && it.type === 'cloze' && it.w && cardStep(id, 'cloze') > 0 ? it.w : null; })
+      .filter(w => w && !dd[w.id] && !DEF_BUSY[w.id] && !DEF_ERR[w.id]).filter((w, i, a) => a.findIndex(x => x.id === w.id) === i).slice(0, 10);
+    if (!need.length || !AI.enabled()) return null;
+    const pr = AI.enDefs(need.map(w => ({ word: w.answers[0], pl: w.pl, sentence: w.s.replace('_', '_____') })))
+      .then(out => { need.forEach((w, k) => { if (out[k]) dd[w.id] = out[k]; else DEF_ERR[w.id] = 1; }); Store.save(); })
+      .catch(() => { need.forEach(w => { DEF_ERR[w.id] = 1; }); })
+      .then(() => { need.forEach(w => { delete DEF_BUSY[w.id]; }); });
+    need.forEach(w => { DEF_BUSY[w.id] = pr; });
     return pr;
   }
   /* zapasowe zmyłki bez AI: słowa z tej samej rodziny (wspólny początek) i z tą samą końcówką (ta sama część mowy) */

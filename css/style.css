@@ -2104,3 +2104,6 @@ html body { background: transparent; }
 .ctl-row.icn .btn.ci[disabled] { opacity: .45; }
 .ctl-row.icn { width: 100%; align-self: stretch; }
 .ctl-row.icn .vsep:has(+ #check) { display: none; }
+/* upd284: definicja po angielsku w kroku bez polskiego */
+.prompt-def { font-size: 24px; font-style: italic; max-width: 760px; margin: 6px auto 2px; text-wrap: balance; color: var(--ink); min-height: 32px; }
+.prompt-fl { font-size: 14px; color: var(--ink-2, #7A756E); }
