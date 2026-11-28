@@ -2115,3 +2115,5 @@ html body { background: transparent; }
 #built.built { min-height: 64px; }
 .built .chip-w { background: none !important; box-shadow: none !important; border-radius: 0; min-height: 0; padding: 0 3px 1px; margin: 0 4px; font-size: 19px; border-bottom: 2px solid #5A84BC; }
 .built .chip-w:hover { border-bottom-color: var(--pink, #D9668C); color: var(--pink-ink); }
+/* upd286: luka w zdaniu — outline zamiast wklęsłości (wklęsłe tylko pole do wpisania) */
+.sentence .gap.inset, .tsent .gap.inset, .gap.inset { background: none !important; box-shadow: none !important; border: 1.5px solid #BDB6AD; }
