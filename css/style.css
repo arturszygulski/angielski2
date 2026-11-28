@@ -2107,3 +2107,11 @@ html body { background: transparent; }
 /* upd284: definicja po angielsku w kroku bez polskiego */
 .prompt-def { font-size: 24px; font-style: italic; max-width: 760px; margin: 6px auto 2px; text-wrap: balance; color: var(--ink); min-height: 32px; }
 .prompt-fl { font-size: 14px; color: var(--ink-2, #7A756E); }
+/* upd285: spokojniejsze kafelki „Ułóż zdanie” */
+.tiles { max-width: 100%; gap: 10px; margin-bottom: 22px; }
+.tiles .tile { min-height: 40px; font-size: 16px; padding: 0 14px 0 10px; border-radius: 12px; box-shadow: 3px 3px 7px var(--sh-d), -3px -3px 7px var(--sh-l); }
+.tiles .tile .n { width: auto; height: auto; margin-right: 7px; background: none; font-size: 11px; color: #9A948C; }
+.tiles .tile.used { display: inline-flex; visibility: hidden; }
+#built.built { min-height: 64px; }
+.built .chip-w { background: none !important; box-shadow: none !important; border-radius: 0; min-height: 0; padding: 0 3px 1px; margin: 0 4px; font-size: 19px; border-bottom: 2px solid #5A84BC; }
+.built .chip-w:hover { border-bottom-color: var(--pink, #D9668C); color: var(--pink-ink); }
