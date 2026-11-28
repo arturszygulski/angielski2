@@ -2093,3 +2093,4 @@ html body { background: transparent; }
 .tw-tag { font: 700 11px var(--head); color: #5A84BC; margin-left: 6px; }
 .tw-x { width: 32px; height: 32px; padding: 0; border-radius: 50%; }
 .tr-wrow { grid-template-columns: 14px minmax(0, 1fr) 36px !important; align-items: center; } .tr-ok { color: #4E8A5D; font-weight: 700; text-align: center; width: 34px; } .tr-learn > div { align-items: center; }
+.fb-split.one { grid-template-columns: 1fr; } .fl-hint { font: 600 20px var(--body); letter-spacing: .04em; color: var(--ink-3); margin: 2px 0 8px; text-align: left; }

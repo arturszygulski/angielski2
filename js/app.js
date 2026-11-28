@@ -104,7 +104,6 @@
     }
     const w = WORDS.byId[rest];
     if (type === 'particle' && w && !isPV(w)) return null;
-    if (w && type === 'translate') { const tv = (D().trVar || {})[w.id], v = tv && tv.list[tv.i]; if (v) return { type, id, w: Object.assign({}, w, { s: '_' + v.en, answers: [''] }), vw: w.answers[0], vIdx: tv.i, lvl: w.lvl, pl: v.pl }; }
     return w ? { type, id, w, lvl: w.lvl, pl: type === 'translate' ? (D().plCache || {})[id] : null } : null;
   }
   const PV_RE = /^[a-z]+( (up|down|out|off|on|in|over|back|away|around|round|into|with|for|after|through|along|across|by|forward|apart|ahead|to|of|about|together|aside))+$/;
@@ -139,6 +138,7 @@
   /* klucz skali: słowo (id), zdanie „Znajdź błąd” (g:nr), zdanie z Czasów (ts:id) */
   function scaleKey(it) {
     if (!it || it.simple) return null;
+    if (it.sen) return null; // zdanie ma własne kroki — nie zmienia kropek słowa (upd282)
     if (it.ts) return 'ts:' + it.ts.id;
     if (it.type === 'error' && it.g) return 'g:' + it.id.split(':')[1].split('-')[0];
     if (it.fromText && it.textId) return 'tx:' + it.id.slice(it.id.indexOf(':') + 1);
@@ -222,15 +222,13 @@
     }
   }
   /* słowo, dla którego tłumaczenie jest bramką (słowo z bazy, tłumaczenia włączone i AI dostępne) */
-  function trGate(key) { return !!(key && WORDS.byId[key] && typeEnabled('translate')); }
+  function trGate(key) { return false; } // upd282: słowo i zdanie oceniane osobno — bez bramki tłumaczenia
   /* tłumaczenia do sesji: sprawdzenia koszyków na dziś, słowa czekające na 5. kropkę, nowe tłumaczenia słów po 2 dobrych odpowiedziach (upd259) */
   const TR_NEW_DAY = 4;
   function trQueue(max) {
     if (!typeEnabled('translate')) return [];
     const c = D().cards, ws = D().wsc || {}, end = endOfToday(), today = U.dayKey(), out = [], seen = {};
     const add = (wid, isNew) => { const id = 'tr:' + wid; if (seen[id] || !itemFor(id)) return; const k = c[id]; if (k && k.state === 'known') return; seen[id] = 1; out.push({ id, isNew, newKind: isNew ? 'extra' : undefined }); };
-    Object.keys(ws).forEach(k => { const r = ws[k]; if (WORDS.byId[k] && r.b >= 1 && r.bd && r.bd < end && r.day !== today) add(k, !c['tr:' + k]); });
-    Object.keys(ws).forEach(k => { const r = ws[k]; if (WORDS.byId[k] && !r.b && r.lv === 4 && r.day !== today) { const t = c['tr:' + k]; if (!t || t.due < end + 3 * U.DAY) add(k, !t); } });
     let nNew = Math.max(0, TR_NEW_DAY - (Store.today().newTr || 0));
     WORDS.list.forEach(w => { if (nNew <= 0) return; const x = c[w.id]; if (x && x.state !== 'known' && (x.reps || 0) >= 2 && !c['tr:' + w.id] && !seen['tr:' + w.id]) { add(w.id, true); nNew--; } });
     return out.slice(0, max || 8);
@@ -389,6 +387,7 @@
     const end = endOfToday(), c = D().cards;
     return Object.keys(c).filter(id => {
       if (c[id].state !== 'review' || c[id].due >= end) return false;
+      if (id.indexOf('ord:') === 0) return false; // upd282: „Ułóż zdanie” słowa jest teraz krokiem karty zdania (tr:)
       const it = itemFor(id); return it && typeEnabled(it.type);
     }).sort((a, b) => c[a].due - c[b].due);
   }
@@ -464,7 +463,7 @@
   function newExtraPool() {
     const c = D().cards, lists = { order: [], dictation: [], speak: [], error: [], translate: [], particle: [], tense: [] };
     const learned = WORDS.list.filter(w => c[w.id] && c[w.id].state !== 'known' && (c[w.id].reps || 0) >= 2 && wordLv(w.id) < 5);
-    ['order', 'dictation', 'speak', 'particle'].filter(typeEnabled).forEach(tp => { // tłumaczenia słów — osobno, trQueue (upd259)
+    ['dictation', 'speak', 'particle'].filter(typeEnabled).forEach(tp => { // zdania (ord:/tr:) — jedna karta zdania przez trQueue (upd282)
       learned.forEach(w => { if (tp === 'particle' && !isPV(w)) return; const id = PREFIX_OF[tp] + w.id; if (!c[id]) lists[tp].push(id); });
     });
     if (typeEnabled('error')) {
@@ -1401,7 +1400,7 @@
     if (/^[A-Z]/.test(a[a.length - 1]) && /^[A-Z]/.test(b[0]) && a[a.length - 1] !== 'I') c -= 20; // nazwy: „Orbital Notes”
     return c;
   }
-  function makeTiles(full) {
+  function makeTiles(full, extra) {
     let s = full.trim();
     const m = s.match(/[.!?]+$/), endP = m ? m[0] : '';
     if (endP) s = s.slice(0, -endP.length);
@@ -1409,15 +1408,17 @@
     const firstClean = toks[0].replace(/[^A-Za-zÀ-ž']/g, '');
     if (!/^I($|')/.test(firstClean) && !PROPER.has(firstClean)) toks[0] = toks[0].charAt(0).toLowerCase() + toks[0].slice(1);
     let chunks = toks.map(t => [t]);
-    while (chunks.length > 10) {
+    while (chunks.length > 10 - (extra || 0)) {
       let best = 0, bl = 1e9;
       for (let i = 0; i < chunks.length - 1; i++) { const l = joinCost(chunks[i], chunks[i + 1]); if (l < bl) { bl = l; best = i; } }
       chunks.splice(best, 2, chunks[best].concat(chunks[best + 1]));
     }
     const tiles = chunks.map((c, i) => ({ t: c.join(' '), i }));
+    const real = tiles.length;
+    if (extra) { const have = new Set(toks.map(x => x.toLowerCase().replace(/[^a-z']/g, ''))), pool = U.shuffle(['a', 'the', 'to', 'at', 'on', 'in', 'is', 'are', 'does', 'did', 'was', 'have', 'has', 'will', 'of', 'for', 'do', 'been', 'an', 'by']).filter(w => !have.has(w)); pool.slice(0, extra).forEach(w => tiles.push({ t: w, i: -1, x: true })); }
     let sh, tries = 0;
     do { sh = U.shuffle(tiles); tries++; } while (tiles.length > 1 && sh.every((x, k) => x.i === k) && tries < 20);
-    return { tiles: sh, endP, n: tiles.length, correct: tiles.map(x => x.t) };
+    return { tiles: sh, endP, n: real, correct: tiles.filter(x => !x.x).map(x => x.t), extra: tiles.length - real };
   }
   function orderAnswer() { return S.order.map(k => S.tiles.tiles[k].t).join(' ') + S.tiles.endP; }
   function makeErrTokens(it) {
@@ -1446,9 +1447,9 @@
     const TP = TYPES[it.type], ph = S.phase, st = D().settings;
     const blockSec = st.blockMin * 60, used = S.activeSec - S.blockStart;
     const dfy = itemDiff(it);
-    const tag = TP.tag + (it.stub ? ' · <span class="ub-tag">' + ((stubs()[it.stub] || {}).mine ? 'TWÓJ PROBLEM' : 'UPARTY BŁĄD') + '</span> · ' + esc(it.stubRight.toUpperCase()) : it.simple ? ' · PROSTSZA WERSJA' : ' · ' + L[it.lvl]) + (dfy && !it.simple ? ' · ZDANIE ' + diffLabel(dfy) : '') + (it.stepLabel ? ' · ' + it.stepLabel : '') + (c.isNew ? ' · NOWE' : '') + (c.relearn ? ' · JESZCZE RAZ' : '');
+    const tag = (it.sen ? 'ZDANIE Z POLSKIEGO' : TP.tag) + (it.stub ? ' · <span class="ub-tag">' + ((stubs()[it.stub] || {}).mine ? 'TWÓJ PROBLEM' : 'UPARTY BŁĄD') + '</span> · ' + esc(it.stubRight.toUpperCase()) : it.simple ? ' · PROSTSZA WERSJA' : ' · ' + L[it.lvl]) + (dfy && !it.simple ? ' · ZDANIE ' + diffLabel(dfy) : '') + (it.stepLabel ? ' · ' + it.stepLabel : '') + (c.isNew ? ' · NOWE' : '') + (c.relearn ? ' · JESZCZE RAZ' : '');
     if (it.type === 'order' && !S.tiles) {
-      S.tiles = makeTiles(fullSentence(it));
+      S.tiles = makeTiles(fullSentence(it), it.distr ? 3 : 0);
       if (it.prefill && !S.order.length) { const T3 = S.tiles, kk = Math.max(1, Math.floor(T3.n / 3)); for (let j = 0; j < kk; j++) { const ix = T3.tiles.findIndex((x, q) => x.t === T3.correct[j] && S.order.indexOf(q) < 0); if (ix >= 0) S.order.push(ix); } }
     }
     if (it.type === 'error' && !S.errTok) S.errTok = makeErrTokens(it);
@@ -1513,11 +1514,11 @@
       const gap = i => S.order.length ? '<span class="ins-gap' + (i === insAt ? ' on' : '') + '" data-ins="' + i + '" title="Wstaw tutaj"></span>' : '';
       const built = S.order.length ? gap(0) + S.order.map((k, pos) => '<button class="btn small chip-w" data-un="' + pos + '">' + esc(T2.tiles[k].t) + '</button>' + gap(pos + 1)).join('') : '';
       body =
-        '<div><div class="prompt-lbl">' + (it.plPrompt ? 'Ułóż z kafelków tłumaczenie zdania' : 'Ułóż zdanie w dobrej kolejności') + '</div>' + (it.plPrompt ? '<div class="pl-sent" style="margin-top:6px">' + esc(it.plPrompt) + '</div>' : '') + '<div class="hint" style="margin-top:6px">' + (it.simple ? 'Prostsza wersja zdania' + (it.note ? ' — ' + esc(it.note) : '') : it.topic ? 'Ćwiczenie do tematu: <b>' + esc(it.fromText) + '</b>' : it.fromText ? 'Zdanie z tekstu: <b>' + esc(it.fromText) + '</b>' : 'Słowo z lekcji: <b>' + esc(it.w.answers[0]) + '</b> — ' + esc(it.w.pl)) + '</div></div>' +
+        '<div><div class="prompt-lbl">' + (it.plPrompt ? 'Ułóż z kafelków tłumaczenie zdania' + (T2.extra ? ' · <b>' + T2.extra + ' kafelki są zbędne</b>' : '') : 'Ułóż zdanie w dobrej kolejności') + '</div>' + (it.plPrompt ? '<div class="pl-sent" style="margin-top:6px">' + esc(it.plPrompt) + '</div>' : '') + '<div class="hint" style="margin-top:6px">' + (it.simple ? 'Prostsza wersja zdania' + (it.note ? ' — ' + esc(it.note) : '') : it.topic ? 'Ćwiczenie do tematu: <b>' + esc(it.fromText) + '</b>' : it.fromText ? 'Zdanie z tekstu: <b>' + esc(it.fromText) + '</b>' : 'Słowo z lekcji: <b>' + esc(it.w.answers[0]) + '</b> — ' + esc(it.w.pl)) + '</div></div>' +
         (fbFull
           ? '<div class="sentence">' + esc(fullSentence(it)) + '</div>' +
             (S.fb.kind === 'bad' && S.fb.ans ? '<div class="hint">Twoja wersja: <s>' + esc(S.fb.ans) + '</s></div>' : '')
-          : '<div class="built inset deep" id="built" aria-label="Ułożone zdanie">' + (built || '<span class="placeholder">wybierz słowa po kolei — klawisze 1–' + Math.min(9, T2.n) + (T2.n === 10 ? ', 0' : '') + '</span>') + (S.order.length ? '<span class="endp">' + esc(T2.endP) + '</span>' : '') + '</div>' +
+          : '<div class="built inset deep" id="built" aria-label="Ułożone zdanie">' + (built || '<span class="placeholder">wybierz słowa po kolei — klawisze 1–' + Math.min(9, T2.tiles.length) + (T2.tiles.length === 10 ? ', 0' : '') + '</span>') + (S.order.length ? '<span class="endp">' + esc(T2.endP) + '</span>' : '') + '</div>' +
             (S.order.length ? '<div class="small-note ord-hint">' + K('←') + ' ' + K('→') + ' wstawiaj w środek · klik w słowo zdejmuje</div>' : '') +
             '<div class="tiles">' + T2.tiles.map((x, k) => '<button class="btn tile' + (S.order.includes(k) ? ' used' : '') + '" data-tile="' + k + '"' + (S.order.includes(k) ? ' tabindex="-1" aria-hidden="true"' : '') + '><span class="n">' + (k === 9 ? 0 : k + 1) + '</span>' + esc(x.t) + '</button>').join('') + '</div>') +
         '<button class="btn pill" id="speak"' + (fbFull ? '' : ' hidden') + '>' + IC.speaker + ' Odsłuchaj zdanie ' + K('S') + '</button>';
@@ -1609,6 +1610,7 @@
             ? '<div class="sentence" lang="en">' + esc(fullSentence(it)) + '</div>' + (S.fb.ans ? '<div class="hint">Ty: ' + esc(S.fb.ans) + '</div>' : '') +
               '<button class="btn pill" id="speak">' + IC.speaker + ' Odsłuchaj ' + K('S') + '</button>'
             : '<div class="answer-box" style="max-width:820px"><label for="ans">Po angielsku — wpisz albo powiedz</label>' +
+              (it.letters ? '<div class="fl-hint" lang="en" title="pierwsze litery słów">' + esc(fullSentence(it).split(/\s+/).map(w => { const m = /^([^A-Za-z]*)([A-Za-z])/.exec(w); return m ? m[1] + m[2] + '…' : w; }).join(' ')) + '</div>' : '') +
               '<div class="ans-row"><input id="ans" class="answer" style="font-size:22px" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="' + (S.listening ? 'słucham…' : 'twoje tłumaczenie') + '" value="' + esc(S.answer) + '"' + (ph !== 'answer' ? ' disabled' : '') + '>' +
               (Recog.supported() ? '<button class="btn mic-sm' + (S.listening ? ' on primary' : '') + '" id="mic" aria-label="' + (S.listening ? 'Zatrzymaj' : 'Powiedz (Alt+M)') + '">' + IC.micSm + '</button>' : '') + '</div>' +
               (S.recogErr ? '<div class="fb bad" role="status">' + IC.alert + '<span>' + esc(S.recogErr) + '</span></div>' : '') + '</div>');
@@ -1678,6 +1680,8 @@
       (S.boss ? bossBarHtml() : S.play ? (S.lim ? '<div class="bar thin inset"><div id="blockbar" style="width:' + limPct() + '%"></div></div>' : '') : '<div class="bar thin inset"><div id="blockbar" style="width:' + Math.min(100, used / blockSec * 100) + '%"></div></div>') +
       '<main class="ex-card raised"><div class="ex-top"><div class="tag">' + tag + '</div>' + (function () {
         if (it.stub) { const x = stubs()[it.stub]; return x ? '<div class="wscale"><span class="ub-dots">' + [0, 1, 2, 3].map(i => '<i' + (i < (x.state === 'done' ? STUB_DAYS : x.days.length) ? ' class="ok"' : '') + '></i>').join('') + '</span><span class="small-note">' + (x.state === 'done' ? 'opanowany' : x.days.length + '/' + STUB_DAYS + ' dni bez błędu') + '</span></div>' : ''; }
+        if (it.sen) { const cd = D().cards[it.id] || {}, l = stepList('translate'), ix = Math.max(0, l.indexOf(cardStep(it.id, 'translate'))), sb = cd.sb || 0;
+          return '<div class="wscale" title="Zdanie — krok ' + (ix + 1) + ' z 5: ' + STEP_WORDS.translate[l[ix]] + '">' + dotsHtml(ix + 1, 0) + (sb ? basketHtml(sb) : '<span class="small-note">zdanie · krok ' + (ix + 1) + '/5</span>') + '</div>'; }
         const wid = scaleKey(it); if (!wid) return '';
         const w2 = ph === 'feedback' && S.fb && S.fb.wsc;
         const b = w2 ? (w2.b || 0) : basketOf(wid);
@@ -2000,11 +2004,11 @@
   }
   /* wszystkie kafelki ułożone i dobrze → sprawdza samo (jak przy pisaniu; wyłącza „Zatwierdzaj automatycznie” w Ustawieniach) */
   function orderAutoCheck() {
-    if (D().settings.autoOk === false || !S || S.phase !== 'answer' || !S.tiles || S.order.length !== S.tiles.tiles.length) return;
+    if (D().settings.autoOk === false || !S || S.phase !== 'answer' || !S.tiles || S.order.length !== S.tiles.n) return;
     const got = U.norm(S.order.map(k => S.tiles.tiles[k].t).join(' ')), want = U.norm(S.tiles.correct.join(' '));
     if (got !== want) return;
     const sess = S, c = cur();
-    setTimeout(() => { if (S === sess && cur() === c && S.phase === 'answer' && S.order.length === S.tiles.tiles.length) submit(false); }, 350);
+    setTimeout(() => { if (S === sess && cur() === c && S.phase === 'answer' && S.order.length === S.tiles.n) submit(false); }, 350);
   }
   /* usuń słowo przed kursorem (Backspace / Cofnij) */
   function orderBack() {
@@ -2143,7 +2147,7 @@
 
     if (it.type === 'order') {
       if (!S.order.length) return emptyEnter();
-      if (S.order.length < S.tiles.tiles.length) { S.orderIncomplete = true; renderExercise(); shake($('#built')); return; }
+      if (S.order.length < S.tiles.n) { S.orderIncomplete = true; renderExercise(); shake($('#built')); return; }
       if (asUnsure) S.unsure = true;
       const ans = orderAnswer();
       let m = U.norm(ans) === U.norm(full) ? 'exact' : 'wrong', expl = '', aiErr = '';
@@ -2286,6 +2290,7 @@
       if (nc.hard) hardProgress(nc, kind, correct, true);
       const sr = stepUpdate(nc, it, kind, correct, elapsed, true, slowLimit) || {};
       if (sr.master) masterCard(nc);
+      if (sr.basketDays) { nc.due = U.addDays(U.startOfDay(), sr.basketDays); nc.ivl = sr.basketDays; nc.state = 'review'; }
       S.stepMsg = sr.msg || '';
       D().cards[c.id] = nc;
       if (c.isNew) {
@@ -2401,7 +2406,7 @@
       if (fb.kind === 'typo' && !fb.expl && fb.aiErr) smalls.push(esc(fb.aiErr) + ' Oceniam po podobieństwie do wzoru.');
       if (fb.m === 'ai-ok' || fb.kind === 'typo') smalls.push('Wzorcowo: ' + esc(fullSentence(it)));
       if ((fb.wordOk || fb.wordKeep) && fb.side && fb.side.length) { const sel = fb.sideSel || {}, firstOpen = fb.side.findIndex((_, i) => !sel[i]);
-        smalls.push('<span class="fb-split"><span class="fs-ok"><b>✓ Słowo „' + esc(fb.wordOk || fb.wordKeep) + '” — dobrze</b>' + (fb.wordKeep ? 'Zdanie złe → słowo bez zmian (bez kropki, bez kary).' : 'Liczę do słowa — kropka i koszyk jak przy dobrej odpowiedzi.') + '</span>' +
+        smalls.push('<span class="fb-split' + (it.sen ? ' one' : '') + '">' + (it.sen ? '' : '<span class="fs-ok"><b>✓ Słowo „' + esc(fb.wordOk || fb.wordKeep) + '” — dobrze</b>' + (fb.wordKeep ? 'Zdanie złe → słowo bez zmian (bez kropki, bez kary).' : 'Liczę do słowa — kropka i koszyk jak przy dobrej odpowiedzi.') + '</span>') +
         '<span class="fs-side"><b>Do poprawy poza słowem</b>' + fb.side.map((x, i) => '<span class="fs-row"><span><s>' + esc(x.wrong) + '</s> → <b>' + esc(x.right) + '</b>' + (x.why ? '<i>' + esc(x.why) + '</i>' : '') + '</span><span class="fs-bt">' +
           '<button class="btn small' + (sel[i] === 'learn' ? ' sel' : ' pk') + '" data-slearn="' + i + '"' + (sel[i] ? ' disabled' : '') + '>' + (sel[i] === 'learn' ? 'Dodane do nauki ✓' : 'Ucz mnie tego' + (i === firstOpen ? ' ' + K('L') : '')) + '</button>' +
           (sel[i] === 'learn' ? '' : '<button class="btn small' + (sel[i] === 'typo' ? ' sel' : '') + '" data-styp="' + i + '"' + (sel[i] ? ' disabled' : '') + '>Literówka</button>') + '</span></span>').join('') +
@@ -6740,7 +6745,7 @@
     if (sq.length) add({ type: 'stub', title: 'Moje błędy', mode: 'srs', why: 'Lekcje z Twoich błędów: ' + sq.map(q => itemFor(q.id).stubRight).join(', ') + ' — po jednym krótkim zdaniu.', queue: sq });
     const due = dueIds().slice(0, Math.min(15, reviewCap()));
     if (due.length) add({ type: 'due', title: 'Powtórki', mode: 'srs', why: due.length + ' do powtórki — to dziś najważniejsze dla pamięci.', queue: due.map(id => ({ id, isNew: false })) });
-    { const dset = new Set(due), tq = trQueue(8).filter(q => !dset.has(q.id)); if (tq.length) add({ type: 'trw', title: 'Tłumaczenia', mode: 'srs', why: 'Słowa w zdaniach z polskiego — bez tego słowo nie dojdzie do 5/5 ani do „znam”.', queue: tq }); }
+    { const dset = new Set(due), tq = trQueue(8).filter(q => !dset.has(q.id)); if (tq.length) add({ type: 'trw', title: 'Zdania', mode: 'srs', why: 'Zdania z polskiego na angielski — od kafelków do pisania z pamięci.', queue: tq }); }
     const nW = newPool().slice(0, Math.min(5, newLeftToday())).map(id => ({ id, isNew: true, newKind: 'vocab' }));
     const nX = newExtraPool().slice(0, Math.min(3, newExtraLeftToday())).map(id => ({ id, isNew: true, newKind: 'extra' }));
     if (nW.length + nX.length) add({ type: 'new', title: 'Nowe słowa', mode: 'srs', why: 'Porcja nowych słów i ćwiczeń na dziś.', queue: U.shuffle(nW.concat(nX)) });
@@ -8127,8 +8132,8 @@
 
   /* ================= DRABINKA TRUDNOŚCI ================= */
   /* stopnie dla każdego rodzaju ćwiczenia: -1 łatwiej, 0 normalnie, 1 trudniej */
-  const STEPS = { cloze: [0, 1], order: [-1, 0, 1], dictation: [0, 1], speak: [0, 1], error: [0], particle: [1], tense_c: [1], tense_w: [0], tense_t: [0], translate: [0] };
-  const STEP_DEFAULT = {};
+  const STEPS = { cloze: [0, 1], order: [-1, 0, 1], dictation: [0, 1], speak: [0, 1], error: [0], particle: [1], tense_c: [1], tense_w: [0], tense_t: [0], translate: [-2, -1, 0, 1, 2] };
+  const STEP_DEFAULT = { translate: -2 }; // nowe zdanie zaczyna od kafelków (upd282)
   const STEP_NEEDS_AI = { order: 1, speak: 1 };
   function stepList(type) {
     let l = STEPS[type] || [0];
@@ -8156,7 +8161,14 @@
       case 'tense_c': v.type = 'tense_w'; break;
       case 'tense_w': if (st < 0) { v.type = 'tense_c'; v.stepLabel = 'ŁATWIEJ'; } break;
       case 'tense_t': if (st < 0) { v.type = 'tense_w'; v.stepLabel = 'ŁATWIEJ'; } break;
-      case 'translate': if (st < 0) { v.type = 'order'; v.plPrompt = raw.pl; v.stepLabel = 'Z KAFELKÓW'; } break;
+      case 'translate': // ZDANIE: 5 kroków (upd282) — kafelki → kafelki z pułapkami → pierwsze litery → sam → nowe zdanie
+        if (raw.fromText || !WORDS.byId[raw.w && raw.w.id]) { if (st < 0) { v.type = 'order'; v.plPrompt = raw.pl; v.stepLabel = 'Z KAFELKÓW'; } break; }
+        v.sen = true;
+        if (st === -2) { v.type = 'order'; v.plPrompt = raw.pl; v.stepLabel = 'KAFELKI'; }
+        else if (st === -1) { v.type = 'order'; v.plPrompt = raw.pl; v.distr = true; v.stepLabel = 'KAFELKI Z PUŁAPKAMI'; }
+        else if (st === 0) { v.letters = true; v.stepLabel = 'PIERWSZE LITERY'; }
+        else if (st === 2) { const tv = (D().trVar || {})[raw.w.id], vv = tv && tv.list[tv.i]; if (vv) Object.assign(v, { w: Object.assign({}, raw.w, { s: '_' + vv.en, answers: [''] }), vw: raw.w.answers[0], vIdx: tv.i, pl: vv.pl }); v.stepLabel = 'NOWE ZDANIE'; }
+        break;
     }
     return v;
   }
@@ -8175,7 +8187,7 @@
     tense_c: { 0: 'wybór formy', 1: 'wpisywanie formy' },
     tense_w: { '-1': 'wybór z 4 form', 0: 'wpisywanie formy' },
     tense_t: { '-1': 'wpisywanie formy', 0: 'tłumaczenie całego zdania' },
-    translate: { '-1': 'układanie z kafelków', 0: 'tłumaczenie' }
+    translate: { '-2': 'kafelki', '-1': 'kafelki z pułapkami', 0: 'pierwsze litery', 1: 'piszesz sam', 2: 'nowe zdanie z pamięci' }
   };
   /* aktualizacja stopnia po odpowiedzi; zwraca tekst do pokazania albo '' */
   function stepUpdate(card, it, kind, correct, elapsed, isFirst, slowLimit) {
@@ -8186,15 +8198,21 @@
     const fast = elapsed <= slowLimit * 0.5;
     let msg = '';
     if (!correct) {
-      card.sk = 0; card.ft = 0;
+      card.sk = 0; card.ft = 0; if (card.sb) card.sb--;
       if (idx > 0) { idx--; msg = 'Następnym razem łatwiej: ' + STEP_WORDS[type][l[idx]] + '.'; }
     } else if (kind === 'ok' && !S.hint && elapsed <= slowLimit) {
       if (isFirst) {
         if (idx < l.length - 1) {
           card.sk++;
-          const need = l[idx] < 0 && (type === 'cloze' || type === 'particle') ? 2 : 3;
+          const need = type === 'translate' || (l[idx] < 0 && (type === 'cloze' || type === 'particle')) ? 2 : 3;
           if (card.sk >= need) { idx++; card.sk = 0; msg = 'Dobrze Ci idzie — następnym razem trudniej: ' + STEP_WORDS[type][l[idx]] + '.'; S.stepUps = (S.stepUps || []).concat([it.id]); }
           else msg = 'Jeszcze ' + (need - card.sk) + '× dobrze z rzędu, a będzie trudniej.';
+        } else if (type === 'translate' && it.sen) { // najwyższy krok zdania: 2× dobrze z rzędu → koszyk (tydzień → miesiąc → umiem) (upd282)
+          card.sk++;
+          if (card.sk >= 2 || card.sb) { card.sk = 0; card.sb = Math.min(3, (card.sb || 0) + 1); const days = [0, 7, 30, 180][card.sb];
+            msg = card.sb === 1 ? 'Zdanie opanowane — koszyk „tydzień”: wróci za 7 dni.' : card.sb === 2 ? 'Tydzień zaliczony — koszyk „miesiąc”: wróci za 30 dni.' : 'Umiesz to zdanie ✓ Kontrola za pół roku.';
+            card.st = l[idx]; return { msg, idx: l[idx], basketDays: days }; }
+          msg = 'Jeszcze 1× dobrze, a zdanie trafi do koszyka „tydzień”.';
         } else if (fast && !S.play) {
           card.ft++;
           if (card.ft >= 2) { card.ft = 0; card.mastered = Date.now(); msg = 'Umiesz to — wróci dopiero za ok. 3 tygodnie.'; S.mastered = (S.mastered || []).concat([it.id]); card.st = l[idx]; return { msg, idx: l[idx], master: true }; }
@@ -8547,6 +8565,9 @@
   if (D().profile.placementDone) go('home'); else go('welcome');
   syncStartup();
   try { basketMigrate(); } catch (e) { console.warn(e); }
+  /* jednorazowo (upd282): karty zdań na nową drabinę 5 kroków; dobrze tłumaczone startują od „pierwszych liter”, reszta od kafelków */
+  try { if (!D().senV1) { const cc = D().cards, bak = D().senV1bak = {}; Object.keys(cc).forEach(id => { if (id.indexOf('tr:') !== 0 || !WORDS.byId[id.slice(3)]) return; const x = cc[id]; bak[id] = { st: x.st, sk: x.sk }; const good = (x.reps || 0) >= 2 && (x.lapses || 0) === 0 && x.st !== -1; x.st = good ? 0 : -2; x.sk = 0; });
+      D().senV1 = 1; Store.save(); } } catch (e) { }
   /* jednorazowo: usuń sklejone znaczniki czasu YouTube z już zapisanych tekstów; zaznaczenia słów przelicz po frazie (upd277) */
   try { if (!D().ytFix1) { let ch = 0; Object.values(D().texts || {}).forEach(T => { (T.sents || []).forEach((sn, si) => { const nt = stripYtTimes(sn.t).trim(); if (nt === sn.t) return; sn.t = nt; ch++;
         Object.keys(T.marks || {}).forEach(mk => { const m = T.marks[mk]; if (m.s !== si) return; const tk = tokenize(nt), ph = String(m.phrase || '').toLowerCase().split(/\s+/).filter(Boolean);
