@@ -1522,7 +1522,6 @@
           ? '<div class="sentence">' + esc(fullSentence(it)) + '</div>' +
             (S.fb.kind === 'bad' && S.fb.ans ? '<div class="hint">Twoja wersja: <s>' + esc(S.fb.ans) + '</s></div>' : '')
           : '<div class="built inset deep" id="built" aria-label="Ułożone zdanie">' + (built || '<span class="placeholder">wybierz słowa po kolei — klawisze 1–' + Math.min(9, T2.tiles.length) + (T2.tiles.length === 10 ? ', 0' : '') + '</span>') + (S.order.length ? '<span class="endp">' + esc(T2.endP) + '</span>' : '') + '</div>' +
-            (S.order.length ? '<div class="small-note ord-hint">' + K('←') + ' ' + K('→') + ' wstawiaj w środek · klik w słowo zdejmuje</div>' : '') +
             '<div class="tiles">' + T2.tiles.map((x, k) => '<button class="btn tile' + (S.order.includes(k) ? ' used' : '') + '" data-tile="' + k + '"' + (S.order.includes(k) ? ' tabindex="-1" aria-hidden="true"' : '') + '><span class="n">' + (k === 9 ? 0 : k + 1) + '</span>' + esc(x.t) + '</button>').join('') + '</div>') +
         '<button class="btn pill" id="speak"' + (fbFull ? '' : ' hidden') + '>' + IC.speaker + ' Odsłuchaj zdanie ' + K('S') + '</button>';
       controls = emptyNote + (S.orderIncomplete ? '<div class="hint" role="status">Ułóż wszystkie kafelki, zanim sprawdzisz.</div>' : '') +
