@@ -1692,6 +1692,7 @@
       })() + '</div>' + body + lower + '</main></div>';
 
     if (ph === 'answer') { unifyControls(); iconControls(); }
+    fitPrompt(it, ph);
     speakIcon();
     if (ph === 'feedback') hookIcon(it);
     bindExercise(it, c);
@@ -1803,6 +1804,19 @@
     rows.forEach(r => { if (!r.querySelector('button')) r.remove(); });
     const sep = document.createElement('div'); sep.className = 'ctl-sep';
     main.append(sep, row);
+  }
+  /* polska podpowiedź: bez angielskiego w nawiasie, który zdradza odpowiedź; długie teksty mniejszą czcionką (upd288) */
+  function plNoLeak(pl, answers) {
+    const st = (answers || []).join(' ').toLowerCase().split(/[^a-z']+/).filter(x => x.length >= 3).map(x => x.slice(0, 4));
+    return String(pl || '').replace(/\s*\(([^)]*)\)/g, (m, inner) => { const lw = inner.toLowerCase().split(/[^a-z']+/).filter(Boolean); return lw.some(x => st.some(t => x.startsWith(t))) ? '' : m; }).trim();
+  }
+  function fitPrompt(it, ph) {
+    const main = document.querySelector('main.ex-card'); if (!main) return;
+    main.querySelectorAll('.prompt-word').forEach(el => {
+      if (ph === 'answer' && it && it.w && it.w.answers) { const t = plNoLeak(el.textContent, it.w.answers); if (t && t !== el.textContent) el.textContent = t; }
+      const n = el.textContent.length; el.classList.toggle('long', n > 22 && n <= 40); el.classList.toggle('xlong', n > 40);
+    });
+    main.querySelectorAll('.sentence').forEach(el => { const n = el.textContent.length; el.classList.toggle('long', n > 70); });
   }
   /* pomocnicze przyciski jako ikonki ze skrótem w środku; Sprawdź zawsze ostatni po prawej, jeden rząd */
   const CTL_IC = {

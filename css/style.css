@@ -2117,3 +2117,7 @@ html body { background: transparent; }
 .built .chip-w:hover { border-bottom-color: var(--pink, #D9668C); color: var(--pink-ink); }
 /* upd286: luka w zdaniu — outline zamiast wklęsłości (wklęsłe tylko pole do wpisania) */
 .sentence .gap.inset, .tsent .gap.inset, .gap.inset { background: none !important; box-shadow: none !important; border: 1.5px solid #BDB6AD; }
+/* upd288: długie podpowiedzi i zdania mniejszą czcionką */
+.prompt-word.long { font-size: 34px; }
+.prompt-word.xlong { font-size: 26px; text-wrap: balance; }
+.sentence.long { font-size: 24px; max-width: 900px; }
