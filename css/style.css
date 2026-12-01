@@ -2121,3 +2121,11 @@ html body { background: transparent; }
 .prompt-word.long { font-size: 34px; }
 .prompt-word.xlong { font-size: 26px; text-wrap: balance; }
 .sentence.long { font-size: 24px; max-width: 900px; }
+/* upd289: kolorowe ikonki modułów na stronie głównej */
+.nav-tile:not(.tint) .ic > svg:first-child { width: 26px; height: 26px; stroke-width: 2.1; }
+.nav-tile[data-nav=texts] .ic > svg:first-child { color: #4F7FC0 !important; }
+.nav-tile[data-nav=play] .ic > svg:first-child { color: #D2584A !important; }
+.nav-tile[data-nav=tenses] .ic > svg:first-child { color: #2F9A94 !important; }
+.nav-tile[data-nav=words] .ic > svg:first-child { color: #3C8A5A !important; }
+.nav-tile[data-nav=talk] .ic > svg:first-child { color: #7A5BA8 !important; }
+.nav-tile[data-nav=listen] .ic > svg:first-child { color: #D98E2A !important; }
