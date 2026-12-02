@@ -2137,3 +2137,8 @@ html body { background: transparent; }
 .t2-all { padding-right: 26px; }
 .t2-all div b { position: relative; }
 .t2-all .u { position: absolute; left: 100%; bottom: 3px; margin-left: 4px; font: 400 13px var(--body); font-style: normal; color: var(--ink-2); }
+.today2 { grid-template-columns: minmax(250px, 280px) minmax(220px, 250px) minmax(200px, 240px) 1fr; }
+.t2-plan div span { white-space: nowrap; }
+.t2-plan div { gap: 14px; }
+.today2 { grid-template-columns: minmax(230px, 260px) minmax(205px, 235px) minmax(190px, 220px) 1fr; column-gap: 22px; }
+.t2-plan { padding-left: 22px; }
