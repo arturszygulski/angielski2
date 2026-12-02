@@ -1898,7 +1898,7 @@
       if (S.rep) renderReportPanel(it);
       S.exToggle = exToggle;
       if (S.exOpen) renderExplainPanel(it);
-      if (S.ygOpen) ygMount(it.w.answers[0]);
+      if (S.ygOpen) { const q = ygQuery(it.w); ygMount(q, q === it.w.answers[0] ? {} : { onFetch: e => { if (!e.totalResult && S && S.ygOpen) ygMount(it.w.answers[0]); } }); }
     }
 
     keyHandler = e => {
@@ -3917,6 +3917,16 @@
       '<span class="small-note">' + K('←') + ' ' + K('→') + ' inny film · ' + K('R') + ' powtórz · ' + K('V') + ' zamknij</span></div>' +
       '<div id="ygw" class="yg-box"><div class="checking"><span class="spinner"></span>Wczytuję filmy…</div></div>' +
       '<div class="row between small-note"><span id="ygInfo"></span>' + ygCredits() + '</div></section>';
+  }
+  /* krótka partykuła (off, up, on…) — szukaj całego zwrotu z sąsiednim słowem ze zdania, np. „freeloaded off” (upd290) */
+  function ygQuery(w) {
+    const a = w.answers[0];
+    if (a.indexOf(' ') >= 0 || a.length > 4 || !w.s || w.s.indexOf('_') < 0) return a;
+    const [x, y] = splitSentence(w.s);
+    const prev = (x.match(/([A-Za-z'’-]+)\s*$/) || [])[1], next = (y.match(/^\s*([A-Za-z'’-]+)/) || [])[1];
+    if (prev && prev.length > 2) return prev + ' ' + a;
+    if (next && next.length > 2) return a + ' ' + next;
+    return a;
   }
   function ygMount(word, opts) {
     opts = opts || {};
