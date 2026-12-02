@@ -1193,7 +1193,7 @@
   function allTimeHtml() {
     let known = 0; bkWords().forEach(w => { if (bkStat(w.id) !== 'learn') known++; });
     let sec = 0; Object.values(D().days).forEach(x => { sec += (x && x.sec) || 0; });
-    const h = Math.floor(sec / 3600), tm = h ? h + ' h' : Math.round(sec / 60) + ' min';
+    const h = Math.floor(sec / 3600), tm = h ? h + '<i class="u">h</i>' : Math.round(sec / 60) + '<i class="u">min</i>';
     const ok = D().okAt || {}, ids = {};
     (D().mistakes || []).forEach(m => { const a = ok[m.id]; if (a && a > m.at && U.dayKey(a) !== U.dayKey(m.at)) ids[m.id] = 1; });
     return '<div class="t2-plan t2-all" title="Od pierwszego dnia nauki"><h4>Od początku</h4>' +
