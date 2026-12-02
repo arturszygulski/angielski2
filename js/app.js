@@ -1049,7 +1049,7 @@
       '<button class="btn round" id="settings" aria-label="Ustawienia (O)" title="Ustawienia (O)">' + IC.gear + '</button></div></header>' +
 
       '<section class="today2">' +
-      weekHtml() +
+      weekHtml() + allTimeHtml() +
       '<div class="t2-plan"><h4>Plan na dziś</h4><div><span>Powtórki</span><b>' + due + '</b></div><div><span>Nowe słowa</span><b>' + freshW + '</b></div><div><span>Nowe ćwiczenia</span><b>' + freshX + '</b></div></div>' +
       '<div class="t2-right"><div class="t2-act">' +
       guideHomeBtn() +
@@ -1187,6 +1187,19 @@
     const row = (lbl, x, y) => { const d = x - y; return '<div><span>' + lbl + '</span><span class="v"><b>' + x + '</b>' + (d > 0 ? '<em class="up">▲ ' + d + '</em>' : d < 0 ? '<em class="dn">▼ ' + (-d) + '</em>' : '<em class="eq">=</em>') + '</span></div>'; };
     return '<div class="t2-plan t2-week" title="Ostatnie 7 dni w porównaniu z 7 dniami wcześniej"><h4>Twój tydzień vs poprzedni</h4>' +
       row('Minuty', a.min, b.min) + row('Nowe słowa', a.nw, b.nw) + row('Zamknięte błędy', a.closed, b.closed) + '</div>';
+  }
+
+  /* Od początku: opanowane/znane słowa, łączny czas, pokonane błędy (upd291) */
+  function allTimeHtml() {
+    let known = 0; bkWords().forEach(w => { if (bkStat(w.id) !== 'learn') known++; });
+    let sec = 0; Object.values(D().days).forEach(x => { sec += (x && x.sec) || 0; });
+    const h = Math.floor(sec / 3600), tm = h ? h + ' h' : Math.round(sec / 60) + ' min';
+    const ok = D().okAt || {}, ids = {};
+    (D().mistakes || []).forEach(m => { const a = ok[m.id]; if (a && a > m.at && U.dayKey(a) !== U.dayKey(m.at)) ids[m.id] = 1; });
+    return '<div class="t2-plan t2-all" title="Od pierwszego dnia nauki"><h4>Od początku</h4>' +
+      '<div title="Słowa opanowane i oznaczone „Umiem to”"><span>Umiem słów</span><b>' + known + '</b></div>' +
+      '<div title="' + h + ' h ' + Math.round(sec / 60 % 60) + ' min"><span>Czas nauki</span><b>' + tm + '</b></div>' +
+      '<div><span>Pokonane błędy</span><b>' + Object.keys(ids).length + '</b></div></div>';
   }
 
   /* ================= SESJA ================= */

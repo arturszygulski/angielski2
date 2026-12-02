@@ -2129,3 +2129,8 @@ html body { background: transparent; }
 .nav-tile[data-nav=words] .ic > svg:first-child { color: #3C8A5A !important; }
 .nav-tile[data-nav=talk] .ic > svg:first-child { color: #7A5BA8 !important; }
 .nav-tile[data-nav=listen] .ic > svg:first-child { color: #D98E2A !important; }
+/* upd291: kolumna „Od początku” na stronie głównej */
+.today2 { grid-template-columns: minmax(250px, 280px) minmax(180px, 210px) minmax(190px, 230px) 1fr; column-gap: 24px; }
+.t2-week h4 { white-space: nowrap; }
+.t2-plan { padding-left: 24px; }
+@media (max-width: 900px) { .today2 { grid-template-columns: 1fr; } }
