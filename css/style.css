@@ -2142,4 +2142,4 @@ html body { background: transparent; }
 .t2-plan div { gap: 14px; }
 .today2 { grid-template-columns: minmax(230px, 260px) minmax(205px, 235px) minmax(190px, 220px) 1fr; column-gap: 22px; }
 .t2-plan { padding-left: 22px; }
-.t2-all + .t2-plan { margin-left: -10px; }
+.t2-all + .t2-plan { margin-left: -10px; margin-right: 10px; }
