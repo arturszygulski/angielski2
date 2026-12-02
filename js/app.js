@@ -758,7 +758,7 @@
     if (sec.key === 'vocab') {
       const [a, b] = splitSentence(cur.w.s);
       body =
-        '<div><div class="prompt-lbl">Uzupełnij zdanie słowem:</div><div class="prompt-word">' + esc(cur.w.pl) + '</div></div>' +
+        '<div><div class="prompt-lbl">Uzupełnij zdanie słowem:</div><div class="prompt-word">' + esc(plNoLeak(cur.w.pl, cur.w.answers)) + '</div></div>' +
         '<div class="sentence"><span>' + esc(a) + '</span><span class="gap inset deep">______</span><span>' + esc(b) + '</span></div>' +
         '<div class="answer-box"><label for="ans">Twoja odpowiedź po angielsku</label><input id="ans" class="answer" autocomplete="off" spellcheck="false" autocapitalize="off"></div>' +
         '<div class="row center"><button class="btn" id="idk">Nie wiem ' + K('Alt+W') + '</button><button class="btn primary" id="ok">Dalej ' + K('Enter') + '</button></div>';
@@ -1274,7 +1274,7 @@
       '<div class="combo raised">Trafienia: ' + R.hits + '</div></header>' +
       '<main class="ex-card raised">' +
       '<div class="lcd inset deep" style="min-width:200px;padding:18px 36px"><div class="num" id="rclock" style="font-size:60px">' + U.mmss(R.left) + '</div><div class="lbl">' + (R.sec || 60) + ' s · rekord: ' + raceBestFor(R.sec || 60) + ' · czas stoi, gdy piszesz</div></div>' +
-      '<div class="prompt-word race-word">' + esc(w.pl) + '</div>' + exSentHtml(w, R.phase !== 'show', 'ex-s race-ex') +
+      '<div class="prompt-word race-word">' + esc(plNoLeak(w.pl, w.answers)) + '</div>' + exSentHtml(w, R.phase !== 'show', 'ex-s race-ex') +
       (function () {
         const note = x => x.same ? 'dziś już liczone' : x.d > 0 ? (x.lv === 5 ? 'opanowane!' : '+1') : x.d < 0 ? '−1' : 'bez zmian';
         const ch = R.wsc && R.wsc.id === w.id ? R.wsc : null, pv = R.wsc && !ch && WORDS.byId[R.wsc.id] ? R.wsc : null;
@@ -3815,7 +3815,7 @@
         : X.res === 'bad'
           ? '<div class="row center" style="gap:14px">' + (X.ans && !X.ai && AI.enabled() ? '<button class="btn chal-btn" id="swChal" title="Challenge — AI sprawdzi (C). Uważasz, że Twoja odpowiedź też jest dobra? AI oceni i wyjaśni." aria-label="Challenge — AI sprawdzi (C)">?!</button>' : '') + '<button class="btn primary" id="swNext">Dalej ' + K('Enter') + '</button></div>'
           : '<div class="row center" style="gap:14px"><button class="btn" id="swLearn">Jeszcze poćwiczę ' + K('N') + '</button><button class="btn primary" id="swKnow">Umiem — nie pokazuj ' + K('Enter') + '</button></div>';
-      body = '<main class="ex-card raised"><div class="prompt-word race-word">' + esc(w.pl) + '</div>' + exSentHtml(w, !show, 'ex-s race-ex') + fb +
+      body = '<main class="ex-card raised"><div class="prompt-word race-word">' + esc(plNoLeak(w.pl, w.answers)) + '</div>' + exSentHtml(w, !show, 'ex-s race-ex') + fb +
         '<div class="answer-box"><label for="ans">Po angielsku</label><input id="ans" class="answer" autocomplete="off" spellcheck="false" autocapitalize="off"' + (show ? ' disabled value="' + esc(X.ans) + '"' : '') + '></div>' + btns + '</main>';
     }
     app.innerHTML = '<div class="wrap narrow">' + head + body + '</div>';
