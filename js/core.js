@@ -325,8 +325,10 @@ window.AI = (function () {
       'Zadanie Artura: ' + task + '\n' +
       'Wzorcowa odpowiedź: "' + expected + '"\n' +
       'Odpowiedź Artura: "' + answer + '"\n\n' +
-      'Oceń, czy odpowiedź Artura jest poprawnym, naturalnym angielskim zdaniem o tym samym sensie (inna poprawna kolejność lub forma jest w porządku). ' +
-      'Ignoruj wielkie/małe litery i interpunkcję — nie oceniaj ich i nie wspominaj o nich. Pisz tylko o błędach, które naprawdę są w odpowiedzi Artura. Napisz po polsku 1–2 krótkie zdania: jeśli źle — co dokładnie jest nie tak; jeśli dobrze — krótko potwierdź.\n' +
+      'Oceń, czy odpowiedź Artura jest poprawnym, naturalnym angielskim zdaniem, które przekazuje tę samą informację. Inna poprawna kolejność, inny akcent (np. „very” przy innym słowie, określenie czasu w innym miejscu) albo inna poprawna forma = acceptable: true. ' +
+      'acceptable: false tylko wtedy, gdy zdanie jest niegramatyczne, brzmi wyraźnie nienaturalnie albo zmienia informację. ' +
+      'Ignoruj wielkie/małe litery i interpunkcję — nie oceniaj ich i nie wspominaj o nich. Sprawdź słowo po słowie: nie pisz, że czegoś brakuje, jeśli to jest w odpowiedzi Artura. Pisz tylko poprawną polszczyzną, bez obcych liter. ' +
+      'Jeśli odpowiedź różni się od wzorcowej, w explanation omów OBIE wersje: 1) jeśli dobrze — co znaczy wersja Artura, a co wzorcowa i czym się różnią (akcent, sens); 2) jeśli źle — co dokładnie jest nie tak w wersji Artura i dlaczego wzorcowa jest poprawna. Po polsku, 2–3 krótkie zdania.\n' +
       'Zwróć dokładnie: {"acceptable": true albo false, "explanation": "..."}';
     const j = await callJSON(system, user + fmtJ('explanation'), 500, 20000, { type: 'object', required: ['acceptable', 'explanation'], properties: { acceptable: { type: 'boolean' }, explanation: STR } });
     return { acceptable: !!j.acceptable, explanation: String(j.explanation || '') };
@@ -817,7 +819,7 @@ window.AI = (function () {
 
   async function test() { await call('Odpowiadasz jednym słowem.', 'Napisz: OK', 10); return true; }
 
-  return { enabled, punctLines, guidePlan: smart(guidePlan), topicPack: smart(topicPack), askFree: smart(askFree), chatWords, memHook: smart(memHook), stubDrill: smart(stubDrill), hardDrill: smart(hardDrill), trVariants, checkAnswer: smart(checkAnswer), checkTypo, checkSentence, makeExamples, analyzeMistakes, explainPhrase: smart(explainPhrase), translateSentence, askAboutText: smart(askAboutText), trIntro: smart(trIntro), trJudge: smart(trJudge), trRetell: smart(trRetell), trBack, punctuate, newWords, translateBatch, judgeTranslation: smart(judgeTranslation), makeListening, makeTenseItems, makeDistractors, enDefs, simpleSentences, checkSentences, reviewSentence: smart(reviewSentence), talkTurn, talkHint, talkSummary: smart(talkSummary), explainMistake: smart(explainMistake), discussMistake: smart(discussMistake), simplifySentence, test, testSmart: async () => { smartErr = ''; await smart(test)(); if (smartErr) throw new AIError(400, smartErr); return true; }, smartErr: () => smartErr, bad: () => (Store.data.aiBad || null), lastModel: () => lastModel, lastAt: () => lastAt, humanError };
+  return { enabled, punctLines, guidePlan: smart(guidePlan), topicPack: smart(topicPack), askFree: smart(askFree), chatWords, memHook: smart(memHook), stubDrill: smart(stubDrill), hardDrill: smart(hardDrill), trVariants, checkAnswer: smart(checkAnswer), checkTypo, checkSentence: smart(checkSentence), makeExamples, analyzeMistakes, explainPhrase: smart(explainPhrase), translateSentence, askAboutText: smart(askAboutText), trIntro: smart(trIntro), trJudge: smart(trJudge), trRetell: smart(trRetell), trBack, punctuate, newWords, translateBatch, judgeTranslation: smart(judgeTranslation), makeListening, makeTenseItems, makeDistractors, enDefs, simpleSentences, checkSentences, reviewSentence: smart(reviewSentence), talkTurn, talkHint, talkSummary: smart(talkSummary), explainMistake: smart(explainMistake), discussMistake: smart(discussMistake), simplifySentence, test, testSmart: async () => { smartErr = ''; await smart(test)(); if (smartErr) throw new AIError(400, smartErr); return true; }, smartErr: () => smartErr, bad: () => (Store.data.aiBad || null), lastModel: () => lastModel, lastAt: () => lastAt, humanError };
 })();
 
 /* ---------- Mowa (syntezator przeglądarki) ---------- */

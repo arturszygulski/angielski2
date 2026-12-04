@@ -1842,7 +1842,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.003'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.004'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2454,8 +2454,9 @@
       if (fb.m === 'ai-ok') smalls.push(ai(fb.expl) + ' Wzorcowa odpowiedź: ' + esc(w.answers[0]) + '.');
     } else if (it.type === 'order') {
       if (fb.kind === 'bad') main = 'Poprawna kolejność jest wyżej.';
+      else if (fb.m === 'ai-ok') main = 'Inna poprawna kolejność' + xp;
       else if (fb.kind !== 'idk') main = xp.replace(' · ', '');
-      if (fb.m === 'ai-ok') smalls.push(ai(fb.expl) + ' Wzorcowo: ' + esc(fullSentence(it)));
+      if (fb.m === 'ai-ok') { smalls.push('Ty: <b>' + esc(fb.ans) + '</b> · wzór: <i>' + esc(fullSentence(it)) + '</i>'); if (fb.expl) smalls.push(ai(fb.expl)); }
     } else if (it.type === 'error') {
       const pair = '<b>' + esc(it.wrong) + '</b> → <b>' + esc(it.g.correct) + '</b>';
       if (m(fb) === 'wrongplace') main = 'Błąd był w innym miejscu: ' + pair + '.';
