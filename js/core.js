@@ -297,13 +297,17 @@ window.AI = (function () {
 
   /* „Co on powiedział?” — poprawne polskie tłumaczenie fragmentu z filmu + 2 podchwytliwe (upd307) */
   async function ygOptions(caption) {
-    const system = 'Jesteś nauczycielem angielskiego dla dorosłego Polaka. Odpowiadasz wyłącznie przez narzędzie.';
+    const system = 'Jesteś nauczycielem angielskiego dla dorosłego Polaka, który jest już dobrze osłuchany. Odpowiadasz wyłącznie przez narzędzie.';
     const user = 'Fragment prawdziwej angielskiej wypowiedzi z filmu (napisy): "' + caption + '"\n\n' +
-      'Przygotuj zadanie ze słuchania: correct — naturalne polskie tłumaczenie sensu tego fragmentu (krótko, 1 zdanie); ' +
-      'wrong — DWA błędne polskie tłumaczenia, które mógłby wybrać ktoś, kto źle usłyszał: podobnie brzmiące słowa (np. can/can\'t, live/leave, thirteen/thirty), zmieniona osoba, czas, przeczenie albo inny szczegół. ' +
-      'Wszystkie trzy podobnej długości i stylu, każde wiarygodne. Poprawną polszczyzną, bez obcych liter. Pola: correct, wrong1, wrong2.';
-    const j = await callJSON(system, user, 500, 40000, { type: 'object', required: ['correct', 'wrong1', 'wrong2'], properties: { correct: STR, wrong1: STR, wrong2: STR } });
-    return { correct: String(j.correct || '').trim(), wrong: [j.wrong1, j.wrong2].map(x => String(x || '').trim()).filter(Boolean) };
+      'Przygotuj trudne zadanie ze słuchania. correct — naturalne polskie tłumaczenie sensu tego fragmentu (1 zdanie).\n' +
+      'Dwie błędne odpowiedzi: najpierw wymyśl angielską wersję, którą można POMYLIĆ ZE SŁUCHU z oryginałem (wrong1_en, wrong2_en), a potem przetłumacz ją na polski (wrong1, wrong2).\n' +
+      'ZASADY dla wersji angielskich:\n- różnią się od oryginału tylko JEDNYM drobnym miejscem, reszta identyczna;\n' +
+      '- to miejsce musi w szybkiej mowie brzmieć prawie tak samo jak w oryginale: pary typu can/can\'t, I\'ll/I\'d, thirteen/thirty, live/leave, want/won\'t, walk/work, a/the, liczba pojedyncza/mnoga, -ed/bez -ed, he\'s/his, there/their/they\'re, ship/sheep, an extra „not”, podobnie brzmiące słowo (towel/trowel, bowl/bowel);\n' +
+      '- NIGDY nie zastępuj słowa innym, które brzmi zupełnie inaczej (np. towel → rubles to błąd);\n- obie błędne wersje muszą być różne od siebie.\n' +
+      'Polskie zdania podobnej długości i stylu, poprawną polszczyzną, bez obcych liter.';
+    const j = await callJSON(system, user, 700, 40000, { type: 'object', required: ['correct', 'wrong1_en', 'wrong1', 'wrong2_en', 'wrong2'], properties: { correct: STR, wrong1_en: STR, wrong1: STR, wrong2_en: STR, wrong2: STR } });
+    const w = [[j.wrong1, j.wrong1_en], [j.wrong2, j.wrong2_en]].map(x => ({ pl: String(x[0] || '').trim(), en: String(x[1] || '').trim() })).filter(x => x.pl);
+    return { correct: String(j.correct || '').trim(), wrong: w.map(x => x.pl), wrongEn: w.map(x => x.en) };
   }
 
   /* krótkie definicje po angielsku (bez użycia samego słowa) — krok „bez polskiego” w uzupełnianiu zdania */

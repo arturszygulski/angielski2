@@ -1842,7 +1842,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.007'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.008'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4079,7 +4079,7 @@
     const cap = Y.caption ? esc(Y.caption).replace(/\[\[\[(.*?)\]\]\]/g, '<mark>$1</mark>') : '';
     el.innerHTML =
       '<div class="fb ' + fb.cls + '" role="status">' + (fb.cls === 'ok' ? IC.check : fb.cls === 'bad' ? IC.alert : IC.question) + '<span><b>' + fb.title + '</b> ' + (Y.opts ? esc(Y.opts.correct) : '') + (fb.xp ? ' · +' + fb.xp + ' XP' : '') +
-      (fb.cls === 'bad' && Y.opts && Y.pick >= 0 ? '<small>Wybrałeś: ' + esc(Y.opts.list[Y.pick]) + '</small>' : '') +
+      (fb.cls === 'bad' && Y.opts && Y.pick >= 0 ? '<small>Wybrałeś: ' + esc(Y.opts.list[Y.pick]) + (Y.opts.en[Y.opts.list[Y.pick]] ? ' — to byłoby: <i lang="en">' + esc(Y.opts.en[Y.opts.list[Y.pick]]) + '</i>' : '') + '</small>' : '') +
       '<small>Słowo z Twojej nauki: <b>' + esc(w.answers[0]) + '</b> — ' + esc(w.pl) + '</small>' +
       '</span></div>' +
       (cap ? '<div class="interim inset deep sent-mark">„' + cap + '”</div>' : '') +
@@ -4135,7 +4135,8 @@
       if (!S || S.yg !== Y || Y.optFor !== cap || Y.phase !== 'answer') return;
       if (!r.correct || r.wrong.length < 2) throw new Error('AI nie przygotowało odpowiedzi.');
       const list = U.shuffle([r.correct].concat(r.wrong));
-      Y.opts = { list, correct: r.correct, ok: list.indexOf(r.correct) }; S.cardStart = Date.now();
+      const en = {}; r.wrong.forEach((x, k) => { en[x] = r.wrongEn[k] || ''; });
+      Y.opts = { list, correct: r.correct, ok: list.indexOf(r.correct), en }; S.cardStart = Date.now();
     } catch (e) { if (S && S.yg === Y) Y.optErr = 'Nie udało się przygotować odpowiedzi: ' + AI.humanError(e) + ' — kliknij „Inny film”.'; }
     ygArea();
   }
