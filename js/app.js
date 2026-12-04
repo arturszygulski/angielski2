@@ -1842,7 +1842,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.005'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.006'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3991,6 +3991,7 @@
             if (opts.onFetch) opts.onFetch(e);
           },
           onCaptionChange: e => { if (opts.onCaption) opts.onCaption(e.caption); },
+          onCaptionConsumed: () => { if (opts.onConsumed) opts.onConsumed(); },
           onError: e => { if (opts.onError) opts.onError(e); }
         }
       });
@@ -4026,7 +4027,7 @@
       if (altKey(e, 'KeyS') || (Y.phase === 'feedback' && plainKey(e, 'KeyS'))) { e.preventDefault(); ygCmd('replay'); return; }
       if (Y.phase === 'answer') {
         if (altKey(e, 'KeyW')) { e.preventDefault(); ygPick(-1); return; }
-        if (altKey(e, 'KeyK')) { e.preventDefault(); ygCmd('next'); return; }
+        if (altKey(e, 'KeyK')) { e.preventDefault(); ygOther(Y); return; }
         if (Y.opts && /^[1-3]$/.test(e.key) && !e.altKey && !e.ctrlKey) { e.preventDefault(); ygPick(+e.key - 1); return; }
       } else if (Y.phase === 'feedback' && e.key === 'Enter' && !onButton()) { e.preventDefault(); ygNext(); }
     };
@@ -4034,7 +4035,7 @@
   function ygWord() { const Y = S.yg; return Y.list[Y.idx % Y.list.length]; }
   function ygLoadWord() {
     const Y = S.yg, w = ygWord();
-    Y.phase = 'loading'; Y.caption = ''; Y.hint = false; Y.empty = false; Y.opts = null; Y.optErr = ''; Y.pick = null; Y.optFor = ''; clearTimeout(Y.capT); ygArea();
+    Y.phase = 'loading'; Y.caption = ''; Y.hint = false; Y.empty = false; Y.opts = null; Y.optErr = ''; Y.pick = null; Y.optFor = ''; Y.capLock = false; ygArea();
     ygMount(w.answers[0], {
       hostId: 'ygGame', components: 80,
       onFetch: e => {
@@ -4046,7 +4047,8 @@
         }
         Y.skips = 0; Y.phase = 'answer'; S.cardStart = Date.now(); ygArea();
       },
-      onCaption: cap => { if (!S || S.yg !== Y || Y.phase === 'feedback') return; Y.caption = cap; clearTimeout(Y.capT); Y.capT = setTimeout(() => ygPrepOptions(Y), 900); },
+      onCaption: cap => { if (!S || S.yg !== Y || Y.phase === 'feedback' || Y.capLock) return; Y.capLock = true; Y.caption = cap; ygPrepOptions(Y); },
+      onConsumed: () => { if (S && S.yg === Y) ygCmd('pause'); }, // tylko jedno zdanie — film staje po nim (upd308)
       onError: () => { if (S && S.yg === Y && Y.phase === 'loading') ygArea('Nie udało się wczytać filmu. Sprawdź połączenie z internetem.'); }
     });
   }
@@ -4066,7 +4068,7 @@
         '<button class="btn" id="ygOther">Inny film ' + K('Alt+K') + '</button>' +
         '<button class="btn" id="ygIdk">Nie wiem ' + K('Alt+W') + '</button></div>';
       el.querySelector('#ygRe').onclick = () => ygCmd('replay');
-      el.querySelector('#ygOther').onclick = () => ygCmd('next');
+      el.querySelector('#ygOther').onclick = () => ygOther(Y);
       el.querySelector('#ygIdk').onclick = () => ygPick(-1);
       el.querySelectorAll('[data-ygo]').forEach(bt => bt.onclick = () => ygPick(+bt.dataset.ygo));
       return;
@@ -4111,6 +4113,7 @@
     const cb = document.getElementById('combo'); if (cb) cb.textContent = 'Combo ×' + S.combo;
     ygArea();
   }
+  function ygOther(Y) { Y.capLock = false; Y.caption = ''; Y.opts = null; Y.optErr = ''; Y.optFor = ''; ygArea(); ygCmd('next'); }
   async function ygPrepOptions(Y) {
     if (!S || S.yg !== Y || Y.phase !== 'answer' || !Y.caption || !AI.enabled() || Y.optFor === Y.caption) return;
     const cap = Y.caption, plain = cap.replace(/\[\[\[|\]\]\]/g, '');
