@@ -1058,7 +1058,7 @@
       '<div class="t2-plan"><h4>Plan na dziś</h4><div><span>Powtórki</span><b>' + due + '</b></div><div><span>Nowe słowa</span><b>' + freshW + '</b></div><div><span>Nowe ćwiczenia</span><b>' + freshX + '</b></div></div>' +
       '<div class="t2-right"><div class="t2-act">' +
       guideHomeBtn(pct, st.goalMin, t.sec) +
-      '<div class="t2-main">' + contBtnHtml() +
+      '<div class="t2-main">' + guideBtnHtml() +
       '<button class="btn raised t2-quick" id="quick" title="Krótka sesja na szybko"><span><b>Szybka sesja</b><small>' + st.blockMin + ' min</small></span>' + K('S') + '</button>' +
       '</div></div></div>' +
       '</section>' +
@@ -1842,7 +1842,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.011'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.012'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -6885,7 +6885,21 @@
     const C = 2 * Math.PI * 87;
     return '<div class="kring" title="Cel dzienny ' + goalMin + ' min — dziś ' + Math.floor((sec || 0) / 60) + ' min (' + p + '%)"><span class="grv"></span><span class="mid"></span>' +
       (p > 0 ? '<svg class="prg" viewBox="0 0 188 188" aria-hidden="true"><circle cx="94" cy="94" r="87" fill="none" stroke="#5A84BC" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + (C * p / 100).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg>' : '') +
-      '<button class="kbtn" id="guide" title="' + esc(tip) + ' (L)"><b class="kt">Krok<br>po kroku</b><i class="kln"></i><b class="kn">' + Math.floor((sec || 0) / 60) + '</b><span class="kg">z ' + goalMin + ' min</span><span class="kbd kl">L</span></button></div>';
+      ringTicks() + '<div class="kin" title="Dziś ' + Math.floor((sec || 0) / 60) + ' z ' + goalMin + ' min — liczy się każda nauka"><div class="ktm"><small id="kDay">' + kDay() + '</small><b id="kClock">' + kClock() + '</b></div><i class="kh"></i><div class="kmn"><b>' + Math.floor((sec || 0) / 60) + '</b><span>z ' + goalMin + ' min</span></div></div></div>';
+  }
+  /* zegar i dzień w kółku celu (upd314) */
+  const DOW = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
+  function kDay() { return DOW[new Date().getDay()]; }
+  function kClock() { const d = new Date(); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  setInterval(() => { const c = document.getElementById('kClock'); if (c) { c.textContent = kClock(); const dd = document.getElementById('kDay'); if (dd) dd.textContent = kDay(); } }, 15000);
+  function ringTicks() {
+    let t = ''; for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30, L = i % 5 ? 4 : 7, r1 = 77, r2 = r1 - L; t += '<line x1="' + (94 + r1 * Math.sin(a)).toFixed(2) + '" y1="' + (94 - r1 * Math.cos(a)).toFixed(2) + '" x2="' + (94 + r2 * Math.sin(a)).toFixed(2) + '" y2="' + (94 - r2 * Math.cos(a)).toFixed(2) + '" stroke-width="' + (i % 5 ? 0.8 : 1.2) + '"/>'; }
+    return '<svg class="kticks" viewBox="0 0 188 188" aria-hidden="true">' + t + '</svg>';
+  }
+  function guideBtnHtml() {
+    const g = GUIDE, n = g ? g.steps.length : 0;
+    const tip = g && g.i < n ? 'Wróć do planu — krok ' + (g.i + 1) + ' z ' + n : g ? 'Plan zrobiony — kliknij, a program ułoży kolejne kroki' : 'Program układa plan i prowadzi Cię krok po kroku';
+    return '<button class="btn t2-kpk" id="guide" title="' + esc(tip) + '">Krok po kroku' + K('L') + '</button>';
   }
   /* „Dokończ tekst” — ostatni niedokończony tekst z Tłumacza z AI; bez niego „Wyścig z czasem” (upd296) */
   function contText() {

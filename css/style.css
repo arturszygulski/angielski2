@@ -2238,3 +2238,15 @@ main.ex-card #speak { position: absolute !important; top: 86px; left: 40px; marg
 .kring .kbtn .kn { font: 800 34px var(--head); line-height: 1; }
 .kring .kbtn .kg { font: 300 12px var(--body); opacity: .9; line-height: 1; }
 .kring .kbtn .kbd.kl { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); margin: 0; font-size: 10px; padding: 0 5px; }
+/* upd314: kółko celu dnia — wklęsła tarcza z podziałką: dzień i godzina, pod kreską minuty dziś z celu; Krok po kroku jako różowy panel */
+.kring .kticks { position: absolute; inset: 0; width: 188px; height: 188px; z-index: 1; pointer-events: none; stroke: #9C958C; stroke-linecap: round; }
+.kring .kin { width: 124px; height: 124px; border-radius: 50%; position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg); box-shadow: inset 5px 5px 11px var(--sh-in-d), inset -5px -5px 11px var(--sh-l); }
+.kin .ktm { display: flex; flex-direction: column; align-items: center; margin-top: -8px; }
+.kin .ktm small { font: 400 12px var(--body); color: var(--ink-2); line-height: 1; }
+.kin .ktm b { font: 700 20px var(--head); color: var(--ink); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kin .kh { display: block; width: 84px; height: 1.5px; background: #BDB6AD; margin: 5px 0 4px; }
+.kin .kmn { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.kin .kmn b { font: 800 30px var(--head); line-height: 1; color: #5A84BC; }
+.kin .kmn span { font: 300 12px var(--body); color: var(--ink-2); }
+.btn.t2-kpk { width: 212px; min-height: 58px; border-radius: 18px !important; background: linear-gradient(150deg, #EE93B2, #D9668C 55%, #C24A75) !important; color: #fff !important; font: 700 18px var(--head) !important; justify-content: space-between !important; padding: 0 14px 0 18px !important; }
+.btn.t2-kpk .kbd { color: #fff !important; border-color: rgba(255,255,255,.7) !important; }
