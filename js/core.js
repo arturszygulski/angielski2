@@ -249,7 +249,8 @@ window.AI = (function () {
     if (e.status === 404 || (e.status === 400 && /model/i.test(e.message))) return 'Model odrzucił zapytanie — sprawdź nazwę modelu w ustawieniach.' + (e.message ? ' (' + e.message + ')' : '');
     if (e.status === 429) return 'Za dużo zapytań naraz — spróbuj za chwilę.';
     if (e.status >= 500) return 'Serwer AI jest chwilowo przeciążony.';
-    if (e instanceof TypeError) return 'Brak połączenia z internetem — AI pominięte.';
+    if (e instanceof TypeError && /fetch|network|load/i.test(e.message || '')) return 'Brak połączenia z internetem — AI pominięte.';
+    if (e && e.name === 'AbortError') return 'AI nie odpowiedziało na czas — spróbuj jeszcze raz.';
     return 'Błąd AI' + (e.status ? ' (' + e.status + ')' : '') + (e.message ? ': ' + e.message : '');
   }
 
@@ -300,9 +301,9 @@ window.AI = (function () {
     const user = 'Fragment prawdziwej angielskiej wypowiedzi z filmu (napisy): "' + caption + '"\n\n' +
       'Przygotuj zadanie ze słuchania: correct — naturalne polskie tłumaczenie sensu tego fragmentu (krótko, 1 zdanie); ' +
       'wrong — DWA błędne polskie tłumaczenia, które mógłby wybrać ktoś, kto źle usłyszał: podobnie brzmiące słowa (np. can/can\'t, live/leave, thirteen/thirty), zmieniona osoba, czas, przeczenie albo inny szczegół. ' +
-      'Wszystkie trzy podobnej długości i stylu, każde wiarygodne. Poprawną polszczyzną, bez obcych liter.';
-    const j = await callJSON(system, user, 500, 25000, { type: 'object', required: ['correct', 'wrong'], properties: { correct: STR, wrong: { type: 'array', items: STR } } });
-    return { correct: String(j.correct || '').trim(), wrong: (j.wrong || []).map(x => String(x).trim()).filter(Boolean).slice(0, 2) };
+      'Wszystkie trzy podobnej długości i stylu, każde wiarygodne. Poprawną polszczyzną, bez obcych liter. Pola: correct, wrong1, wrong2.';
+    const j = await callJSON(system, user, 500, 40000, { type: 'object', required: ['correct', 'wrong1', 'wrong2'], properties: { correct: STR, wrong1: STR, wrong2: STR } });
+    return { correct: String(j.correct || '').trim(), wrong: [j.wrong1, j.wrong2].map(x => String(x || '').trim()).filter(Boolean) };
   }
 
   /* krótkie definicje po angielsku (bez użycia samego słowa) — krok „bez polskiego” w uzupełnianiu zdania */

@@ -1842,7 +1842,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.006'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.007'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3992,6 +3992,7 @@
           },
           onCaptionChange: e => { if (opts.onCaption) opts.onCaption(e.caption); },
           onCaptionConsumed: () => { if (opts.onConsumed) opts.onConsumed(); },
+          onPlayerReady: () => { if (opts.onReady) opts.onReady(); },
           onError: e => { if (opts.onError) opts.onError(e); }
         }
       });
@@ -4045,10 +4046,11 @@
           if (Y.skips > 12) { ygArea('Nie znalazłem nagrań dla Twoich słów. Spróbuj później albo zmień akcent w ustawieniach.'); return; }
           Y.idx++; ygLoadWord(); return;
         }
-        Y.skips = 0; Y.phase = 'answer'; S.cardStart = Date.now(); ygArea();
+        Y.skips = 0; Y.phase = 'answer'; S.cardStart = Date.now(); ygArea(); ygFit();
       },
       onCaption: cap => { if (!S || S.yg !== Y || Y.phase === 'feedback' || Y.capLock) return; Y.capLock = true; Y.caption = cap; ygPrepOptions(Y); },
       onConsumed: () => { if (S && S.yg === Y) ygCmd('pause'); }, // tylko jedno zdanie — film staje po nim (upd308)
+      onReady: () => ygFit(),
       onError: () => { if (S && S.yg === Y && Y.phase === 'loading') ygArea('Nie udało się wczytać filmu. Sprawdź połączenie z internetem.'); }
     });
   }
@@ -4113,6 +4115,16 @@
     const cb = document.getElementById('combo'); if (cb) cb.textContent = 'Combo ×' + S.combo;
     ygArea();
   }
+  /* gra: zasłona na napisy YouTube w trakcie zgadywania + ucięcie panelu pod filmem (upd309) */
+  function ygFit() {
+    const host = document.getElementById('ygGame'); if (!host || !S || !S.yg) return;
+    const w = host.clientWidth || 640, vh = Math.round(w * 9 / 16);
+    host.style.position = 'relative'; host.style.height = (vh + 84) + 'px'; host.style.overflow = 'hidden';
+    let m = host.querySelector('.yg-mask');
+    if (!m) { m = document.createElement('div'); m.className = 'yg-mask'; m.innerHTML = '<span>napisy ukryte — słuchaj</span>'; host.appendChild(m); }
+    m.style.top = Math.round(vh * 0.74) + 'px'; m.style.height = Math.round(vh * 0.26) + 'px';
+    m.hidden = S.yg.phase === 'feedback';
+  }
   function ygOther(Y) { Y.capLock = false; Y.caption = ''; Y.opts = null; Y.optErr = ''; Y.optFor = ''; ygArea(); ygCmd('next'); }
   async function ygPrepOptions(Y) {
     if (!S || S.yg !== Y || Y.phase !== 'answer' || !Y.caption || !AI.enabled() || Y.optFor === Y.caption) return;
@@ -4147,7 +4159,7 @@
     Y.fb = { cls: correct ? 'ok' : idk ? 'info' : 'bad', title: correct ? 'Dobrze! Powiedział:' : idk ? 'Powiedział:' : 'Jeszcze nie. Powiedział:', xp };
     Y.phase = 'feedback';
     const cb = document.getElementById('combo'); if (cb) cb.textContent = 'Combo ×' + S.combo;
-    ygArea();
+    ygArea(); ygFit();
   }
   function ygNext() { if (limitDone()) { ygTeardown(); return finishSession(true); } const Y = S.yg; Y.idx++; ygLoadWord(); }
 
