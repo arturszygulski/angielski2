@@ -1086,6 +1086,7 @@
       '</div></div>';
 
     $('#settings').onclick = () => go('settings');
+    setTimeout(fixTextSentences, 1500);
     const bindAi = () => { const b = $('#aiChip'); if (b) b.onclick = () => go('settings'); };
     bindAi();
     window.onAiHealth = () => { const bx = document.getElementById('aiChipBox'); if (bx) { bx.innerHTML = aiChipHtml(); bindAi(); } };
@@ -1454,7 +1455,7 @@
     const TP = TYPES[it.type], ph = S.phase, st = D().settings;
     const blockSec = st.blockMin * 60, used = S.activeSec - S.blockStart;
     const dfy = itemDiff(it);
-    const tag = (it.sen ? 'ZDANIE Z POLSKIEGO' : TP.tag) + (it.stub ? ' · <span class="ub-tag">' + ((stubs()[it.stub] || {}).mine ? 'TWÓJ PROBLEM' : 'UPARTY BŁĄD') + '</span> · ' + esc(it.stubRight.toUpperCase()) : it.simple ? ' · PROSTSZA WERSJA' : ' · ' + L[it.lvl]) + (dfy && !it.simple ? ' · ZDANIE ' + diffLabel(dfy) : '') + (it.stepLabel ? ' · ' + it.stepLabel : '') + (c.isNew ? ' · NOWE' : '') + (c.relearn ? ' · JESZCZE RAZ' : '');
+    const tag = (it.sen ? 'ZDANIE Z POLSKIEGO' : TP.tag) + (it.stub ? ' · <span class="ub-tag">' + ((stubs()[it.stub] || {}).mine ? 'TWÓJ PROBLEM' : 'UPARTY BŁĄD') + '</span> · ' + esc(it.stubRight.toUpperCase()) : it.simple ? ' · PROSTSZA WERSJA' : ' · ' + (it.w && it.w.textId ? 'Z TEKSTU' : L[it.lvl])) + (dfy && !it.simple ? ' · ZDANIE ' + diffLabel(dfy) : '') + (it.stepLabel ? ' · ' + it.stepLabel : '') + (c.isNew ? ' · NOWE' : '') + (c.relearn ? ' · JESZCZE RAZ' : '');
     if (it.type === 'order' && !S.tiles) {
       S.tiles = makeTiles(fullSentence(it), it.distr ? 3 : 0);
       if (it.prefill && !S.order.length) { const T3 = S.tiles, kk = Math.max(1, Math.floor(T3.n / 3)); for (let j = 0; j < kk; j++) { const ix = T3.tiles.findIndex((x, q) => x.t === T3.correct[j] && S.order.indexOf(q) < 0); if (ix >= 0) S.order.push(ix); } }
@@ -1811,6 +1812,30 @@
     rows.forEach(r => { if (!r.querySelector('button')) r.remove(); });
     const sep = document.createElement('div'); sep.className = 'ctl-sep';
     main.append(sep, row);
+  }
+  /* słowa z tekstów: zamiast wycinka transkrypcji — proste pełne zdanie od AI, oryginał zostaje w srcS (upd302) */
+  let SIMPLE_BUSY = false;
+  function needsSimple(c) { return c && c.textId && !c.simple && !c.simpleErr; }
+  async function fixTextSentences() {
+    if (SIMPLE_BUSY || !AI.enabled()) return;
+    const cust = D().custom || {}, ids = Object.keys(cust).filter(id => needsSimple(cust[id])).slice(0, 15);
+    if (!ids.length) return;
+    SIMPLE_BUSY = true;
+    try {
+      const items = ids.map(id => { const c = cust[id]; return { phrase: c.answers[0], pl: String(c.pl || '').replace(/\s*\([^)]*\)\s*$/, ''), src: String(c.srcS || c.s || '').replace(/_/g, c.answers[0]).replace(/^…\s*|\s*…$/g, '') }; });
+      const out = await AI.simpleSentences(items, L[levels().vocab]);
+      ids.forEach((id, k) => {
+        const c = cust[id], sn = out[k], a = c.answers[0];
+        const at = sn ? sn.toLowerCase().indexOf(a.toLowerCase()) : -1;
+        if (!sn || at < 0 || sn.split(/\s+/).length > 16) { c.simpleErr = (c.simpleErr || 0) + 1; return; }
+        c.srcS = c.srcS || c.s; c.s = sn.slice(0, at) + '_' + sn.slice(at + a.length); c.answers = [sn.slice(at, at + a.length)].concat(c.answers.slice(1)); c.simple = 1;
+        const w = WORDS.byId[id]; if (w) { w.s = c.s; w.answers = c.answers; }
+        if (D().plCache) delete D().plCache['tr:' + id];
+        if (D().trVar) delete D().trVar[id];
+      });
+      Store.save();
+    } catch (e) { } finally { SIMPLE_BUSY = false; }
+    if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
@@ -5746,6 +5771,7 @@
     const a = toks.findIndex((tk, j) => parts.every((p, q) => toks[j + q] && toks[j + q].w.toLowerCase() === p.replace(/[^a-z0-9'’-]/g, '')));
     if (a >= 0) { const sel = { s: si, a, b: a + parts.length - 1 }; T.marks = T.marks || {}; T.marks[selKey(sel)] = { s: si, a: sel.a, b: sel.b, phrase: surface, pl: w.pl, id, at: Date.now() }; }
     const tr = trData(T); tr.words = (tr.words || 0) + 1; tr.partWords = (tr.partWords || 0) + 1;
+    setTimeout(fixTextSentences, 500);
   }
   async function trCheck(T, inHead) {
     if (TR.busy) return;

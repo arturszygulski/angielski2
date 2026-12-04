@@ -281,6 +281,19 @@ window.AI = (function () {
     return { acceptable: !!j.acceptable, fits: !!j.fits, explanation: String(j.explanation || '') };
   }
 
+  /* proste, pełne zdania dla słów z Twoich tekstów (upd302) */
+  async function simpleSentences(items, level) {
+    const system = 'You write short, natural, complete English example sentences for a Polish adult learner (level ' + level + '). Answer only through the tool.';
+    const user = 'For each item write ONE simple, complete, logical sentence (6-12 words) that uses the target phrase EXACTLY as given (same form, same spelling). ' +
+      'Keep the context and meaning of the original sentence from the transcript, but simplify it: no "...", no fragments, no fillers like "you know", no names nobody knows. Use everyday vocabulary at level ' + level + '.\n\n' +
+      items.map((x, i) => (i + 1) + '. phrase: "' + x.phrase + '" · Polish meaning: ' + x.pl + ' · original: "' + x.src + '"').join('\n') +
+      '\n\nFields: items — list in the same order: {n: number, s: sentence}.';
+    const j = await callJSON(system, user, Math.min(2500, 200 + items.length * 70), 45000, { type: 'object', required: ['items'], properties: { items: { type: 'array', items: { type: 'object', required: ['n', 's'], properties: { n: { type: 'integer' }, s: STR } } } } });
+    const out = items.map(() => null);
+    (j.items || []).forEach((r, k) => { const i = r.n >= 1 && r.n <= items.length ? r.n - 1 : k; if (i < items.length && !out[i] && r.s) out[i] = String(r.s).trim(); });
+    return out;
+  }
+
   /* krótkie definicje po angielsku (bez użycia samego słowa) — krok „bez polskiego” w uzupełnianiu zdania */
   async function enDefs(items) {
     const system = 'You write very short, simple English learner-dictionary definitions (B1 level). Answer only through the tool.';
@@ -804,7 +817,7 @@ window.AI = (function () {
 
   async function test() { await call('Odpowiadasz jednym słowem.', 'Napisz: OK', 10); return true; }
 
-  return { enabled, punctLines, guidePlan: smart(guidePlan), topicPack: smart(topicPack), askFree: smart(askFree), chatWords, memHook: smart(memHook), stubDrill: smart(stubDrill), hardDrill: smart(hardDrill), trVariants, checkAnswer: smart(checkAnswer), checkTypo, checkSentence, makeExamples, analyzeMistakes, explainPhrase: smart(explainPhrase), translateSentence, askAboutText: smart(askAboutText), trIntro: smart(trIntro), trJudge: smart(trJudge), trRetell: smart(trRetell), trBack, punctuate, newWords, translateBatch, judgeTranslation: smart(judgeTranslation), makeListening, makeTenseItems, makeDistractors, enDefs, checkSentences, reviewSentence: smart(reviewSentence), talkTurn, talkHint, talkSummary: smart(talkSummary), explainMistake: smart(explainMistake), discussMistake: smart(discussMistake), simplifySentence, test, testSmart: async () => { smartErr = ''; await smart(test)(); if (smartErr) throw new AIError(400, smartErr); return true; }, smartErr: () => smartErr, bad: () => (Store.data.aiBad || null), lastModel: () => lastModel, lastAt: () => lastAt, humanError };
+  return { enabled, punctLines, guidePlan: smart(guidePlan), topicPack: smart(topicPack), askFree: smart(askFree), chatWords, memHook: smart(memHook), stubDrill: smart(stubDrill), hardDrill: smart(hardDrill), trVariants, checkAnswer: smart(checkAnswer), checkTypo, checkSentence, makeExamples, analyzeMistakes, explainPhrase: smart(explainPhrase), translateSentence, askAboutText: smart(askAboutText), trIntro: smart(trIntro), trJudge: smart(trJudge), trRetell: smart(trRetell), trBack, punctuate, newWords, translateBatch, judgeTranslation: smart(judgeTranslation), makeListening, makeTenseItems, makeDistractors, enDefs, simpleSentences, checkSentences, reviewSentence: smart(reviewSentence), talkTurn, talkHint, talkSummary: smart(talkSummary), explainMistake: smart(explainMistake), discussMistake: smart(discussMistake), simplifySentence, test, testSmart: async () => { smartErr = ''; await smart(test)(); if (smartErr) throw new AIError(400, smartErr); return true; }, smartErr: () => smartErr, bad: () => (Store.data.aiBad || null), lastModel: () => lastModel, lastAt: () => lastAt, humanError };
 })();
 
 /* ---------- Mowa (syntezator przeglądarki) ---------- */
