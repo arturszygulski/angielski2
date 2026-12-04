@@ -294,6 +294,17 @@ window.AI = (function () {
     return out;
   }
 
+  /* „Co on powiedział?” — poprawne polskie tłumaczenie fragmentu z filmu + 2 podchwytliwe (upd307) */
+  async function ygOptions(caption) {
+    const system = 'Jesteś nauczycielem angielskiego dla dorosłego Polaka. Odpowiadasz wyłącznie przez narzędzie.';
+    const user = 'Fragment prawdziwej angielskiej wypowiedzi z filmu (napisy): "' + caption + '"\n\n' +
+      'Przygotuj zadanie ze słuchania: correct — naturalne polskie tłumaczenie sensu tego fragmentu (krótko, 1 zdanie); ' +
+      'wrong — DWA błędne polskie tłumaczenia, które mógłby wybrać ktoś, kto źle usłyszał: podobnie brzmiące słowa (np. can/can\'t, live/leave, thirteen/thirty), zmieniona osoba, czas, przeczenie albo inny szczegół. ' +
+      'Wszystkie trzy podobnej długości i stylu, każde wiarygodne. Poprawną polszczyzną, bez obcych liter.';
+    const j = await callJSON(system, user, 500, 25000, { type: 'object', required: ['correct', 'wrong'], properties: { correct: STR, wrong: { type: 'array', items: STR } } });
+    return { correct: String(j.correct || '').trim(), wrong: (j.wrong || []).map(x => String(x).trim()).filter(Boolean).slice(0, 2) };
+  }
+
   /* krótkie definicje po angielsku (bez użycia samego słowa) — krok „bez polskiego” w uzupełnianiu zdania */
   async function enDefs(items) {
     const system = 'You write very short, simple English learner-dictionary definitions (B1 level). Answer only through the tool.';
@@ -819,7 +830,7 @@ window.AI = (function () {
 
   async function test() { await call('Odpowiadasz jednym słowem.', 'Napisz: OK', 10); return true; }
 
-  return { enabled, punctLines, guidePlan: smart(guidePlan), topicPack: smart(topicPack), askFree: smart(askFree), chatWords, memHook: smart(memHook), stubDrill: smart(stubDrill), hardDrill: smart(hardDrill), trVariants, checkAnswer: smart(checkAnswer), checkTypo, checkSentence: smart(checkSentence), makeExamples, analyzeMistakes, explainPhrase: smart(explainPhrase), translateSentence, askAboutText: smart(askAboutText), trIntro: smart(trIntro), trJudge: smart(trJudge), trRetell: smart(trRetell), trBack, punctuate, newWords, translateBatch, judgeTranslation: smart(judgeTranslation), makeListening, makeTenseItems, makeDistractors, enDefs, simpleSentences, checkSentences, reviewSentence: smart(reviewSentence), talkTurn, talkHint, talkSummary: smart(talkSummary), explainMistake: smart(explainMistake), discussMistake: smart(discussMistake), simplifySentence, test, testSmart: async () => { smartErr = ''; await smart(test)(); if (smartErr) throw new AIError(400, smartErr); return true; }, smartErr: () => smartErr, bad: () => (Store.data.aiBad || null), lastModel: () => lastModel, lastAt: () => lastAt, humanError };
+  return { enabled, punctLines, guidePlan: smart(guidePlan), topicPack: smart(topicPack), askFree: smart(askFree), chatWords, memHook: smart(memHook), stubDrill: smart(stubDrill), hardDrill: smart(hardDrill), trVariants, checkAnswer: smart(checkAnswer), checkTypo, checkSentence: smart(checkSentence), makeExamples, analyzeMistakes, explainPhrase: smart(explainPhrase), translateSentence, askAboutText: smart(askAboutText), trIntro: smart(trIntro), trJudge: smart(trJudge), trRetell: smart(trRetell), trBack, punctuate, newWords, translateBatch, judgeTranslation: smart(judgeTranslation), makeListening, makeTenseItems, makeDistractors, enDefs, simpleSentences, ygOptions: smart(ygOptions), checkSentences, reviewSentence: smart(reviewSentence), talkTurn, talkHint, talkSummary: smart(talkSummary), explainMistake: smart(explainMistake), discussMistake: smart(discussMistake), simplifySentence, test, testSmart: async () => { smartErr = ''; await smart(test)(); if (smartErr) throw new AIError(400, smartErr); return true; }, smartErr: () => smartErr, bad: () => (Store.data.aiBad || null), lastModel: () => lastModel, lastAt: () => lastAt, humanError };
 })();
 
 /* ---------- Mowa (syntezator przeglądarki) ---------- */

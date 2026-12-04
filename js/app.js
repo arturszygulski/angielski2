@@ -438,7 +438,7 @@
     }
     return out;
   }
-  const USE_NAME = { cloze: 'Słowo do zdania', order: 'Ułóż zdanie', dictation: 'Dyktando', speak: 'Powiedz to', error: 'Znajdź błąd', translate: 'Przetłumacz', particle: 'Dobierz partykułę', tense: 'Czasy', race: 'Wyścig z czasem', listen: 'Audycja', talk: 'Rozmowa', texts: 'Moje teksty', yg: 'Usłysz w filmie' };
+  const USE_NAME = { cloze: 'Słowo do zdania', order: 'Ułóż zdanie', dictation: 'Dyktando', speak: 'Powiedz to', error: 'Znajdź błąd', translate: 'Przetłumacz', particle: 'Dobierz partykułę', tense: 'Czasy', race: 'Wyścig z czasem', listen: 'Audycja', talk: 'Rozmowa', texts: 'Moje teksty', yg: 'Co on powiedział?' };
   /* co dawno nie było — do paska na stronie głównej i znaczków „polecane” w Graj */
   function staleList(minDays, withRace) {
     const c = [];
@@ -1842,7 +1842,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.004'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.005'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3498,7 +3498,7 @@
     { id: 'speak', title: 'Powiedz to', desc: 'mów do mikrofonu' },
     { id: 'translate', title: 'Przetłumacz', desc: 'z polskiego na angielski' },
     { id: 'particle', title: 'Dobierz partykułę', desc: 'phrasal verbs: up, out, off…' },
-    { id: 'yg', title: 'Usłysz w filmie', desc: 'prawdziwe nagrania z YouTube' },
+    { id: 'yg', title: 'Co on powiedział?', desc: 'prawdziwe nagrania — wybierz tłumaczenie' },
     { id: 'pron', title: 'Wymowa', desc: 'pary dźwięków: tram – Trump, ship – sheep' }
   ];
   function gameNote(id) {
@@ -4009,10 +4009,10 @@
     app.innerHTML =
       '<div class="wrap narrow">' +
       '<header class="ex-head"><button class="btn" id="quit">' + IC.back + ' Zakończ ' + K('Esc') + '</button>' +
-      '<div class="ex-title"><b>Usłysz w filmie</b><span>Graj · ' + (S.lim ? limText().replace('pytań', 'klipów') : 'prawdziwe nagrania') + '</span></div>' +
+      '<div class="ex-title"><b>Co on powiedział?</b><span>Graj · ' + (S.lim ? limText().replace('pytań', 'klipów') : 'prawdziwe nagrania') + '</span></div>' +
       '<div class="row" style="gap:12px"><div class="combo raised" id="combo">Combo ×' + S.combo + '</div><div class="timer inset deep" id="timer">' + limTimer() + '</div></div></header>' +
       '<main class="ex-card raised"><div class="tag inset">SŁUCHANIE · FILMY</div>' +
-      '<div class="prompt-lbl">Posłuchaj fragmentu i wpisz słowo z Twojej nauki, które w nim pada</div>' +
+      '<div class="prompt-lbl">Posłuchaj fragmentu (napisy są ukryte) i wybierz, co ta osoba powiedziała</div>' +
       '<div id="ygGame" class="yg-box"><div class="checking"><span class="spinner"></span>Wczytuję filmy…</div></div>' +
       '<div class="row between small-note" style="width:100%"><span id="ygInfo"></span>' + ygCredits() + '</div>' +
       '<div id="ygArea" class="col" style="align-items:center;width:100%"></div>' +
@@ -4025,17 +4025,16 @@
       if (e.key === 'Escape') { e.preventDefault(); ygTeardown(); finishSession(true); return; }
       if (altKey(e, 'KeyS') || (Y.phase === 'feedback' && plainKey(e, 'KeyS'))) { e.preventDefault(); ygCmd('replay'); return; }
       if (Y.phase === 'answer') {
-        if (altKey(e, 'KeyP')) { e.preventDefault(); Y.hint = true; ygArea(); return; }
-        if (altKey(e, 'KeyW')) { e.preventDefault(); ygAnswer('', true); return; }
+        if (altKey(e, 'KeyW')) { e.preventDefault(); ygPick(-1); return; }
         if (altKey(e, 'KeyK')) { e.preventDefault(); ygCmd('next'); return; }
-        if (e.key === 'Enter' && !onButton()) { e.preventDefault(); const inp = $('#ans'); ygAnswer(inp ? inp.value : ''); }
+        if (Y.opts && /^[1-3]$/.test(e.key) && !e.altKey && !e.ctrlKey) { e.preventDefault(); ygPick(+e.key - 1); return; }
       } else if (Y.phase === 'feedback' && e.key === 'Enter' && !onButton()) { e.preventDefault(); ygNext(); }
     };
   }
   function ygWord() { const Y = S.yg; return Y.list[Y.idx % Y.list.length]; }
   function ygLoadWord() {
     const Y = S.yg, w = ygWord();
-    Y.phase = 'loading'; Y.caption = ''; Y.hint = false; Y.empty = false; ygArea();
+    Y.phase = 'loading'; Y.caption = ''; Y.hint = false; Y.empty = false; Y.opts = null; Y.optErr = ''; Y.pick = null; Y.optFor = ''; clearTimeout(Y.capT); ygArea();
     ygMount(w.answers[0], {
       hostId: 'ygGame', components: 80,
       onFetch: e => {
@@ -4047,7 +4046,7 @@
         }
         Y.skips = 0; Y.phase = 'answer'; S.cardStart = Date.now(); ygArea();
       },
-      onCaption: cap => { if (S && S.yg === Y) Y.caption = cap; },
+      onCaption: cap => { if (!S || S.yg !== Y || Y.phase === 'feedback') return; Y.caption = cap; clearTimeout(Y.capT); Y.capT = setTimeout(() => ygPrepOptions(Y), 900); },
       onError: () => { if (S && S.yg === Y && Y.phase === 'loading') ygArea('Nie udało się wczytać filmu. Sprawdź połączenie z internetem.'); }
     });
   }
@@ -4057,29 +4056,28 @@
     if (msg) { el.innerHTML = '<div class="fb info">' + IC.alert + '<span>' + esc(msg) + '</span></div>'; return; }
     if (Y.phase === 'loading') { el.innerHTML = ''; return; }
     if (Y.phase === 'answer') {
-      el.innerHTML =
-        (Y.hint ? '<div class="hint">Podpowiedź: ' + esc(w.pl) + ' · zaczyna się na „' + esc(w.answers[0][0]) + '”</div>' : '') +
-        (Y.empty ? '<div class="hint" role="status">Nic nie wpisano — naciśnij <b>Enter</b> jeszcze raz, żeby zobaczyć odpowiedź.</div>' : '') +
-        '<div class="answer-box"><label for="ans">Jakie słowo słyszysz?</label><input id="ans" class="answer" autocomplete="off" spellcheck="false" autocapitalize="off"></div>' +
+      const o = Y.opts;
+      el.innerHTML = (!AI.enabled() ? '<div class="fb info">' + IC.alert + '<span>To ćwiczenie potrzebuje AI — włącz je w ustawieniach.</span></div>'
+        : Y.optErr ? '<div class="fb bad">' + IC.alert + '<span>' + esc(Y.optErr) + '</span></div>'
+        : !o ? '<div class="checking"><span class="spinner"></span>' + (Y.caption ? 'Przygotowuję odpowiedzi…' : 'Posłuchaj — odpowiedzi pojawią się za chwilę…') + '</div>'
+        : '<div class="yg-opts">' + o.list.map((x, k) => '<button class="btn raised yg-opt" data-ygo="' + k + '"><span class="kbd">' + (k + 1) + '</span><span>' + esc(x) + '</span></button>').join('') + '</div>') +
         '<div class="row center" style="gap:14px">' +
         '<button class="btn" id="ygRe">Powtórz ' + K('Alt+S') + '</button>' +
-        '<button class="btn" id="ygHint"' + (Y.hint ? ' disabled' : '') + '>Podpowiedź ' + K('Alt+P') + '</button>' +
         '<button class="btn" id="ygOther">Inny film ' + K('Alt+K') + '</button>' +
-        '<button class="btn" id="ygIdk">Nie wiem ' + K('Alt+W') + '</button>' +
-        '<button class="btn primary" id="ygCheck">Sprawdź ' + K('Enter') + '</button></div>';
-      const inp = el.querySelector('#ans'); inp.focus();
+        '<button class="btn" id="ygIdk">Nie wiem ' + K('Alt+W') + '</button></div>';
       el.querySelector('#ygRe').onclick = () => ygCmd('replay');
-      el.querySelector('#ygHint').onclick = () => { Y.hint = true; ygArea(); };
       el.querySelector('#ygOther').onclick = () => ygCmd('next');
-      el.querySelector('#ygIdk').onclick = () => ygAnswer('', true);
-      el.querySelector('#ygCheck').onclick = () => ygAnswer(inp.value);
+      el.querySelector('#ygIdk').onclick = () => ygPick(-1);
+      el.querySelectorAll('[data-ygo]').forEach(bt => bt.onclick = () => ygPick(+bt.dataset.ygo));
       return;
     }
     const fb = Y.fb;
     const cap = Y.caption ? esc(Y.caption).replace(/\[\[\[(.*?)\]\]\]/g, '<mark>$1</mark>') : '';
     el.innerHTML =
-      '<div class="fb ' + fb.cls + '" role="status">' + (fb.cls === 'ok' ? IC.check : fb.cls === 'bad' ? IC.alert : IC.question) + '<span><b>' + fb.title + '</b> ' + esc(w.answers[0]) + ' — ' + esc(w.pl) + (fb.xp ? ' · +' + fb.xp + ' XP' : '') +
-      (fb.cls === 'bad' || fb.cls === 'info' ? '<small>Słowo wróci w najbliższej sesji.</small>' : '') + '</span></div>' +
+      '<div class="fb ' + fb.cls + '" role="status">' + (fb.cls === 'ok' ? IC.check : fb.cls === 'bad' ? IC.alert : IC.question) + '<span><b>' + fb.title + '</b> ' + (Y.opts ? esc(Y.opts.correct) : '') + (fb.xp ? ' · +' + fb.xp + ' XP' : '') +
+      (fb.cls === 'bad' && Y.opts && Y.pick >= 0 ? '<small>Wybrałeś: ' + esc(Y.opts.list[Y.pick]) + '</small>' : '') +
+      '<small>Słowo z Twojej nauki: <b>' + esc(w.answers[0]) + '</b> — ' + esc(w.pl) + '</small>' +
+      '</span></div>' +
       (cap ? '<div class="interim inset deep sent-mark">„' + cap + '”</div>' : '') +
       '<div class="row center" style="gap:14px"><button class="btn" id="ygRe">Odtwórz jeszcze raz ' + K('S') + '</button><button class="btn primary" id="ygNext">Dalej ' + K('Enter') + '</button></div>';
     el.querySelector('#ygRe').onclick = () => ygCmd('replay');
@@ -4109,6 +4107,41 @@
     }
     progress(); Store.save();
     Y.fb = { cls: correct ? (m === 'typo' ? 'uns' : 'ok') : m === 'idk' ? 'info' : 'bad', title: correct ? (m === 'typo' ? 'Prawie — literówka.' : 'Dobrze!') : m === 'idk' ? 'To było:' : 'Jeszcze nie.', xp };
+    Y.phase = 'feedback';
+    const cb = document.getElementById('combo'); if (cb) cb.textContent = 'Combo ×' + S.combo;
+    ygArea();
+  }
+  async function ygPrepOptions(Y) {
+    if (!S || S.yg !== Y || Y.phase !== 'answer' || !Y.caption || !AI.enabled() || Y.optFor === Y.caption) return;
+    const cap = Y.caption, plain = cap.replace(/\[\[\[|\]\]\]/g, '');
+    Y.optFor = cap; Y.opts = null; Y.optErr = ''; ygArea();
+    try {
+      const r = await AI.ygOptions(plain);
+      if (!S || S.yg !== Y || Y.optFor !== cap || Y.phase !== 'answer') return;
+      if (!r.correct || r.wrong.length < 2) throw new Error('AI nie przygotowało odpowiedzi.');
+      const list = U.shuffle([r.correct].concat(r.wrong));
+      Y.opts = { list, correct: r.correct, ok: list.indexOf(r.correct) }; S.cardStart = Date.now();
+    } catch (e) { if (S && S.yg === Y) Y.optErr = 'Nie udało się przygotować odpowiedzi: ' + AI.humanError(e) + ' — kliknij „Inny film”.'; }
+    ygArea();
+  }
+  function ygPick(k) {
+    const Y = S && S.yg; if (!Y || Y.phase !== 'answer') return;
+    if (k >= 0 && !Y.opts) return;
+    const w = ygWord(), t = Store.today(), correct = !!Y.opts && k === Y.opts.ok, idk = k < 0;
+    Y.pick = k;
+    t.total++; S.total++;
+    pushHist('listening', correct);
+    t.sk = t.sk || {}; const a = t.sk.listening || (t.sk.listening = [0, 0]); a[1]++;
+    let xp = 0;
+    if (correct) {
+      a[0]++; t.correct++; S.correct++;
+      S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo);
+      xp = 10 + (S.combo >= 3 ? 5 : 0); S.xp += xp; D().xp += xp; t.xp += xp;
+      if (S.combo > D().bestCombo) { D().bestCombo = S.combo; D().bestComboAt = Date.now(); }
+      Sound.play('ok');
+    } else { S.combo = 0; Sound.play(idk ? 'idk' : 'bad'); }
+    progress(); Store.save();
+    Y.fb = { cls: correct ? 'ok' : idk ? 'info' : 'bad', title: correct ? 'Dobrze! Powiedział:' : idk ? 'Powiedział:' : 'Jeszcze nie. Powiedział:', xp };
     Y.phase = 'feedback';
     const cb = document.getElementById('combo'); if (cb) cb.textContent = 'Combo ×' + S.combo;
     ygArea();

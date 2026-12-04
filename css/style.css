@@ -2225,3 +2225,6 @@ main.ex-card { position: relative; }
 main.ex-card #speak { position: absolute !important; top: 86px; left: 40px; margin: 0 !important; z-index: 2; }
 .ex-card .gap.inset { border: 0 !important; }
 .ex-card .gap.inset.dots { color: transparent !important; background: radial-gradient(circle, #D9668C 0 2.2px, transparent 2.8px) center 72% / 13px 8px repeat-x !important; min-width: 90px; }
+/* upd307: Co on powiedział? — 3 tłumaczenia do wyboru */
+.yg-opts { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 760px; margin: 6px auto 4px; }
+.btn.yg-opt { justify-content: flex-start; text-align: left; gap: 14px; min-height: 56px; padding: 10px 18px; font: 500 17px var(--body); line-height: 1.35; }
