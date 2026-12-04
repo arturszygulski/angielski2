@@ -1683,7 +1683,7 @@
     app.innerHTML =
       '<div class="wrap narrow">' +
       '<header class="ex-head"><button class="btn" id="quit">' + IC.back + ' Przerwij ' + K('Esc') + '</button>' +
-      '<div class="ex-title"><b>' + (S.boss ? 'Boss tygodnia' : TP.title) + '</b><span>' + (S.finishing ? 'Poprawka błędów · ' + Math.max(1, S.finN - (S.queue.length - S.pos) + 1) + '/' + S.finN : S.topicId ? esc(S.custom) : S.guide && GUIDE ? 'Krok po kroku · krok ' + (GUIDE.i + 1) + ' z ' + GUIDE.steps.length : S.boss ? TP.title + ' · podwójne XP' : S.play ? (S.lim ? 'Graj · ' + limText() : 'Graj · bez limitu') : S.custom ? esc(S.custom) : S.quick ? 'Szybka sesja' : 'Blok ' + S.blockNo) + '</span>' + (S.topicId || (S.guide && GUIDE) ? serDots(S.pos, Math.min(S.queue.length, S.guideMax)) : '') + '</div>' +
+      '<div class="ex-title"><b>' + (S.boss ? 'Boss tygodnia' : TP.title) + '</b><span>' + (S.finishing ? 'Poprawka błędów · ' + Math.max(1, S.finN - (S.queue.length - S.pos) + 1) + '/' + S.finN : S.topicId ? esc(S.custom) : S.guide && GUIDE ? 'Krok po kroku' : S.boss ? TP.title + ' · podwójne XP' : S.play ? (S.lim ? 'Graj · ' + limText() : 'Graj · bez limitu') : S.custom ? esc(S.custom) : S.quick ? 'Szybka sesja' : 'Blok ' + S.blockNo) + '</span>' + (S.guide && GUIDE ? serDots(GUIDE.i, GUIDE.steps.length, 'krok') : S.topicId ? serDots(S.pos, Math.min(S.queue.length, S.guideMax)) : '') + '</div>' +
       '<div class="row" style="gap:12px"><div class="combo raised" id="combo">Combo ×' + S.combo + '</div>' +
       '<div class="timer inset deep" id="timer" title="' + (S.play || S.boss ? 'Czas gry' : 'Czas do końca bloku') + '">' + (S.play || S.boss ? (S.play ? limTimer() : U.mmss(S.activeSec)) : U.mmss(Math.max(0, blockSec - used))) + '</div></div></header>' +
       (S.boss ? bossBarHtml() : S.play ? (S.lim ? '<div class="bar thin inset"><div id="blockbar" style="width:' + limPct() + '%"></div></div>' : '') : '<div class="bar thin inset"><div id="blockbar" style="width:' + Math.min(100, used / blockSec * 100) + '%"></div></div>') +
@@ -1813,10 +1813,10 @@
     main.append(sep, row);
   }
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
-  function serDots(pos, n) {
+  function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
     let h = ''; for (let k = 0; k < n; k++) h += '<i class="' + (k < pos ? 'd' : k === pos ? 'c' : '') + '"></i>';
-    return '<div class="sdots" title="zadanie ' + Math.min(pos + 1, n) + ' z ' + n + '">' + h + '</div>';
+    return '<div class="sdots" title="' + (lbl || 'zadanie') + ' ' + Math.min(pos + 1, n) + ' z ' + n + '">' + h + '</div>';
   }
   /* polska podpowiedź: bez angielskiego w nawiasie, który zdradza odpowiedź; długie teksty mniejszą czcionką (upd288) */
   function plNoLeak(pl, answers) {
