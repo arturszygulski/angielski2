@@ -2199,3 +2199,18 @@ html { background: linear-gradient(135deg, #FAF9F6 0%, #E6E2DC 28%, #D4CFC7 58%,
 .sdots i.d { background: #5A84BC; box-shadow: none; }
 .sdots i.c { box-shadow: none; border: 2px solid #67625C; box-sizing: border-box; }
 #blockbar { background: #5A84BC !important; transition: width 1s linear; }
+/* upd301: Szybka sesja jak reszta przycisków; porządek w kolumnach statystyk — etykieta po lewej, liczby równo do prawej */
+.btn.t2-quick { background: transparent !important; }
+.today2.t3 .t2-main { width: 212px; margin-right: 0; }
+.today2.t3 .t2-quick, .today2.t3 .t2-cont { width: 212px; }
+.today2.t3 { grid-template-columns: auto minmax(250px, 1.25fr) minmax(185px, 1fr) minmax(175px, 1fr); }
+.today2.t3 .t2-plan h4 { font-size: 12px; letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.today2.t3 .t2-plan > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; font-size: 15px; }
+.today2.t3 .t2-plan > div > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.today2.t3 .t2-plan > div > b { text-align: right; }
+.today2.t3 .t2-week > div { grid-template-columns: minmax(0, 1fr) auto; }
+.today2.t3 .t2-week div span.v { display: grid; grid-template-columns: auto 58px; gap: 10px; align-items: center; justify-items: end; }
+.today2.t3 .t2-week em { justify-self: start; min-width: 0; width: 58px; box-sizing: border-box; }
+.today2.t3 .t2-all { padding-right: 0; }
+.today2.t3 .t2-all > div { padding-right: 26px; }
+.today2.t3 .t2-all + .t2-plan { margin-left: 0; margin-right: 0; }
