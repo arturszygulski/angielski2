@@ -1842,7 +1842,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.009'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.010'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3498,7 +3498,7 @@
     { id: 'speak', title: 'Powiedz to', desc: 'mów do mikrofonu' },
     { id: 'translate', title: 'Przetłumacz', desc: 'z polskiego na angielski' },
     { id: 'particle', title: 'Dobierz partykułę', desc: 'phrasal verbs: up, out, off…' },
-    { id: 'yg', title: 'Co on powiedział?', desc: 'prawdziwe nagrania — wybierz tłumaczenie' },
+    { id: 'yg', title: 'Co on powiedział?', desc: 'prawdziwe nagrania — wybierz, co usłyszałeś' },
     { id: 'pron', title: 'Wymowa', desc: 'pary dźwięków: tram – Trump, ship – sheep' }
   ];
   function gameNote(id) {
@@ -4014,7 +4014,7 @@
       '<div class="ex-title"><b>Co on powiedział?</b><span>Graj · ' + (S.lim ? limText().replace('pytań', 'klipów') : 'prawdziwe nagrania') + '</span></div>' +
       '<div class="row" style="gap:12px"><div class="combo raised" id="combo">Combo ×' + S.combo + '</div><div class="timer inset deep" id="timer">' + limTimer() + '</div></div></header>' +
       '<main class="ex-card raised"><div class="tag inset">SŁUCHANIE · FILMY</div>' +
-      '<div class="prompt-lbl">Posłuchaj fragmentu (napisy są ukryte) i wybierz, co ta osoba powiedziała</div>' +
+      '<div class="prompt-lbl">Posłuchaj fragmentu (napisy są ukryte) i wybierz zdanie, które dokładnie usłyszałeś</div>' +
       '<div id="ygGame" class="yg-box"><div class="checking"><span class="spinner"></span>Wczytuję filmy…</div></div>' +
       '<div class="row between small-note" style="width:100%"><span id="ygInfo"></span>' + ygCredits() + '</div>' +
       '<div id="ygArea" class="col" style="align-items:center;width:100%"></div>' +
@@ -4064,7 +4064,7 @@
       el.innerHTML = (!AI.enabled() ? '<div class="fb info">' + IC.alert + '<span>To ćwiczenie potrzebuje AI — włącz je w ustawieniach.</span></div>'
         : Y.optErr ? '<div class="fb bad">' + IC.alert + '<span>' + esc(Y.optErr) + '</span></div>'
         : !o ? '<div class="checking"><span class="spinner"></span>' + (Y.caption ? 'Przygotowuję odpowiedzi…' : 'Posłuchaj — odpowiedzi pojawią się za chwilę…') + '</div>'
-        : (o.eng ? '<div class="small-note" style="text-align:center">Różnica nie do oddania po polsku — wybierz, co dokładnie usłyszałeś:</div>' : '') + '<div class="yg-opts"' + (o.eng ? ' lang="en"' : '') + '>' + o.list.map((x, k) => '<button class="btn raised yg-opt" data-ygo="' + k + '"><span class="kbd">' + (k + 1) + '</span><span>' + esc(x) + '</span></button>').join('') + '</div>') +
+        : '<div class="yg-opts"' + (o.eng ? ' lang="en"' : '') + '>' + o.list.map((x, k) => '<button class="btn raised yg-opt" data-ygo="' + k + '"><span class="kbd">' + (k + 1) + '</span><span>' + esc(x) + '</span></button>').join('') + '</div>') +
         '<div class="row center" style="gap:14px">' +
         '<button class="btn" id="ygRe">Powtórz ' + K('Alt+S') + '</button>' +
         '<button class="btn" id="ygOther">Inny film ' + K('Alt+K') + '</button>' +
@@ -4078,8 +4078,8 @@
     const fb = Y.fb;
     const cap = Y.caption ? esc(Y.caption).replace(/\[\[\[(.*?)\]\]\]/g, '<mark>$1</mark>') : '';
     el.innerHTML =
-      '<div class="fb ' + fb.cls + '" role="status">' + (fb.cls === 'ok' ? IC.check : fb.cls === 'bad' ? IC.alert : IC.question) + '<span><b>' + fb.title + '</b> ' + (Y.opts ? esc(Y.opts.correct) : '') + (fb.xp ? ' · +' + fb.xp + ' XP' : '') +
-      (fb.cls === 'bad' && Y.opts && Y.pick >= 0 ? '<small>Wybrałeś: ' + esc(Y.opts.list[Y.pick]) + (Y.opts.en[Y.opts.list[Y.pick]] ? ' — to byłoby: <i lang="en">' + esc(Y.opts.en[Y.opts.list[Y.pick]]) + '</i>' : '') + '</small>' : '') +
+      '<div class="fb ' + fb.cls + '" role="status">' + (fb.cls === 'ok' ? IC.check : fb.cls === 'bad' ? IC.alert : IC.question) + '<span><b>' + fb.title + '</b> ' + (Y.opts ? '<i lang="en">' + esc(Y.opts.correct) + '</i>' + (Y.opts.pl ? '<small>Po polsku: ' + esc(Y.opts.pl) + '</small>' : '') : '') + (fb.xp ? ' · +' + fb.xp + ' XP' : '') +
+      (fb.cls === 'bad' && Y.opts && Y.pick >= 0 ? '<small>Wybrałeś: <i lang="en">' + esc(Y.opts.list[Y.pick]) + '</i>' + (Y.opts.en[Y.opts.list[Y.pick]] ? ' — to byłoby: <i lang="en">' + esc(Y.opts.en[Y.opts.list[Y.pick]]) + '</i>' : '') + '</small>' : '') +
       '<small>Słowo z Twojej nauki: <b>' + esc(w.answers[0]) + '</b> — ' + esc(w.pl) + '</small>' +
       '</span></div>' +
       (cap ? '<div class="interim inset deep sent-mark">„' + cap + '”</div>' : '') +
@@ -4134,16 +4134,10 @@
       const r = await AI.ygOptions(plain);
       if (!S || S.yg !== Y || Y.optFor !== cap || Y.phase !== 'answer') return;
       if (!r.correct || r.wrong.length < 2) throw new Error('AI nie przygotowało odpowiedzi.');
-      const nz = x => x.toLowerCase().replace(/[^a-ząćęłńóśźż0-9]+/g, ' ').trim();
-      const plSet = new Set([r.correct].concat(r.wrong).map(nz)), enOk = r.wrongEn.length === 2 && new Set([plain].concat(r.wrongEn).map(nz)).size === 3;
-      if (plSet.size === 3) {
-        const list = U.shuffle([r.correct].concat(r.wrong));
-        const en = {}; r.wrong.forEach((x, k) => { en[x] = r.wrongEn[k] || ''; });
-        Y.opts = { list, correct: r.correct, ok: list.indexOf(r.correct), en };
-      } else if (enOk) { // różnica nie do oddania po polsku — wybór z angielskich wersji (upd311)
-        const list = U.shuffle([plain].concat(r.wrongEn));
-        Y.opts = { list, correct: plain, ok: list.indexOf(plain), en: {}, eng: true };
-      } else throw new Error('AI dało trzy takie same odpowiedzi.');
+      const nz = x => x.toLowerCase().replace(/[^a-z0-9']+/g, ' ').trim();
+      if (r.wrongEn.length < 2 || new Set([plain].concat(r.wrongEn).map(nz)).size < 3) throw new Error('AI dało takie same wersje.');
+      const list = U.shuffle([plain].concat(r.wrongEn)); // tylko po angielsku — liczy się, co słyszysz (upd312)
+      Y.opts = { list, correct: plain, pl: r.correct, ok: list.indexOf(plain), en: {}, eng: true };
       S.cardStart = Date.now();
     } catch (e) { if (S && S.yg === Y) Y.optErr = 'Nie udało się przygotować odpowiedzi: ' + AI.humanError(e) + ' — kliknij „Inny film”.'; }
     ygArea();
