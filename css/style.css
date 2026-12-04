@@ -2214,3 +2214,4 @@ html { background: linear-gradient(135deg, #FAF9F6 0%, #E6E2DC 28%, #D4CFC7 58%,
 .today2.t3 .t2-all { padding-right: 0; }
 .today2.t3 .t2-all > div { padding-right: 26px; }
 .today2.t3 .t2-all + .t2-plan { margin-left: 0; margin-right: 0; }
+.today2.t3 .t2-all > div { padding-right: 14px; }
