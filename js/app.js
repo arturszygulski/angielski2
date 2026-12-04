@@ -1083,7 +1083,7 @@
       '<div class="notes-row">' +
       monthTestNoteHtml() +
       bossNoteHtml() +
-      '</div></div>';
+      '</div><footer class="app-ver">v. ' + APP_VER + '</footer></div>';
 
     $('#settings').onclick = () => go('settings');
     setTimeout(fixTextSentences, 1500);
@@ -1684,7 +1684,7 @@
     app.innerHTML =
       '<div class="wrap narrow">' +
       '<header class="ex-head"><button class="btn" id="quit">' + IC.back + ' Przerwij ' + K('Esc') + '</button>' +
-      '<div class="ex-title"><b>' + (S.boss ? 'Boss tygodnia' : TP.title) + '</b><span>' + (S.finishing ? 'Poprawka błędów · ' + Math.max(1, S.finN - (S.queue.length - S.pos) + 1) + '/' + S.finN : S.topicId ? esc(S.custom) : S.guide && GUIDE ? 'Krok po kroku' : S.boss ? TP.title + ' · podwójne XP' : S.play ? (S.lim ? 'Graj · ' + limText() : 'Graj · bez limitu') : S.custom ? esc(S.custom) : S.quick ? 'Szybka sesja' : 'Blok ' + S.blockNo) + '</span>' + (S.guide && GUIDE ? serDots(GUIDE.i, GUIDE.steps.length, 'krok') : S.topicId ? serDots(S.pos, Math.min(S.queue.length, S.guideMax)) : '') + '</div>' +
+      '<div class="ex-title"><b>' + (S.boss ? 'Boss tygodnia' : TP.title) + '</b><span>' + (S.finishing ? 'Poprawka błędów · ' + Math.max(1, S.finN - (S.queue.length - S.pos) + 1) + '/' + S.finN : S.topicId ? esc(S.custom) : S.guide && GUIDE ? 'Krok po kroku' : S.boss ? TP.title + ' · podwójne XP' : S.play ? (S.lim ? 'Graj · ' + limText() : 'Graj · bez limitu') : S.custom ? esc(S.custom) : S.quick ? 'Szybka sesja' : 'Blok ' + S.blockNo) + '</span>' + serDots(S.pos, S.guideMax ? Math.min(S.queue.length, S.guideMax) : S.queue.length) + '</div>' +
       '<div class="row" style="gap:12px"><div class="combo raised" id="combo">Combo ×' + S.combo + '</div>' +
       '<div class="timer inset deep" id="timer" title="' + (S.play || S.boss ? 'Czas gry' : 'Czas do końca bloku') + '">' + (S.play || S.boss ? (S.play ? limTimer() : U.mmss(S.activeSec)) : U.mmss(Math.max(0, blockSec - used))) + '</div></div></header>' +
       (S.boss ? bossBarHtml() : S.play ? (S.lim ? '<div class="bar thin inset"><div id="blockbar" style="width:' + limPct() + '%"></div></div>' : '') : '<div class="bar thin inset"><div id="blockbar" style="width:' + Math.min(100, used / blockSec * 100) + '%"></div></div>') +
@@ -1837,6 +1837,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
+  const APP_VER = '1.001'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
