@@ -2217,3 +2217,11 @@ html { background: linear-gradient(135deg, #FAF9F6 0%, #E6E2DC 28%, #D4CFC7 58%,
 .today2.t3 .t2-all > div { padding-right: 14px; }
 /* upd303: wersja programu na dole strony głównej */
 .app-ver { border-top: 1px solid #BDB6AD; margin-top: 18px; padding-top: 8px; text-align: right; font-size: 12px; color: var(--ink-3, #8C867F); letter-spacing: .04em; }
+/* upd305: luka w zdaniu — podpowiedź małą linijką u góry, zdanie pogrubione, głośniczek zawsze u góry po lewej, luka z kropeczek bez ramki */
+.prompt-lbl.hx { font-size: 17px; }
+.prompt-lbl.hx b { color: var(--ink); font-weight: 700; }
+.ex-card .sentence { font-weight: 700; }
+main.ex-card { position: relative; }
+main.ex-card #speak { position: absolute !important; top: 86px; left: 40px; margin: 0 !important; z-index: 2; }
+.ex-card .gap.inset { border: 0 !important; }
+.ex-card .gap.inset.dots { color: transparent !important; background: radial-gradient(circle, #D9668C 0 2.2px, transparent 2.8px) center 72% / 13px 8px repeat-x !important; min-width: 90px; }

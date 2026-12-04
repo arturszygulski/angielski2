@@ -763,7 +763,7 @@
     if (sec.key === 'vocab') {
       const [a, b] = splitSentence(cur.w.s);
       body =
-        '<div><div class="prompt-lbl">Uzupełnij zdanie słowem:</div><div class="prompt-word">' + esc(plNoLeak(cur.w.pl, cur.w.answers)) + '</div></div>' +
+        '<div class="prompt-lbl hx">Uzupełnij zdanie słowem: <b>' + esc(plNoLeak(cur.w.pl, cur.w.answers)) + '</b></div>' +
         '<div class="sentence"><span>' + esc(a) + '</span><span class="gap inset deep">______</span><span>' + esc(b) + '</span></div>' +
         '<div class="answer-box"><label for="ans">Twoja odpowiedź po angielsku</label><input id="ans" class="answer" autocomplete="off" spellcheck="false" autocapitalize="off"></div>' +
         '<div class="row center"><button class="btn" id="idk">Nie wiem ' + K('Alt+W') + '</button><button class="btn primary" id="ok">Dalej ' + K('Enter') + '</button></div>';
@@ -1487,8 +1487,8 @@
     if (it.type === 'choice') {
       if (!S.chOpts) S.chOpts = choiceOpts(it);
       const [a, b] = splitSentence(it.w.s), pick = fbFull ? S.fb.ans : null, ans0 = it.w.answers[0];
-      body = '<div><div class="prompt-lbl">Wybierz słowo, które pasuje do zdania:</div><div class="prompt-word">' + esc(it.w.pl) + '</div></div>' +
-        '<div class="sentence"><span>' + esc(a) + '</span><span class="gap inset deep">' + (fbFull ? esc(ans0) : '______') + '</span><span>' + esc(b) + '</span></div>' +
+      body = '<div class="prompt-lbl hx">Wybierz słowo, które pasuje do zdania: <b>' + esc(plNoLeak(it.w.pl, it.w.answers)) + '</b></div>' +
+        '<div class="sentence"><span>' + esc(a) + '</span><span class="gap inset deep' + (fbFull ? '' : ' dots') + '">' + (fbFull ? esc(ans0) : '______') + '</span><span>' + esc(b) + '</span></div>' +
         '<div class="options tnopts">' + S.chOpts.map((o, i) => { const cls = !fbFull ? '' : o === ans0 || (o === pick && S.fb.m === 'ai-ok') ? ' ok' : o === pick ? ' bad' : ' dim'; return '<button class="btn' + cls + '" data-copt="' + i + '"' + (fbFull ? ' tabindex="-1"' : '') + '><span class="k">' + (i + 1) + '</span>' + esc(o) + '</button>'; }).join('') + '</div>' +
         (fbFull ? '<button class="btn pill" id="speak">' + IC.speaker + ' Odsłuchaj zdanie ' + K('S') + '</button>' : '');
       controls = unsureBtn + '<div class="row center" style="gap:14px;margin-top:4px">' + knownBtn + idkBtn + '</div><div class="small-note">' + K('1') + '–' + K('4') + ' wybierz' + (S.hint ? ' · użyłeś podpowiedzi — słowo wróci trochę wcześniej' : '') + '</div>';
@@ -1497,10 +1497,10 @@
     else if (it.type === 'pvwrite') {
       const sp = pvSplit(it.w), [a, b] = splitSentence(it.w.s), whole = !S.hint;
       const tyAns = S.fb && S.fb.full ? S.fb.full : sp.verb + ' ' + (S.fb ? S.fb.ans : '');
-      body = '<div><div class="prompt-lbl">' + (whole ? 'Wpisz brakujący phrasal verb — znaczenie:' : 'Wpisz brakującą partykułę — znaczenie:') + '</div><div class="prompt-word">' + esc(it.w.pl) + '</div></div>' +
+      body = '<div class="prompt-lbl hx">' + (whole ? 'Wpisz brakujący phrasal verb — znaczenie:' : 'Wpisz brakującą partykułę — znaczenie:') + ' <b>' + esc(plNoLeak(it.w.pl, it.w.answers)) + '</b></div>' +
         (whole
-          ? '<div class="sentence"><span>' + esc(a) + '</span><span class="gap inset deep">' + (fbFull ? esc(it.w.answers[0]) : '_____ _____') + '</span><span>' + esc(b) + '</span></div>'
-          : '<div class="sentence"><span>' + esc(a) + '<b>' + esc(sp.verb) + '</b></span><span class="gap inset deep">' + (fbFull ? esc(sp.part) : '_____') + '</span><span>' + esc(b) + '</span></div>') +
+          ? '<div class="sentence"><span>' + esc(a) + '</span><span class="gap inset deep' + (fbFull ? '' : ' dots') + '">' + (fbFull ? esc(it.w.answers[0]) : '_____ _____') + '</span><span>' + esc(b) + '</span></div>'
+          : '<div class="sentence"><span>' + esc(a) + '<b>' + esc(sp.verb) + '</b></span><span class="gap inset deep' + (fbFull ? '' : ' dots') + '">' + (fbFull ? esc(sp.part) : '_____') + '</span><span>' + esc(b) + '</span></div>') +
         (fbFull ? (S.fb.ans && S.fb.kind !== 'ok' ? '<div class="hint">Ty: <s>' + esc(tyAns) + '</s></div>' : '') + '<button class="btn pill" id="speak">' + IC.speaker + ' Odsłuchaj zdanie ' + K('S') + '</button>'
           : '<div class="answer-box"><label for="ans">' + (whole ? 'Cały zwrot — czasownik i partykuła' : 'Partykuła (np. up, out, off…)') + '</label><input id="ans" class="answer" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="' + (whole ? 'np. look after' : esc(sp.verb) + ' …') + '" value="' + esc(S.answer) + '"' + (ph !== 'answer' ? ' disabled' : '') + '></div>');
       controls = unsureBtn + emptyNote + (S.hint === 1 ? '<div class="hint">Podpowiedź: czasownik to <b>' + esc(sp.verb) + '</b> — dopisz partykułę.</div>' : '') + '<div class="row center" style="gap:14px;margin-top:4px">' + hintBtn('Podpowiedź') + knownBtn + idkBtn + checkBtn + '</div><div class="small-note">Najpierw z pamięci · podpowiedź: 1. czasownik, 2. cztery partykuły</div>';
@@ -1513,8 +1513,8 @@
       const hintText = (it.noPl ? 'Znaczenie: ' + esc(it.w.pl) + '. ' : '') + 'Zaczyna się na „' + esc(it.w.answers[0][0]) + '”, ' + (words > 1 ? words + ' słowa.' : 'ma ' + it.w.answers[0].length + ' ' + plLit(it.w.answers[0].length) + '.');
       body =
         (it.noPl && !fbFull && enDef(it) ? '<div><div class="prompt-lbl">Uzupełnij zdanie — podpowiedź po angielsku</div><div class="prompt-def">„' + esc(enDef(it)) + '”</div><div class="prompt-fl">zaczyna się na <b>' + esc(it.w.answers[0][0]) + '…</b></div></div>' :
-         it.noPl && !fbFull && DEF_BUSY[it.w.id] ? '<div><div class="prompt-lbl">Uzupełnij zdanie — podpowiedź po angielsku</div><div class="prompt-def"><span class="spinner"></span></div></div>' : '<div><div class="prompt-lbl">Uzupełnij zdanie słowem:</div><div class="prompt-word">' + esc(it.w.pl) + '</div></div>') +
-        '<div class="sentence"><span>' + esc(a) + '</span><span class="gap inset deep">' + (fbFull ? esc(S.fb.fill) : '______') + '</span><span>' + esc(b) + '</span></div>' +
+         it.noPl && !fbFull && DEF_BUSY[it.w.id] ? '<div><div class="prompt-lbl">Uzupełnij zdanie — podpowiedź po angielsku</div><div class="prompt-def"><span class="spinner"></span></div></div>' : '<div class="prompt-lbl hx">Uzupełnij zdanie słowem: <b>' + esc(plNoLeak(it.w.pl, it.w.answers)) + '</b></div>') +
+        '<div class="sentence"><span>' + esc(a) + '</span><span class="gap inset deep' + (fbFull ? '' : ' dots') + '">' + (fbFull ? esc(S.fb.fill) : '______') + '</span><span>' + esc(b) + '</span></div>' +
         '<button class="btn pill" id="speak">' + IC.speaker + ' Odsłuchaj zdanie ' + K(fbFull ? 'S' : 'Alt+S') + '</button>' +
         '<div class="answer-box"><label for="ans">Twoja odpowiedź</label>' +
         '<input id="ans" class="answer" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="wpisz brakujące słowo" value="' + esc(S.answer) + '"' + (ph !== 'answer' ? ' disabled' : '') + '></div>';
@@ -1597,8 +1597,8 @@
       const { verb, part } = pvSplit(it.w), [a, b] = splitSentence(it.w.s);
       const pick = fbFull ? S.fb.ans : null;
       body =
-        '<div><div class="prompt-lbl">Dobierz brakującą partykułę — znaczenie:</div><div class="prompt-word">' + esc(it.w.pl) + '</div></div>' +
-        '<div class="sentence"><span>' + esc(a) + '<b>' + esc(verb) + '</b></span><span class="gap inset deep">' + (fbFull ? esc(part) : '_____') + '</span><span>' + esc(b) + '</span></div>' +
+        '<div class="prompt-lbl hx">Dobierz brakującą partykułę — znaczenie: <b>' + esc(plNoLeak(it.w.pl, it.w.answers)) + '</b></div>' +
+        '<div class="sentence"><span>' + esc(a) + '<b>' + esc(verb) + '</b></span><span class="gap inset deep' + (fbFull ? '' : ' dots') + '">' + (fbFull ? esc(part) : '_____') + '</span><span>' + esc(b) + '</span></div>' +
         '<div class="options pvopts">' + S.pvOpts.map((o, i) => {
           const cls = !fbFull ? '' : o === part || (o === pick && S.fb.m === 'ai-ok') ? ' ok' : o === pick ? ' bad' : ' dim';
           return '<button class="btn' + cls + '" data-popt="' + i + '"' + (fbFull ? ' tabindex="-1"' : '') + '><span class="k">' + (i + 1) + '</span>' + esc(verb) + ' <b>' + esc(o) + '</b></button>';
@@ -1643,8 +1643,8 @@
       } else if (it.readAloud && !fbFull) {
         body = '<div class="prompt-lbl">Przeczytaj na głos całe zdanie:</div><div class="sentence">' + esc(fullSentence(it)) + '</div>';
       } else body =
-        '<div><div class="prompt-lbl">Powiedz na głos całe zdanie, wstawiając słowo:</div><div class="prompt-word">' + esc(it.w.pl) + '</div></div>' +
-        '<div class="sentence"><span>' + esc(a) + '</span><span class="gap inset deep">' + (fbFull ? esc(it.w.answers[0]) : '______') + '</span><span>' + esc(b) + '</span></div>';
+        '<div class="prompt-lbl hx">Powiedz na głos całe zdanie, wstawiając słowo: <b>' + esc(plNoLeak(it.w.pl, it.w.answers)) + '</b></div>' +
+        '<div class="sentence"><span>' + esc(a) + '</span><span class="gap inset deep' + (fbFull ? '' : ' dots') + '">' + (fbFull ? esc(it.w.answers[0]) : '______') + '</span><span>' + esc(b) + '</span></div>';
       if (fbFull) {
         const heard = S.fb.heard2 != null ? S.fb.heard2 : S.fb.heard;
         if (heard) {
@@ -1842,7 +1842,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.002'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.003'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -7347,7 +7347,7 @@
       if (mark && sig) { const re = new RegExp('(' + escapeRe(esc(sig)) + ')', 'i'); h = h.replace(re, '<mark class="sig">$1</mark>'); }
       return h;
     };
-    return '<div class="sentence tsent"><span>' + hi(ts.before) + '</span><span class="gap inset deep">' + (fill ? esc(fill) : '_____') + '</span>' + (fill ? '' : '<span class="tbase">(' + esc(ts.base) + ')</span>') + '<span>' + hi(ts.after) + '</span></div>';
+    return '<div class="sentence tsent"><span>' + hi(ts.before) + '</span><span class="gap inset deep' + (fill ? '' : ' dots') + '">' + (fill ? esc(fill) : '_____') + '</span>' + (fill ? '' : '<span class="tbase">(' + esc(ts.base) + ')</span>') + '<span>' + hi(ts.after) + '</span></div>';
   }
   function tenseExerciseBody(it, ph, fbFull, unsureBtn, emptyNote, knownBtn, idkBtn, checkBtn) {
     const ts = it.ts, T = TS_BY[ts.tid];
