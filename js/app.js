@@ -1842,7 +1842,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.010'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.011'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -6885,7 +6885,7 @@
     const C = 2 * Math.PI * 87;
     return '<div class="kring" title="Cel dzienny ' + goalMin + ' min — dziś ' + Math.floor((sec || 0) / 60) + ' min (' + p + '%)"><span class="grv"></span><span class="mid"></span>' +
       (p > 0 ? '<svg class="prg" viewBox="0 0 188 188" aria-hidden="true"><circle cx="94" cy="94" r="87" fill="none" stroke="#5A84BC" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + (C * p / 100).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg>' : '') +
-      '<button class="kbtn" id="guide" title="' + esc(tip) + '"><b>Krok<br>po kroku</b><i class="kln"></i><small>' + goalMin + ' min</small>' + K('L') + '</button></div>';
+      '<button class="kbtn" id="guide" title="' + esc(tip) + ' (L)"><b class="kt">Krok<br>po kroku</b><i class="kln"></i><b class="kn">' + Math.floor((sec || 0) / 60) + '</b><span class="kg">z ' + goalMin + ' min</span><span class="kbd kl">L</span></button></div>';
   }
   /* „Dokończ tekst” — ostatni niedokończony tekst z Tłumacza z AI; bez niego „Wyścig z czasem” (upd296) */
   function contText() {
