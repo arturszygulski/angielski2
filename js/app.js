@@ -120,8 +120,12 @@
     return U.shuffle(opts);
   }
   function fullSentence(it) { const r = it.ts ? it.ts.full : it.type === 'error' ? it.g.s.replace('_', it.g.correct) : it.w.s.replace('_', it.w.answers[0]); return r.charAt(0).toUpperCase() + r.slice(1); }
+  /* „Nie mogę teraz mówić” — przez 10 min bez ćwiczeń z mówieniem (upd304) */
+  let NOSPEAK_UNTIL = 0;
+  function speakMuted() { return Date.now() < NOSPEAK_UNTIL; }
   function typeEnabled(type) {
     if (type === 'cloze') return true;
+    if (type === 'speak' && speakMuted()) return false;
     const g = D().settings.games || {};
     if (g[type] === false) return false;
     if (type === 'speak' && !Recog.supported()) return false;
@@ -1449,6 +1453,7 @@
     const c = cur();
     if (!c) return finishSession(true);
     const raw = itemFor(c.id);
+    if (raw && raw.type === 'speak' && speakMuted()) { S.queue.splice(S.pos, 1); resetCardState(); return renderExercise(); }
     if (!raw || (!typeEnabled(raw.type) && !(S.play && (raw.type !== 'speak' || Recog.supported())))) { S.queue.splice(S.pos, 1); resetCardState(); return renderExercise(); }
     const it = curView(c);
     if (!it.pl && (it.type === 'translate' || it.fromPl)) it.pl = (D().plCache || {})[c.id] || null;
@@ -1837,7 +1842,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.001'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.002'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2113,6 +2118,7 @@
   function skipCard() {
     if (!S || S.phase !== 'answer') return;
     if (S.listening) Recog.stop();
+    { const it0 = itemFor(cur().id); if (it0 && it0.type === 'speak') { NOSPEAK_UNTIL = Date.now() + 10 * 60000; for (let i = S.queue.length - 1; i > S.pos; i--) { const x = itemFor(S.queue[i].id); if (x && x.type === 'speak') S.queue.splice(i, 1); } toast('Przez 10 minut bez ćwiczeń z mówieniem.', 2500); } }
     if (S.boss) S.bossHit[cur().id] = 1;
     S.queue.splice(S.pos, 1);
     resetCardState();
