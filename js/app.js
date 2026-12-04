@@ -39,6 +39,7 @@
     flame: sv('<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.5 1 2.5 2.5 3-.5-3 0-5.5 0-8z"></path>', 22, ' style="color:#E08A1E"'),
     lock: sv('<rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path>', 24, ' stroke-width="1.8"'),
     save: sv('<path d="M12 4v11"></path><path d="M7 10l5 5 5-5"></path><path d="M5 20h14"></path>', 24, ' stroke-width="1.8"'),
+    sparkle: sv('<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"></path><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"></path>', 22),
     cloud: sv('<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"></path>', 18),
     film: sv('<rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M10 9l5 3-5 3z"></path>', 18),
     trophy: sv('<path d="M8 4h8v5a4 4 0 0 1-8 0z"></path><path d="M16 6h3a3 3 0 0 1-3 4"></path><path d="M8 6H5a3 3 0 0 0 3 4"></path><path d="M12 13v4"></path><path d="M8 20h8"></path>', 24, ' stroke-width="1.8"'),
@@ -1048,22 +1049,14 @@
       '<span id="aiChipBox">' + aiChipHtml() + '</span></div>' +
       '<button class="btn round" id="settings" aria-label="Ustawienia (O)" title="Ustawienia (O)">' + IC.gear + '</button></div></header>' +
 
-      '<section class="today2">' +
+      '<section class="today2 t3">' +
       weekHtml() + allTimeHtml() +
       '<div class="t2-plan"><h4>Plan na dziś</h4><div><span>Powtórki</span><b>' + due + '</b></div><div><span>Nowe słowa</span><b>' + freshW + '</b></div><div><span>Nowe ćwiczenia</span><b>' + freshX + '</b></div></div>' +
       '<div class="t2-right"><div class="t2-act">' +
-      guideHomeBtn() +
-      '<div class="t2-main">' +
-      (nothing
-        ? (function () { const td = Store.today(), mn = Math.round((td.sec || 0) / 60), nw = (td.newCount || 0) + (td.newExtra || 0), parts = [];
-            if (mn) parts.push(mn + ' min'); if (td.reviews) parts.push(td.reviews + ' ' + (td.reviews === 1 ? 'powtórka' : td.reviews % 10 >= 2 && td.reviews % 10 <= 4 && (td.reviews % 100 < 12 || td.reviews % 100 > 14) ? 'powtórki' : 'powtórek')); if (nw) parts.push(nw + ' ' + (nw === 1 ? 'nowe słowo' : nw % 10 >= 2 && nw % 10 <= 4 && (nw % 100 < 12 || nw % 100 > 14) ? 'nowe słowa' : 'nowych słów'));
-            return '<div class="t2-done"><span class="t2-done-ic">' + IC.check + '</span><div class="t2-done-tx"><b>Plan na dziś zrobiony</b>' + (parts.length ? '<small>' + parts.map(x => '<span>' + x + '</span>').join(' · ') + '</small>' : '') + '</div>' +
-              '<button class="btn" id="extra" title="Porcja nowych słów ponad dzienny plan">Więcej słów ' + K('Enter') + '</button></div>'; })()
-        : '<button class="btn big primary t2-go" id="start">Zacznij sesję ' + K('Enter') + '</button>' +
-          '<button class="btn t2-quick" id="quick">Szybka sesja · ' + st.blockMin + ' min ' + K('S') + '</button>') +
-      '</div></div>' +
-      '</div>' +
-      '<div class="t2-goal"><span>Cel dzienny <b>' + st.goalMin + ' min</b></span><div class="bar thin inset gbar" title="Dziś ' + Math.floor(t.sec / 60) + ' z ' + st.goalMin + ' min (' + pct + '%)"><div style="width:' + pct + '%"></div></div><div class="gcirc' + (t.sec >= st.goalMin * 60 ? ' gok' : ' inset') + '" title="Dzisiaj ' + fmtHM(Math.floor(t.sec / 60)) + ' nauki">' + fmtClock(Math.floor(t.sec / 60)) + '</div></div>' +
+      guideHomeBtn(pct, st.goalMin, t.sec) +
+      '<div class="t2-main">' + contBtnHtml() +
+      '<button class="btn raised t2-quick" id="quick" title="Krótka sesja na szybko"><span><b>Szybka sesja</b><small>' + st.blockMin + ' min</small></span>' + K('S') + '</button>' +
+      '</div></div></div>' +
       '</section>' +
       '<nav class="nav-tiles" aria-label="Więcej"><span class="nav-sep" aria-hidden="true"></span>' +
       navTile('texts', IC.doc, 'Moje teksty', 'czytaj i tłumacz z AI', 'K') +
@@ -1098,10 +1091,10 @@
     window.onAiHealth = () => { const bx = document.getElementById('aiChipBox'); if (bx) { bx.innerHTML = aiChipHtml(); bindAi(); } };
     bindSyncChip();
     if ($('#toSync')) $('#toSync').onclick = () => go('settings', 'sync');
-    if ($('#start')) $('#start').onclick = () => startSession(false);
+    if ($('#cont')) $('#cont').onclick = () => { if ($('#cont').dataset.race) startRacePlay(); else { const T = contText(); if (T) startTrx(T.id); } };
     if ($('#quick')) $('#quick').onclick = () => startSession(true);
-    if ($('#extra')) $('#extra').onclick = () => startSession(false, 5);
     if ($('#guide')) $('#guide').onclick = () => (GUIDE && GUIDE.i < GUIDE.steps.length ? go('guide') : startGuide());
+    if ($('#guide')) $('#guide').blur();
     $$('[data-nav]').forEach(b => b.onclick = () => go(b.dataset.nav));
     if ($('#bossGo')) $('#bossGo').onclick = startBoss;
     if ($('#mTest')) $('#mTest').onclick = () => startTest(true);
@@ -1115,7 +1108,8 @@
       if (e.repeat) return;
       if (plainKey(e, 'KeyN') && $('[data-stale]')) { e.preventDefault(); $('[data-stale]').click(); return; }
       if (plainKey(e, 'KeyW') && $('#wodGo')) { e.preventDefault(); wodPractice(); return; }
-      if (e.key === 'Enter' && document.activeElement === document.body) { const b = $('#start') || $('#extra'); if (b) { e.preventDefault(); b.click(); } return; }
+      if (e.key === 'Enter' && document.activeElement === document.body) { const b = $('#guide'); if (b) { e.preventDefault(); b.click(); } return; }
+      if (plainKey(e, 'KeyF') && $('#cont')) { e.preventDefault(); $('#cont').click(); return; }
       if (plainKey(e, 'KeyS') && $('#quick')) { e.preventDefault(); $('#quick').click(); return; }
       if (plainKey(e, 'KeyL')) { e.preventDefault(); if ($('#guide')) $('#guide').click(); return; }
       if (plainKey(e, 'KeyO')) { e.preventDefault(); go('settings'); return; }
@@ -1152,8 +1146,8 @@
     const [a, b] = splitSentence(w.s);
     return '<div class="wod"><button class="btn raised wod-say" id="wodSay" aria-label="Odsłuchaj zdanie" title="Odsłuchaj zdanie">' + IC.speaker + '</button>' +
       '<div class="wod-tx"><div class="wod-lbl">Słowo dnia' + (p.src === 'hard' ? ' · sprawia Ci trudność' : p.src === 'weak' ? ' · warto utrwalić' : '') + '</div>' +
-      '<div><span class="wod-w" lang="en">' + esc(w.answers[0]) + '</span> <span class="wod-pl">— ' + esc(w.pl) + '</span></div>' +
-      '<div class="wod-s" lang="en"><i>' + esc(a) + '<b>' + esc(w.answers[0]) + '</b>' + esc(b) + '</i></div></div>' +
+      '<div class="wod-s" lang="en"><i>' + esc(a) + '<b>' + esc(w.answers[0]) + '</b>' + esc(b) + '</i></div><i class="wod-hr"></i>' +
+      '<div><span class="wod-w" lang="en">' + esc(w.answers[0]) + '</span> <span class="wod-pl">— ' + esc(w.pl) + '</span></div></div>' +
       ((hookGet(w.id) && hookGet(w.id).t) || AI.enabled() ? hookBtnHtml('wodHook') : '') +
       '<div class="wod-btns"><button class="btn raised wod-go" id="wodGo" title="Krótka runda z tym słowem: zdanie, dyktando, mówienie, tłumaczenie">Ćwicz ' + K('W') + '</button>' +
       '<button class="btn raised wod-go" id="wodKnown" title="Znam to słowo — trafi do znanych, a słowo dnia zmieni się na inne">Umiem</button></div></div>';
@@ -2877,7 +2871,7 @@
   function aiChipHtml() {
     const bad = AI.bad(), ok = AI.enabled() && !bad;
     const t = !AI.enabled() ? 'AI nie działa — brak klucza API. Kliknij, aby wpisać go w ustawieniach.' : bad ? 'AI nie działa — ' + bad.msg + ' (' + fmtTime(bad.at) + '). Kliknij, aby sprawdzić w ustawieniach.' : 'AI działa — ustawienia AI';
-    return '<button class="sw ' + (ok ? 'on' : 'off') + '" id="aiChip" title="' + esc(t) + '"><span class="tr"></span>AI</button>';
+    return '<button class="sw ' + (ok ? 'on' : 'off') + '" id="aiChip" title="' + esc(t) + '" aria-label="AI"><span class="swic">' + IC.sparkle + '</span><span class="tr"></span></button>';
   }
   window.addEventListener('ai-health', () => { if (window.onAiHealth && document.getElementById('aiChipBox')) window.onAiHealth(); });
   function syncChipHtml() {
@@ -2892,7 +2886,7 @@
     else if (!syncState.okAt) { label = 'Dysk — nie sprawdzono'; title = 'W tym uruchomieniu nie było jeszcze udanego zapisu' + (D().lastSync ? ' · ostatni zapis: ' + fmtTime(D().lastSync) : '') + '.'; }
     else if (!D().lastSync || Date.now() - D().lastSync > 26 * 3600 * 1000) { label = 'Dysk — dawno bez zapisu'; title = 'Ostatni zapis: ' + (D().lastSync ? fmtTime(D().lastSync) : 'nigdy') + '.'; }
     else { ok = true; label = 'Dysk Google'; title = 'Synchronizacja działa · folder: ' + st.syncFolder + ' · ostatni zapis: ' + fmtTime(D().lastSync); }
-    return '<button class="sw ' + (ok ? 'on' : 'off') + '" id="syncChip" title="' + esc(label + (title ? ' — ' + title : '')) + '"><span class="tr"></span>Dysk Google</button>';
+    return '<button class="sw ' + (ok ? 'on' : 'off') + '" id="syncChip" title="' + esc(label + (title ? ' — ' + title : '')) + '" aria-label="Dysk Google"><span class="swic">' + IC.cloud + '</span><span class="tr"></span></button>';
   }
   function bindSyncChip() { const b = document.getElementById('syncChip'); if (b) b.onclick = () => syncState.needsPerm ? connectSync() : go('settings'); }
   function bindSyncLine() { const b = document.getElementById('syncRetry'); if (b) b.onclick = () => syncNow(true); }
@@ -6794,14 +6788,29 @@
     return GUIDE;
   }
   function guideSave() { if (GUIDE) { D().guide = GUIDE; Store.save(); } }
-  function guideHomeBtn() {
-    const g = GUIDE, n = g ? g.steps.length : 0;
-    if (g && g.i >= n) {
-      const mins = Math.max(0, Math.round((Store.today().sec - g.sec0) / 60));
-      return '<div class="t2-guide gp-done" title="Dzisiejszy plan krok po kroku jest zrobiony">' + '<span class="t2-done-ic">' + IC.check + '</span><b>Plan<br>zrobiony</b><span class="gp-n">' + n + ' z ' + n + ' · ' + mins + ' min</span></div>';
-    }
-    if (g) return '<button class="btn t2-guide" id="guide" title="Wróć do dzisiejszego planu"><b>Wróć<br>do planu</b><span class="gp-n">krok ' + (g.i + 1) + ' z ' + n + '</span><span class="gp-dots">' + g.steps.map((x, k) => '<i' + (k < g.i ? ' class="on"' : '') + '></i>').join('') + '</span>' + K('L') + '</button>';
-    return '<button class="btn t2-guide" id="guide" title="Program układa plan i prowadzi Cię krok po kroku"><b>Krok<br>po kroku</b>' + K('L') + '</button>';
+  function guideHomeBtn(pct, goalMin, sec) {
+    const g = GUIDE, n = g ? g.steps.length : 0, p = Math.max(0, Math.min(100, pct || 0));
+    const tip = g && g.i < n ? 'Wróć do planu — krok ' + (g.i + 1) + ' z ' + n : g ? 'Plan zrobiony — kliknij, a program ułoży kolejne kroki' : 'Program układa plan i prowadzi Cię krok po kroku';
+    const C = 2 * Math.PI * 87;
+    return '<div class="kring" title="Cel dzienny ' + goalMin + ' min — dziś ' + Math.floor((sec || 0) / 60) + ' min (' + p + '%)"><span class="grv"></span><span class="mid"></span>' +
+      (p > 0 ? '<svg class="prg" viewBox="0 0 188 188" aria-hidden="true"><circle cx="94" cy="94" r="87" fill="none" stroke="#5A84BC" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + (C * p / 100).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg>' : '') +
+      '<button class="kbtn" id="guide" title="' + esc(tip) + '"><b>Krok<br>po kroku</b><i class="kln"></i><small>' + goalMin + ' min</small>' + K('L') + '</button></div>';
+  }
+  /* „Dokończ tekst” — ostatni niedokończony tekst z Tłumacza z AI; bez niego „Wyścig z czasem” (upd296) */
+  function contText() {
+    let best = null, bt = -1;
+    Object.values(D().texts || {}).forEach(T => {
+      const tr = T && T.tr; if (!tr || !tr.list || !tr.list.length || (tr.pos || 0) >= tr.list.length) return;
+      const at = Math.max(T.at || 0, ...Object.values(tr.done || {}).map(d => d.at || 0));
+      if (at > bt) { bt = at; best = T; }
+    });
+    return best;
+  }
+  function contBtnHtml() {
+    const T = contText();
+    if (!T) return '<button class="btn raised t2-cont" id="cont" data-race="1" title="Ile słów zdążysz w 60 s"><span><b>Wyścig z czasem</b><small>60 s · rozgrzewka</small></span>' + K('F') + '</button>';
+    const tr = T.tr, n = tr.list.length, k = Math.min(n, (tr.pos || 0) + 1), pc = Math.round((tr.pos || 0) / n * 100);
+    return '<button class="btn raised t2-cont" id="cont" title="Wróć do tłumaczenia: ' + esc(T.title || '') + '"><span><b>Dokończ tekst</b><small class="cx"><span class="tt">' + esc(T.title || 'tekst') + '</span><span>&nbsp;· ' + k + '/' + n + '</span></small><span class="prog"><i style="width:' + pc + '%"></i></span></span>' + K('F') + '</button>';
   }
   const GUIDE_TYPES = { grammar: ['error', 'order', 'translate'], listening: ['dictation'], speaking: ['speak'], vocab: ['cloze', 'particle'] };
   const GUIDE_BLOCK = ['order', 'dictation', 'speak', 'error', 'translate', 'particle', 'cloze'];
