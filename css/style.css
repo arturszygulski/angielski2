@@ -2193,3 +2193,9 @@ html { background: linear-gradient(135deg, #FAF9F6 0%, #E6E2DC 28%, #D4CFC7 58%,
 /* upd298: Pomiń po lewej, główna akcja po prawej */
 .gd-btns { justify-content: space-between; }
 .gd-btns > :only-child { margin-left: auto; }
+/* upd299: seria zadań jako kropki; pasek czasu w ćwiczeniu ciągły */
+.sdots { display: flex; gap: 7px; justify-content: center; margin-top: 7px; flex-wrap: wrap; max-width: 520px; }
+.sdots i { width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 1.5px 1.5px 3px var(--sh-in-d), inset -1.5px -1.5px 3px var(--sh-l); }
+.sdots i.d { background: #5A84BC; box-shadow: none; }
+.sdots i.c { box-shadow: none; border: 2px solid #67625C; box-sizing: border-box; }
+#blockbar { background: #5A84BC !important; transition: width 1s linear; }
