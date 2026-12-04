@@ -2190,3 +2190,6 @@ html { background: linear-gradient(135deg, #FAF9F6 0%, #E6E2DC 28%, #D4CFC7 58%,
 .st-rpb i { background: #5A84BC; border-radius: 99px; }
 .t2-cont .prog { box-shadow: inset 1.5px 1.5px 3px var(--sh-in-d), inset -1.5px -1.5px 3px var(--sh-l); }
 .kring .grv { box-shadow: inset 3px 3px 6px var(--sh-in-d), inset -3px -3px 6px var(--sh-l); }
+/* upd298: Pomiń po lewej, główna akcja po prawej */
+.gd-btns { justify-content: space-between; }
+.gd-btns > :only-child { margin-left: auto; }
