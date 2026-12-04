@@ -304,7 +304,7 @@ window.AI = (function () {
       'ZASADY dla wersji angielskich:\n- różnią się od oryginału tylko JEDNYM drobnym miejscem, reszta identyczna;\n' +
       '- to miejsce musi w szybkiej mowie brzmieć prawie tak samo jak w oryginale: pary typu can/can\'t, I\'ll/I\'d, thirteen/thirty, live/leave, want/won\'t, walk/work, a/the, liczba pojedyncza/mnoga, -ed/bez -ed, he\'s/his, there/their/they\'re, ship/sheep, an extra „not”, podobnie brzmiące słowo (towel/trowel, bowl/bowel);\n' +
       '- NIGDY nie zastępuj słowa innym, które brzmi zupełnie inaczej (np. towel → rubles to błąd);\n- obie błędne wersje muszą być różne od siebie.\n' +
-      'Polskie zdania podobnej długości i stylu, poprawną polszczyzną, bez obcych liter.';
+      'Polskie zdania podobnej długości i stylu, poprawną polszczyzną, bez obcych liter. WAŻNE: trzy polskie zdania MUSZĄ się widocznie różnić właśnie tym jednym szczegółem (np. 10 / 13, będziesz / nie będziesz, ręcznik / kielnia) — nigdy nie mogą być identyczne.';
     const j = await callJSON(system, user, 700, 40000, { type: 'object', required: ['correct', 'wrong1_en', 'wrong1', 'wrong2_en', 'wrong2'], properties: { correct: STR, wrong1_en: STR, wrong1: STR, wrong2_en: STR, wrong2: STR } });
     const w = [[j.wrong1, j.wrong1_en], [j.wrong2, j.wrong2_en]].map(x => ({ pl: String(x[0] || '').trim(), en: String(x[1] || '').trim() })).filter(x => x.pl);
     return { correct: String(j.correct || '').trim(), wrong: w.map(x => x.pl), wrongEn: w.map(x => x.en) };

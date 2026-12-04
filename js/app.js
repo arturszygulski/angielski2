@@ -1842,7 +1842,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.008'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.009'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4064,7 +4064,7 @@
       el.innerHTML = (!AI.enabled() ? '<div class="fb info">' + IC.alert + '<span>To ćwiczenie potrzebuje AI — włącz je w ustawieniach.</span></div>'
         : Y.optErr ? '<div class="fb bad">' + IC.alert + '<span>' + esc(Y.optErr) + '</span></div>'
         : !o ? '<div class="checking"><span class="spinner"></span>' + (Y.caption ? 'Przygotowuję odpowiedzi…' : 'Posłuchaj — odpowiedzi pojawią się za chwilę…') + '</div>'
-        : '<div class="yg-opts">' + o.list.map((x, k) => '<button class="btn raised yg-opt" data-ygo="' + k + '"><span class="kbd">' + (k + 1) + '</span><span>' + esc(x) + '</span></button>').join('') + '</div>') +
+        : (o.eng ? '<div class="small-note" style="text-align:center">Różnica nie do oddania po polsku — wybierz, co dokładnie usłyszałeś:</div>' : '') + '<div class="yg-opts"' + (o.eng ? ' lang="en"' : '') + '>' + o.list.map((x, k) => '<button class="btn raised yg-opt" data-ygo="' + k + '"><span class="kbd">' + (k + 1) + '</span><span>' + esc(x) + '</span></button>').join('') + '</div>') +
         '<div class="row center" style="gap:14px">' +
         '<button class="btn" id="ygRe">Powtórz ' + K('Alt+S') + '</button>' +
         '<button class="btn" id="ygOther">Inny film ' + K('Alt+K') + '</button>' +
@@ -4134,9 +4134,17 @@
       const r = await AI.ygOptions(plain);
       if (!S || S.yg !== Y || Y.optFor !== cap || Y.phase !== 'answer') return;
       if (!r.correct || r.wrong.length < 2) throw new Error('AI nie przygotowało odpowiedzi.');
-      const list = U.shuffle([r.correct].concat(r.wrong));
-      const en = {}; r.wrong.forEach((x, k) => { en[x] = r.wrongEn[k] || ''; });
-      Y.opts = { list, correct: r.correct, ok: list.indexOf(r.correct), en }; S.cardStart = Date.now();
+      const nz = x => x.toLowerCase().replace(/[^a-ząćęłńóśźż0-9]+/g, ' ').trim();
+      const plSet = new Set([r.correct].concat(r.wrong).map(nz)), enOk = r.wrongEn.length === 2 && new Set([plain].concat(r.wrongEn).map(nz)).size === 3;
+      if (plSet.size === 3) {
+        const list = U.shuffle([r.correct].concat(r.wrong));
+        const en = {}; r.wrong.forEach((x, k) => { en[x] = r.wrongEn[k] || ''; });
+        Y.opts = { list, correct: r.correct, ok: list.indexOf(r.correct), en };
+      } else if (enOk) { // różnica nie do oddania po polsku — wybór z angielskich wersji (upd311)
+        const list = U.shuffle([plain].concat(r.wrongEn));
+        Y.opts = { list, correct: plain, ok: list.indexOf(plain), en: {}, eng: true };
+      } else throw new Error('AI dało trzy takie same odpowiedzi.');
+      S.cardStart = Date.now();
     } catch (e) { if (S && S.yg === Y) Y.optErr = 'Nie udało się przygotować odpowiedzi: ' + AI.humanError(e) + ' — kliknij „Inny film”.'; }
     ygArea();
   }
