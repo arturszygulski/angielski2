@@ -1844,7 +1844,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.025'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.026'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3142,7 +3142,7 @@
 
       '<section class="set-card s3"><h2>Lektor i dźwięk</h2>' +
       row('Głos Google HD', '<span class="s3-key"><input id="gKey" class="txt s3-txt" type="password" autocomplete="off" spellcheck="false" placeholder="klucz Google Cloud (AIza…)" value="' + esc(st.gKey || '') + '"><button class="btn small" id="gTest" title="Posłuchaj głosu" aria-label="Posłuchaj głosu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button></span>', 'gkey') +
-      ((st.gKey || '').trim() ? row('Lektor Google', '<select id="gVoice" class="txt s3-sel">' + Speech.GVOICES.map(v => '<option value="' + v[0] + '"' + ((st.gVoice || Speech.GVOICES[0][0]) === v[0] ? ' selected' : '') + '>' + v[1] + '</option>').join('') + '</select>', 'gvoice') : row('Głos', '<select id="voice" class="txt s3-sel">' + voiceOpts + '</select>', 'voice')) +
+      ((st.gKey || '').trim() ? row('Lektor Google', '<select id="gVoice" class="txt s3-sel">' + [...new Set(Speech.GVOICES.map(v => v[2]))].map(g => '<optgroup label="' + g + '">' + Speech.GVOICES.filter(v => v[2] === g).map(v => '<option value="' + v[0] + '"' + ((st.gVoice || 'en-GB-Chirp3-HD-Charon') === v[0] ? ' selected' : '') + '>' + v[1] + '</option>').join('') + '</optgroup>').join('') + '</select>', 'gvoice') : row('Głos', '<select id="voice" class="txt s3-sel">' + voiceOpts + '</select>', 'voice')) +
       row('Tempo lektora', '<span class="s3-rng"><input id="rate" type="range" min="0.6" max="1.2" step="0.05" value="' + (st.rate || 0.95) + '" style="accent-color:#5A84BC"><span class="small-note" id="rateVal">' + rateLabel(st.rate || 0.95) + '</span></span>', 'rate') +
       row('Głośność dźwięków', '<span class="s3-rng"><input id="volume" type="range" min="5" max="100" step="5" value="' + (st.volume == null ? 50 : st.volume) + '" aria-label="Głośność dźwięków" style="accent-color:#5A84BC"></span>', 'volume') +
       row('Akcent w filmach (YouGlish)', '<div class="lvl-pills s3-pills">' + [['us', 'US'], ['uk', 'UK'], ['all', 'oba']].map(a => '<button class="btn pill small' + ((st.ygAccent || 'us') === a[0] ? ' pressed' : '') + '" data-acc="' + a[0] + '">' + a[1] + '</button>').join('') + '</div>') +
