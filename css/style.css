@@ -2299,3 +2299,12 @@ main.ex-card, main.ex-card:has(> .rep-ic) { padding-bottom: 60px; }
 :is(#check, #next, #ygNext, #trCheck, #trNext, #trBCheck, #trBNext, #trDupNext, #gGo, #gdOk, #qaSend, #tkSend, #rNext, #prNext, #swOk, #swNext, #lNext, #mNext, #more, #ok) .kbd { color: #fff !important; border-color: rgba(255,255,255,.75) !important; opacity: 1 !important; }
 :is(#check, #next, #ygNext, #trCheck, #trNext, #trBCheck, #trBNext, #trDupNext, #gGo, #gdOk, #qaSend, #tkSend, #rNext, #prNext, #swOk, #swNext, #lNext, #mNext, #more, #ok) svg * { stroke: currentColor !important; }
 .gd-hint { margin-top: 14px; font-size: 13px; color: rgba(255,255,255,.75); } .gd-hint .kbd { color: #fff; border-color: rgba(255,255,255,.6); } .gd-ov { cursor: pointer; }
+/* upd324: przyciski w ćwiczeniach — ikona + opis; skrót i pełny opis w dymku po najechaniu */
+.ctl-row.icn .btn.ci { min-width: 0 !important; width: auto; padding: 0 14px !important; gap: 7px; font: 600 14px var(--head) !important; position: relative; }
+.ctl-row.icn .btn.ci .lb { white-space: nowrap; }
+.ctl-row.icn .btn.ci svg { width: 20px !important; height: 20px !important; }
+.ctl-row.icn .btn.ci.ghost { width: var(--gw, 120px); }
+.ctl-row [data-tip]:hover::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); white-space: nowrap; background: #3D3935; color: #F2EDE6; font: 500 13px var(--body); padding: 6px 10px; border-radius: 8px; pointer-events: none; z-index: 20; box-shadow: 0 4px 10px rgba(0,0,0,.18); }
+.ctl-row.icn .btn.ci, .ctl-row.icn .btn.ci.ghost { width: 118px; padding: 0 8px !important; gap: 5px; font: 600 13px var(--head) !important; justify-content: center; }
+.ctl-row.icn #check, .ctl-row.icn.fbr #next { width: 150px; }
+.ctl-row.icn { column-gap: 12px !important; }

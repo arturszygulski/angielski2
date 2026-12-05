@@ -1844,7 +1844,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.021'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.022'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -1880,6 +1880,7 @@
     hardBtn: ['T', '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.8 2.5-5 .3 1.7 1 2.6 2 3 .4-3-.3-5.7.5-8z"/>', 'Trudne — niech wraca częściej'],
     known: ['Alt+↵', '<path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.3"/>', 'Umiem to — nie pokazuj']
   };
+  const FB_LB = { exBtn: 'Wyjaśnij', simpBtn: 'Uprość', hardBtn: 'Trudne', known: 'Umiem to' };
   function fbControls() {
     const row = document.querySelector('main.ex-card .ctl-row.eq'); if (!row) return;
     row.classList.remove('eq'); row.classList.add('icn', 'fbr');
@@ -1890,7 +1891,8 @@
       const [k, svg, tt] = FB_IC[id];
       b.title = (id === 'exBtn' && S.exOpen ? 'Zwiń wyjaśnienie' : id === 'hardBtn' && b.classList.contains('pressed') ? 'Oznaczone jako trudne — kliknij, by zdjąć' : tt) + ' (' + k.replace('↵', 'Enter') + ')';
       b.classList.add('ci');
-      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + svg + '</svg>' + K(k);
+      b.dataset.tip = b.title.replace(/ \(([^)]*)\)$/, ' · $1'); b.removeAttribute('title');
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + svg + '</svg><span class="lb">' + FB_LB[id] + '</span>';
     });
     // te same miejsca co przed odpowiedzią: [Zgaduję|Wyjaśnij] | [Podpowiedź|Trudne] [Umiem to] [Nie wiem|Wyjaśnij] … [Sprawdź|Dalej]
     const hd = row.querySelector('#hardBtn'), kn = row.querySelector('#known'), sp = row.querySelector('#simpBtn');
@@ -1921,6 +1923,7 @@
     idk: ['Alt+W', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/>'],
     skip: ['Alt+K', '<path d="M5 6l7 6-7 6M13 6l7 6-7 6"/>']
   };
+  const CTL_LB = { unsure: 'Zgaduję', undo: 'Cofnij', hint: 'Podpowiedź', known: 'Umiem to', idk: 'Nie wiem', skip: 'Pomiń' };
   const CTL_TT = { unsure: 'Zgaduję — nie jestem pewien', undo: 'Cofnij', known: 'Umiem to — nie pokazuj', idk: 'Nie wiem', skip: 'Nie mogę teraz mówić — pomiń' };
   function iconControls() {
     const row = document.querySelector('main.ex-card .ctl-row:not(.eq)');
@@ -1934,7 +1937,8 @@
       if (id === 'unsure' && S.unsure) tt += ' (włączone)';
       b.title = tt + ' (' + k.replace('↵', 'Enter') + ')'; b.setAttribute('aria-label', tt);
       b.classList.add('ci');
-      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + svg + '</svg>' + K(k);
+      b.dataset.tip = tt + ' · ' + k.replace('↵', 'Enter'); b.removeAttribute('title');
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + svg + '</svg><span class="lb">' + CTL_LB[id] + '</span>';
     });
     const chk = row.querySelector('#check');
     if (chk) { chk.removeAttribute('style'); const last = row.lastElementChild; if (last !== chk) row.append(chk); }
@@ -1985,7 +1989,7 @@
       on('#next', next);
       on('#known', markKnown);
       on('#ygBtn', () => openFilms(it.w.answers[0]));
-      const exToggle = () => { if (S.exOpen) { S.exOpen = false; renderExplainPanel(it); const b = $('#exBtn'); if (b) { b.classList.remove('pressed'); b.title = 'Wyjaśnij (E)'; } } else { openExplain(it); const b = $('#exBtn'); if (b) { b.classList.add('pressed'); b.title = 'Zwiń wyjaśnienie (E)'; } } };
+      const exToggle = () => { if (S.exOpen) { S.exOpen = false; renderExplainPanel(it); const b = $('#exBtn'); if (b) { b.classList.remove('pressed'); b.dataset.tip = 'Wyjaśnij · E'; } } else { openExplain(it); const b = $('#exBtn'); if (b) { b.classList.add('pressed'); b.dataset.tip = 'Zwiń wyjaśnienie · E'; } } };
       on('#exBtn', exToggle);
       on('#simpBtn', () => simplifyCurrent(it));
       on('#repBtn', () => reportToggle(it));
