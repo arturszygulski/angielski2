@@ -1842,7 +1842,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.013'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.014'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -1854,13 +1854,22 @@
     const st = (answers || []).join(' ').toLowerCase().split(/[^a-z']+/).filter(x => x.length >= 3).map(x => x.slice(0, 4));
     return String(pl || '').replace(/\s*\(([^)]*)\)/g, (m, inner) => { const lw = inner.toLowerCase().split(/[^a-z']+/).filter(Boolean); return lw.some(x => st.some(t => x.startsWith(t))) ? '' : m; }).trim();
   }
+  /* zdanie zawsze w polu na 2 wersy — karta nie skacze; dłuższe zdanie mniejszą czcionką (upd316) */
+  function fitSentence(el) {
+    const BASE = 30, LH = 1.28, box = Math.round(2 * BASE * LH);
+    el.classList.remove('long'); el.style.height = 'auto'; el.style.paddingTop = '0';
+    let fs = BASE; el.style.fontSize = fs + 'px';
+    while (el.scrollHeight > 2 * fs * LH + 4 && fs > 17) { fs -= 1; el.style.fontSize = fs + 'px'; }
+    const h = el.scrollHeight;
+    el.style.paddingTop = Math.max(0, Math.round((box - h) / 2)) + 'px'; el.style.height = box + 'px';
+  }
   function fitPrompt(it, ph) {
     const main = document.querySelector('main.ex-card'); if (!main) return;
     main.querySelectorAll('.prompt-word').forEach(el => {
       if (ph === 'answer' && it && it.w && it.w.answers) { const t = plNoLeak(el.textContent, it.w.answers); if (t && t !== el.textContent) el.textContent = t; }
       const n = el.textContent.length; el.classList.toggle('long', n > 22 && n <= 40); el.classList.toggle('xlong', n > 40);
     });
-    main.querySelectorAll('.sentence').forEach(el => { const n = el.textContent.length; el.classList.toggle('long', n > 70); });
+    main.querySelectorAll('.sentence:not(.tsent)').forEach(fitSentence);
   }
   /* pomocnicze przyciski jako ikonki ze skrótem w środku; Sprawdź zawsze ostatni po prawej, jeden rząd */
   const CTL_IC = {
