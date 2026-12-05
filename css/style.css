@@ -2311,3 +2311,4 @@ main.ex-card, main.ex-card:has(> .rep-ic) { padding-bottom: 60px; }
 /* upd325: linijka z podpowiedzią nie wchodzi pod głośnik/YouTube — długa łamie się na 2 wersy */
 main.ex-card .prompt-lbl.hx { box-sizing: border-box; width: 100%; padding: 0 150px; text-wrap: balance; line-height: 1.35; min-height: 46px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; column-gap: .3em; }
 main.ex-card .prompt-lbl.hx { display: block; text-align: center; padding: 0 150px; min-height: 46px; }
+#gKey { width: 130px; } #gTest { flex: none; }

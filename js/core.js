@@ -859,7 +859,63 @@ window.Speech = (function () {
       || voices.find(v => /en-US/i.test(v.lang))
       || voices[0];
   }
+  /* ---- głos Google HD (Cloud Text-to-Speech) z pamięcią nagrań w przeglądarce (upd326) ---- */
+  const GVOICES = [['en-US-Chirp3-HD-Aoede', 'Aoede — kobieta, US'], ['en-US-Chirp3-HD-Charon', 'Charon — mężczyzna, US'], ['en-US-Chirp3-HD-Kore', 'Kore — kobieta, US'], ['en-US-Chirp3-HD-Puck', 'Puck — mężczyzna, US'], ['en-GB-Chirp3-HD-Aoede', 'Aoede — kobieta, UK'], ['en-GB-Chirp3-HD-Charon', 'Charon — mężczyzna, UK']];
+  let audio = null, gFail = 0, gWarned = false;
+  const gOn = () => !!(Store.data.settings.gKey || '').trim() && gFail < 3;
+  let dbp = null;
+  function db() { if (!dbp) dbp = new Promise((res, rej) => { const r = indexedDB.open('angielski-tts', 1); r.onupgradeneeded = () => r.result.createObjectStore('a'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); return dbp; }
+  async function cacheGet(k) { try { const d = await db(); return await new Promise(res => { const q = d.transaction('a').objectStore('a').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
+  async function cachePut(k, v) { try { const d = await db(); d.transaction('a', 'readwrite').objectStore('a').put(v, k); } catch (e) { } }
+  async function gAudio(text, rate) {
+    const st = Store.data.settings, name = st.gVoice || GVOICES[0][0], r = Math.round((rate || st.rate || 0.95) * 20) / 20;
+    const k = name + '|' + r + '|' + text;
+    let b64 = await cacheGet(k);
+    if (!b64) {
+      const body = { input: { text }, voice: { languageCode: name.slice(0, 5), name }, audioConfig: { audioEncoding: 'MP3', speakingRate: r } };
+      const res = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key=' + encodeURIComponent(st.gKey.trim()), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      if (!res.ok) { let m = ''; try { m = (await res.json()).error.message; } catch (e) { } throw new Error('Google ' + res.status + (m ? ': ' + m : '')); }
+      b64 = (await res.json()).audioContent; if (!b64) throw new Error('Google: puste nagranie');
+      cachePut(k, b64);
+    }
+    gFail = 0; return 'data:audio/mpeg;base64,' + b64;
+  }
+  function stopAudio() { if (audio) { const a = audio; audio = null; try { a.onended = a.onerror = null; a.pause(); } catch (e) { } } }
+  let seq = 0;
+  function gPlay(list, rate, onend) {
+    const my = ++seq; let i = 0;
+    const next = async () => {
+      if (my !== seq) return;
+      if (i >= list.length) { audio = null; if (onend) onend(); return; }
+      const t = list[i++];
+      try {
+        const url = await gAudio(t, rate); if (my !== seq) return;
+        const a = new Audio(url); audio = a; a.onended = next; a.onerror = next; await a.play();
+      } catch (e) {
+        gFail++; if (!gWarned && window.toast) { gWarned = true; try { toast('Głos Google nie działa (' + e.message + ') — czytam głosem przeglądarki.', 6000); } catch (x) { } }
+        if (my !== seq) return; const rest = [t].concat(list.slice(i)); i = list.length; browserSpeak(rest, rate, onend);
+      }
+    };
+    next();
+  }
+  if (supported) {
+    const origCancel = speechSynthesis.cancel.bind(speechSynthesis);
+    speechSynthesis.cancel = () => { seq++; stopAudio(); origCancel(); };
+    try { const pd = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(speechSynthesis), 'speaking'); Object.defineProperty(speechSynthesis, 'speaking', { configurable: true, get: () => !!(audio && !audio.paused) || (pd ? pd.get.call(speechSynthesis) : false) }); } catch (e) { }
+  }
+  function browserSpeak(list, rate, onend) {
+    if (!supported) { if (onend) setTimeout(onend, 0); return; }
+    const v = voice(); let left = list.length; if (!left && onend) return onend();
+    list.forEach(p => {
+      const u = new SpeechSynthesisUtterance(p);
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+      u.rate = rate || Store.data.settings.rate || 0.95;
+      u.onend = u.onerror = () => { if (--left === 0 && onend) onend(); };
+      speechSynthesis.speak(u);
+    });
+  }
   function speak(parts, rate) {
+    if (gOn()) { if (supported) speechSynthesis.cancel(); else { seq++; stopAudio(); } const list = (Array.isArray(parts) ? parts : [parts]).filter(p => p && p.trim()); return gPlay(list, rate); }
     if (!supported) return;
     speechSynthesis.cancel();
     const v = voice();
@@ -873,6 +929,7 @@ window.Speech = (function () {
   }
   /* jedno zdanie z informacją o końcu — do czytania tekstu na głos */
   function speakOne(text, rate, onend) {
+    if (gOn()) { if (supported) speechSynthesis.cancel(); let done = false; const fin = () => { if (!done) { done = true; if (onend) onend(); } }; gPlay([text], rate, fin); const my = seq; return () => { done = true; if (seq === my) { seq++; stopAudio(); } }; }
     if (!supported) { if (onend) setTimeout(onend, 0); return; }
     speechSynthesis.cancel();
     const v = voice();
@@ -885,7 +942,7 @@ window.Speech = (function () {
     speechSynthesis.speak(u);
     return () => { done = true; speechSynthesis.cancel(); };
   }
-  return { speak, speakOne, supported, onChange: f => listeners.push(f), get voices() { return voices; } };
+  return { speak, speakOne, supported, onChange: f => listeners.push(f), get voices() { return voices; }, GVOICES, gTest: async () => { gFail = 0; const u = await gAudio('Hello! This is your new English voice.'); return u; }, resetG: () => { gFail = 0; gWarned = false; } };
 })();
 
 /* ---------- Delikatne dźwięki (syntezowane, bez plików) ---------- */
@@ -1034,7 +1091,7 @@ window.Sync = (function () {
   }
   function payload() {
     const c = JSON.parse(JSON.stringify(Store.data));
-    c.settings.apiKey = '';
+    c.settings.apiKey = ''; c.settings.gKey = '';
     c.savedAt = new Date().toISOString();
     return JSON.stringify(c);
   }

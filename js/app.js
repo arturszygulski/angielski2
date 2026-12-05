@@ -1844,7 +1844,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.023'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.024'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3053,10 +3053,10 @@
         ov.querySelector('#mNo').onclick = close;
         ov.querySelector('#mYes').onclick = () => {
           close();
-          const key = D().settings.apiKey, folder = D().settings.syncFolder;
+          const key = D().settings.apiKey, gk = D().settings.gKey, folder = D().settings.syncFolder;
           delete remote.savedAt;
           Store.replace(remote);
-          D().settings.apiKey = D().settings.apiKey || key;
+          D().settings.apiKey = D().settings.apiKey || key; D().settings.gKey = D().settings.gKey || gk;
           D().settings.syncFolder = folder || D().settings.syncFolder;
           Store.save();
           toast('Wczytano postępy z Dysku Google.');
@@ -3141,7 +3141,8 @@
       '</section>' +
 
       '<section class="set-card s3"><h2>Lektor i dźwięk</h2>' +
-      row('Głos', '<select id="voice" class="txt s3-sel">' + voiceOpts + '</select>', 'voice') +
+      row('Głos Google HD', '<span class="s3-key"><input id="gKey" class="txt s3-txt" type="password" autocomplete="off" spellcheck="false" placeholder="klucz Google Cloud (AIza…)" value="' + esc(st.gKey || '') + '"><button class="btn small" id="gTest">Posłuchaj</button></span>', 'gkey') +
+      ((st.gKey || '').trim() ? row('Lektor Google', '<select id="gVoice" class="txt s3-sel">' + Speech.GVOICES.map(v => '<option value="' + v[0] + '"' + ((st.gVoice || Speech.GVOICES[0][0]) === v[0] ? ' selected' : '') + '>' + v[1] + '</option>').join('') + '</select>', 'gvoice') : row('Głos', '<select id="voice" class="txt s3-sel">' + voiceOpts + '</select>', 'voice')) +
       row('Tempo lektora', '<span class="s3-rng"><input id="rate" type="range" min="0.6" max="1.2" step="0.05" value="' + (st.rate || 0.95) + '" style="accent-color:#5A84BC"><span class="small-note" id="rateVal">' + rateLabel(st.rate || 0.95) + '</span></span>', 'rate') +
       row('Głośność dźwięków', '<span class="s3-rng"><input id="volume" type="range" min="5" max="100" step="5" value="' + (st.volume == null ? 50 : st.volume) + '" aria-label="Głośność dźwięków" style="accent-color:#5A84BC"></span>', 'volume') +
       row('Akcent w filmach (YouGlish)', '<div class="lvl-pills s3-pills">' + [['us', 'US'], ['uk', 'UK'], ['all', 'oba']].map(a => '<button class="btn pill small' + ((st.ygAccent || 'us') === a[0] ? ' pressed' : '') + '" data-acc="' + a[0] + '">' + a[1] + '</button>').join('') + '</div>') +
@@ -3193,6 +3194,9 @@
     on('#syncLoad', async () => { const h = await Sync.handle(); if (!h) return; if (await Sync.perm(h, true) === 'granted') checkRemote(h, true); });
     on('#syncOff', async () => { await Sync.forget(); syncState.status = ''; syncState.needsPerm = false; renderSettings(); toast('Odłączono folder kopii. Pliki na Dysku zostały.'); });
     $('#key').oninput = e => { st.apiKey = e.target.value.trim(); save(); };
+    $('#gKey').onchange = e => { st.gKey = e.target.value.trim(); Speech.resetG(); save(); setTimeout(() => renderSettings(), 0); };
+    if ($('#gVoice')) $('#gVoice').onchange = e => { st.gVoice = e.target.value; save(); Speech.speak('Hello! This is your new English voice.'); };
+    on('#gTest', async () => { st.gKey = $('#gKey').value.trim(); save(); if (!st.gKey) return toast('Wklej najpierw klucz Google.'); try { Speech.resetG(); await Speech.gTest(); Speech.speak('Hello! This is your new English voice.'); toast('Głos Google działa.'); } catch (e) { toast('Głos Google nie działa: ' + e.message, 8000); } });
     on('#showKey', () => { const k = $('#key'); k.type = k.type === 'password' ? 'text' : 'password'; });
     $('#model').oninput = e => { st.model = e.target.value.trim() || 'claude-haiku-5-5'; save(); };
     $('#modelSmart').oninput = e => { st.modelSmart = e.target.value.trim(); save(); };
@@ -3215,7 +3219,7 @@
     const num = (id, key, min, max) => { $('#' + id).onchange = e => { let v = Math.round(+e.target.value); if (!isFinite(v)) v = st[key]; v = Math.min(max, Math.max(min, v)); st[key] = v; e.target.value = v; save(); }; };
     $$('[data-spin]').forEach(b => b.onclick = () => { const [id, d] = b.dataset.spin.split(':'), inp = $('#' + id); if (!inp) return; d > 0 ? inp.stepUp() : inp.stepDown(); inp.dispatchEvent(new Event('change')); });
     num('newPerDay', 'newPerDay', 0, 40); num('newExtraPerDay', 'newExtraPerDay', 0, 30); num('goalMin', 'goalMin', 5, 120); num('blockMin', 'blockMin', 2, 20); num('slowSec', 'slowSec', 5, 120);
-    $('#voice').onchange = e => { st.voiceURI = e.target.value; save(); Speech.speak('Practice a little English every day.'); };
+    if ($('#voice')) $('#voice').onchange = e => { st.voiceURI = e.target.value; save(); Speech.speak('Practice a little English every day.'); };
     on('#testVoice', () => Speech.speak('Practice a little English every day.'));
     $('#rate').oninput = e => { st.rate = +e.target.value; $('#rateVal').textContent = rateLabel(st.rate); };
     $('#rate').onchange = () => { save(); Speech.speak('Practice a little English every day.'); };
@@ -3276,7 +3280,7 @@
   function exportBackup() {
     D().lastBackup = Date.now(); Store.save();
     const copy = JSON.parse(JSON.stringify(D()));
-    copy.settings.apiKey = '';
+    copy.settings.apiKey = ''; copy.settings.gKey = '';
     copy.exportedAt = new Date().toISOString();
     const blob = new Blob([JSON.stringify(copy)], { type: 'application/json' });
     const a = document.createElement('a');
