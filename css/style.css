@@ -2342,3 +2342,8 @@ main.ex-card .vc-lbl { display: none; }
 @media (min-width: 1260px) { .wrap.narrow:not(:has(main.ex-card)):not(.reader-wrap) > header.ex-head:first-child { margin-left: -90px; margin-right: -90px; } }
 :is(#tAdd, #lGo, #tkFree, #sweepGo) { background: linear-gradient(150deg, #EE93B2, #D9668C 55%, #C24A75) !important; color: #fff !important; }
 :is(#tAdd, #lGo, #tkFree, #sweepGo) .kbd { color: #fff !important; border-color: rgba(255,255,255,.75) !important; opacity: 1 !important; }
+/* upd333: „Umiem to” zawsze tuż przy Sprawdź / Dalej, po prawej */
+.ctl-row.icn #known.kn-r { margin-left: auto; margin-right: 4px; }
+.ctl-row.icn #known.kn-r ~ #check, .ctl-row.icn #known.kn-r ~ #next { margin-left: 0; }
+.ctl-row.icn .btn.ghost.endg { visibility: hidden; width: var(--endw, 150px); height: 44px; padding: 0; flex: none; }
+.ctl-row.icn .btn.ghost.endg:only-child, .ctl-row.icn :not(.kn-r) + .btn.ghost.endg { margin-left: auto; }

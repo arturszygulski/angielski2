@@ -1846,7 +1846,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.030'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.031'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -1897,17 +1897,18 @@
       b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + svg + '</svg><span class="lb">' + FB_LB[id] + '</span>';
     });
     // te same miejsca co przed odpowiedzią: [Zgaduję|Wyjaśnij] | [Podpowiedź|Trudne] [Umiem to] [Nie wiem|Wyjaśnij] … [Sprawdź|Dalej]
+    // upd333: pomoc po lewej [Wyjaśnij][Trudne][Uprość] … po prawej [Umiem to][Dalej] — Umiem to zawsze w tym samym miejscu
     const hd = row.querySelector('#hardBtn'), kn = row.querySelector('#known'), sp = row.querySelector('#simpBtn');
     [ex, sp, hd, kn, nx].forEach(b => b && b.remove());
-    const v = () => { const d = document.createElement('span'); d.className = 'vsep'; return d; };
-    const hole = () => { const d = document.createElement('span'); d.className = 'btn ci ghost'; d.setAttribute('aria-hidden', 'true'); return d; };
-    const L = [];
-    if (S.hadUnsure) { L.push(ex || hole(), v()); }
-    if (S.hadUndo) L.push(hole());
-    L.push(hd || hole(), kn || hole());
-    if (!S.hadUnsure && ex) L.push(ex);
-    if (sp) L.push(sp);
-    L.forEach(x => row.append(x)); if (nx) row.append(nx);
+    row.querySelectorAll('.vsep, .ghost').forEach(x => x.remove());
+    [ex, hd, sp].forEach(b => b && row.append(b));
+    knownRight(row, kn, nx);
+  }
+  function knownRight(row, kn, end) {
+    if (!end) { end = document.createElement('span'); end.className = 'btn ghost endg'; end.setAttribute('aria-hidden', 'true'); }
+    row.append(end);
+    if (kn) { kn.classList.add('kn-r'); row.insertBefore(kn, end); }
+    row.querySelectorAll('.vsep').forEach(v => { if (v === row.firstElementChild || v.nextElementSibling === kn || v.nextElementSibling === end || (v.previousElementSibling && v.previousElementSibling.classList.contains('vsep'))) v.remove(); });
   }
   function keepCardFrame(ph) {
     const main = document.querySelector('main.ex-card'); if (!main || !S) return;
@@ -1967,7 +1968,8 @@
       b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + svg + '</svg><span class="lb">' + CTL_LB[id] + '</span>';
     });
     const chk = row.querySelector('#check');
-    if (chk) { chk.removeAttribute('style'); const last = row.lastElementChild; if (last !== chk) row.append(chk); }
+    if (chk) chk.removeAttribute('style');
+    knownRight(row, row.querySelector('#known'), chk);
   }
 
   function bindExercise(it, c) {
