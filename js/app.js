@@ -1708,6 +1708,7 @@
     else fbControls();
     keepCardFrame(ph);
     fitPrompt(it, ph);
+    if (ph === 'answer' && S.retry && S.retry.id === c.id) { const ab = document.querySelector('main.ex-card .answer-box'); if (ab && !document.querySelector('.retry-note')) ab.insertAdjacentHTML('beforebegin', '<div class="retry-note"><b>Blisko!</b> „' + esc(S.retry.ans) + '” pasuje do zdania, ale szukam innego słowa — spróbuj jeszcze raz.</div>'); }
     speakIcon();
     if (ph === 'feedback') hookIcon(it);
     bindExercise(it, c);
@@ -1844,7 +1845,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.018'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.019'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -1985,7 +1986,7 @@
       on('#next', next);
       on('#known', markKnown);
       on('#ygBtn', () => openFilms(it.w.answers[0]));
-      const exToggle = () => { if (S.exOpen) { S.exOpen = false; renderExplainPanel(it); const b = $('#exBtn'); if (b) b.innerHTML = 'Wyjaśnij ' + K('E'); } else { openExplain(it); const b = $('#exBtn'); if (b) b.innerHTML = 'Zwiń ' + K('E'); } };
+      const exToggle = () => { if (S.exOpen) { S.exOpen = false; renderExplainPanel(it); const b = $('#exBtn'); if (b) { b.classList.remove('pressed'); b.title = 'Wyjaśnij (E)'; } } else { openExplain(it); const b = $('#exBtn'); if (b) { b.classList.add('pressed'); b.title = 'Zwiń wyjaśnienie (E)'; } } };
       on('#exBtn', exToggle);
       on('#simpBtn', () => simplifyCurrent(it));
       on('#repBtn', () => reportToggle(it));
@@ -2360,7 +2361,17 @@
     let m = matchAnswer(it.w.answers, ans), expl = '', aiErr = '';
     if (m === 'wrong' && AI.enabled()) {
       checking();
-      try { const r = await AI.checkAnswer(it.w, ans); expl = r.explanation; if (r.acceptable) m = 'ai-ok'; else if (r.fits && it.noPl) m = 'fits'; }
+      try {
+        const r = await AI.checkAnswer(it.w, ans); expl = r.explanation;
+        if (r.acceptable) m = 'ai-ok';
+        else if (r.fits && !(S.retry && S.retry.id === c.id)) { // druga szansa: pasuje do zdania, ale to nie szukane słowo (upd321)
+          if (!guard()) return;
+          S.retry = { id: c.id, ans }; S.hint = Math.max(S.hint || 0, 1); S.phase = 'answer'; renderExercise();
+          const inp = $('#ans'); if (inp) { inp.value = ''; inp.focus(); }
+          Sound.play('uns'); return;
+        }
+        else if (r.fits && it.noPl) m = 'fits';
+      }
       catch (e) { aiErr = AI.humanError(e); }
       if (!guard()) return;
     } else if (m === 'typo' && AI.enabled()) {
