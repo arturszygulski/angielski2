@@ -1049,7 +1049,8 @@
       '<header class="top">' + wodHtml() +
       '<div class="row top-r" style="gap:18px"><div class="sw-col">' +
       '<span id="syncChipBox">' + syncChipHtml() + '</span>' +
-      '<span id="aiChipBox">' + aiChipHtml() + '</span></div>' +
+      '<span id="aiChipBox">' + aiChipHtml() + '</span>' +
+      '<span id="gChipBox">' + gChipHtml() + '</span></div>' +
       '<button class="btn round" id="settings" aria-label="Ustawienia (O)" title="Ustawienia (O)">' + IC.gear + '</button></div></header>' +
 
       '<section class="today2 t3">' +
@@ -1090,7 +1091,7 @@
 
     $('#settings').onclick = () => go('settings');
     setTimeout(fixTextSentences, 1500);
-    const bindAi = () => { const b = $('#aiChip'); if (b) b.onclick = () => go('settings'); };
+    const bindAi = () => { const b = $('#aiChip'); if (b) b.onclick = () => go('settings'); const g = $('#gChip'); if (g) g.onclick = () => go('settings'); };
     bindAi();
     window.onAiHealth = () => { const bx = document.getElementById('aiChipBox'); if (bx) { bx.innerHTML = aiChipHtml(); bindAi(); } };
     bindSyncChip();
@@ -1845,7 +1846,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.028'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.029'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3000,6 +3001,13 @@
     const t = !AI.enabled() ? 'AI nie działa — brak klucza API. Kliknij, aby wpisać go w ustawieniach.' : bad ? 'AI nie działa — ' + bad.msg + ' (' + fmtTime(bad.at) + '). Kliknij, aby sprawdzić w ustawieniach.' : 'AI działa — ustawienia AI';
     return '<button class="sw ' + (ok ? 'on' : 'off') + '" id="aiChip" title="' + esc(t) + '" aria-label="AI"><span class="swic">' + IC.sparkle + '</span><span class="tr"></span></button>';
   }
+  /* głos Google HD: zielony = działa, różowy = brak klucza albo błąd Google (upd331) */
+  function gChipHtml() {
+    const key = !!(D().settings.gKey || '').trim(), bad = Speech.gBad && Speech.gBad(), ok = key && !bad;
+    const t = !key ? 'Głos Google HD wyłączony — brak klucza. Czyta głos przeglądarki. Kliknij, aby ustawić.' : bad ? 'Głos Google nie działa — ' + bad.msg + ' (' + fmtTime(bad.at) + '). Czyta głos przeglądarki. Kliknij, aby sprawdzić.' : 'Głos Google HD działa — ustawienia lektora';
+    return '<button class="sw ' + (ok ? 'on' : 'off') + '" id="gChip" title="' + esc(t) + '" aria-label="Głos Google"><span class="swic">' + IC.speaker + '</span><span class="tr"></span></button>';
+  }
+  window.addEventListener('g-health', () => { const bx = document.getElementById('gChipBox'); if (bx) { bx.innerHTML = gChipHtml(); const b = document.getElementById('gChip'); if (b) b.onclick = () => go('settings'); } });
   window.addEventListener('ai-health', () => { if (window.onAiHealth && document.getElementById('aiChipBox')) window.onAiHealth(); });
   function syncChipHtml() {
     const dot = c => '<span style="width:9px;height:9px;border-radius:50%;background:' + c + '"></span> ';
