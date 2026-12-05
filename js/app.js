@@ -1530,7 +1530,7 @@
       const gap = i => S.order.length ? '<span class="ins-gap' + (i === insAt ? ' on' : '') + '" data-ins="' + i + '" title="Wstaw tutaj"></span>' : '';
       const built = S.order.length ? gap(0) + S.order.map((k, pos) => '<button class="btn small chip-w" data-un="' + pos + '">' + esc(T2.tiles[k].t) + '</button>' + gap(pos + 1)).join('') : '';
       body =
-        '<div><div class="prompt-lbl">' + (it.plPrompt ? 'Ułóż z kafelków tłumaczenie zdania' + (T2.extra ? ' · <b>' + T2.extra + ' kafelki są zbędne</b>' : '') : 'Ułóż zdanie w dobrej kolejności') + '</div>' + (it.plPrompt ? '<div class="pl-sent" style="margin-top:6px">' + esc(it.plPrompt) + '</div>' : '') + '<div class="hint" style="margin-top:6px">' + (it.simple ? 'Prostsza wersja zdania' + (it.note ? ' — ' + esc(it.note) : '') : it.topic ? 'Ćwiczenie do tematu: <b>' + esc(it.fromText) + '</b>' : it.fromText ? 'Zdanie z tekstu: <b>' + esc(it.fromText) + '</b>' : 'Słowo z lekcji: <b>' + esc(it.w.answers[0]) + '</b> — ' + esc(it.w.pl)) + '</div></div>' +
+        '<div><div class="prompt-lbl hx">' + (it.plPrompt ? 'Ułóż z kafelków tłumaczenie zdania' + (T2.extra ? ' · <b>' + T2.extra + ' kafelki są zbędne</b>' : '') : 'Ułóż zdanie w dobrej kolejności') + '</div>' + (it.plPrompt ? '<div class="pl-sent" style="margin-top:6px">' + esc(it.plPrompt) + '</div>' : '') + '<div class="hint" style="margin-top:6px">' + (it.simple ? 'Prostsza wersja zdania' + (it.note ? ' — ' + esc(it.note) : '') : it.topic ? 'Ćwiczenie do tematu: <b>' + esc(it.fromText) + '</b>' : it.fromText ? 'Zdanie z tekstu: <b>' + esc(it.fromText) + '</b>' : 'Słowo z lekcji: <b>' + esc(it.w.answers[0]) + '</b> — ' + esc(it.w.pl)) + '</div></div>' +
         (fbFull
           ? '<div class="sentence">' + esc(fullSentence(it)) + '</div>' +
             (S.fb.kind === 'bad' && S.fb.ans ? '<div class="hint">Twoja wersja: <s>' + esc(S.fb.ans) + '</s></div>' : '')
@@ -1612,14 +1612,14 @@
       const hintText = it.fromText ? 'Zaczyna się od: „' + esc(fullSentence(it).split(' ').slice(0, 2).join(' ')) + ' …”' : 'Użyj słowa: <b>' + esc(it.w.answers[0]) + '</b> (' + esc(it.w.pl) + ')';
       if (!it.pl) {
         const err = PL_ERR[it.id];
-        body = '<div class="prompt-lbl">Przetłumacz na angielski</div>' + (err
+        body = '<div class="prompt-lbl hx">Przetłumacz na angielski</div>' + (err
           ? '<div class="fb bad" role="status">' + IC.alert + '<span>Nie udało się przygotować polskiego zdania: ' + esc(err) + '</span></div>'
           : '<div class="checking"><span class="spinner"></span>Przygotowuję polskie zdanie…</div>');
         controls = '<div class="row center" style="gap:14px;margin-top:4px">' + (err ? '<button class="btn" id="plRetry">Spróbuj ponownie</button>' : '') + '<button class="btn" id="skip" title="Nie mogę teraz mówić — pomiń">Pomiń ' + K('Alt+K') + '</button></div>';
         if (!err) ensurePL([it.id]).then(() => { if (S && cur() === c && S.phase === 'answer') renderExercise(); });
       } else {
         body =
-          '<div class="prompt-lbl">Przetłumacz na angielski' + (it.fromText ? ' · zdanie z tekstu <b>' + esc(it.fromText) + '</b>' : '') + '</div>' +
+          '<div class="prompt-lbl hx">Przetłumacz na angielski' + (it.fromText ? ' · zdanie z tekstu <b>' + esc(it.fromText) + '</b>' : '') + '</div>' +
           '<div class="pl-sent">' + esc(it.pl) + '</div>' +
           (fbFull
             ? '<div class="sentence" lang="en">' + esc(fullSentence(it)) + '</div>' + (S.fb.ans ? '<div class="hint">Ty: ' + esc(S.fb.ans) + '</div>' : '') +
@@ -1846,7 +1846,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.031'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.032'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
