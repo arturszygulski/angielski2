@@ -2279,3 +2279,14 @@ main.ex-card .sentence:not(.tsent) { box-sizing: border-box; overflow: hidden; m
 :is(#check, #next, #ygNext, #trCheck, #trNext, #trBCheck, #trBNext, #trDupNext, #gGo, #gdOk, #qaSend, #tkSend, #rNext, #prNext, #swOk, #swNext, #lNext, #mNext, #more, #ok) { background: #F7F5F1 !important; color: #3D3935 !important; }
 :is(#check, #next, #ygNext, #trCheck, #trNext, #trBCheck, #trBNext, #trDupNext, #gGo, #gdOk, #qaSend, #tkSend, #rNext, #prNext, #swOk, #swNext, #lNext, #mNext, #more, #ok) .kbd { color: inherit !important; border-color: currentColor !important; opacity: .7; }
 :is(#check, #next, #ygNext, #trCheck, #trNext, #trBCheck, #trBNext, #trDupNext, #gGo, #gdOk, #qaSend, #tkSend, #rNext, #prNext, #swOk, #swNext, #lNext, #mNext, #more, #ok)[disabled] { opacity: .55; }
+/* upd320: rząd po odpowiedzi jak przed — ikonki w tych samych miejscach, Dalej w miejscu Sprawdź */
+.ctl-row.icn.fbr #next { margin-left: auto; height: 44px; padding: 0 22px; font-size: 17px; border-radius: 999px; }
+.ctl-row.icn .btn.ci { min-width: 128px; justify-content: center; }
+.ctl-row.icn #check, .ctl-row.icn.fbr #next { min-width: 160px; justify-content: center; }
+main.ex-card { display: flex; flex-direction: column; min-height: 650px; }
+main.ex-card > .ctl-sep { margin-top: auto !important; }
+main.ex-card > [hidden] { display: none !important; }
+main.ex-card, main.ex-card:has(> .rep-ic) { padding-bottom: 60px; }
+.ctl-row .btn.ci.ghost { visibility: hidden; }
+.ctl-row.icn #check, .ctl-row.icn.fbr #next { min-width: 0; width: 176px; padding: 0 16px; justify-content: center; }
+.ctl-row.icn .btn.ci { min-width: 112px; padding: 0 12px !important; }

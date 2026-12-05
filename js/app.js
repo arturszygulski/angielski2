@@ -1705,6 +1705,8 @@
       })() + '</div>' + body + lower + '</main></div>';
 
     if (ph === 'answer') { unifyControls(); iconControls(); }
+    else fbControls();
+    keepCardFrame(ph);
     fitPrompt(it, ph);
     speakIcon();
     if (ph === 'feedback') hookIcon(it);
@@ -1842,7 +1844,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.017'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.018'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -1871,6 +1873,45 @@
     });
     main.querySelectorAll('.sentence:not(.tsent)').forEach(fitSentence);
   }
+  /* stały układ: rząd po odpowiedzi w tym samym stylu i miejscach co przed; ramka karty nie zmienia wysokości (upd320) */
+  const FB_IC = {
+    exBtn: ['E', '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H20"/><path d="M9 8h7M9 11.5h5"/>', 'Wyjaśnij'],
+    simpBtn: ['Z', '<path d="M4 7h16M7 12h10M10 17h4"/>', 'Uprość zdanie'],
+    hardBtn: ['T', '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.8 2.5-5 .3 1.7 1 2.6 2 3 .4-3-.3-5.7.5-8z"/>', 'Trudne — niech wraca częściej'],
+    known: ['Alt+↵', '<path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.3"/>', 'Umiem to — nie pokazuj']
+  };
+  function fbControls() {
+    const row = document.querySelector('main.ex-card .ctl-row.eq'); if (!row) return;
+    row.classList.remove('eq'); row.classList.add('icn', 'fbr');
+    const nx = row.querySelector('#next');
+    const ex = row.querySelector('#exBtn');
+    Object.keys(FB_IC).forEach(id => {
+      const b = row.querySelector('#' + id); if (!b) return;
+      const [k, svg, tt] = FB_IC[id];
+      b.title = (id === 'exBtn' && S.exOpen ? 'Zwiń wyjaśnienie' : id === 'hardBtn' && b.classList.contains('pressed') ? 'Oznaczone jako trudne — kliknij, by zdjąć' : tt) + ' (' + k.replace('↵', 'Enter') + ')';
+      b.classList.add('ci');
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + svg + '</svg>' + K(k);
+    });
+    // te same miejsca co przed odpowiedzią: [Zgaduję|Wyjaśnij] | [Podpowiedź|Trudne] [Umiem to] [Nie wiem|Wyjaśnij] … [Sprawdź|Dalej]
+    const hd = row.querySelector('#hardBtn'), kn = row.querySelector('#known'), sp = row.querySelector('#simpBtn');
+    [ex, sp, hd, kn, nx].forEach(b => b && b.remove());
+    const v = () => { const d = document.createElement('span'); d.className = 'vsep'; return d; };
+    const hole = () => { const d = document.createElement('span'); d.className = 'btn ci ghost'; d.setAttribute('aria-hidden', 'true'); return d; };
+    const L = [];
+    if (S.hadUnsure) { L.push(ex || hole(), v()); }
+    if (S.hadUndo) L.push(hole());
+    L.push(hd || hole(), kn || hole());
+    if (!S.hadUnsure && ex) L.push(ex);
+    if (sp) L.push(sp);
+    L.forEach(x => row.append(x)); if (nx) row.append(nx);
+  }
+  function keepCardFrame(ph) {
+    const main = document.querySelector('main.ex-card'); if (!main || !S) return;
+    const key = S.pos + ':' + (cur() ? cur().id : '');
+    main.style.minHeight = ''; const h = main.offsetHeight;
+    if (S.frameKey !== key) { S.frameKey = key; S.frameH = h; return; }
+    if (h < S.frameH) main.style.minHeight = S.frameH + 'px'; else S.frameH = Math.max(S.frameH, h);
+  }
   /* pomocnicze przyciski jako ikonki ze skrótem w środku; Sprawdź zawsze ostatni po prawej, jeden rząd */
   const CTL_IC = {
     unsure: ['Alt+N', '<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/>'],
@@ -1884,7 +1925,7 @@
   function iconControls() {
     const row = document.querySelector('main.ex-card .ctl-row:not(.eq)');
     if (!row) return;
-    row.classList.add('icn');
+    row.classList.add('icn'); S.hadUnsure = !!row.querySelector('#unsure'); S.hadUndo = !!row.querySelector('#undo');
     Object.keys(CTL_IC).forEach(id => {
       const b = row.querySelector('#' + id); if (!b) return;
       const [k, svg] = CTL_IC[id];
