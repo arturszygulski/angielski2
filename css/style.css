@@ -2272,3 +2272,6 @@ main.ex-card .sentence:not(.tsent) { box-sizing: border-box; overflow: hidden; m
 #hdNow { background: var(--bg) !important; color: var(--ink) !important; }
 :is(#check, #next, #ygNext, #known, #idk, #ygIdk, #hardBtn, #exBtn, [data-slearn], #hdGo, #hint, #unsure) svg, :is(#check, #next, #ygNext, #known, #idk, #ygIdk, #hardBtn, #exBtn, [data-slearn], #hdGo, #hint, #unsure) svg * { stroke: currentColor !important; }
 :is(#check, #next, #ygNext, #known, #idk, #ygIdk, #hardBtn, #exBtn, [data-slearn], #hdGo, #hint, #unsure) .kbd { color: inherit !important; border-color: currentColor !important; opacity: .7; }
+/* upd318: zamiana — Sprawdź biały (najmocniejszy, Enter), Podpowiedź niebieska */
+#check { background: #F7F5F1 !important; color: #3D3935 !important; }
+#hint { background: #D6DEEA !important; color: #2C4A72 !important; }
