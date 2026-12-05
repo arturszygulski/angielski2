@@ -935,14 +935,13 @@
     for (let i = 0; i < 400; i++) { const x = d.days[U.dayKey(U.addDays(U.startOfDay(), -i))]; if (x && (x.sec || 0) >= goal * 60) run++; else if (i > 0) break; else break; }
     const ov = document.createElement('div'); ov.className = 'gd-ov';
     ov.innerHTML = '<div class="gd-card"><div class="gdo-ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Cel dzienny zaliczony</h2>' +
-      '<p>Dziś ' + fmtHM(Math.floor(t.sec / 60)) + ' nauki' + (run >= 2 ? ' · ' + run + ' dni z rzędu z celem' : '') + '</p><button class="btn" id="gdOk">Dalej ' + K('Enter') + '</button></div>';
+      '<p>Dziś ' + fmtHM(Math.floor(t.sec / 60)) + ' nauki' + (run >= 2 ? ' · ' + run + ' dni z rzędu z celem' : '') + '</p><div class="gd-hint">' + K('Enter') + ' lub ' + K('Esc') + ' · albo kliknij</div></div>';
     document.body.appendChild(ov);
     try { Sound.play('fanfare'); } catch (e) { }
     const close = () => { document.removeEventListener('keydown', kh, true); ov.remove(); };
     const kh = e => { if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); close(); } else e.stopPropagation(); };
     document.addEventListener('keydown', kh, true);
-    ov.onclick = e => { if (e.target === ov) close(); };
-    ov.querySelector('#gdOk').onclick = close;
+    ov.onclick = close;
   }
   function milesShow(list) {
     if (!list || !list.length || document.querySelector('.mi-ov')) return;
@@ -1845,7 +1844,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.020'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.021'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
