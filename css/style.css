@@ -2322,3 +2322,15 @@ main.ex-card .vc-lbl { position: absolute; top: 132px; left: 40px; width: 38px; 
 .s3-r:has(.s3-vcs) { flex-direction: column; align-items: stretch; gap: 6px; }
 .s3-r:has(.s3-vcs) > label { white-space: nowrap; }
 .s3-vcs { width: 100%; }
+/* upd330: owal lektora w ćwiczeniu — UK/US + głośnik z obwódką */
+main.ex-card #speak.vcp { width: auto; height: 52px; padding: 0 7px 0 16px; border-radius: 999px; display: inline-flex; align-items: center; gap: 10px; position: absolute; }
+main.ex-card #speak.vcp b { font: 800 16px var(--head); letter-spacing: .04em; color: var(--ink); }
+main.ex-card #speak.vcp .vci { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #6A655F; }
+main.ex-card #speak.vcp .vci svg { width: 18px; height: 18px; }
+.vci.f, .vtag.f { box-shadow: 0 0 0 2px #D9668C; }
+.vci.m, .vtag.m { box-shadow: 0 0 0 2px #5A84BC; }
+main.ex-card.has-vcp .sentence > .btn.spk-ic.yg-in { left: 156px; top: 93px; }
+main.ex-card .vc-lbl { display: none; }
+.s3-vcs i.vtag { width: 32px; height: 22px; border-radius: 999px; display: grid; place-items: center; font: 800 11px var(--head); color: var(--ink); }
+/* wybór w Ustawieniach: wyraźna strzałka bliżej tekstu */
+.s3-sel { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233D3935' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 14px center !important; background-size: 14px !important; padding-right: 34px !important; }
