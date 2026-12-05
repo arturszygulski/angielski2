@@ -2312,3 +2312,4 @@ main.ex-card, main.ex-card:has(> .rep-ic) { padding-bottom: 60px; }
 main.ex-card .prompt-lbl.hx { box-sizing: border-box; width: 100%; padding: 0 150px; text-wrap: balance; line-height: 1.35; min-height: 46px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; column-gap: .3em; }
 main.ex-card .prompt-lbl.hx { display: block; text-align: center; padding: 0 150px; min-height: 46px; }
 #gKey { width: 130px; } #gTest { flex: none; }
+#gKey { width: 170px; } #gTest { width: 38px; height: 38px; min-height: 0; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; }

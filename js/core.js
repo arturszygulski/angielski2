@@ -868,17 +868,17 @@ window.Speech = (function () {
   async function cacheGet(k) { try { const d = await db(); return await new Promise(res => { const q = d.transaction('a').objectStore('a').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
   async function cachePut(k, v) { try { const d = await db(); d.transaction('a', 'readwrite').objectStore('a').put(v, k); } catch (e) { } }
   async function gAudio(text, rate) {
-    const st = Store.data.settings, name = st.gVoice || GVOICES[0][0], r = Math.round((rate || st.rate || 0.95) * 20) / 20;
-    const k = name + '|' + r + '|' + text;
+    const st = Store.data.settings, name = st.gVoice || GVOICES[0][0];
+    const k = 'wav|' + name + '|' + text; // nagranie w normalnym tempie, bez kompresji; tempo zmieniamy przy odtwarzaniu (upd327)
     let b64 = await cacheGet(k);
     if (!b64) {
-      const body = { input: { text }, voice: { languageCode: name.slice(0, 5), name }, audioConfig: { audioEncoding: 'MP3', speakingRate: r } };
+      const body = { input: { text }, voice: { languageCode: name.slice(0, 5), name }, audioConfig: { audioEncoding: 'LINEAR16', sampleRateHertz: 24000 } };
       const res = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key=' + encodeURIComponent(st.gKey.trim()), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       if (!res.ok) { let m = ''; try { m = (await res.json()).error.message; } catch (e) { } throw new Error('Google ' + res.status + (m ? ': ' + m : '')); }
       b64 = (await res.json()).audioContent; if (!b64) throw new Error('Google: puste nagranie');
       cachePut(k, b64);
     }
-    gFail = 0; return 'data:audio/mpeg;base64,' + b64;
+    gFail = 0; return 'data:audio/wav;base64,' + b64;
   }
   function stopAudio() { if (audio) { const a = audio; audio = null; try { a.onended = a.onerror = null; a.pause(); } catch (e) { } } }
   let seq = 0;
@@ -890,7 +890,7 @@ window.Speech = (function () {
       const t = list[i++];
       try {
         const url = await gAudio(t, rate); if (my !== seq) return;
-        const a = new Audio(url); audio = a; a.onended = next; a.onerror = next; await a.play();
+        const a = new Audio(url); audio = a; a.preservesPitch = true; a.playbackRate = rate || Store.data.settings.rate || 0.95; a.onended = next; a.onerror = next; await a.play();
       } catch (e) {
         gFail++; if (!gWarned && window.toast) { gWarned = true; try { toast('Głos Google nie działa (' + e.message + ') — czytam głosem przeglądarki.', 6000); } catch (x) { } }
         if (my !== seq) return; const rest = [t].concat(list.slice(i)); i = list.length; browserSpeak(rest, rate, onend);
