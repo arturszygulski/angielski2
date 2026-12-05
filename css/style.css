@@ -2313,3 +2313,12 @@ main.ex-card .prompt-lbl.hx { box-sizing: border-box; width: 100%; padding: 0 15
 main.ex-card .prompt-lbl.hx { display: block; text-align: center; padding: 0 150px; min-height: 46px; }
 #gKey { width: 130px; } #gTest { flex: none; }
 #gKey { width: 170px; } #gTest { width: 38px; height: 38px; min-height: 0; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; }
+/* upd329: etykieta lektora pod głośnikiem */
+main.ex-card .vc-lbl { position: absolute; top: 132px; left: 40px; width: 38px; text-align: center; font: 600 11px var(--head); color: var(--ink-2); z-index: 2; white-space: nowrap; }
+.s3-vcs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.s3-vcs label { display: flex; align-items: center; gap: 6px; }
+.s3-vcs i { font: 600 12px var(--head); font-style: normal; color: var(--ink-2); width: 34px; flex: none; }
+.s3-vcs .s3-vc { min-width: 0; width: 100%; font-size: 13px; }
+.s3-r:has(.s3-vcs) { flex-direction: column; align-items: stretch; gap: 6px; }
+.s3-r:has(.s3-vcs) > label { white-space: nowrap; }
+.s3-vcs { width: 100%; }

@@ -1707,6 +1707,7 @@
     else fbControls();
     keepCardFrame(ph);
     fitPrompt(it, ph);
+    { const sp = document.querySelector('main.ex-card #speak'); if (sp && Speech.gOn() && !document.getElementById('vcLbl')) { const L = voiceCycle(), i = S.vcKey === S.pos + ':' + c.id ? S.vcI || 0 : 0; sp.insertAdjacentHTML('afterend', '<span id="vcLbl" class="vc-lbl" title="Kliknij głośnik jeszcze raz — inny lektor">' + L[i][1] + '</span>'); } }
     if (ph === 'answer' && S.retry && S.retry.id === c.id) { const ab = document.querySelector('main.ex-card .answer-box'); if (ab && !document.querySelector('.retry-note')) ab.insertAdjacentHTML('beforebegin', '<div class="retry-note"><b>Blisko!</b> „' + esc(S.retry.ans) + '” pasuje do zdania, ale szukam innego słowa — spróbuj jeszcze raz.</div>'); }
     speakIcon();
     if (ph === 'feedback') hookIcon(it);
@@ -1844,7 +1845,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.026'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.027'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -1914,6 +1915,14 @@
     if (S.frameKey !== key) { S.frameKey = key; S.frameH = h; return; }
     if (h < S.frameH) main.style.minHeight = S.frameH + 'px'; else S.frameH = Math.max(S.frameH, h);
   }
+  /* 4 lektorzy do przełączania w ćwiczeniu; główny pierwszy (upd329) */
+  function voiceCycle() {
+    const st = D().settings, main = st.gVoice || 'en-GB-Chirp3-HD-Charon';
+    const four = [[st.gUKm || 'en-GB-Chirp3-HD-Charon', 'UK ♂'], [st.gUKf || 'en-GB-Chirp3-HD-Aoede', 'UK ♀'], [st.gUSm || 'en-US-Chirp3-HD-Charon', 'US ♂'], [st.gUSf || 'en-US-Chirp3-HD-Aoede', 'US ♀']];
+    const lab = v => (/^en-GB/.test(v) ? 'UK' : 'US') + ' ' + ((Speech.GVOICES.find(x => x[0] === v) || [, ''])[1].indexOf('kobieta') >= 0 ? '♀' : '♂');
+    const out = [[main, lab(main)]]; four.forEach(x => { if (x[0] !== main) out.push(x); });
+    return out;
+  }
   /* pomocnicze przyciski jako ikonki ze skrótem w środku; Sprawdź zawsze ostatni po prawej, jeden rząd */
   const CTL_IC = {
     unsure: ['Alt+N', '<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/>'],
@@ -1950,6 +1959,12 @@
     const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = fn; };
     on('#quit', () => finishSession(false));
     const speakFn = () => {
+      if (Speech.gOn()) { // każde kolejne kliknięcie = inny lektor (UK ♂, UK ♀, US ♂, US ♀); nowe ćwiczenie = lektor główny (upd329)
+        const L = voiceCycle(), key = S.pos + ':' + c.id;
+        if (S.vcKey !== key) { S.vcKey = key; S.vcI = 0; } else S.vcI = (S.vcI + 1) % L.length;
+        Speech.setOver(L[S.vcI][0]); const lb = $('#vcLbl'); if (lb) { lb.textContent = L[S.vcI][1]; lb.hidden = false; }
+        setTimeout(() => Speech.setOver(''), 0);
+      }
       if ((it.type === 'cloze' || it.type === 'choice') && ph !== 'feedback') { const [a, b] = splitSentence(it.w.s); Speech.speak([a, b]); }
       else if (it.type === 'dictation' && it.fast && ph === 'answer') { if (S.plays >= 1) { toast('W tym trybie tylko jedno odsłuchanie.'); return; } S.plays++; Speech.speak(full, (D().settings.rate || 0.95) * 1.15); }
       else Speech.speak(full);
@@ -3142,7 +3157,8 @@
 
       '<section class="set-card s3"><h2>Lektor i dźwięk</h2>' +
       row('Głos Google HD', '<span class="s3-key"><input id="gKey" class="txt s3-txt" type="password" autocomplete="off" spellcheck="false" placeholder="klucz Google Cloud (AIza…)" value="' + esc(st.gKey || '') + '"><button class="btn small" id="gTest" title="Posłuchaj głosu" aria-label="Posłuchaj głosu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button></span>', 'gkey') +
-      ((st.gKey || '').trim() ? row('Lektor Google', '<select id="gVoice" class="txt s3-sel">' + [...new Set(Speech.GVOICES.map(v => v[2]))].map(g => '<optgroup label="' + g + '">' + Speech.GVOICES.filter(v => v[2] === g).map(v => '<option value="' + v[0] + '"' + ((st.gVoice || 'en-GB-Chirp3-HD-Charon') === v[0] ? ' selected' : '') + '>' + v[1] + '</option>').join('') + '</optgroup>').join('') + '</select>', 'gvoice') : row('Głos', '<select id="voice" class="txt s3-sel">' + voiceOpts + '</select>', 'voice')) +
+      ((st.gKey || '').trim() ? row('Przełączanie lektorów', '<span class="s3-vcs">' + [['gUKm', 'en-GB-Chirp3-HD-Charon', 'UK · mężczyźni', 'UK ♂'], ['gUKf', 'en-GB-Chirp3-HD-Aoede', 'UK · kobiety', 'UK ♀'], ['gUSm', 'en-US-Chirp3-HD-Charon', 'US · mężczyźni', 'US ♂'], ['gUSf', 'en-US-Chirp3-HD-Aoede', 'US · kobiety', 'US ♀']].map(x => '<label><i>' + x[3] + '</i>' + ((k, def, grp) => '<select id="' + k + '" class="txt s3-sel s3-vc">' + Speech.GVOICES.filter(v => v[2] === grp).map(v => '<option value="' + v[0] + '"' + ((st[k] || def) === v[0] ? ' selected' : '') + '>' + v[1].split(' — ')[0] + '</option>').join('') + '</select>')(x[0], x[1], x[2]) + '</label>').join('') + '</span>', 'gvc') : '') +
+      ((st.gKey || '').trim() ? row('Lektor główny', '<select id="gVoice" class="txt s3-sel">' + [...new Set(Speech.GVOICES.map(v => v[2]))].map(g => '<optgroup label="' + g + '">' + Speech.GVOICES.filter(v => v[2] === g).map(v => '<option value="' + v[0] + '"' + ((st.gVoice || 'en-GB-Chirp3-HD-Charon') === v[0] ? ' selected' : '') + '>' + v[1] + '</option>').join('') + '</optgroup>').join('') + '</select>', 'gvoice') : row('Głos', '<select id="voice" class="txt s3-sel">' + voiceOpts + '</select>', 'voice')) +
       row('Tempo lektora', '<span class="s3-rng"><input id="rate" type="range" min="0.6" max="1.2" step="0.05" value="' + (st.rate || 0.95) + '" style="accent-color:#5A84BC"><span class="small-note" id="rateVal">' + rateLabel(st.rate || 0.95) + '</span></span>', 'rate') +
       row('Głośność dźwięków', '<span class="s3-rng"><input id="volume" type="range" min="5" max="100" step="5" value="' + (st.volume == null ? 50 : st.volume) + '" aria-label="Głośność dźwięków" style="accent-color:#5A84BC"></span>', 'volume') +
       row('Akcent w filmach (YouGlish)', '<div class="lvl-pills s3-pills">' + [['us', 'US'], ['uk', 'UK'], ['all', 'oba']].map(a => '<button class="btn pill small' + ((st.ygAccent || 'us') === a[0] ? ' pressed' : '') + '" data-acc="' + a[0] + '">' + a[1] + '</button>').join('') + '</div>') +
@@ -3195,6 +3211,7 @@
     on('#syncOff', async () => { await Sync.forget(); syncState.status = ''; syncState.needsPerm = false; renderSettings(); toast('Odłączono folder kopii. Pliki na Dysku zostały.'); });
     $('#key').oninput = e => { st.apiKey = e.target.value.trim(); save(); };
     $('#gKey').onchange = e => { st.gKey = e.target.value.trim(); Speech.resetG(); save(); setTimeout(() => renderSettings(), 0); };
+    ['gUKm', 'gUKf', 'gUSm', 'gUSf'].forEach(k => { const el = $('#' + k); if (el) el.onchange = e => { st[k] = e.target.value; save(); Speech.setOver(e.target.value); Speech.speak('Hello! This is your new English voice.'); setTimeout(() => Speech.setOver(''), 0); }; });
     if ($('#gVoice')) $('#gVoice').onchange = e => { st.gVoice = e.target.value; save(); Speech.speak('Hello! This is your new English voice.'); };
     on('#gTest', async () => { st.gKey = $('#gKey').value.trim(); save(); if (!st.gKey) return toast('Wklej najpierw klucz Google.'); try { Speech.resetG(); await Speech.gTest(); Speech.speak('Hello! This is your new English voice.'); toast('Głos Google działa.'); } catch (e) { toast('Głos Google nie działa: ' + e.message, 8000); } });
     on('#showKey', () => { const k = $('#key'); k.type = k.type === 'password' ? 'text' : 'password'; });
