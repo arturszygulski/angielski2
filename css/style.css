@@ -2294,3 +2294,7 @@ main.ex-card, main.ex-card:has(> .rep-ic) { padding-bottom: 60px; }
 .retry-note { background: #EFE5C8; color: #6B5310; border-radius: 16px; padding: 10px 18px; font-size: 16px; max-width: 760px; }
 .retry-note b { color: #4E3C08; }
 .ctl-row #exBtn.pressed { outline: 2px solid #67625C; outline-offset: -2px; }
+/* upd322: Enter, który prowadzi dalej — różowy gradient jak Krok po kroku, biały napis */
+:is(#check, #next, #ygNext, #trCheck, #trNext, #trBCheck, #trBNext, #trDupNext, #gGo, #gdOk, #qaSend, #tkSend, #rNext, #prNext, #swOk, #swNext, #lNext, #mNext, #more, #ok) { background: linear-gradient(150deg, #EE93B2, #D9668C 55%, #C24A75) !important; color: #fff !important; }
+:is(#check, #next, #ygNext, #trCheck, #trNext, #trBCheck, #trBNext, #trDupNext, #gGo, #gdOk, #qaSend, #tkSend, #rNext, #prNext, #swOk, #swNext, #lNext, #mNext, #more, #ok) .kbd { color: #fff !important; border-color: rgba(255,255,255,.75) !important; opacity: 1 !important; }
+:is(#check, #next, #ygNext, #trCheck, #trNext, #trBCheck, #trBNext, #trDupNext, #gGo, #gdOk, #qaSend, #tkSend, #rNext, #prNext, #swOk, #swNext, #lNext, #mNext, #more, #ok) svg * { stroke: currentColor !important; }
