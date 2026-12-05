@@ -2259,3 +2259,16 @@ main.ex-card .sentence .gap.inset.dots { min-width: 90px; padding: 0 6px; vertic
 main.ex-card .sentence > .btn.spk-ic.yg-in { position: absolute !important; top: 86px; left: 92px; width: 38px; height: 38px; margin: 0; z-index: 2; }
 main.ex-card .sentence > .btn.spk-ic.yg-in svg { width: 18px; height: 18px; }
 main.ex-card .sentence:not(.tsent) { box-sizing: border-box; overflow: hidden; max-width: 900px; }
+/* upd317: kolory funkcji przycisków — jeden kolor = jedna funkcja; tło delikatne, napis/ikona/skrót w ciemnym odcieniu tego koloru */
+#check { background: #D6DEEA !important; color: #2C4A72 !important; }
+#next, #ygNext { background: #EFE5C8 !important; color: #6B5310 !important; }
+#known { background: #DCE6DA !important; color: #2F5E3C !important; }
+#idk, #ygIdk { background: #EDD9D6 !important; color: #7A2E26 !important; }
+#hardBtn { background: #F0DDC9 !important; color: #7A4317 !important; }
+#exBtn { background: #E2DAE9 !important; color: #4E3A6E !important; }
+[data-slearn]:not([disabled]), #hdGo { background: #D3E5E3 !important; color: #1F5C58 !important; }
+#hint { background: #F7F5F1 !important; color: #3D3935 !important; }
+#unsure { background: #D3CEC7 !important; color: #4A4540 !important; }
+#hdNow { background: var(--bg) !important; color: var(--ink) !important; }
+:is(#check, #next, #ygNext, #known, #idk, #ygIdk, #hardBtn, #exBtn, [data-slearn], #hdGo, #hint, #unsure) svg, :is(#check, #next, #ygNext, #known, #idk, #ygIdk, #hardBtn, #exBtn, [data-slearn], #hdGo, #hint, #unsure) svg * { stroke: currentColor !important; }
+:is(#check, #next, #ygNext, #known, #idk, #ygIdk, #hardBtn, #exBtn, [data-slearn], #hdGo, #hint, #unsure) .kbd { color: inherit !important; border-color: currentColor !important; opacity: .7; }
