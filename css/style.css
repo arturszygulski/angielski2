@@ -2250,3 +2250,11 @@ main.ex-card #speak { position: absolute !important; top: 86px; left: 40px; marg
 .kin .kmn span { font: 300 12px var(--body); color: var(--ink-2); }
 .btn.t2-kpk { width: 212px; min-height: 58px; border-radius: 18px !important; background: linear-gradient(150deg, #EE93B2, #D9668C 55%, #C24A75) !important; color: #fff !important; font: 700 18px var(--head) !important; justify-content: space-between !important; padding: 0 14px 0 18px !important; }
 .btn.t2-kpk .kbd { color: #fff !important; border-color: rgba(255,255,255,.7) !important; }
+/* upd315: zdanie w ćwiczeniu jako jeden tekst — mniejsza interlinia, po odpowiedzi wpisane słowo bez odstępów; YouTube na stałe obok głośniczka */
+main.ex-card .sentence:not(.tsent) { display: block; text-align: center; line-height: 1.28; margin-left: auto; margin-right: auto; }
+main.ex-card .sentence:not(.tsent) > span { display: inline; }
+main.ex-card .sentence .gap.inset { display: inline; padding: 0; min-width: 0; margin: 0; line-height: inherit; }
+main.ex-card .sentence .gap.inset.dots { display: inline-block; }
+main.ex-card .sentence .gap.inset.dots { min-width: 90px; padding: 0 6px; vertical-align: baseline; }
+main.ex-card .sentence > .btn.spk-ic.yg-in { position: absolute !important; top: 86px; left: 92px; width: 38px; height: 38px; margin: 0; z-index: 2; }
+main.ex-card .sentence > .btn.spk-ic.yg-in svg { width: 18px; height: 18px; }
