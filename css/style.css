@@ -2335,3 +2335,10 @@ main.ex-card .vc-lbl { display: none; }
 /* wybór w Ustawieniach: wyraźna strzałka bliżej tekstu */
 .s3-sel { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233D3935' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 14px center !important; background-size: 14px !important; padding-right: 34px !important; }
 #gChip .swic svg { width: 22px; height: 22px; }
+/* upd332: jedna szerokość nagłówka — przycisk Dom i tytuł zawsze w tym samym miejscu; przyciski „idź dalej” różowe */
+@media (min-width: 1320px) { .wrap.bk-wrap > header.ex-head:first-child { margin-left: 30px; margin-right: 30px; } }
+@media (min-width: 1360px) { .wrap.s3-wrap > header.ex-head:first-child { margin-left: 50px; margin-right: 50px; } }
+.wrap.narrow:not(:has(main.ex-card)) { padding-top: 30px; }
+@media (min-width: 1260px) { .wrap.narrow:not(:has(main.ex-card)):not(.reader-wrap) > header.ex-head:first-child { margin-left: -90px; margin-right: -90px; } }
+:is(#tAdd, #lGo, #tkFree, #sweepGo) { background: linear-gradient(150deg, #EE93B2, #D9668C 55%, #C24A75) !important; color: #fff !important; }
+:is(#tAdd, #lGo, #tkFree, #sweepGo) .kbd { color: #fff !important; border-color: rgba(255,255,255,.75) !important; opacity: 1 !important; }

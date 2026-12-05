@@ -1706,8 +1706,8 @@
 
     if (ph === 'answer') { unifyControls(); iconControls(); }
     else fbControls();
-    keepCardFrame(ph);
     fitPrompt(it, ph);
+    keepCardFrame(ph); // upd332: po dopasowaniu zdania — mierzymy ostateczną wysokość
     vcPill(c); setTimeout(() => { if (S && cur() === c) vcPill(c); }, 0);
     if (ph === 'answer' && S.retry && S.retry.id === c.id) { const ab = document.querySelector('main.ex-card .answer-box'); if (ab && !document.querySelector('.retry-note')) ab.insertAdjacentHTML('beforebegin', '<div class="retry-note"><b>Blisko!</b> „' + esc(S.retry.ans) + '” pasuje do zdania, ale szukam innego słowa — spróbuj jeszcze raz.</div>'); }
     speakIcon();
@@ -1846,7 +1846,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.029'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.030'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -1914,7 +1914,14 @@
     const key = S.pos + ':' + (cur() ? cur().id : '');
     main.style.minHeight = ''; const h = main.offsetHeight;
     if (S.frameKey !== key) { S.frameKey = key; S.frameH = h; return; }
-    if (h < S.frameH) main.style.minHeight = S.frameH + 'px'; else S.frameH = Math.max(S.frameH, h);
+    if (h < S.frameH) { main.style.minHeight = S.frameH + 'px'; return; }
+    /* upd332: komunikat po odpowiedzi nie powiększa ramki — przewija się w środku */
+    const fb = ph === 'feedback' && main.querySelector(':scope > .fb');
+    if (fb && h > S.frameH) {
+      const room = fb.offsetHeight - (h - S.frameH);
+      if (room >= 60) { fb.style.maxHeight = room + 'px'; fb.style.overflowY = 'auto'; return; }
+    }
+    S.frameH = Math.max(S.frameH, h);
   }
   /* głośnik w ćwiczeniu jako owal: UK/US + ikonka z obwódką (róż = kobieta, niebieski = mężczyzna) (upd330) */
   function vcPill(c) {
