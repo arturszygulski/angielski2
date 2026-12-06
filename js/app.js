@@ -1847,7 +1847,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.035'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.036'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -1915,12 +1915,13 @@
   function keepCardFrame(ph) {
     const main = document.querySelector('main.ex-card'); if (!main || !S) return;
     const key = S.pos + ':' + (cur() ? cur().id : '');
-    main.style.minHeight = ''; const h = main.offsetHeight;
+    main.style.minHeight = ''; let h = main.offsetHeight;
     if (S.frameKey !== key) { S.frameKey = key; S.frameH = h; return; }
     if (h < S.frameH) { main.style.minHeight = S.frameH + 'px'; return; }
     /* upd332: komunikat po odpowiedzi nie powiększa ramki — przewija się w środku */
     const fb = ph === 'feedback' && main.querySelector(':scope > .fb');
-    if (fb && h > S.frameH) {
+    if (fb && h > S.frameH) { // upd338: najpierw lekko mniejsza czcionka, przewijanie dopiero na końcu
+      for (const t of ['tight1', 'tight2']) { fb.classList.remove('tight1'); fb.classList.add(t); h = main.offsetHeight; if (h <= S.frameH) return; }
       const room = fb.offsetHeight - (h - S.frameH);
       if (room >= 60) { fb.style.maxHeight = room + 'px'; fb.style.overflowY = 'auto'; return; }
     }
@@ -2543,7 +2544,7 @@
     if (it.type === 'cloze') {
       const w = it.w;
       if (fb.kind === 'fits') { main = 'Chodziło o <b>' + esc(w.answers[0]) + '</b> — ' + esc(w.pl) + '.'; smalls.push('Ty: <b>' + esc(fb.ans) + '</b>' + (fb.expl ? ' · ' + ai(fb.expl) : '')); smalls.push('Nie liczę tego jako błąd — słowo wróci jeszcze w tej sesji.'); }
-      else if (fb.kind === 'bad') main = 'Poprawnie: <b>' + esc(w.answers[0]) + '</b> — ' + esc(w.pl) + '.';
+      else if (fb.kind === 'bad') main = 'Poprawnie: <b>' + esc(w.answers[0]) + '</b>' + (it.noPl ? ' — ' + esc(w.pl) : '') + '.'; // upd338: polskie znaczenie jest już w poleceniu wyżej
       else if (fb.kind === 'idk') main = esc(w.answers[0]) + ' — ' + esc(w.pl);
       else if (fb.kind === 'typo') {
         const a = U.norm(fb.ans), x = U.norm(w.answers[0]), al = U.align(a, x);

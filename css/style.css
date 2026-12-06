@@ -2366,3 +2366,10 @@ main.ex-card .vc-lbl { display: none; }
 .ex-card > .fb::-webkit-scrollbar { width: 6px; }
 .ex-card > .fb::-webkit-scrollbar-track { background: transparent; }
 .ex-card > .fb::-webkit-scrollbar-thumb { background: rgba(90,80,70,.28); border-radius: 3px; }
+/* upd338: haczyk (żarówka) w rogu komunikatu — nie zabiera linii; ciaśniejszy komunikat zamiast przewijania */
+.ex-card > .fb:has(> span > .hk-btn), .ex-card > .fb:has(.hk-btn) { position: relative; padding-right: 66px; }
+.ex-card > .fb .hk-btn { position: absolute; right: 14px; top: 12px; margin: 0; }
+.ex-card > .fb.tight1 { font-size: 16px; }
+.ex-card > .fb.tight1 small { font-size: 14px; }
+.ex-card > .fb.tight2 { font-size: 15px; padding-top: 10px; padding-bottom: 10px; line-height: 1.35; }
+.ex-card > .fb.tight2 small { font-size: 13.5px; margin-top: 2px; line-height: 1.35; }
