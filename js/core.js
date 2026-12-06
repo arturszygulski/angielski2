@@ -145,7 +145,7 @@ window.AI = (function () {
   class AIError extends Error { constructor(status, msg) { super(msg || ''); this.status = status; } }
   /* formatowanie odpowiedzi: program pokazuje **pogrubienie** i *kursywę* (qaFmt w app.js) */
   const FMT_TXT = ' Formatowanie: najważniejsze angielskie słowa i zwroty pogrubiaj **tak**, przykłady po angielsku pisz *kursywą*, każdą nową myśl w osobnym akapicie (pusta linia). Bez nagłówków, tabel i list numerowanych.';
-  const SHORT1 = '\n\nexplanation: NAJWYŻEJ jedno krótkie zdanie po polsku (do 15 słów) — samo sedno. Szczegóły Artur dopyta osobno.'; // upd337
+  const SHORT1 = '\n\nexplanation: NAJWYŻEJ jedno krótkie zdanie po polsku (do 15 słów) — samo sedno. Szczegóły Artur dopyta osobno. NIE powtarzaj poprawnej odpowiedzi ani jej polskiego znaczenia — Artur już je widzi. Napisz tylko to, czego nie widać (np. co znaczy jego słowo albo czym się różni). Gdy nie ma nic do dodania (np. zwykła zła pisownia) — pusty tekst.'; // upd337, upd339
   const fmtJ = fields => '\n\nFormatowanie TYLKO w polach: ' + fields + ' — najważniejsze angielskie słowa pogrubiaj **tak**, przykłady po angielsku pisz *kursywą*. W pozostałych polach (zdania, odpowiedzi, tłumaczenia) żadnych gwiazdek ani znaczników.';
   function enabled() { return !!(Store.data.settings.apiKey || '').trim(); }
   /* dwa modele: szybki (Haiku) do częstych sprawdzeń, mądrzejszy (Sonnet) do wyjaśnień i rzadkich, ważnych zadań */

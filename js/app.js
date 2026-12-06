@@ -1847,7 +1847,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.036'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.037'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2545,6 +2545,11 @@
       const w = it.w;
       if (fb.kind === 'fits') { main = 'Chodziło o <b>' + esc(w.answers[0]) + '</b> — ' + esc(w.pl) + '.'; smalls.push('Ty: <b>' + esc(fb.ans) + '</b>' + (fb.expl ? ' · ' + ai(fb.expl) : '')); smalls.push('Nie liczę tego jako błąd — słowo wróci jeszcze w tej sesji.'); }
       else if (fb.kind === 'bad') main = 'Poprawnie: <b>' + esc(w.answers[0]) + '</b>' + (it.noPl ? ' — ' + esc(w.pl) : '') + '.'; // upd338: polskie znaczenie jest już w poleceniu wyżej
+      if (fb.kind === 'bad' && fb.ans) { // upd339: podobna pisownia → pokaż różnicę liter zamiast opisu AI
+        const a2 = U.norm(fb.ans), x2 = U.norm(w.answers[0]), al2 = U.align(a2, x2), nd = al2.aM.filter(Boolean).length + al2.bM.filter(Boolean).length;
+        if (a2.length > 2 && nd <= Math.max(3, Math.round(x2.length * 0.5))) { const mk2 = (s2, mm) => s2.split('').map((ch, i) => mm[i] ? '<mark>' + esc(ch) + '</mark>' : esc(ch)).join('');
+          smalls.push('Ty: <span class="diff">' + mk2(a2, al2.aM) + '</span> → <span class="diff">' + mk2(x2, al2.bM) + '</span>'); fb._diff = true; }
+      }
       else if (fb.kind === 'idk') main = esc(w.answers[0]) + ' — ' + esc(w.pl);
       else if (fb.kind === 'typo') {
         const a = U.norm(fb.ans), x = U.norm(w.answers[0]), al = U.align(a, x);
@@ -2627,7 +2632,7 @@
       else if (fb.kind !== 'idk') main = esc(it.w.answers[0]) + ' — ' + esc(it.w.pl) + xp;
       else main = esc(it.w.answers[0]) + ' — ' + esc(it.w.pl);
     }
-    if (fb.kind === 'bad' && fb.expl && fb.m !== 'ai-ok') smalls.push(ai(fb.expl));
+    if (fb.kind === 'bad' && fb.expl && fb.m !== 'ai-ok' && !fb._diff) smalls.push(ai(fb.expl));
     if (fb.kind === 'bad' && !fb.expl && fb.aiErr) smalls.push(esc(fb.aiErr));
     if ((fb.kind === 'bad' || fb.kind === 'idk') && !(fb._pts && fb.stepMsg && !it.stub)) tailNote = '<span class="fb-more">· wróci w tej sesji</span>'; // upd337: bez osobnej linii
     if (fb.wsc && fb.wsc.bm) smalls.push('<span class="bk-msg">' + fb.wsc.bm + '</span>');
