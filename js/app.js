@@ -1622,7 +1622,7 @@
           '<div class="prompt-lbl hx">Przetłumacz na angielski' + (it.fromText ? ' · zdanie z tekstu <b>' + esc(it.fromText) + '</b>' : '') + '</div>' +
           '<div class="pl-sent">' + esc(it.pl) + '</div>' +
           (fbFull
-            ? '<div class="sentence" lang="en">' + esc(fullSentence(it)) + '</div>' + (S.fb.ans ? '<div class="hint">Ty: ' + esc(S.fb.ans) + '</div>' : '') +
+            ? '<div class="sentence" lang="en">' + esc(fullSentence(it)) + '</div>' + (S.fb.ans ? '<div class="hint">Ty: ' + tyMark(S.fb.ans, S.fb.points) + '</div>' : '') +
               '<button class="btn pill" id="speak">' + IC.speaker + ' Odsłuchaj ' + K('S') + '</button>'
             : '<div class="answer-box" style="max-width:820px"><label for="ans">Po angielsku — wpisz albo powiedz</label>' +
               (it.letters ? '<div class="fl-hint" lang="en" title="pierwsze litery słów">' + esc(fullSentence(it).split(/\s+/).map(w => { const m = /^([^A-Za-z]*)([A-Za-z])/.exec(w); return m ? m[1] + m[2] + '…' : w; }).join(' ')) + '</div>' : '') +
@@ -1678,7 +1678,7 @@
       '<div id="report" class="explain report inset" hidden></div>' +
       (S.ygOpen ? ygPanelHtml() : '') +
       '<div class="ctl-sep"></div><div class="ctl-row eq">' +
-      (explainEligible(S.fb) ? '<button class="btn" id="exBtn">' + (S.exOpen ? 'Zwiń ' : 'Wyjaśnij ') + K('E') + '</button>' : '') +
+      (explainEligible(S.fb) ? '<button class="btn" id="exBtn">' + (S.exOpen ? 'Zwiń ' : askMode() ? 'Dopytaj ' : 'Wyjaśnij ') + K('E') + '</button>' : '') +
       (canSimplify(it, S.fb) ? '<button class="btn" id="simpBtn">' + ((D().sentFails || {})[c.id] >= 3 ? '<span class="rec-dot" title="To zdanie nie wychodzi kilka razy — spróbuj prostszej wersji"></span>' : '') + 'Uprość ' + K('Z') + '</button>' : '') +
       (it.simple ? '' : '<button class="btn' + (D().cards[c.id] && D().cards[c.id].hard ? ' pressed' : '') + '" id="hardBtn" title="Dla mnie trudne — niech wraca częściej (kliknij jeszcze raz, by zdjąć)">Trudne ' + K('T') + '</button>') +
       ((D().cards[c.id] && D().cards[c.id].state === 'known') || it.stub ? '' : '<button class="btn" id="known">Umiem to ' + K('Alt+Enter') + '</button>') +
@@ -1846,7 +1846,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.032'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.033'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -1894,7 +1894,8 @@
       b.title = (id === 'exBtn' && S.exOpen ? 'Zwiń wyjaśnienie' : id === 'hardBtn' && b.classList.contains('pressed') ? 'Oznaczone jako trudne — kliknij, by zdjąć' : tt) + ' (' + k.replace('↵', 'Enter') + ')';
       b.classList.add('ci');
       b.dataset.tip = b.title.replace(/ \(([^)]*)\)$/, ' · $1'); b.removeAttribute('title');
-      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + svg + '</svg><span class="lb">' + FB_LB[id] + '</span>';
+      if (id === 'exBtn' && askMode()) b.dataset.tip = 'Dopytaj AI · E';
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + svg + '</svg><span class="lb">' + (id === 'exBtn' && askMode() ? 'Dopytaj' : FB_LB[id]) + '</span>';
     });
     // te same miejsca co przed odpowiedzią: [Zgaduję|Wyjaśnij] | [Podpowiedź|Trudne] [Umiem to] [Nie wiem|Wyjaśnij] … [Sprawdź|Dalej]
     // upd333: pomoc po lewej [Wyjaśnij][Trudne][Uprość] … po prawej [Umiem to][Dalej] — Umiem to zawsze w tym samym miejscu
@@ -2357,21 +2358,21 @@
     if (it.ts) return submitTense(it, c, asUnsure, elapsed, guard, checking);
     if (it.type === 'translate') {
       if (S.listening) Recog.stop();
-      let m = U.norm(ans) === U.norm(full) ? 'exact' : 'wrong', expl = '', aiErr = '', better = '', wordOk = null, side = [];
+      let m = U.norm(ans) === U.norm(full) ? 'exact' : 'wrong', expl = '', aiErr = '', better = '', wordOk = null, side = [], pts = [];
       const lw = it.vw || (!it.stub && !it.fromText && it.w && it.w.answers && it.w.answers[0] ? it.w.answers[0] : '');
       if (m === 'wrong') {
         if (AI.enabled()) {
           checking();
           try {
             const r = await AI.judgeTranslation(it.pl, full, ans.trim(), '', !!S.spoken, lw);
-            expl = r.explanation; better = r.better; wordOk = r.wordOk; side = r.side || [];
+            expl = r.explanation; better = r.better; wordOk = r.wordOk; side = r.side || []; pts = r.points || [];
             m = r.verdict === 'natural' ? 'ai-ok' : r.verdict === 'understandable' ? 'typo' : 'wrong';
           } catch (e) { aiErr = AI.humanError(e); m = listenScore(full, ans) >= 0.8 ? 'typo' : 'wrong'; }
           if (!guard()) return;
         } else m = listenScore(full, ans) >= 0.8 ? 'typo' : 'wrong';
       }
       const wOk = lw && wordOk && side.length && m !== 'ai-ok';
-      return applyOutcome(c, it, m, elapsed, { ans, expl, aiErr, better, wordOk: wOk && m !== 'wrong' ? lw : '', wordKeep: wOk && m === 'wrong' ? lw : '', side: m !== 'ai-ok' ? side : [] });
+      return applyOutcome(c, it, m, elapsed, { ans, expl, aiErr, better, wordOk: wOk && m !== 'wrong' ? lw : '', wordKeep: wOk && m === 'wrong' ? lw : '', side: m !== 'ai-ok' ? side : [], points: pts });
     }
 
     if (it.type === 'dictation') {
@@ -2593,6 +2594,14 @@
       if (fb.m === 'ai-ok') { main = esc(pvSplit(w).verb + ' ' + fb.ans) + xp; smalls.push(ai(fb.expl) + ' Wzorcowo: ' + esc(w.answers[0]) + ' — ' + esc(w.pl) + '.'); }
     } else if (it.type === 'translate') {
       const better = fb.better && U.norm(fb.better) !== U.norm(fb.ans || '') ? fb.better : '';
+      const sideW = (fb.side || []).map(x => U.norm(x.wrong)), pts = (fb.points || []).filter(x => !(fb.wordOk || fb.wordKeep) || sideW.indexOf(U.norm(x.wrong)) < 0);
+      if ((fb.points || []).length && fb.kind !== 'idk') { // upd335: krótka ocena w punktach — bez długiego opisu i bez „Wzorcowo”
+        const nE = fb.points.filter(x => x.kind !== 'style').length, nS = fb.points.length - nE;
+        title = (fb.kind === 'bad' ? 'Jeszcze nie' : fb.m === 'ai-ok' ? 'Dobrze' : 'Zrozumiałe') + ' — ' + [nE ? nE + (nE === 1 ? ' błąd' : ' błędy') : '', nS ? nS + ' do poprawy' : ''].filter(Boolean).join(', ') + '.';
+        main = pts.length ? '<ul class="fb-pts">' + pts.map(x => '<li>' + (x.wrong ? '<s>' + esc(x.wrong) + '</s> → ' : '') + '<b lang="en">' + esc(x.right) + '</b>' + (x.why ? ' — ' + esc(x.why) : '') + '</li>').join('') + '</ul>' : '';
+        if (fb.expl && fb.expl.length < 160) smalls.push(ai(fb.expl));
+        fb._pts = true;
+      } else {
       if (fb.kind === 'typo') { title = 'Zrozumiałe — da się lepiej.'; main = better ? 'Lepiej: <b lang="en">' + esc(better) + '</b>' + xp : xp.replace(' · ', ''); }
       else if (fb.kind === 'bad') main = better ? 'Poprawiona wersja: <b lang="en">' + esc(better) + '</b>' : 'Przykładowe tłumaczenie jest wyżej.';
       else if (fb.kind === 'idk') { title = 'Tak można to powiedzieć:'; main = ''; }
@@ -2600,6 +2609,7 @@
       if (fb.expl && fb.kind !== 'bad') smalls.push(ai(fb.expl));
       if (fb.kind === 'typo' && !fb.expl && fb.aiErr) smalls.push(esc(fb.aiErr) + ' Oceniam po podobieństwie do wzoru.');
       if (fb.m === 'ai-ok' || fb.kind === 'typo') smalls.push('Wzorcowo: ' + esc(fullSentence(it)));
+      }
       if ((fb.wordOk || fb.wordKeep) && fb.side && fb.side.length) { const sel = fb.sideSel || {}, firstOpen = fb.side.findIndex((_, i) => !sel[i]);
         smalls.push('<span class="fb-split' + (it.sen ? ' one' : '') + '">' + (it.sen ? '' : '<span class="fs-ok"><b>✓ Słowo „' + esc(fb.wordOk || fb.wordKeep) + '” — dobrze</b>' + (fb.wordKeep ? 'Zdanie złe → słowo bez zmian (bez kropki, bez kary).' : 'Liczę do słowa — kropka i koszyk jak przy dobrej odpowiedzi.') + '</span>') +
         '<span class="fs-side"><b>Do poprawy poza słowem</b>' + fb.side.map((x, i) => '<span class="fs-row"><span><s>' + esc(x.wrong) + '</s> → <b>' + esc(x.right) + '</b>' + (x.why ? '<i>' + esc(x.why) + '</i>' : '') + '</span><span class="fs-bt">' +
@@ -2621,10 +2631,20 @@
     if (fb.kind === 'uns' && fb.isFirst) smalls.push('Wróci za 1–2 dni, żeby się utrwaliło.');
     if (fb.slow) smalls.push((fb.hinted ? 'Z podpowiedzią' : 'Długo to trwało') + ' — wróci trochę wcześniej.');
     if ((fb.wordOk || fb.wordKeep) && fb.side && fb.side.length) { /* informacja w polu z błędami */ }
-    else if ((it.type === 'cloze' || it.type === 'translate' || it.type === 'tense_w' || it.type === 'tense_t') && fb.kind === 'typo') smalls.push('Liczę jako trafienie, ale wróci trochę wcześniej.');
+    else if ((it.type === 'cloze' || it.type === 'translate' || it.type === 'tense_w' || it.type === 'tense_t') && fb.kind === 'typo' && !fb._pts) smalls.push('Liczę jako trafienie, ale wróci trochę wcześniej.');
     return '<div class="fb ' + cls + '" role="status">' + icon + '<span><b>' + title + '</b> ' + main + smalls.map(s => '<small>' + s + '</small>').join('') + '</span></div>';
   }
   function m(fb) { return fb.m; }
+  /* upd335: w linii „Ty:” błąd przekreślony, „do poprawy” podkreślone */
+  function tyMark(ans, pts) {
+    let h = esc(ans);
+    (pts || []).forEach(x => { const w = esc(x.wrong || '').trim(); if (!w) return;
+      const re = new RegExp('(^|[^\\p{L}])(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![\\p{L}])', 'iu');
+      const rw = U.norm(x.right).split(' '), extra = U.norm(x.wrong).split(' ').filter(t => rw.indexOf(t) < 0);
+      const part = x.kind !== 'style' && extra.length && rw.every(t => U.norm(x.wrong).split(' ').indexOf(t) >= 0); // np. „a films” → „films”: przekreśl tylko „a”
+      h = h.replace(re, (all, pre, mid) => pre + (part ? mid.split(' ').map(t => extra.indexOf(U.norm(t)) >= 0 ? '<s class="ty-e">' + t + '</s>' : t).join(' ') : (x.kind === 'style' ? '<u class="ty-s">' : '<s class="ty-e">') + mid + (x.kind === 'style' ? '</u>' : '</s>'))); });
+    return h;
+  }
 
   /* „Trudne”: krótsze przerwy (o połowę); znacznik schodzi sam po 3 dobrych odpowiedziach w różne dni (bez podpowiedzi i „Zgaduję”) */
   function hardProgress(card, kind, correct, rescheduled) {
@@ -8091,6 +8111,7 @@
   function explainKey(id, ans) { return id + '|' + U.norm(ans || ''); }
   /* „Wyjaśnij” po każdej odpowiedzi — także dobrej (np. gdy się wahałeś) */
   function explainEligible(fb) { return AI.enabled() && !!fb; }
+  function askMode() { return !!(S && S.fb && S.fb.points && S.fb.points.length && S.fb.kind !== 'idk'); }
   function explainLabel(fb) { return fb && fb.kind === 'ok' && fb.m !== 'ai-ok' ? 'Dlaczego tak? Zapytaj AI ' : 'Wyjaśnij dokładniej '; }
   function curExplainKey(it) { const fb = S.fb || {}; return explainKey(it.id, mistakeCtx(it, fb).answer); }
   function trimExplains() {
@@ -8101,7 +8122,13 @@
     if (!S || S.phase !== 'feedback' || !explainEligible(S.fb)) return;
     S.exOpen = true;
     const key = curExplainKey(it), ex = D().explains = D().explains || {};
+    if (askMode() && !(ex[key] && ex[key].data)) { // upd335: Dopytaj — od razu pole pytania, bez długiego wyjaśnienia
+      const ctx = mistakeCtx(it, S.fb);
+      ex[key] = Object.assign(ex[key] || { chat: [] }, { at: Date.now(), title: (ctx.answer ? ctx.answer + ' → ' : '') + ctx.correct, type: TYPES[it.type].title, ctx,
+        data: { ask: true, _m: '', why: S.fb.points.map(x => (x.wrong ? x.wrong + ' → ' : '') + x.right + (x.why ? ' (' + x.why + ')' : '')).join('; '), examples: [], simpler: [], watch: '' } });
+    }
     renderExplainPanel(it);
+    if (ex[key] && ex[key].data && ex[key].data.ask) { const q = document.getElementById('exQ'); if (q) q.focus(); }
     const el = document.getElementById('explain'); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     if (ex[key] && ex[key].data) return;
     if (EX_BUSY[key]) return;
@@ -8134,6 +8161,7 @@
   }
   function explainBodyHtml(rec, opts) {
     const d = rec.data;
+    if (d.ask) return ((rec.chat || []).length ? '<div class="qa">' + rec.chat.map(m => '<div class="qa-item"><div class="q">' + esc(m.q) + '</div><div class="a">' + qaFmt(m.a) + (m.m ? ' <span class="small-note">' + mdlTag(m.m) + '</span>' : '') + '</div></div>').join('') + '</div>' : '');
     const say = t => opts && opts.say ? '<button class="btn small exsay" data-exsay="' + esc(t) + '" aria-label="Odsłuchaj">' + IC.speaker + '</button>' : '';
     return '<div class="ex-sec"><h3>Dlaczego tak</h3><p>' + qaFmt(d.why) + '</p></div>' +
       (d.examples.length ? '<div class="ex-sec"><h3>Przykłady w kontekście</h3>' + d.examples.map(x => '<div class="ex-row">' + say(x.en) + '<div><div lang="en">' + esc(x.en) + '</div><div class="small-note">' + esc(x.pl) + '</div></div></div>').join('') + '</div>' : '') +
@@ -8149,7 +8177,7 @@
     const draft = (document.getElementById('exQ') || {}).value || '';
     if (EX_BUSY[key] && !(rec && rec.data)) { el.innerHTML = '<div class="checking"><span class="spinner"></span>AI przygotowuje dokładne wyjaśnienie…</div>'; return; }
     if (!rec || !rec.data) { el.innerHTML = '<div class="status bad">' + esc(EX_ERR[key] || 'Brak wyjaśnienia.') + '</div><button class="btn small" id="exRetry">Spróbuj ponownie</button>'; const r = document.getElementById('exRetry'); if (r) r.onclick = () => openExplain(it); return; }
-    el.innerHTML = '<div class="row between"><b class="ex-title">' + aiTag(rec.data._m) + 'Dokładniej</b><button class="btn small" id="exClose" aria-label="Zwiń">Zwiń ' + K('E') + '</button></div>' +
+    el.innerHTML = '<div class="row between"><b class="ex-title">' + (rec.data.ask ? 'Dopytaj' : aiTag(rec.data._m) + 'Dokładniej') + '</b><button class="btn small" id="exClose" aria-label="Zwiń">Zwiń ' + K('E') + '</button></div>' +
       (rec.data.keyProblem ? '<div class="fb bad" role="status">' + IC.alert + '<span><b>Uwaga — samo ćwiczenie wygląda na błędne.</b> ' + esc(rec.data.keyProblem) + ' <button class="btn small" id="exRep">Popraw zdanie ' + K('X') + '</button></span></div>' : '') +
       explainBodyHtml(rec, { say: true }) +
       (rec.pending ? '<div class="qa"><div class="qa-item"><div class="q">' + esc(rec.pending) + '</div></div></div><div class="checking"><span class="spinner"></span>AI odpowiada…</div>' : '') +
@@ -8172,7 +8200,7 @@
   }
   function explainList() {
     const seen = {};
-    return Object.values(D().explains || {}).filter(r => r.data).sort((a, b) => b.at - a.at).filter(r => { const k = r.title + '|' + ((r.ctx && r.ctx.sentence) || ''); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 30);
+    return Object.values(D().explains || {}).filter(r => r.data && !(r.data.ask && !(r.chat || []).length)).sort((a, b) => b.at - a.at).filter(r => { const k = r.title + '|' + ((r.ctx && r.ctx.sentence) || ''); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 30);
   }
   function explainsHtml() {
     const list = explainList();

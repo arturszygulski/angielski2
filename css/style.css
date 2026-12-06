@@ -2347,3 +2347,12 @@ main.ex-card .vc-lbl { display: none; }
 .ctl-row.icn #known.kn-r ~ #check, .ctl-row.icn #known.kn-r ~ #next { margin-left: 0; }
 .ctl-row.icn .btn.ghost.endg { visibility: hidden; width: var(--endw, 150px); height: 44px; padding: 0; flex: none; }
 .ctl-row.icn .btn.ghost.endg:only-child, .ctl-row.icn :not(.kn-r) + .btn.ghost.endg { margin-left: auto; }
+/* upd335: krótka ocena zdania w punktach + zaznaczenia w linii „Ty:” */
+.fb .fb-pts { margin: 6px 0 0; padding-left: 20px; text-align: left; line-height: 1.5; }
+.fb .fb-pts li { margin: 2px 0; }
+.fb .fb-pts s { opacity: .75; }
+.hint s.ty-e { color: #B0453A; text-decoration-thickness: 2px; }
+.hint u.ty-s { text-decoration-color: #C98A2B; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.fb:has(.fb-pts) { padding-top: 10px; padding-bottom: 10px; }
+.fb .fb-pts { margin-top: 3px; line-height: 1.4; }
+.fb .fb-pts li { margin: 0; }
