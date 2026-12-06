@@ -2361,3 +2361,8 @@ main.ex-card .vc-lbl { display: none; }
 .ex-card .sentence + .hint:has(.ty-e, .ty-s) { margin-top: -18px; }
 .fb-pts.ask-pts { margin: 4px 0 14px; padding-left: 22px; line-height: 1.5; text-align: left; }
 .fb-pts.ask-pts s { opacity: .7; }
+/* upd337: cienki pasek przewijania w komunikacie (tylko awaryjnie) */
+.ex-card > .fb { scrollbar-width: thin; scrollbar-color: rgba(90,80,70,.28) transparent; }
+.ex-card > .fb::-webkit-scrollbar { width: 6px; }
+.ex-card > .fb::-webkit-scrollbar-track { background: transparent; }
+.ex-card > .fb::-webkit-scrollbar-thumb { background: rgba(90,80,70,.28); border-radius: 3px; }

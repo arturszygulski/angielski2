@@ -1255,7 +1255,7 @@
   }
   function resetCardState() {
     Object.assign(S, {
-      phase: 'answer', unsure: false, hint: false, emptyPrompt: false, answer: '', fb: null, cardStart: Date.now(),
+      phase: 'answer', exFull: false, unsure: false, hint: false, emptyPrompt: false, answer: '', fb: null, cardStart: Date.now(),
       tiles: null, order: [], ins: null, errTok: null, errSel: null, errCursor: 0, autoPlayed: false,
       listening: false, spoken: false, interim: '', recogErr: '', heard: '', ygOpen: false, typeMs: 0, lastKeyAt: 0, pvOpts: null, tnOpts: null, exOpen: false, view: null, viewId: null, chOpts: null, chWait: false, plays: 0, premarked: false, rep: null, spPend: null, spTries: 0
     });
@@ -1837,16 +1837,17 @@
         const c = cust[id], sn = out[k], a = c.answers[0];
         const at = sn ? sn.toLowerCase().indexOf(a.toLowerCase()) : -1;
         if (!sn || at < 0 || sn.split(/\s+/).length > 16) { c.simpleErr = (c.simpleErr || 0) + 1; return; }
-        c.srcS = c.srcS || c.s; c.s = sn.slice(0, at) + '_' + sn.slice(at + a.length); c.answers = [sn.slice(at, at + a.length)].concat(c.answers.slice(1)); c.simple = 1;
+        c.srcS = c.srcS || c.s; c.s = sn.slice(0, at) + '_' + sn.slice(at + a.length); c.answers = [sn.slice(at, at + a.length)].concat(c.answers.slice(1)); c.simple = 1; delete c.qc;
         const w = WORDS.byId[id]; if (w) { w.s = c.s; w.answers = c.answers; }
         if (D().plCache) delete D().plCache['tr:' + id];
         if (D().trVar) delete D().trVar[id];
       });
       Store.save();
     } catch (e) { } finally { SIMPLE_BUSY = false; }
+    setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.034'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.035'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2532,7 +2533,7 @@
     const xp = fb.xp ? ' · +' + fb.xp + ' XP' : '';
     const ai = t => aiTag(fb.mdl) + qaFmt(t);
     let cls = 'ok', icon = IC.check, title = fb.m === 'ai-ok' ? 'Też dobrze!' : 'Dobrze!', main = '';
-    const smalls = [];
+    const smalls = []; let tailNote = '';
     if (fb.kind === 'bad') { cls = 'bad'; icon = IC.alert; title = 'Jeszcze nie.'; }
     else if (fb.kind === 'idk') { cls = 'info'; icon = IC.question; title = it.type === 'cloze' ? 'Nowe dla Ciebie:' : 'Rozwiązanie jest wyżej.'; }
     else if (fb.kind === 'uns') { cls = 'uns'; icon = IC.question; title = 'Trafione, choć na niepewno.'; }
@@ -2627,7 +2628,7 @@
     }
     if (fb.kind === 'bad' && fb.expl && fb.m !== 'ai-ok') smalls.push(ai(fb.expl));
     if (fb.kind === 'bad' && !fb.expl && fb.aiErr) smalls.push(esc(fb.aiErr));
-    if ((fb.kind === 'bad' || fb.kind === 'idk') && !(fb._pts && fb.stepMsg && !it.stub)) smalls.push('Wróci jeszcze w tej sesji.');
+    if ((fb.kind === 'bad' || fb.kind === 'idk') && !(fb._pts && fb.stepMsg && !it.stub)) tailNote = '<span class="fb-more">· wróci w tej sesji</span>'; // upd337: bez osobnej linii
     if (fb.wsc && fb.wsc.bm) smalls.push('<span class="bk-msg">' + fb.wsc.bm + '</span>');
     if (fb.stepMsg && !it.stub) smalls.push('<span class="step-msg">' + (fb._pts && fb.kind === 'bad' ? 'Wróci w tej sesji · ' : '') + esc(fb.stepMsg) + '</span>');
     if (fb.stubMsg) smalls.push('<span class="ub-msg">' + fb.stubMsg + '</span>');
@@ -2635,7 +2636,7 @@
     if (fb.slow) smalls.push((fb.hinted ? 'Z podpowiedzią' : 'Długo to trwało') + ' — wróci trochę wcześniej.');
     if ((fb.wordOk || fb.wordKeep) && fb.side && fb.side.length) { /* informacja w polu z błędami */ }
     else if ((it.type === 'cloze' || it.type === 'translate' || it.type === 'tense_w' || it.type === 'tense_t') && fb.kind === 'typo' && !fb._pts) smalls.push('Liczę jako trafienie, ale wróci trochę wcześniej.');
-    return '<div class="fb ' + cls + '" role="status">' + icon + '<span><b>' + title + '</b> ' + main + smalls.map(s => '<small>' + s + '</small>').join('') + '</span></div>';
+    return '<div class="fb ' + cls + '" role="status">' + icon + '<span><b>' + title + (main.indexOf('<ul') >= 0 ? tailNote : '') + '</b> ' + main + (main.indexOf('<ul') >= 0 ? '' : tailNote) + smalls.map(s => '<small>' + s + '</small>').join('') + '</span></div>';
   }
   function m(fb) { return fb.m; }
   /* upd335: w linii „Ty:” błąd przekreślony, „do poprawy” podkreślone */
@@ -8114,7 +8115,7 @@
   function explainKey(id, ans) { return id + '|' + U.norm(ans || ''); }
   /* „Wyjaśnij” po każdej odpowiedzi — także dobrej (np. gdy się wahałeś) */
   function explainEligible(fb) { return AI.enabled() && !!fb; }
-  function askMode() { return !!(S && S.fb && S.fb.points && S.fb.points.length && S.fb.kind !== 'idk'); }
+  function askMode() { const f = S && S.fb; return !!f && !S.exFull && f.kind !== 'idk' && !!((f.points && f.points.length) || f.expl); } // upd337: także ćwiczenia słowne z krótką uwagą AI
   function explainLabel(fb) { return fb && fb.kind === 'ok' && fb.m !== 'ai-ok' ? 'Dlaczego tak? Zapytaj AI ' : 'Wyjaśnij dokładniej '; }
   function curExplainKey(it) { const fb = S.fb || {}; return explainKey(it.id, mistakeCtx(it, fb).answer); }
   function trimExplains() {
@@ -8128,7 +8129,7 @@
     if (askMode() && !(ex[key] && ex[key].data)) { // upd335: Dopytaj — od razu pole pytania, bez długiego wyjaśnienia
       const ctx = mistakeCtx(it, S.fb);
       ex[key] = Object.assign(ex[key] || { chat: [] }, { at: Date.now(), title: (ctx.answer ? ctx.answer + ' → ' : '') + ctx.correct, type: TYPES[it.type].title, ctx,
-        data: { ask: true, _m: '', pts: S.fb.points.slice(), why: S.fb.points.map(x => (x.wrong ? x.wrong + ' → ' : '') + x.right + (x.why ? ' (' + x.why + ')' : '')).join('; '), examples: [], simpler: [], watch: '' } });
+        data: { ask: true, _m: '', pts: (S.fb.points || []).slice(), why: String(S.fb.expl || '').replace(/\*/g, '') + ' ' + (S.fb.points || []).map(x => (x.wrong ? x.wrong + ' → ' : '') + x.right + (x.why ? ' (' + x.why + ')' : '')).join('; '), examples: [], simpler: [], watch: '' } });
     }
     renderExplainPanel(it);
     if (ex[key] && ex[key].data && ex[key].data.ask) { const q = document.getElementById('exQ'); if (q) q.focus(); }
@@ -8187,8 +8188,9 @@
       (EX_ERR[key + '#q'] ? '<div class="status bad">' + esc(EX_ERR[key + '#q']) + '</div>' : '') +
       '<div class="ans-row ex-ask"><input id="exQ" class="txt" autocomplete="off" placeholder="Dopytaj albo napisz, co masz na myśli — np. „a czy mogę powiedzieć…?”" value="' + esc(draft) + '"' + (rec.pending ? ' disabled' : '') + '><button class="btn small primary" id="exSend"' + (rec.pending ? ' disabled' : '') + '>Zapytaj</button></div>' +
       '<div class="small-note">' + K('Enter') + ' w polu wysyła pytanie · ' + K('Esc') + ' wychodzi z pola · rozmowa zapisuje się w Dzienniku błędów</div>' +
-      (AI.enabled() && !it.topic && !S.topicId ? '<button class="btn small ex-topic" id="exTopic">Rozszerz temat → przykłady, ćwiczenia, rozmowa ' + K('R') + '</button>' : '');
+      (rec.data.ask ? '<button class="btn small ex-topic" id="exFull">Pełne wyjaśnienie z przykładami</button> ' : '') + (AI.enabled() && !it.topic && !S.topicId ? '<button class="btn small ex-topic" id="exTopic">Rozszerz temat → przykłady, ćwiczenia, rozmowa ' + K('R') + '</button>' : '');
     if (document.getElementById('exTopic')) document.getElementById('exTopic').onclick = () => openTopic(it);
+    if (document.getElementById('exFull')) document.getElementById('exFull').onclick = () => { const k = curExplainKey(it), r = (D().explains || {})[k]; if (r) delete r.data; S.exFull = true; openExplain(it); };
     el.querySelectorAll('[data-exsay]').forEach(b => b.onclick = () => Speech.speak(b.dataset.exsay));
     document.getElementById('exClose').onclick = () => { S.exOpen = false; renderExplainPanel(it); };
     if (document.getElementById('exRep')) document.getElementById('exRep').onclick = () => reportOpen(it);
@@ -8863,7 +8865,7 @@
   async function qcOldAiWords() {
     if (qcOldRunning || !AI.enabled()) return;
     const cust = D().custom || {};
-    const ids = Object.keys(cust).filter(id => (cust[id].ai || cust[id].fromTalk) && !cust[id].qc && !(D().fixes || {})['w:' + id]);
+    const ids = Object.keys(cust).filter(id => (cust[id].ai || cust[id].fromTalk || (cust[id].textId && !needsSimple(cust[id]))) && !cust[id].qc && !(D().fixes || {})['w:' + id]); // upd337: także zdania z Twoich tekstów (po uproszczeniu)
     if (!ids.length) return;
     qcOldRunning = true;
     let fixed = 0, blocked = 0;
@@ -8881,7 +8883,7 @@
         Store.save();
       }
       D().qcOldDone2 = 1; Store.save();
-      if (fixed || blocked) toast('Kontrola AI przejrzała słowa dodane wcześniej przez AI: poprawiono ' + fixed + ', wyłączono ' + blocked + ' zdań. Lista w Dzienniku błędów.');
+      if (fixed || blocked) toast('Kontrola AI sprawdziła nowe zdania do nauki: poprawiono ' + fixed + ', wyłączono ' + blocked + '. Lista w Dzienniku błędów → Poprawione zdania.');
     } catch (e) { /* spróbuje przy następnym uruchomieniu */ }
     qcOldRunning = false;
   }

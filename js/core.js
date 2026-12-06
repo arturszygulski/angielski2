@@ -145,6 +145,7 @@ window.AI = (function () {
   class AIError extends Error { constructor(status, msg) { super(msg || ''); this.status = status; } }
   /* formatowanie odpowiedzi: program pokazuje **pogrubienie** i *kursywę* (qaFmt w app.js) */
   const FMT_TXT = ' Formatowanie: najważniejsze angielskie słowa i zwroty pogrubiaj **tak**, przykłady po angielsku pisz *kursywą*, każdą nową myśl w osobnym akapicie (pusta linia). Bez nagłówków, tabel i list numerowanych.';
+  const SHORT1 = '\n\nexplanation: NAJWYŻEJ jedno krótkie zdanie po polsku (do 15 słów) — samo sedno. Szczegóły Artur dopyta osobno.'; // upd337
   const fmtJ = fields => '\n\nFormatowanie TYLKO w polach: ' + fields + ' — najważniejsze angielskie słowa pogrubiaj **tak**, przykłady po angielsku pisz *kursywą*. W pozostałych polach (zdania, odpowiedzi, tłumaczenia) żadnych gwiazdek ani znaczników.';
   function enabled() { return !!(Store.data.settings.apiKey || '').trim(); }
   /* dwa modele: szybki (Haiku) do częstych sprawdzeń, mądrzejszy (Sonnet) do wyjaśnień i rzadkich, ważnych zadań */
@@ -278,7 +279,7 @@ window.AI = (function () {
       'Napisz po polsku 1–2 krótkie zdania: jeśli źle — dlaczego i czym różni się od oczekiwanej odpowiedzi; jeśli dobrze — krótko potwierdź.\n' +
       'Dodatkowo pole fits: true, jeśli odpowiedź Artura (nawet gdy znaczy co innego niż podpowiedź) tworzy poprawne, naturalne i sensowne zdanie; inaczej false. Gdy acceptable=false i fits=true, w explanation napisz krótko, co znaczy jego słowo i że chodziło o inne.\n' +
       'Zwróć dokładnie: {"acceptable": true albo false, "fits": true albo false, "explanation": "..."}';
-    const j = await callJSON(system, user + fmtJ('explanation'), 500, 25000, { type: 'object', required: ['acceptable', 'fits', 'explanation'], properties: { acceptable: { type: 'boolean' }, fits: { type: 'boolean' }, explanation: STR } });
+    const j = await callJSON(system, user + SHORT1 + fmtJ('explanation'), 500, 25000, { type: 'object', required: ['acceptable', 'fits', 'explanation'], properties: { acceptable: { type: 'boolean' }, fits: { type: 'boolean' }, explanation: STR } });
     return { acceptable: !!j.acceptable, fits: !!j.fits, explanation: String(j.explanation || '') };
   }
 
@@ -346,7 +347,7 @@ window.AI = (function () {
       'Ignoruj wielkie/małe litery i interpunkcję — nie oceniaj ich i nie wspominaj o nich. Sprawdź słowo po słowie: nie pisz, że czegoś brakuje, jeśli to jest w odpowiedzi Artura. Pisz tylko poprawną polszczyzną, bez obcych liter. ' +
       'Jeśli odpowiedź różni się od wzorcowej, w explanation omów OBIE wersje: 1) jeśli dobrze — co znaczy wersja Artura, a co wzorcowa i czym się różnią (akcent, sens); 2) jeśli źle — co dokładnie jest nie tak w wersji Artura i dlaczego wzorcowa jest poprawna. Po polsku, 2–3 krótkie zdania.\n' +
       'Zwróć dokładnie: {"acceptable": true albo false, "explanation": "..."}';
-    const j = await callJSON(system, user + fmtJ('explanation'), 500, 20000, { type: 'object', required: ['acceptable', 'explanation'], properties: { acceptable: { type: 'boolean' }, explanation: STR } });
+    const j = await callJSON(system, user + SHORT1 + fmtJ('explanation'), 500, 20000, { type: 'object', required: ['acceptable', 'explanation'], properties: { acceptable: { type: 'boolean' }, explanation: STR } });
     return { acceptable: !!j.acceptable, explanation: String(j.explanation || '') };
   }
 
