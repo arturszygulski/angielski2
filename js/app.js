@@ -1684,6 +1684,7 @@
       ((D().cards[c.id] && D().cards[c.id].state === 'known') || it.stub ? '' : '<button class="btn" id="known">Umiem to ' + K('Alt+Enter') + '</button>') +
       '<button class="btn" id="next">Dalej ' + K('Enter') + '</button></div>' +
       (it.w && !it.fromText ? '<button class="btn yg-ic" id="ygBtn" title="Filmy — posłuchaj słowa w filmach (V)" aria-label="Filmy (V)"' + (S.ygOpen ? ' disabled' : '') + '><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4" fill="#C2584A"/><path d="M10 9.2v5.6l4.8-2.8z" fill="#fff"/></svg></button>' : '') +
+      (fixInfo(it) ? '<button class="btn rep-ic trash-ic" id="trashBtn" data-tip="' + (fixInfo(it).kind === 'w' ? 'Usuń to słowo z nauki' : 'Usuń to zdanie z nauki') + ' · Del" aria-label="Usuń z nauki (Delete)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>' : '') +
       (fixInfo(it) ? '<button class="btn rep-ic" id="repBtn" title="Zdanie jest złe? (X)" aria-label="Zdanie jest złe? (X)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></button>' : '');
 
     app.innerHTML =
@@ -1847,7 +1848,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.038'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.039'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2030,6 +2031,7 @@
       on('#exBtn', exToggle);
       on('#simpBtn', () => simplifyCurrent(it));
       on('#repBtn', () => reportToggle(it));
+      on('#trashBtn', () => trashAsk(it));
       if (S.rep) renderReportPanel(it);
       S.exToggle = exToggle;
       if (S.exOpen) renderExplainPanel(it);
@@ -2039,6 +2041,7 @@
     keyHandler = e => {
       if (e.repeat || !S) return;
       const p = S.phase;
+      if (S.trashAsk) { e.preventDefault(); if (e.key === 'Enter') trashDo(it, c); else if (e.key === 'Escape') trashCancel(); return; } // upd341
       if (e.key === 'Escape') { e.preventDefault(); if (S.listening) Recog.stop(); finishSession(false); return; }
       if (p === 'answer') {
         if (altKey(e, 'KeyU') || (e.key === 'Enter' && e.altKey && !e.ctrlKey && !e.metaKey)) { e.preventDefault(); markKnown(); return; }
@@ -2101,6 +2104,7 @@
         if (plainKey(e, 'KeyE') && $('#exBtn') && S.exToggle) { e.preventDefault(); S.exToggle(); return; }
         if (plainKey(e, 'KeyZ') && $('#simpBtn')) { e.preventDefault(); simplifyCurrent(it); return; }
         if (plainKey(e, 'KeyX') && $('#repBtn')) { e.preventDefault(); reportToggle(it); return; }
+        if (e.key === 'Delete' && $('#trashBtn')) { e.preventDefault(); trashAsk(it); return; }
         if ((altKey(e, 'KeyV') || plainKey(e, 'KeyV')) && it.w && !it.fromText) { e.preventDefault(); if (S.ygOpen) ygClose(); else openFilms(it.w.answers[0]); return; }
         if (S.ygOpen && plainKey(e, 'ArrowRight')) { e.preventDefault(); ygCmd('next'); return; }
         if (S.ygOpen && plainKey(e, 'ArrowLeft')) { e.preventDefault(); ygCmd('previous'); return; }
@@ -8854,6 +8858,25 @@
     on('repSave', () => reportSave(it, false));
     stop(document.getElementById('repWhy')); stop(document.getElementById('repFix')); stop(document.getElementById('repPl'));
     const fx = document.getElementById('repFix'); if (fx && !R.focused) { R.focused = true; fx.focus(); fx.setSelectionRange(fx.value.length, fx.value.length); }
+  }
+  /* upd341: kosz — w ćwiczeniu słowa usuwa słowo z całego programu, w ćwiczeniu zdania usuwa to zdanie; do przywrócenia w Dzienniku błędów */
+  function trashAsk(it) {
+    const f = fixInfo(it), main = document.querySelector('main.ex-card'); if (!f || !main || !S) return;
+    S.trashAsk = true; trashCancel(true);
+    const d = document.createElement('div'); d.className = 'trash-ask'; d.id = 'trashAsk';
+    d.innerHTML = (f.kind === 'w' ? 'Usunąć słowo <b lang="en">' + esc(f.word) + '</b> z całego programu?' : 'Usunąć to zdanie z nauki?') + ' <button class="btn small" id="trYes">Usuń ' + K('Enter') + '</button><button class="btn small" id="trNo">Zostaw ' + K('Esc') + '</button>';
+    main.append(d);
+    d.querySelector('#trYes').onclick = () => trashDo(it, cur()); d.querySelector('#trNo').onclick = () => trashCancel();
+  }
+  function trashCancel(keep) { const d = document.getElementById('trashAsk'); if (d) d.remove(); if (!keep && S) S.trashAsk = false; }
+  function trashDo(it, c) {
+    const f = fixInfo(it); trashCancel(); if (!f) return;
+    blockFix(f, f.kind === 'w' ? 'Usunięte koszem — słowo wyłączone z nauki' : 'Usunięte koszem');
+    if (f.kind === 'w') { const cc = D().cards; fixFamily(f).forEach(id => { const k = cc[id]; if (k && k.state === 'known') { k.susp = { due: k.due, state: k.state, had: true }; k.state = 'review'; k.due = Date.now() + 100 * 365 * U.DAY; } }); Store.save(); }
+    const fam = fixFamily(f);
+    for (let i = S.queue.length - 1; i > S.pos; i--) if (fam.indexOf(S.queue[i].id) >= 0) S.queue.splice(i, 1);
+    toast(f.kind === 'w' ? 'Usunięto „' + f.word + '” z nauki. Przywrócisz w Dzienniku błędów → Poprawione zdania.' : 'Usunięto zdanie. Przywrócisz w Dzienniku błędów → Poprawione zdania.');
+    S.view = null; S.viewId = null; next();
   }
   function reportToggle(it) { if (S && S.rep) { S.rep = null; renderReportPanel(it); } else reportOpen(it); }
 

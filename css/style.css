@@ -2373,3 +2373,10 @@ main.ex-card .vc-lbl { display: none; }
 .ex-card > .fb.tight1 small { font-size: 14px; }
 .ex-card > .fb.tight2 { font-size: 15px; padding-top: 10px; padding-bottom: 10px; line-height: 1.35; }
 .ex-card > .fb.tight2 small { font-size: 13.5px; margin-top: 2px; line-height: 1.35; }
+/* upd341: kosz obok flagi + pytanie w karcie */
+.btn.rep-ic.trash-ic { right: 60px; color: #8A8178; }
+.btn.rep-ic.trash-ic:hover { background: rgba(90,80,70,.08); color: #7A2E26; }
+.ex-card > .trash-ask { position: absolute; right: 108px; bottom: 10px; display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 16px; border-radius: 16px; background: var(--bad-bg); color: var(--bad-ink); font-size: 15px; z-index: 5; }
+.ex-card > .trash-ask { bottom: 12px; padding: 4px 6px 4px 14px; font-size: 14px; gap: 8px; }
+.ex-card > .trash-ask .btn { min-height: 0; height: 30px; padding: 0 12px; font-size: 14px; border-radius: 12px; }
+.ex-card > .trash-ask #trYes { color: #7A2E26; font-weight: 700; }
