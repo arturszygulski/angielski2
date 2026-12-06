@@ -1846,7 +1846,7 @@
     } catch (e) { } finally { SIMPLE_BUSY = false; }
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.033'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.034'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2597,9 +2597,12 @@
       const sideW = (fb.side || []).map(x => U.norm(x.wrong)), pts = (fb.points || []).filter(x => !(fb.wordOk || fb.wordKeep) || sideW.indexOf(U.norm(x.wrong)) < 0);
       if ((fb.points || []).length && fb.kind !== 'idk') { // upd335: krótka ocena w punktach — bez długiego opisu i bez „Wzorcowo”
         const nE = fb.points.filter(x => x.kind !== 'style').length, nS = fb.points.length - nE;
-        title = (fb.kind === 'bad' ? 'Jeszcze nie' : fb.m === 'ai-ok' ? 'Dobrze' : 'Zrozumiałe') + ' — ' + [nE ? nE + (nE === 1 ? ' błąd' : ' błędy') : '', nS ? nS + ' do poprawy' : ''].filter(Boolean).join(', ') + '.';
-        main = pts.length ? '<ul class="fb-pts">' + pts.map(x => '<li>' + (x.wrong ? '<s>' + esc(x.wrong) + '</s> → ' : '') + '<b lang="en">' + esc(x.right) + '</b>' + (x.why ? ' — ' + esc(x.why) : '') + '</li>').join('') + '</ul>' : '';
-        if (fb.expl && fb.expl.length < 160) smalls.push(ai(fb.expl));
+        const pl = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? b : c;
+        title = (fb.kind === 'bad' ? 'Jeszcze nie' : fb.m === 'ai-ok' ? 'Dobrze' : 'Zrozumiałe') + ' — ' + [nE ? nE + ' ' + pl(nE, 'błąd', 'błędy', 'błędów') : '', nS ? nS + ' do poprawy' : ''].filter(Boolean).join(', ') + '.';
+        const cap = fb.kind === 'bad' ? 2 : 3, more = pts.length - cap; // upd336: w karcie 3 najważniejsze, reszta w „Dopytaj”
+        main = pts.length ? '<ul class="fb-pts">' + pts.slice(0, cap).map(x => '<li>' + (x.wrong ? '<s>' + esc(x.wrong) + '</s> → ' : '') + '<b lang="en">' + esc(x.right) + '</b>' + (x.why ? ' — ' + esc(x.why) : '') + '</li>').join('') + '</ul>' : '';
+        if (more > 0) title += '<span class="fb-more">+ ' + more + ' ' + pl(more, 'drobniejszy', 'drobniejsze', 'drobniejszych') + (AI.enabled() ? ' — Dopytaj ' + K('E') : ' — zaznaczone w „Ty”') + '</span>';
+        if (fb.expl && fb.expl.length < 160 && more <= 0) smalls.push(ai(fb.expl));
         fb._pts = true;
       } else {
       if (fb.kind === 'typo') { title = 'Zrozumiałe — da się lepiej.'; main = better ? 'Lepiej: <b lang="en">' + esc(better) + '</b>' + xp : xp.replace(' · ', ''); }
@@ -2624,9 +2627,9 @@
     }
     if (fb.kind === 'bad' && fb.expl && fb.m !== 'ai-ok') smalls.push(ai(fb.expl));
     if (fb.kind === 'bad' && !fb.expl && fb.aiErr) smalls.push(esc(fb.aiErr));
-    if (fb.kind === 'bad' || fb.kind === 'idk') smalls.push('Wróci jeszcze w tej sesji.');
+    if ((fb.kind === 'bad' || fb.kind === 'idk') && !(fb._pts && fb.stepMsg && !it.stub)) smalls.push('Wróci jeszcze w tej sesji.');
     if (fb.wsc && fb.wsc.bm) smalls.push('<span class="bk-msg">' + fb.wsc.bm + '</span>');
-    if (fb.stepMsg && !it.stub) smalls.push('<span class="step-msg">' + esc(fb.stepMsg) + '</span>');
+    if (fb.stepMsg && !it.stub) smalls.push('<span class="step-msg">' + (fb._pts && fb.kind === 'bad' ? 'Wróci w tej sesji · ' : '') + esc(fb.stepMsg) + '</span>');
     if (fb.stubMsg) smalls.push('<span class="ub-msg">' + fb.stubMsg + '</span>');
     if (fb.kind === 'uns' && fb.isFirst) smalls.push('Wróci za 1–2 dni, żeby się utrwaliło.');
     if (fb.slow) smalls.push((fb.hinted ? 'Z podpowiedzią' : 'Długo to trwało') + ' — wróci trochę wcześniej.');
@@ -8125,7 +8128,7 @@
     if (askMode() && !(ex[key] && ex[key].data)) { // upd335: Dopytaj — od razu pole pytania, bez długiego wyjaśnienia
       const ctx = mistakeCtx(it, S.fb);
       ex[key] = Object.assign(ex[key] || { chat: [] }, { at: Date.now(), title: (ctx.answer ? ctx.answer + ' → ' : '') + ctx.correct, type: TYPES[it.type].title, ctx,
-        data: { ask: true, _m: '', why: S.fb.points.map(x => (x.wrong ? x.wrong + ' → ' : '') + x.right + (x.why ? ' (' + x.why + ')' : '')).join('; '), examples: [], simpler: [], watch: '' } });
+        data: { ask: true, _m: '', pts: S.fb.points.slice(), why: S.fb.points.map(x => (x.wrong ? x.wrong + ' → ' : '') + x.right + (x.why ? ' (' + x.why + ')' : '')).join('; '), examples: [], simpler: [], watch: '' } });
     }
     renderExplainPanel(it);
     if (ex[key] && ex[key].data && ex[key].data.ask) { const q = document.getElementById('exQ'); if (q) q.focus(); }
@@ -8161,7 +8164,7 @@
   }
   function explainBodyHtml(rec, opts) {
     const d = rec.data;
-    if (d.ask) return ((rec.chat || []).length ? '<div class="qa">' + rec.chat.map(m => '<div class="qa-item"><div class="q">' + esc(m.q) + '</div><div class="a">' + qaFmt(m.a) + (m.m ? ' <span class="small-note">' + mdlTag(m.m) + '</span>' : '') + '</div></div>').join('') + '</div>' : '');
+    if (d.ask) return ((d.pts || []).length > 2 ? '<ul class="fb-pts ask-pts">' + d.pts.map(x => '<li>' + (x.wrong ? '<s>' + esc(x.wrong) + '</s> → ' : '') + '<b lang="en">' + esc(x.right) + '</b>' + (x.why ? ' — ' + esc(x.why) : '') + '</li>').join('') + '</ul>' : '') + ((rec.chat || []).length ? '<div class="qa">' + rec.chat.map(m => '<div class="qa-item"><div class="q">' + esc(m.q) + '</div><div class="a">' + qaFmt(m.a) + (m.m ? ' <span class="small-note">' + mdlTag(m.m) + '</span>' : '') + '</div></div>').join('') + '</div>' : '');
     const say = t => opts && opts.say ? '<button class="btn small exsay" data-exsay="' + esc(t) + '" aria-label="Odsłuchaj">' + IC.speaker + '</button>' : '';
     return '<div class="ex-sec"><h3>Dlaczego tak</h3><p>' + qaFmt(d.why) + '</p></div>' +
       (d.examples.length ? '<div class="ex-sec"><h3>Przykłady w kontekście</h3>' + d.examples.map(x => '<div class="ex-row">' + say(x.en) + '<div><div lang="en">' + esc(x.en) + '</div><div class="small-note">' + esc(x.pl) + '</div></div></div>').join('') + '</div>' : '') +

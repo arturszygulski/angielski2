@@ -2353,6 +2353,11 @@ main.ex-card .vc-lbl { display: none; }
 .fb .fb-pts s { opacity: .75; }
 .hint s.ty-e { color: #B0453A; text-decoration-thickness: 2px; }
 .hint u.ty-s { text-decoration-color: #C98A2B; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.fb:has(.fb-pts) { padding-top: 10px; padding-bottom: 10px; }
+.fb:has(.fb-pts) { padding-top: 8px; padding-bottom: 8px; }
 .fb .fb-pts { margin-top: 3px; line-height: 1.4; }
 .fb .fb-pts li { margin: 0; }
+/* upd336: „+ N drobniejsze” i pełna lista w Dopytaj */
+.fb .fb-more { font-weight: 400; font-size: 14px; opacity: .85; margin-left: 14px; }
+.ex-card .sentence + .hint:has(.ty-e, .ty-s) { margin-top: -18px; }
+.fb-pts.ask-pts { margin: 4px 0 14px; padding-left: 22px; line-height: 1.5; text-align: left; }
+.fb-pts.ask-pts s { opacity: .7; }
