@@ -1847,7 +1847,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.037'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.038'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -8729,10 +8729,15 @@
     });
   }
   /* zapis poprawki; zwraca tekst błędu albo null */
+  function looksPolish(t) { // upd340: komentarz po polsku wpisany w pole „Poprawione zdanie”
+    const ws = String(t).toLowerCase().split(/[^a-ząćęłńóśźż]+/).filter(Boolean);
+    return /[ąćęłńśźż]/i.test(t) || ws.filter(w => ['bo', 'nie', 'jest', 'że', 'ze', 'się', 'sie', 'czy', 'ale', 'dlaczego', 'było', 'bylo', 'powinno', 'chyba', 'zaznaczyłem', 'zaznaczylem', 'myślę', 'mysle', 'tutaj', 'tylko', 'też', 'tez', 'jak', 'gdzie', 'tego', 'tym'].indexOf(w) >= 0).length >= 2;
+  }
   function saveFix(f, sent, pl, problem) {
     sent = String(sent || '').trim().replace(/\s+/g, ' ');
     if (!sent) return 'Wpisz poprawione zdanie.';
     if (sent.indexOf('_') >= 0) return 'Zdanie nie może zawierać znaku „_”.';
+    if (f.kind !== 'simp' && looksPolish(sent)) return 'To wygląda na komentarz po polsku — tutaj wpisz poprawione zdanie po angielsku, a uwagę w polu wyżej.'; // upd340
     let cz = null;
     if (f.word) { cz = clozeOf(sent, f.word); if (!cz) return 'Zdanie musi zawierać „' + f.word + '” dokładnie w tej formie.'; }
     const fx = D().fixes = D().fixes || {};
