@@ -1125,7 +1125,7 @@ window.Pron = (function () {
   const region = () => String(st().azRegion || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const setBad = b => { bad = b; try { window.dispatchEvent(new Event('pron-health')); } catch (e) { } };
   /* nagranie z mikrofonu → WAV 16 kHz mono; kończy po ciszy (~0,9 s) albo po maxMs */
-  function record(maxMs, onLevel, quietMs) {
+  function record(maxMs, onLevel, quietMs, onStart) {
     let stopFn;
     const p = new Promise(async (resolve, reject) => {
       let stream;
@@ -1133,7 +1133,7 @@ window.Pron = (function () {
       catch (e) { return reject(new Error('brak dostępu do mikrofonu')); }
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1), chunks = [];
-      let heard = false, quietSince = 0, done = false; const t0 = Date.now();
+      let heard = false, quietSince = 0, done = false, floor = 0, nfl = 0, peak = 0; const t0 = Date.now();
       const finish = async () => {
         if (done) return; done = true;
         try { proc.disconnect(); src.disconnect(); } catch (e) { }
@@ -1154,12 +1154,17 @@ window.Pron = (function () {
       proc.onaudioprocess = e => {
         const d = e.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d));
         let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i]; const rms = Math.sqrt(s / d.length);
-        if (onLevel) onLevel(Math.min(1, rms * 8));
         const now = Date.now();
-        if (rms > 0.02) { heard = true; quietSince = 0; } else if (heard && !quietSince) quietSince = now;
+        // upd346: próg mowy dopasowany do mikrofonu — szum tła z pierwszych ~0,25 s, potem mowa = 3× szum (min. 0,006) albo 35% szczytu
+        if (now - t0 < 250) { floor += rms; nfl++; if (onLevel) onLevel(0, false); return; }
+        const base = nfl ? floor / nfl : 0.004; peak = Math.max(peak, rms);
+        const thr = Math.max(0.006, base * 3, heard ? peak * 0.12 : 0);
+        if (onLevel) onLevel(Math.min(1, rms / Math.max(thr * 4, 0.02)), rms > thr);
+        if (rms > thr) { heard = true; quietSince = 0; } else if (heard && !quietSince) quietSince = now;
         if ((heard && quietSince && now - quietSince > (quietMs || 900)) || now - t0 > maxMs) finish();
       };
       src.connect(proc); proc.connect(ctx.destination);
+      if (onStart) try { onStart(); } catch (e) { }
     });
     p.stop = () => stopFn && stopFn();
     return p;

@@ -1851,7 +1851,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.043'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.044'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3997,10 +3997,11 @@
   function ptPartAvg(part, filt) { return ptAvg(PT_ITEMS.map((it, k) => it.part === part && (!filt || filt(it)) ? PT.res[k] && PT.res[k].s : null)); }
   async function ptRecord() {
     if (!PT || PT.mode !== 'test') return;
-    const it = PT_ITEMS[PT.i]; PT.phase = 'rec'; PT.err = ''; renderPronLab();
+    const it = PT_ITEMS[PT.i]; PT.phase = 'prep'; PT.err = ''; renderPronLab();
     const meter = () => document.getElementById('ptLvl');
     try {
-      PT.rec = Pron.record(it.part === 4 ? 40000 : it.part === 1 ? 5000 : 10000, lv => { const m = meter(); if (m) [...m.children].forEach((b, k) => b.style.height = Math.max(4, Math.round(lv * (10 + 16 * Math.sin((k + 1) * 1.3 + Date.now() / 120) ** 2))) + 'px'); }, it.part === 4 ? 2500 : 900);
+      PT.rec = Pron.record(it.part === 4 ? 40000 : it.part === 1 ? 5000 : 12000, (lv, voice) => { const m = meter(); if (m) { m.classList.toggle('voice', !!voice); [...m.children].forEach((b, k) => b.style.height = Math.max(4, Math.round(lv * (10 + 18 * Math.sin((k + 1) * 1.3 + Date.now() / 120) ** 2))) + 'px'); } },
+        it.part === 4 ? 2500 : it.part === 1 ? 1100 : 1400, () => { if (PT && PT.mode === 'test' && PT.phase === 'prep') { PT.phase = 'rec'; renderPronLab(); } });
       const wav = await PT.rec; PT.rec = null;
       if (!PT || PT.mode !== 'test') return;
       PT.phase = 'busy'; renderPronLab();
@@ -4029,7 +4030,7 @@
       if (it.tags) R.words.forEach(w => { const tg = it.tags[String(w.w).toLowerCase().replace(/[^a-z']/g, '')]; if (tg && w.score != null) (snd[tg] = snd[tg] || []).push(w.score); }); });
     const sounds = {}; Object.keys(snd).forEach(k => sounds[k] = ptAvg(snd[k]));
     const rs = PT.res.map(x => x && x.r).filter(Boolean), sent = PT_ITEMS.map((it, k) => it.part > 1 && PT.res[k] && PT.res[k].r).filter(Boolean);
-    const test = { at: Date.now(), dur: Math.round((Date.now() - PT.at) / 1000), score: ptAvg(parts), level, parts, sounds,
+    const test = { at: Date.now(), dur: Math.round((Date.now() - PT.at) / 1000), score: ptAvg(parts), level, parts, sounds, steps,
       accuracy: ptAvg(rs.map(r => r.accuracy)), fluency: ptAvg(sent.map(r => r.fluency)), completeness: ptAvg(sent.map(r => r.completeness)), prosody: ptAvg(PT_ITEMS.map((it, k) => it.part === 3 && PT.res[k] && PT.res[k].r ? PT.res[k].r.prosody : null)),
       words: PT_ITEMS.map((it, k) => ({ t: it.t, s: PT.res[k] ? PT.res[k].s : undefined })).filter(x => x.s !== undefined) };
     pronLab().tests.push(test); pronLab().level = level; Store.save();
@@ -4038,7 +4039,9 @@
   function pronLevelHtml(T) {
     const ring = v => '<span class="pl-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="pl-r0"/><circle cx="18" cy="18" r="15" class="pl-r1" stroke-dasharray="' + (94.25 * (v || 0) / 100).toFixed(1) + ' 94.25" transform="rotate(-90 18 18)"/></svg><b>' + (v == null ? '—' : v) + '</b></span>';
     const sk = Object.keys(PT_SND).filter(k => T.sounds[k] != null).sort((a, b) => T.sounds[a] - T.sounds[b]), weak = sk[0];
-    const need = []; if ((T.score || 0) < 80) need.push('średnia 80'); sk.filter(k => T.sounds[k] < 70).slice(0, 2).forEach(k => need.push('<b>' + esc(PT_SND[k].split(' ')[0]) + '</b> powyżej 70'));
+    const need = [], SN = ['słowa', 'krótkie zdania', 'dłuższe zdania', 'intonacja', 'akapit'];
+    if (T.steps && T.level < 5) { const v = T.steps[T.level]; need.push('<b>' + SN[T.level] + '</b> co najmniej 70 (' + (v == null ? 'część nie była oceniana' : 'masz ' + v) + ')'); } // upd346: poziom wynika z części testu
+    else { if ((T.score || 0) < 80) need.push('średnia 80'); sk.filter(k => T.sounds[k] < 70).slice(0, 2).forEach(k => need.push('<b>' + esc(PT_SND[k].split(' ')[0]) + '</b> powyżej 70')); }
     const prev = pronLab().tests.length > 1 ? pronLab().tests[pronLab().tests.length - 2] : null;
     return '<div class="pl-res">' + ring(T.score) + '<div><div class="pl-lv">Poziom W' + T.level + ' — ' + W_NAMES[T.level] + '</div><div class="pl-sub">' +
       (T.level >= 5 ? 'Świetnie — czytasz płynnie. Dalej: mówienie swobodne.' : need.length ? 'Do W' + (T.level + 1) + ' brakuje: ' + need.join(' i ') + '.' : 'Do W' + (T.level + 1) + ': utrzymaj średnią 80 w ćwiczeniach.') +
@@ -4078,15 +4081,17 @@
       }
       else txt = pi === 1 ? '<div class="pl-word ' + (cur && cur.r ? 'pw ' + col(cur.s) : '') + '" lang="en">' + esc(it.t) + '</div><div class="pl-ipa">' + esc(it.ipa) + ' · ' + esc(it.pl) + '</div>'
         : '<div class="pl-sent' + (pi === 4 ? ' para' : '') + '" lang="en">' + esc(it.t) + '</div><div class="pl-ipa">' + esc(it.pl) + '</div>';
-      const st = X.phase === 'rec' ? '<div class="pl-mic on">' + IC.mic + '</div><div class="pl-lvl" id="ptLvl">' + '<b></b>'.repeat(7) + '</div><div class="pl-st">Słucham… ' + (pi === 4 ? 'czytaj cały akapit, potem chwila ciszy.' : 'powiedz ' + (pi === 1 ? 'słowo.' : 'zdanie.')) + '</div>'
-        : X.phase === 'busy' ? '<div class="pl-st">Oceniam…</div>'
+      const st = X.phase === 'rec' ? '<div class="pl-micbox"><div class="pl-mic on">' + IC.mic + '</div><div class="pl-say">MÓW TERAZ</div></div><div class="pl-lvl" id="ptLvl">' + '<b></b>'.repeat(9) + '</div><div class="pl-st">' + (pi === 4 ? 'Czytaj cały akapit. Skończę, gdy będzie 2–3 s ciszy.' : 'Powiedz ' + (pi === 1 ? 'słowo' : 'zdanie') + ' — skończę po chwili ciszy albo naciśnij Enter.') + '</div>'
+        : X.phase === 'prep' ? '<div class="pl-micbox"><div class="pl-mic wait">' + IC.mic + '</div><div class="pl-say wait">CZEKAJ…</div></div><div class="pl-lvl"></div><div class="pl-st">Włączam mikrofon — jeszcze nie mów.</div>'
+        : X.phase === 'busy' ? '<div class="pl-micbox"><div class="pl-mic off">' + IC.mic + '</div><div class="pl-say wait">NAGRANO</div></div><div class="pl-st">Oceniam…</div>'
         : X.phase === 'err' ? '<div class="pl-st err">Nie wyszło: ' + esc(X.err) + '</div>'
-        : X.phase === 'show' ? '<div class="pl-st"><b class="pw ' + col(cur.s) + '">' + cur.s + '</b> ' + (cur.s >= 80 ? 'dobrze' : cur.s >= 60 ? 'prawie' : 'do poprawy') + (it.lang === 'en-US' && cur.r.prosody != null ? ' · intonacja ' + cur.r.prosody : '') + '</div>'
+        : X.phase === 'show' ? '<div class="pl-st"><b class="pw ' + col(cur.s) + '">' + cur.s + '</b> ' + (cur.s >= 80 ? 'dobrze' : cur.s >= 60 ? 'prawie' : 'do poprawy') + (it.lang === 'en-US' && cur.r.prosody != null ? ' · intonacja ' + cur.r.prosody : '') + '</div>' +
+          (cur.r.completeness != null && cur.r.completeness < 70 ? '<div class="pl-st err">Chyba nie wszystko nagrałem (kompletność ' + cur.r.completeness + ') — powtórz: Spacja.</div>' : '')
         : '<div class="pl-st">Za chwilę włączę mikrofon…</div>';
       body = '<div class="pl-top"><span class="pl-tag">TEST WYMOWY · CZĘŚĆ ' + pi + ' Z 4</span><span class="pl-cnt">' + (pi === 4 ? 'akapit' : (pi === 1 ? 'słowo ' : 'zdanie ') + k + ' z ' + inPart.length) + '</span></div>' + parts + prog + '<div class="pl-mid">' + txt + st + '</div>';
       const after = X.phase === 'show' || X.phase === 'err';
       ctl = (after ? '<button class="btn" id="ptListen" style="background:#D6DEEA;color:#2C4A72">' + IC.speaker + ' Posłuchaj ' + K('S') + '</button>' : '') + '<button class="btn" id="ptSkip">Pomiń ' + K('Alt+K') + '</button><span style="flex:1"></span>' +
-        (X.phase === 'rec' ? '<button class="btn" id="ptStop">Gotowe ' + K('Enter') + '</button>' : after ? '<button class="btn" id="ptAgain">Jeszcze raz ' + K('Spacja') + '</button>' + (X.phase === 'show' ? '<button class="btn primary" id="ptNext">Dalej ' + K('Enter') + '</button>' : '') : '');
+        (X.phase === 'rec' || X.phase === 'prep' ? '<button class="btn" id="ptStop">Gotowe ' + K('Enter') + '</button>' : after ? '<button class="btn" id="ptAgain">Jeszcze raz ' + K('Spacja') + '</button>' + (X.phase === 'show' ? '<button class="btn primary" id="ptNext">Dalej ' + K('Enter') + '</button>' : '') : '');
     }
     app.innerHTML = '<div class="wrap narrow pl-wrap">' + head + '<main class="pl-card">' + body + '<div class="pl-ctl">' + ctl + '</div></main></div>';
     const back = () => { if (PT && PT.rec) { try { PT.rec.stop(); } catch (e) { } } const was = PT && PT.mode; PT = null; if (was === 'test') { PT = { mode: 'hub' }; return renderPronLab(); } go('home'); };
