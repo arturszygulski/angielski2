@@ -1125,7 +1125,7 @@ window.Pron = (function () {
   const region = () => String(st().azRegion || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const setBad = b => { bad = b; try { window.dispatchEvent(new Event('pron-health')); } catch (e) { } };
   /* nagranie z mikrofonu → WAV 16 kHz mono; kończy po ciszy (~0,9 s) albo po maxMs */
-  function record(maxMs, onLevel) {
+  function record(maxMs, onLevel, quietMs) {
     let stopFn;
     const p = new Promise(async (resolve, reject) => {
       let stream;
@@ -1157,7 +1157,7 @@ window.Pron = (function () {
         if (onLevel) onLevel(Math.min(1, rms * 8));
         const now = Date.now();
         if (rms > 0.02) { heard = true; quietSince = 0; } else if (heard && !quietSince) quietSince = now;
-        if ((heard && quietSince && now - quietSince > 900) || now - t0 > maxMs) finish();
+        if ((heard && quietSince && now - quietSince > (quietMs || 900)) || now - t0 > maxMs) finish();
       };
       src.connect(proc); proc.connect(ctx.destination);
     });
