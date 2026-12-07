@@ -90,8 +90,9 @@ window.Store = (function () {
   function reset() { data = defaults(); save(); }
   function today() {
     const k = U.dayKey();
-    if (!data.days[k]) data.days[k] = { sec: 0, xp: 0, newCount: 0, newExtra: 0, reviews: 0, correct: 0, total: 0, quick: false };
+    if (!data.days[k]) data.days[k] = { sec: 0, xp: 0, newCount: 0, newExtra: 0, reviews: 0, correct: 0, total: 0, quick: false, v5: 1 };
     if (data.days[k].newExtra == null) data.days[k].newExtra = 0;
+    if (k >= '2026-12-08' && !data.days[k].v5) data.days[k].v5 = 1; // upd349
     return data.days[k];
   }
   return { load, save, replace, reset, today, get data() { return data; }, get ok() { return ok; } };

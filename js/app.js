@@ -365,7 +365,7 @@
     return { e: !!(EASY_TYPES[it.type] || /ŁATWIEJ|PODPOWIEDZ|PRZECZYTAJ|KAFELK/.test(it.stepLabel || '')), r: !c.isNew, h: !!(S.hint || S.unsure), l: lvl };
   }
   function accuracy(skill) { const h = hist()[skill] || []; if (h.length < 5) return null; const r = h.slice(-30); return Math.round(r.reduce((a, b) => a + b, 0) / r.length * 100); }
-  function isStudyDay(day) { return !!day && (day.sec >= 300 || day.quick); }
+  function isStudyDay(day) { return !!day && (day.sec >= 300 || (day.quick && !day.v5)); } // upd349: od 8.12.2026 dzień = co najmniej 5 min nauki (Szybka sesja krótsza niż 5 min nie wystarcza)
   /* seria z dniami ochrony (upd250): co 10 dni bez przerwy +1 dzień ochrony, co 30 dni +1 dodatkowo, max 5;
      dzień bez nauki zużywa ochronę (seria trwa, ale się nie zwiększa); bez ochrony seria od zera. Liczone na nowo z historii dni. */
   const SHIELD_MAX = 5;
@@ -1853,7 +1853,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.046'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.047'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
