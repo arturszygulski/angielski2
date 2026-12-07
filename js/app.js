@@ -1854,7 +1854,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.048'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.049'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4097,7 +4097,7 @@
           (cur.r.completeness != null && cur.r.completeness < 70 ? '<div class="pd-sub err">Chyba nie wszystko nagrałem — powtórz (Spacja).</div>' : '') + '</div></div>' + (X.how ? pdHowHtml(cur.r) : '');
       } else st = '<div class="pl-st">Za chwilę włączę mikrofon…</div>';
       body = '<div class="pl-top"><span class="pl-tag">' + lab + '</span>' + dots + '</div>' + chainHtml + '<div class="pl-mid">' + txt + st + '</div>';
-      const after = X.phase === 'show' || X.phase === 'err', low = cur && cur.s < 70;
+      const after = X.phase === 'show' || X.phase === 'err', low = cur && (cur.s < 70 || ((pdWorst(cur.r) || {}).score ?? 100) < 60);
       ctl = (after ? '<button class="btn" id="ptListen" style="background:#D6DEEA;color:#2C4A72">' + IC.speaker + ' Wolno ' + K('S') + '</button>' : '') +
         (X.phase === 'show' && !X.how ? '<button class="btn" id="pdHow">Jak wymówić? ' + K('J') + '</button>' : '') +
         (X.phase === 'show' && !X.chain && low ? '<button class="btn" id="pdChain">Łańcuch ' + K('L') + '</button>' : '') + '<span style="flex:1"></span>' +
@@ -4135,7 +4135,17 @@
     on2('ptSkip', () => ptNext(true)); on2('ptNext', () => ptNext(false)); on2('ptAgain', ptRecord); on2('ptStop', () => PT.rec && PT.rec.stop());
     on2('ptListen', () => { const it = PT.mode === 'drill' ? pdItem() : PT_ITEMS[PT.i]; Speech.speak(it.t, PT.mode === 'drill' ? 0.75 : undefined); });
     on2('plDrill', startPronDrill); on2('pdNext', pdNext); on2('pdAgain', pdRecord); on2('pdChain', pdChain); on2('pdSkip', () => { PT.cur = null; PT.chain = null; pdNext(); });
-    on2('pdHow', () => { PT.how = {}; renderPronLab(); });
+    on2('pdHow', async () => {
+      const X0 = PT, cur = X0.cur; PT.how = {}; if (!cur) return renderPronLab();
+      const w = pdWorst(cur.r);
+      if (w && w.ph.length && !w.ph.some(p => p.p) && X0.wav && !X0.usTried) { // upd351: Azure nie podaje nazw głosek dla en-GB — pobieramy je z oceny en-US tego samego nagrania
+        X0.usTried = true; X0.howBusy = true; renderPronLab();
+        try { const us = await Pron.assess(X0.wav, pdItem().t, 'en-US'); const a = cur.r.words.filter(x => x.err !== 'Insertion'), b = us.words.filter(x => x.err !== 'Insertion');
+          if (a.length === b.length) a.forEach((x, k) => { if (b[k].ph.length) x.ph = b[k].ph.map(p => ({ p: p.p, score: p.score })); }); } catch (e) { }
+        X0.howBusy = false;
+      }
+      if (PT === X0) { PT.how = {}; renderPronLab(); }
+    });
     keyHandler = e => {
       if (e.repeat) return;
       if (e.key === 'Escape') { e.preventDefault(); back(); return; }
@@ -4223,6 +4233,7 @@
       const wav = await X.rec; X.rec = null; if (PT !== X) return;
       X.phase = 'busy'; renderPronLab();
       const r = await Pron.assess(wav, it.t, it.lang || 'en-GB'); if (PT !== X) return;
+      X.wav = wav; X.wavLang = it.lang || 'en-GB';
       const s = it.lang === 'en-US' && r.prosody != null ? Math.round((r.score + r.prosody) / 2) : r.score;
       X.cur = { r, s };
       pdLog(it, r, s);
@@ -4253,7 +4264,10 @@
   function pdChain() {
     const X = PT, it = X.q[X.i], w = it.t.replace(/[.!?]$/, '').split(' ');
     let steps;
-    if (w.length > 2) { steps = []; for (let n = Math.min(2, w.length); n < w.length; n += 2) steps.push(w.slice(-n).join(' ')); steps.push(it.t); } // zdanie: od końca
+    const wst = X.cur && pdWorst(X.cur.r), wi = wst ? w.findIndex(t => t.toLowerCase().replace(/[^a-z']/g, '') === String(wst.w).toLowerCase().replace(/[^a-z']/g, '')) : -1;
+    if (w.length > 2 && wst && wst.score < 60 && wi >= 0) { // zdanie z jednym słabym słowem: słowo → od niego do końca → całe zdanie
+      steps = [w[wi].replace(/[.,!?]$/, '')]; for (let st0 = wi; st0 > 0; st0 -= 2) { const ch = w.slice(st0).join(' '); if (ch !== steps[steps.length - 1]) steps.push(ch); } if (steps[steps.length - 1] !== it.t) steps.push(it.t);
+    } else if (w.length > 2) { steps = []; for (let n = Math.min(2, w.length); n < w.length; n += 2) steps.push(w.slice(-n).join(' ')); steps.push(it.t); } // zdanie: od końca
     else { const worst = pdWorst(X.cur.r), ph = worst && worst.ph.length ? worst.ph.slice().sort((a, b) => a.score - b.score)[0] : null, H = ph && PH_HOW[phIpa(ph.p)]; steps = (H ? H.w.slice() : []).concat([it.t]); }
     X.chain = { steps, k: 0, ok: [] }; X.cur = null; X.how = null; X.phase = 'idle'; renderPronLab(); setTimeout(() => PT === X && X.phase === 'idle' && pdRecord(), 600);
   }
@@ -4271,9 +4285,9 @@
     const ph = (worst.ph || []).map(p => ({ p: phIpa(p.p), score: p.score }));
     if (PT.how == null || PT.how.w !== worst.w) PT.how = { w: worst.w, sel: ph.length ? ph.indexOf(ph.slice().sort((a, b) => a.score - b.score)[0]) : -1 };
     const sel = ph[PT.how.sel], H = sel && PH_HOW[sel.p], col = v => v >= 80 ? 'ok' : v >= 60 ? 'mid' : 'no';
-    return '<div class="ph-how"><div class="ph-top"><b class="ph-w" lang="en">' + esc(worst.w) + '</b><span class="ph-chips">' + ph.map((p, k) => '<span class="' + col(p.score) + (k === PT.how.sel ? ' sel' : '') + '">' + esc(p.p) + '<small>' + p.score + '</small></span>').join('') + '</span></div>' +
-      (H ? '<ol class="ph-steps"><li><b>Usta:</b> ' + H.u + '</li><li><b>Język:</b> ' + H.j + '</li><li><b>Dźwięk:</b> ' + H.d + '</li></ol><div class="ph-warn">⚠ Częsty błąd Polaków: ' + H.b + '. Po polsku: <i>' + H.pl + '</i>.</div>'
-        : '<div class="ph-warn">' + (sel ? 'Głoska <b>' + esc(sel.p) + '</b> — posłuchaj wolno (S) i powtórz łańcuchem (L).' : 'Posłuchaj wolno (S) i powtórz łańcuchem (L).') + '</div>') + '</div>';
+    return '<div class="ph-how"><div class="ph-top"><b class="ph-w" lang="en">' + esc(worst.w) + '</b><span class="ph-chips">' + ph.map((p, k) => '<span class="' + col(p.score) + (k === PT.how.sel ? ' sel' : '') + '">' + esc(p.p || '·') + '<small>' + p.score + '</small></span>').join('') + '</span></div>' +
+      (PT.howBusy ? '<div class="ph-warn">Sprawdzam głoski…</div>' : H ? '<ol class="ph-steps"><li><b>Usta:</b> ' + H.u + '</li><li><b>Język:</b> ' + H.j + '</li><li><b>Dźwięk:</b> ' + H.d + '</li></ol><div class="ph-warn">⚠ Częsty błąd Polaków: ' + H.b + '. Po polsku: <i>' + H.pl + '</i>.</div>'
+        : '<div class="ph-warn">' + (sel && sel.p ? 'Głoska <b>' + esc(sel.p) + '</b> — posłuchaj wolno (S) i powtórz łańcuchem (L).' : 'Posłuchaj wolno (S) i powtórz łańcuchem (L) — najpierw samo słowo, potem w zdaniu.') + '</div>') + '</div>';
   }
 
   /* ================= PRZEGLĄD POZIOMU (np. A1): wpisz → „Umiem” albo do nauki ================= */

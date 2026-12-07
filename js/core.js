@@ -1196,7 +1196,7 @@ window.Pron = (function () {
     return {
       score: num(pa.PronScore), accuracy: num(pa.AccuracyScore), fluency: num(pa.FluencyScore), completeness: num(pa.CompletenessScore), prosody: num(pa.ProsodyScore),
       heard: b.Display || '',
-      words: (b.Words || []).map(x => { const q = x.PronunciationAssessment || x; return { w: x.Word, score: num(q.AccuracyScore), err: q.ErrorType || 'None', ph: (x.Phonemes || []).map(p => ({ p: p.Phoneme, score: num((p.PronunciationAssessment || p).AccuracyScore) })) }; })
+      words: (b.Words || []).map(x => { const q = x.PronunciationAssessment || x; return { w: x.Word, score: num(q.AccuracyScore), err: q.ErrorType || 'None', ph: (x.Phonemes || []).map(p => ({ p: p.Phoneme || p.phoneme || (((p.PronunciationAssessment || {}).NBestPhonemes || [])[0] || {}).Phoneme || '', score: num((p.PronunciationAssessment || p).AccuracyScore) })) }; })
     };
   }
   const usedMin = () => { const u = Store.data.pronUsage, ym = new Date().toISOString().slice(0, 7); return u && u.ym === ym ? Math.round(u.sec / 60) : 0; };
