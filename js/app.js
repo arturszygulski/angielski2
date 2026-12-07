@@ -1047,11 +1047,13 @@
     app.innerHTML =
       '<div class="wrap">' +
       '<header class="top">' + wodHtml() +
-      '<div class="row top-r" style="gap:18px"><div class="sw-col">' +
+      '<div class="row top-r" style="gap:18px"><div class="st-grid" aria-label="Stan usług">' +
       '<span id="syncChipBox">' + syncChipHtml() + '</span>' +
       '<span id="aiChipBox">' + aiChipHtml() + '</span>' +
-      '<span id="gChipBox">' + gChipHtml() + '</span></div>' +
-      '<button class="btn round" id="settings" aria-label="Ustawienia (O)" title="Ustawienia (O)">' + IC.gear + '</button></div></header>' +
+      '<span id="gChipBox">' + gChipHtml() + '</span>' +
+      '<span>' + stInd('mic', 'off', 'Wymowa (ocena wymowy Azure) — jeszcze niepodłączona') + '</span></div>' +
+      '<div class="top-btns"><button class="btn round" id="settings" aria-label="Ustawienia (O)" title="Ustawienia (O)">' + IC.gear + '</button>' +
+      '<button class="btn round st-stats" data-nav="stats" aria-label="Statystyki (T)" data-tip="Statystyki · T">' + IC.chart + '</button></div></div></header>' +
 
       '<section class="today2 t3">' +
       weekHtml() + allTimeHtml() +
@@ -1062,15 +1064,15 @@
       '<button class="btn raised t2-quick" id="quick" title="Krótka sesja na szybko"><span><b>Szybka sesja</b><small>' + st.blockMin + ' min</small></span>' + K('S') + '</button>' +
       '</div></div></div>' +
       '</section>' +
-      '<nav class="nav-tiles" aria-label="Więcej"><span class="nav-sep" aria-hidden="true"></span>' +
+      '<nav class="nav-tiles nt4" aria-label="Więcej">' + // upd342: 4×2 — u góry materiał, na dole mówienie/słuchanie/gra
       navTile('texts', IC.doc, 'Moje teksty', 'czytaj i tłumacz z AI', 'K') +
-      navTile('play', IC.gamepad, 'Graj', 'wybierz grę, bez limitu', 'G') +
-      navTile('tenses', IC.clock, 'Czasy', 'oś czasu i ćwiczenia w zdaniach', 'C') +
-      navTile('stats', IC.chart, 'Statystyki', 'tydzień, miesiąc, rekordy', 'T', 'tint') +
       navTile('words', IC.book, 'Moje słówka', 'dodaj własne słowa', 'M') +
+      navTile('tenses', IC.clock, 'Czasy', 'oś czasu i ćwiczenia w zdaniach', 'C') +
+      navTile('mistakes', IC.list, 'Moje błędy' + (function () { const S0 = stubs(), n = Object.keys(S0).filter(q => S0[q].state === 'active').length; return n ? '<em class="nt-n">' + n + ' do nauki</em>' : ''; })(), 'Twoje błędy jako lekcje do nauki', 'D') +
       navTile('talk', IC.chat, 'Rozmowa', 'scenki z AI — mów i dogadaj się', 'R') +
+      navTile('pron', IC.mic, 'Wymowa', 'pary dźwięków — słuchaj i mów', 'U') +
       navTile('listen', IC.headphones, 'Audycja', 'minuta słuchania i 4 pytania', 'A') +
-      navTile('mistakes', IC.list, 'Moje błędy' + (function () { const S0 = stubs(), n = Object.keys(S0).filter(q => S0[q].state === 'active').length; return n ? '<em class="nt-n">' + n + ' do nauki</em>' : ''; })(), 'Twoje błędy jako lekcje do nauki', 'D', 'tint') +
+      navTile('play', IC.gamepad, 'Graj', 'wybierz grę, bez limitu', 'G') +
       '</nav>' +
 
       '<section class="lower"><div class="skills">' + tiles + '</div>' +
@@ -1091,7 +1093,7 @@
 
     $('#settings').onclick = () => go('settings');
     setTimeout(fixTextSentences, 1500);
-    const bindAi = () => { const b = $('#aiChip'); if (b) b.onclick = () => go('settings'); const g = $('#gChip'); if (g) g.onclick = () => go('settings'); };
+    const bindAi = () => { };
     bindAi();
     window.onAiHealth = () => { const bx = document.getElementById('aiChipBox'); if (bx) { bx.innerHTML = aiChipHtml(); bindAi(); } };
     bindSyncChip();
@@ -1100,7 +1102,7 @@
     if ($('#quick')) $('#quick').onclick = () => startSession(true);
     if ($('#guide')) $('#guide').onclick = () => (GUIDE && GUIDE.i < GUIDE.steps.length ? go('guide') : startGuide());
     if ($('#guide')) $('#guide').blur();
-    $$('[data-nav]').forEach(b => b.onclick = () => go(b.dataset.nav));
+    $$('[data-nav]').forEach(b => b.onclick = () => b.dataset.nav === 'pron' ? startPron() : go(b.dataset.nav));
     if ($('#bossGo')) $('#bossGo').onclick = startBoss;
     if ($('#mTest')) $('#mTest').onclick = () => startTest(true);
     $$('[data-stale]').forEach(b => b.onclick = () => goStale(b.dataset.stale));
@@ -1120,6 +1122,7 @@
       if (plainKey(e, 'KeyO')) { e.preventDefault(); go('settings'); return; }
       const nav = { KeyG: 'play', KeyT: 'stats', KeyD: 'mistakes', KeyM: 'words', KeyK: 'texts', KeyA: 'listen', KeyC: 'tenses', KeyR: 'talk' };
       if (plainKey(e, 'KeyP') && $('#mTest')) { e.preventDefault(); startTest(true); return; }
+      if (plainKey(e, 'KeyU')) { e.preventDefault(); startPron(); return; }
       for (const k in nav) if (plainKey(e, k)) { e.preventDefault(); go(nav[k]); return; }
       if (plainKey(e, 'KeyB') && $('#bossGo')) { e.preventDefault(); startBoss(); }
     };
@@ -1848,7 +1851,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.039'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.040'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3039,18 +3042,22 @@
   }
   /* kropka stanu Dysku Google na stronie głównej: zielona = działa, czerwona = coś nie tak */
   /* AI: zielony = działa, czerwony = nie działa (brak klucza albo ostatnie zapytanie zwróciło błąd klucza/sieci) */
+  /* upd342: płaskie kontrolki stanu — szara ikona i kreska w rowku: zielona działa, czerwona błąd, szara wyłączone */
+  function stInd(ic, st, tip, id, click) {
+    return '<' + (click ? 'button class="st-ind clk"' : 'span class="st-ind"') + (id ? ' id="' + id + '"' : '') + ' role="img" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"><span class="st-ic">' + IC[ic] + '</span><i class="st-bar ' + st + '"><b></b></i></' + (click ? 'button' : 'span') + '>';
+  }
   function aiChipHtml() {
     const bad = AI.bad(), ok = AI.enabled() && !bad;
     const t = !AI.enabled() ? 'AI nie działa — brak klucza API. Kliknij, aby wpisać go w ustawieniach.' : bad ? 'AI nie działa — ' + bad.msg + ' (' + fmtTime(bad.at) + '). Kliknij, aby sprawdzić w ustawieniach.' : 'AI działa — ustawienia AI';
-    return '<button class="sw ' + (ok ? 'on' : 'off') + '" id="aiChip" title="' + esc(t) + '" aria-label="AI"><span class="swic">' + IC.sparkle + '</span><span class="tr"></span></button>';
+    return stInd('sparkle', ok ? 'ok' : bad && AI.enabled() ? 'bad' : 'off', t.replace(/ Kliknij[^.]*\./, '').replace(' — ustawienia AI', ''), 'aiChip');
   }
   /* głos Google HD: zielony = działa, różowy = brak klucza albo błąd Google (upd331) */
   function gChipHtml() {
     const key = !!(D().settings.gKey || '').trim(), bad = Speech.gBad && Speech.gBad(), ok = key && !bad;
     const t = !key ? 'Głos Google HD wyłączony — brak klucza. Czyta głos przeglądarki. Kliknij, aby ustawić.' : bad ? 'Głos Google nie działa — ' + bad.msg + ' (' + fmtTime(bad.at) + '). Czyta głos przeglądarki. Kliknij, aby sprawdzić.' : 'Głos Google HD działa — ustawienia lektora';
-    return '<button class="sw ' + (ok ? 'on' : 'off') + '" id="gChip" title="' + esc(t) + '" aria-label="Głos Google"><span class="swic">' + IC.speaker + '</span><span class="tr"></span></button>';
+    return stInd('speaker', ok ? 'ok' : key && bad ? 'bad' : 'off', t.replace(/ Kliknij[^.]*\./, '').replace(' — ustawienia lektora', ''), 'gChip');
   }
-  window.addEventListener('g-health', () => { const bx = document.getElementById('gChipBox'); if (bx) { bx.innerHTML = gChipHtml(); const b = document.getElementById('gChip'); if (b) b.onclick = () => go('settings'); } });
+  window.addEventListener('g-health', () => { const bx = document.getElementById('gChipBox'); if (bx) { bx.innerHTML = gChipHtml(); } });
   window.addEventListener('ai-health', () => { if (window.onAiHealth && document.getElementById('aiChipBox')) window.onAiHealth(); });
   function syncChipHtml() {
     const dot = c => '<span style="width:9px;height:9px;border-radius:50%;background:' + c + '"></span> ';
@@ -3064,9 +3071,11 @@
     else if (!syncState.okAt) { label = 'Dysk — nie sprawdzono'; title = 'W tym uruchomieniu nie było jeszcze udanego zapisu' + (D().lastSync ? ' · ostatni zapis: ' + fmtTime(D().lastSync) : '') + '.'; }
     else if (!D().lastSync || Date.now() - D().lastSync > 26 * 3600 * 1000) { label = 'Dysk — dawno bez zapisu'; title = 'Ostatni zapis: ' + (D().lastSync ? fmtTime(D().lastSync) : 'nigdy') + '.'; }
     else { ok = true; label = 'Dysk Google'; title = 'Synchronizacja działa · folder: ' + st.syncFolder + ' · ostatni zapis: ' + fmtTime(D().lastSync); }
-    return '<button class="sw ' + (ok ? 'on' : 'off') + '" id="syncChip" title="' + esc(label + (title ? ' — ' + title : '')) + '" aria-label="Dysk Google"><span class="swic">' + IC.cloud + '</span><span class="tr"></span></button>';
+    const stt = ok ? 'ok' : (!Sync.supported || !st.syncFolder || syncState.busy || (syncState.ok && !syncState.okAt)) ? 'off' : 'bad';
+    // brak zgody przeglądarki: jedyny stan, w którym kontrolka jest przyciskiem (wypukła) — kliknięcie daje zgodę na zapis
+    return stInd('cloud', stt, label + (title ? ' — ' + title.replace(/^Kliknij, aby [^.]*\./, '').trim() : ''), 'syncChip', syncState.needsPerm);
   }
-  function bindSyncChip() { const b = document.getElementById('syncChip'); if (b) b.onclick = () => syncState.needsPerm ? connectSync() : go('settings'); }
+  function bindSyncChip() { const b = document.getElementById('syncChip'); if (b && syncState.needsPerm) b.onclick = () => connectSync(); }
   function bindSyncLine() { const b = document.getElementById('syncRetry'); if (b) b.onclick = () => syncNow(true); }
   function refreshSyncUI() {
     const el = document.getElementById('syncLine'); if (el) { el.innerHTML = syncLineHtml(); bindSyncLine(); }

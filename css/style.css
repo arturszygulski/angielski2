@@ -2380,3 +2380,23 @@ main.ex-card .vc-lbl { display: none; }
 .ex-card > .trash-ask { bottom: 12px; padding: 4px 6px 4px 14px; font-size: 14px; gap: 8px; }
 .ex-card > .trash-ask .btn { min-height: 0; height: 30px; padding: 0 12px; font-size: 14px; border-radius: 12px; }
 .ex-card > .trash-ask #trYes { color: #7A2E26; font-weight: 700; }
+/* upd342: kafelki 4×2, Wymowa, Statystyki pod zębatką, płaskie kontrolki stanu (kreski w rowku) */
+.nav-tiles.nt4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.nav-tiles.nt4 > .nav-tile { grid-column: auto !important; grid-row: auto !important; }
+@media (max-width: 900px) { .nav-tiles.nt4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+.nav-tile[data-nav=mistakes] .ic { color: var(--slate); }
+.nav-tile[data-nav=pron] .ic > svg:first-child { color: #B5527A !important; }
+.top-btns { display: grid; gap: 10px; }
+.top-btns .btn.round { width: 46px; height: 46px; min-height: 0; padding: 0; display: grid; place-items: center; }
+.top-btns .st-stats { color: #5A84BC; }
+.st-grid { display: grid; grid-template-columns: auto auto; gap: 12px 18px; align-items: center; }
+.st-grid > span { display: contents; }
+.st-ind { display: flex; flex-direction: column; align-items: center; gap: 6px; color: #6B645D; background: none; border: 0; padding: 4px 2px; font: inherit; cursor: default; position: relative; }
+.st-ind .st-ic svg { width: 18px; height: 18px; display: block; }
+.st-bar { display: block; width: 26px; height: 7px; border-radius: 4px; padding: 1px; box-sizing: border-box; background: #D6D1CA; box-shadow: inset 2px 2px 4px rgba(140,130,118,.5), inset -2px -2px 4px rgba(255,255,255,.85); }
+.st-bar > b { display: block; height: 100%; border-radius: 3px; background: #B5AEA6; }
+.st-bar.ok > b { background: #3E9A58; }
+.st-bar.bad > b { background: #C8473A; }
+.st-ind.clk { cursor: pointer; border-radius: 12px; padding: 5px 6px; background: var(--bg, #E3DED7); box-shadow: 4px 4px 8px rgba(150,140,128,.45), -3px -3px 7px rgba(255,255,255,.85); }
+.st-ind[data-tip]:hover::after, .top-btns [data-tip]:hover::after { content: attr(data-tip); position: absolute; top: calc(100% + 8px); right: 0; width: max-content; max-width: 320px; white-space: normal; text-align: left; padding: 8px 12px; border-radius: 10px; background: #4A4540; color: #fff; font-size: 13px; line-height: 1.4; font-weight: 500; z-index: 30; pointer-events: none; }
+.top-btns .btn { position: relative; }
