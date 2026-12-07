@@ -620,7 +620,7 @@
   /* czas nauki: liczy się tylko, gdy okno programu jest aktywne (inny program kliknięty = stop od razu)
      i był ruch myszą / klawiatura w ostatnich 15 s — chyba że mówi lektor, słucha mikrofon albo czekasz na AI */
   const IDLE_SEC = 15, IDLE_SEC_VIDEO = 60;
-  const TIME_MOD = { pron: 'ex', talk: 'talk', listen: 'listen', reader: 'texts', trx: 'texts', tense: 'tenses', test: 'test', sweep: 'ex', topic: 'ex' };
+  const TIME_MOD = { pronlab: 'pron', pron: 'ex', talk: 'talk', listen: 'listen', reader: 'texts', trx: 'texts', tense: 'tenses', test: 'test', sweep: 'ex', topic: 'ex' };
   const audioOn = () => { try { return !!(window.speechSynthesis && speechSynthesis.speaking); } catch (e) { return false; } };
   const winActive = () => !document.hidden && (typeof document.hasFocus !== 'function' || document.hasFocus());
   const recentInput = lim => Date.now() - lastInput <= lim * 1000;
@@ -630,6 +630,8 @@
     if (TIME_MOD[screen]) {
       if (screen === 'listen' && !(LS && (LS.phase === 'listen' || LS.phase === 'quiz'))) return;
       if (screen === 'talk' && !(TK && TK.phase === 'chat')) return;
+      if (screen === 'pronlab' && !(PT && (PT.mode === 'test' || PT.mode === 'drill'))) return; // upd348: czas Wymowy liczy się do dnia
+      if (screen === 'pronlab' && PT && /prep|rec|busy/.test(PT.phase || '')) { addSec('pron'); return; }
       if (recentInput(IDLE_SEC) || audioOn() || (LS && LS.playing) || (TK && (TK.listening || TK.busy))) addSec(TIME_MOD[screen]);
       return;
     }
@@ -1851,7 +1853,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.045'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.046'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -5540,7 +5542,7 @@
     const h = Math.floor(m / 60), r = m % 60;
     return h >= 100 ? fmtNum(h) + ' h' : h + ' h' + (r ? ' ' + r + ' min' : '');
   }
-  const TIME_NAME = { ex: 'Ćwiczenia i gry', talk: 'Rozmowa', listen: 'Audycja', texts: 'Moje teksty', tenses: 'Lekcje czasów', test: 'Testy', old: 'Wcześniej (bez podziału)' };
+  const TIME_NAME = { ex: 'Ćwiczenia i gry', pron: 'Wymowa', talk: 'Rozmowa', listen: 'Audycja', texts: 'Moje teksty', tenses: 'Lekcje czasów', test: 'Testy', old: 'Wcześniej (bez podziału)' };
   function timeHtml() {
     const days = D().days, ks = Object.keys(days);
     let all = 0, nDays = 0; ks.forEach(k => { all += days[k].sec || 0; if (isStudyDay(days[k])) nDays++; });
