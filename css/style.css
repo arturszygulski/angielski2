@@ -2448,3 +2448,4 @@ main.ex-card .vc-lbl { display: none; }
 .pl-info { border: 1.5px solid #BDB6AD; border-radius: 20px; padding: 12px 18px; font-size: 15px; line-height: 1.6; }
 .pl-ctl .btn.primary { background: linear-gradient(150deg, #EE93B2, #D9668C 55%, #C24A75) !important; color: #fff !important; font-weight: 700; }
 .pl-ctl .btn.primary .kbd { color: #fff !important; border-color: rgba(255,255,255,.75) !important; opacity: 1 !important; }
+.s3-note { font-size: 14px; color: #6b645d; }

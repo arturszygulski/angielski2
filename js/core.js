@@ -1176,17 +1176,23 @@ window.Pron = (function () {
       });
     } catch (e) { setBad({ msg: 'brak połączenia z Azure (sprawdź region)', at: Date.now() }); throw new Error('brak połączenia z Azure — sprawdź region'); }
     if (res.status === 401 || res.status === 403) { setBad({ msg: 'zły klucz albo region', at: Date.now() }); throw new Error('Azure odrzucił klucz (401/403) — sprawdź klucz i region'); }
-    if (res.status === 429) throw new Error('za dużo zapytań — limit Azure, spróbuj za chwilę');
+    if (res.status === 429) throw new Error('limit Azure — za dużo nagrań' + ((Store.data.pronUsage || {}).sec > 4.5 * 3600 ? ': wykorzystany darmowy limit 5 h w tym miesiącu' : ', spróbuj za chwilę'));
     if (!res.ok) { setBad({ msg: 'błąd ' + res.status, at: Date.now() }); throw new Error('Azure: błąd ' + res.status); }
     const j = await res.json();
     if (j.RecognitionStatus && j.RecognitionStatus !== 'Success') { setBad(null); throw new Error(j.RecognitionStatus === 'NoMatch' || j.RecognitionStatus === 'InitialSilenceTimeout' ? 'nic nie rozpoznano — powiedz głośniej' : 'Azure: ' + j.RecognitionStatus); }
     const b = (j.NBest || [])[0] || {}, pa = b.PronunciationAssessment || b, num = v => v == null ? null : Math.round(v);
     setBad(null);
+    try { // upd345: licznik sekund nagrań w miesiącu (darmowy limit F0 = 5 h)
+      const ym = new Date().toISOString().slice(0, 7), u = Store.data.pronUsage = Store.data.pronUsage && Store.data.pronUsage.ym === ym ? Store.data.pronUsage : { ym, sec: 0 };
+      const before = u.sec; u.sec += Math.max(0, (wav.size - 44) / 32000); Store.save();
+      const lim = 5 * 3600; [0.8, 1].forEach(f => { if (before < lim * f && u.sec >= lim * f) window.dispatchEvent(new CustomEvent('pron-quota', { detail: f })); });
+    } catch (e) { }
     return {
       score: num(pa.PronScore), accuracy: num(pa.AccuracyScore), fluency: num(pa.FluencyScore), completeness: num(pa.CompletenessScore), prosody: num(pa.ProsodyScore),
       heard: b.Display || '',
       words: (b.Words || []).map(x => { const q = x.PronunciationAssessment || x; return { w: x.Word, score: num(q.AccuracyScore), err: q.ErrorType || 'None', ph: (x.Phonemes || []).map(p => ({ p: p.Phoneme, score: num((p.PronunciationAssessment || p).AccuracyScore) })) }; })
     };
   }
-  return { on, bad: () => bad, record, assess, resetBad: () => setBad(null) };
+  const usedMin = () => { const u = Store.data.pronUsage, ym = new Date().toISOString().slice(0, 7); return u && u.ym === ym ? Math.round(u.sec / 60) : 0; };
+  return { on, bad: () => bad, record, assess, usedMin, resetBad: () => setBad(null) };
 })();

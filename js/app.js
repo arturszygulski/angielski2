@@ -1851,7 +1851,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.042'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.043'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3050,6 +3050,7 @@
     const b = Pron.bad();
     return stInd('mic', !Pron.on() ? 'off' : b ? 'bad' : 'ok', !Pron.on() ? 'Ocena wymowy (Azure) wyłączona — brak klucza. Wpisz go w Ustawieniach.' : b ? 'Ocena wymowy nie działa — ' + b.msg + ' (' + fmtTime(b.at) + ')' : 'Ocena wymowy (Azure) — klucz wpisany', 'pronChip');
   }
+  window.addEventListener('pron-quota', e => toast(e.detail >= 1 ? 'Wykorzystany darmowy limit Azure (5 h nagrań w tym miesiącu). Ocena wymowy wróci od 1. dnia następnego miesiąca.' : 'Uwaga: wykorzystano 80% darmowego limitu Azure (4 z 5 h nagrań w tym miesiącu).', 9000));
   window.addEventListener('pron-health', () => { const bx = document.getElementById('pronChipBox'); if (bx) bx.innerHTML = pronChipHtml(); });
   function aiChipHtml() {
     const bad = AI.bad(), ok = AI.enabled() && !bad;
@@ -3233,6 +3234,7 @@
       row('Głos Google HD', '<span class="s3-key"><input id="gKey" class="txt s3-txt" type="password" autocomplete="off" spellcheck="false" placeholder="klucz Google Cloud (AIza…)" value="' + esc(st.gKey || '') + '"><button class="btn small" id="gTest" title="Posłuchaj głosu" aria-label="Posłuchaj głosu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button></span>', 'gkey') +
       row('Wymowa (Azure)', '<span class="s3-key"><input id="azKey" class="txt s3-txt" type="password" autocomplete="off" spellcheck="false" placeholder="klucz Azure (KEY 1)" value="' + esc(st.azKey || '') + '"><button class="btn small az-t" id="azTest" title="Test: powiedz „Think about it”" aria-label="Test oceny wymowy">' + IC.mic + '</button></span>', 'azkey') + // upd343
       row('Region Azure', '<input id="azRegion" class="txt s3-txt" autocomplete="off" spellcheck="false" placeholder="np. swedencentral" value="' + esc(st.azRegion || '') + '">', 'azreg') +
+      row('Nagrania w tym miesiącu', '<span class="s3-note">' + Pron.usedMin() + ' min z 300 (darmowy limit F0)' + (Pron.usedMin() >= 240 ? ' — <b style="color:#B33A2E">blisko limitu</b>' : '') + '</span>', 'azuse') +
       '<div class="small-note" id="azRes"></div>' +
       ((st.gKey || '').trim() ? row('Przełączanie lektorów', '<span class="s3-vcs">' + [['gUKm', 'en-GB-Chirp3-HD-Charon', 'UK · mężczyźni', 'UK ♂'], ['gUKf', 'en-GB-Chirp3-HD-Aoede', 'UK · kobiety', 'UK ♀'], ['gUSm', 'en-US-Chirp3-HD-Charon', 'US · mężczyźni', 'US ♂'], ['gUSf', 'en-US-Chirp3-HD-Aoede', 'US · kobiety', 'US ♀']].map(x => '<label><i class="vtag ' + (x[3].indexOf('♀') >= 0 ? 'f' : 'm') + '">' + x[3].slice(0, 2) + '</i>' + ((k, def, grp) => '<select id="' + k + '" class="txt s3-sel s3-vc">' + Speech.GVOICES.filter(v => v[2] === grp).map(v => '<option value="' + v[0] + '"' + ((st[k] || def) === v[0] ? ' selected' : '') + '>' + v[1].split(' — ')[0] + '</option>').join('') + '</select>')(x[0], x[1], x[2]) + '</label>').join('') + '</span>', 'gvc') : '') +
       ((st.gKey || '').trim() ? row('Lektor główny', '<select id="gVoice" class="txt s3-sel">' + [...new Set(Speech.GVOICES.map(v => v[2]))].map(g => '<optgroup label="' + g + '">' + Speech.GVOICES.filter(v => v[2] === g).map(v => '<option value="' + v[0] + '"' + ((st.gVoice || 'en-GB-Chirp3-HD-Charon') === v[0] ? ' selected' : '') + '>' + v[1] + '</option>').join('') + '</optgroup>').join('') + '</select>', 'gvoice') : row('Głos', '<select id="voice" class="txt s3-sel">' + voiceOpts + '</select>', 'voice')) +
