@@ -2485,3 +2485,6 @@ main.ex-card .vc-lbl { display: none; }
 .ph-chips .sel { outline: 2px solid #67625C; outline-offset: 2px; }
 .ph-steps { margin: 0; padding-left: 22px; line-height: 1.55; font-size: 15px; }
 .ph-warn { border: 1.5px solid #BDB6AD; border-radius: 14px; padding: 8px 14px; font-size: 14px; line-height: 1.5; }
+/* upd350: kółko celu — próg zaliczenia dnia */
+.kring .kmark { z-index: 2; stroke: #4A4540; stroke-width: 2.4; }
+.kin .kmn.pre b { color: #A9C3E3; }

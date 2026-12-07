@@ -365,7 +365,8 @@
     return { e: !!(EASY_TYPES[it.type] || /ŁATWIEJ|PODPOWIEDZ|PRZECZYTAJ|KAFELK/.test(it.stepLabel || '')), r: !c.isNew, h: !!(S.hint || S.unsure), l: lvl };
   }
   function accuracy(skill) { const h = hist()[skill] || []; if (h.length < 5) return null; const r = h.slice(-30); return Math.round(r.reduce((a, b) => a + b, 0) / r.length * 100); }
-  function isStudyDay(day) { return !!day && (day.sec >= 300 || (day.quick && !day.v5)); } // upd349: od 8.12.2026 dzień = co najmniej 5 min nauki (Szybka sesja krótsza niż 5 min nie wystarcza)
+  const DAY_MIN_SEC = 300; // minimum nauki, żeby dzień liczył się do serii
+  function isStudyDay(day) { return !!day && (day.sec >= DAY_MIN_SEC || (day.quick && !day.v5)); } // upd349: od 8.12.2026 dzień = co najmniej 5 min nauki (Szybka sesja krótsza niż 5 min nie wystarcza)
   /* seria z dniami ochrony (upd250): co 10 dni bez przerwy +1 dzień ochrony, co 30 dni +1 dodatkowo, max 5;
      dzień bez nauki zużywa ochronę (seria trwa, ale się nie zwiększa); bez ochrony seria od zera. Liczone na nowo z historii dni. */
   const SHIELD_MAX = 5;
@@ -1853,7 +1854,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.047'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.048'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -7372,14 +7373,26 @@
     const tip = g && g.i < n ? 'Wróć do planu — krok ' + (g.i + 1) + ' z ' + n : g ? 'Plan zrobiony — kliknij, a program ułoży kolejne kroki' : 'Program układa plan i prowadzi Cię krok po kroku';
     const C = 2 * Math.PI * 87;
     return '<div class="kring" title="Cel dzienny ' + goalMin + ' min — dziś ' + Math.floor((sec || 0) / 60) + ' min (' + p + '%)"><span class="grv"></span><span class="mid"></span>' +
-      (p > 0 ? '<svg class="prg" viewBox="0 0 188 188" aria-hidden="true"><circle cx="94" cy="94" r="87" fill="none" stroke="#5A84BC" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + (C * p / 100).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg>' : '') +
-      ringTicks() + '<div class="kin" title="Dziś ' + Math.floor((sec || 0) / 60) + ' z ' + goalMin + ' min — liczy się każda nauka"><div class="ktm"><small id="kDay">' + kDay() + '</small><b id="kClock">' + kClock() + '</b></div><i class="kh"></i><div class="kmn"><b>' + Math.floor((sec || 0) / 60) + '</b><span>z ' + goalMin + ' min</span></div></div></div>';
+      ringProgress(p, sec, goalMin) + // upd350: jasnoniebieski do zaliczenia dnia (5 min), potem cały niebieski; początek równo na 12; pełny pierścień przy celu
+      ringTicks() + ringMark(goalMin) + '<div class="kin" title="Dziś ' + Math.floor((sec || 0) / 60) + ' z ' + goalMin + ' min · ' + ((sec || 0) >= DAY_MIN_SEC ? 'dzień zaliczony ✓' : 'do zaliczenia dnia: ' + Math.ceil((DAY_MIN_SEC - (sec || 0)) / 60) + ' min') + '"><div class="ktm"><small id="kDay">' + kDay() + '</small><b id="kClock">' + kClock() + '</b></div><i class="kh"></i><div class="kmn' + ((sec || 0) < DAY_MIN_SEC ? ' pre' : '') + '"><b>' + Math.floor((sec || 0) / 60) + '</b><span>z ' + goalMin + ' min</span></div></div></div>';
   }
   /* zegar i dzień w kółku celu (upd314) */
   const DOW = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
   function kDay() { return DOW[new Date().getDay()]; }
   function kClock() { const d = new Date(); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
   setInterval(() => { const c = document.getElementById('kClock'); if (c) { c.textContent = kClock(); const dd = document.getElementById('kDay'); if (dd) dd.textContent = kDay(); } }, 15000);
+  function ringProgress(p, sec, goalMin) {
+    if (p <= 0) return '';
+    const C = 2 * Math.PI * 87, col = (sec || 0) >= DAY_MIN_SEC ? '#5A84BC' : '#A9C3E3';
+    if (p >= 100) return '<svg class="prg" viewBox="0 0 188 188" aria-hidden="true"><circle cx="94" cy="94" r="87" fill="none" stroke="' + col + '" stroke-width="14"/></svg>';
+    const cap = 7, len = Math.max(0.01, C * p / 100 - 2 * cap);
+    return '<svg class="prg" viewBox="0 0 188 188" aria-hidden="true"><circle cx="94" cy="94" r="87" fill="none" stroke="' + col + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + len.toFixed(2) + ' ' + (2 * C).toFixed(1) + '" stroke-dashoffset="' + (-cap) + '"/></svg>';
+  }
+  function ringMark(goalMin) { // kreska „dzień zaliczony” w miejscu 5 min z celu dziennego
+    const f = DAY_MIN_SEC / 60 / (goalMin || 15); if (f >= 1) return '';
+    const a = f * 2 * Math.PI, r1 = 79, r2 = 66;
+    return '<svg class="kticks kmark" viewBox="0 0 188 188" aria-hidden="true"><line x1="' + (94 + r1 * Math.sin(a)).toFixed(2) + '" y1="' + (94 - r1 * Math.cos(a)).toFixed(2) + '" x2="' + (94 + r2 * Math.sin(a)).toFixed(2) + '" y2="' + (94 - r2 * Math.cos(a)).toFixed(2) + '"/></svg>';
+  }
   function ringTicks() {
     let t = ''; for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30, L = i % 5 ? 4 : 7, r1 = 77, r2 = r1 - L; t += '<line x1="' + (94 + r1 * Math.sin(a)).toFixed(2) + '" y1="' + (94 - r1 * Math.cos(a)).toFixed(2) + '" x2="' + (94 + r2 * Math.sin(a)).toFixed(2) + '" y2="' + (94 - r2 * Math.cos(a)).toFixed(2) + '" stroke-width="' + (i % 5 ? 0.8 : 1.2) + '"/>'; }
     return '<svg class="kticks" viewBox="0 0 188 188" aria-hidden="true">' + t + '</svg>';
