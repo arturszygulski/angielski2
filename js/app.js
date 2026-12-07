@@ -1051,7 +1051,7 @@
       '<span id="syncChipBox">' + syncChipHtml() + '</span>' +
       '<span id="aiChipBox">' + aiChipHtml() + '</span>' +
       '<span id="gChipBox">' + gChipHtml() + '</span>' +
-      '<span>' + stInd('mic', 'off', 'Wymowa (ocena wymowy Azure) — jeszcze niepodłączona') + '</span></div>' +
+      '<span id="pronChipBox">' + pronChipHtml() + '</span></div>' +
       '<div class="top-btns"><button class="btn round" id="settings" aria-label="Ustawienia (O)" title="Ustawienia (O)">' + IC.gear + '</button>' +
       '<button class="btn round st-stats" data-nav="stats" aria-label="Statystyki (T)" data-tip="Statystyki · T">' + IC.chart + '</button></div></div></header>' +
 
@@ -1851,7 +1851,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.040'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.041'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3046,6 +3046,11 @@
   function stInd(ic, st, tip, id, click) {
     return '<' + (click ? 'button class="st-ind clk"' : 'span class="st-ind"') + (id ? ' id="' + id + '"' : '') + ' role="img" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"><span class="st-ic">' + IC[ic] + '</span><i class="st-bar ' + st + '"><b></b></i></' + (click ? 'button' : 'span') + '>';
   }
+  function pronChipHtml() {
+    const b = Pron.bad();
+    return stInd('mic', !Pron.on() ? 'off' : b ? 'bad' : 'ok', !Pron.on() ? 'Ocena wymowy (Azure) wyłączona — brak klucza. Wpisz go w Ustawieniach.' : b ? 'Ocena wymowy nie działa — ' + b.msg + ' (' + fmtTime(b.at) + ')' : 'Ocena wymowy (Azure) — klucz wpisany', 'pronChip');
+  }
+  window.addEventListener('pron-health', () => { const bx = document.getElementById('pronChipBox'); if (bx) bx.innerHTML = pronChipHtml(); });
   function aiChipHtml() {
     const bad = AI.bad(), ok = AI.enabled() && !bad;
     const t = !AI.enabled() ? 'AI nie działa — brak klucza API. Kliknij, aby wpisać go w ustawieniach.' : bad ? 'AI nie działa — ' + bad.msg + ' (' + fmtTime(bad.at) + '). Kliknij, aby sprawdzić w ustawieniach.' : 'AI działa — ustawienia AI';
@@ -3137,10 +3142,10 @@
         ov.querySelector('#mNo').onclick = close;
         ov.querySelector('#mYes').onclick = () => {
           close();
-          const key = D().settings.apiKey, gk = D().settings.gKey, folder = D().settings.syncFolder;
+          const key = D().settings.apiKey, gk = D().settings.gKey, azk = D().settings.azKey, azr = D().settings.azRegion, folder = D().settings.syncFolder;
           delete remote.savedAt;
           Store.replace(remote);
-          D().settings.apiKey = D().settings.apiKey || key; D().settings.gKey = D().settings.gKey || gk;
+          D().settings.apiKey = D().settings.apiKey || key; D().settings.gKey = D().settings.gKey || gk; D().settings.azKey = D().settings.azKey || azk; D().settings.azRegion = D().settings.azRegion || azr;
           D().settings.syncFolder = folder || D().settings.syncFolder;
           Store.save();
           toast('Wczytano postępy z Dysku Google.');
@@ -3226,6 +3231,9 @@
 
       '<section class="set-card s3"><h2>Lektor i dźwięk</h2>' +
       row('Głos Google HD', '<span class="s3-key"><input id="gKey" class="txt s3-txt" type="password" autocomplete="off" spellcheck="false" placeholder="klucz Google Cloud (AIza…)" value="' + esc(st.gKey || '') + '"><button class="btn small" id="gTest" title="Posłuchaj głosu" aria-label="Posłuchaj głosu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button></span>', 'gkey') +
+      row('Wymowa (Azure)', '<span class="s3-key"><input id="azKey" class="txt s3-txt" type="password" autocomplete="off" spellcheck="false" placeholder="klucz Azure (KEY 1)" value="' + esc(st.azKey || '') + '"><button class="btn small az-t" id="azTest" title="Test: powiedz „Think about it”" aria-label="Test oceny wymowy">' + IC.mic + '</button></span>', 'azkey') + // upd343
+      row('Region Azure', '<input id="azRegion" class="txt s3-txt" autocomplete="off" spellcheck="false" placeholder="np. swedencentral" value="' + esc(st.azRegion || '') + '">', 'azreg') +
+      '<div class="small-note" id="azRes"></div>' +
       ((st.gKey || '').trim() ? row('Przełączanie lektorów', '<span class="s3-vcs">' + [['gUKm', 'en-GB-Chirp3-HD-Charon', 'UK · mężczyźni', 'UK ♂'], ['gUKf', 'en-GB-Chirp3-HD-Aoede', 'UK · kobiety', 'UK ♀'], ['gUSm', 'en-US-Chirp3-HD-Charon', 'US · mężczyźni', 'US ♂'], ['gUSf', 'en-US-Chirp3-HD-Aoede', 'US · kobiety', 'US ♀']].map(x => '<label><i class="vtag ' + (x[3].indexOf('♀') >= 0 ? 'f' : 'm') + '">' + x[3].slice(0, 2) + '</i>' + ((k, def, grp) => '<select id="' + k + '" class="txt s3-sel s3-vc">' + Speech.GVOICES.filter(v => v[2] === grp).map(v => '<option value="' + v[0] + '"' + ((st[k] || def) === v[0] ? ' selected' : '') + '>' + v[1].split(' — ')[0] + '</option>').join('') + '</select>')(x[0], x[1], x[2]) + '</label>').join('') + '</span>', 'gvc') : '') +
       ((st.gKey || '').trim() ? row('Lektor główny', '<select id="gVoice" class="txt s3-sel">' + [...new Set(Speech.GVOICES.map(v => v[2]))].map(g => '<optgroup label="' + g + '">' + Speech.GVOICES.filter(v => v[2] === g).map(v => '<option value="' + v[0] + '"' + ((st.gVoice || 'en-GB-Chirp3-HD-Charon') === v[0] ? ' selected' : '') + '>' + v[1] + '</option>').join('') + '</optgroup>').join('') + '</select>', 'gvoice') : row('Głos', '<select id="voice" class="txt s3-sel">' + voiceOpts + '</select>', 'voice')) +
       row('Tempo lektora', '<span class="s3-rng"><input id="rate" type="range" min="0.6" max="1.2" step="0.05" value="' + (st.rate || 0.95) + '" style="accent-color:#5A84BC"><span class="small-note" id="rateVal">' + rateLabel(st.rate || 0.95) + '</span></span>', 'rate') +
@@ -3282,6 +3290,21 @@
     $('#gKey').onchange = e => { st.gKey = e.target.value.trim(); Speech.resetG(); save(); setTimeout(() => renderSettings(), 0); };
     ['gUKm', 'gUKf', 'gUSm', 'gUSf'].forEach(k => { const el = $('#' + k); if (el) el.onchange = e => { st[k] = e.target.value; save(); Speech.setOver(e.target.value); Speech.speak('Hello! This is your new English voice.'); setTimeout(() => Speech.setOver(''), 0); }; });
     if ($('#gVoice')) $('#gVoice').onchange = e => { st.gVoice = e.target.value; save(); Speech.speak('Hello! This is your new English voice.'); };
+    const azSave = () => { st.azKey = $('#azKey').value.trim(); st.azRegion = $('#azRegion').value.trim().toLowerCase().replace(/[^a-z0-9]/g, ''); $('#azRegion').value = st.azRegion; Pron.resetBad(); save(); };
+    $('#azKey').onchange = azSave; $('#azRegion').onchange = azSave;
+    on('#azTest', async () => {
+      azSave(); const out = $('#azRes');
+      if (!Pron.on()) { out.textContent = 'Wpisz klucz i region.'; return; }
+      const ref = 'Think about it.';
+      out.innerHTML = '🎙 Mów teraz: <b lang="en">' + ref + '</b>';
+      try {
+        const wav = await Pron.record(6000);
+        out.textContent = 'Oceniam…';
+        const r = await Pron.assess(wav, ref, 'en-GB');
+        const col = v => v >= 80 ? '#2F7A45' : v >= 60 ? '#9A5A1E' : '#B33A2E';
+        out.innerHTML = 'Działa ✓ Wynik <b>' + r.score + '</b> · dokładność ' + r.accuracy + ' · płynność ' + r.fluency + ' — ' + r.words.map(w => '<b lang="en" style="color:' + col(w.score) + '">' + esc(w.w) + ' ' + w.score + '</b>').join(', ');
+      } catch (e) { out.textContent = 'Nie działa: ' + e.message; }
+    });
     on('#gTest', async () => { st.gKey = $('#gKey').value.trim(); save(); if (!st.gKey) return toast('Wklej najpierw klucz Google.'); try { Speech.resetG(); await Speech.gTest(); Speech.speak('Hello! This is your new English voice.'); toast('Głos Google działa.'); } catch (e) { toast('Głos Google nie działa: ' + e.message, 8000); } });
     on('#showKey', () => { const k = $('#key'); k.type = k.type === 'password' ? 'text' : 'password'; });
     $('#model').oninput = e => { st.model = e.target.value.trim() || 'claude-haiku-5-5'; save(); };
@@ -3366,7 +3389,7 @@
   function exportBackup() {
     D().lastBackup = Date.now(); Store.save();
     const copy = JSON.parse(JSON.stringify(D()));
-    copy.settings.apiKey = ''; copy.settings.gKey = '';
+    copy.settings.apiKey = ''; copy.settings.gKey = ''; copy.settings.azKey = '';
     copy.exportedAt = new Date().toISOString();
     const blob = new Blob([JSON.stringify(copy)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -3389,10 +3412,10 @@
           ov.querySelector('#mNo').onclick = close;
           ov.querySelector('#mYes').onclick = () => {
             close();
-            const key = D().settings.apiKey, folder = D().settings.syncFolder;
+            const key = D().settings.apiKey, gk = D().settings.gKey, azk = D().settings.azKey, azr = D().settings.azRegion, folder = D().settings.syncFolder;
             delete obj.exportedAt; delete obj.savedAt;
             Store.replace(obj);
-            D().settings.apiKey = D().settings.apiKey || key;
+            D().settings.apiKey = D().settings.apiKey || key; D().settings.gKey = D().settings.gKey || gk; D().settings.azKey = D().settings.azKey || azk; D().settings.azRegion = D().settings.azRegion || azr;
             D().settings.syncFolder = folder;
             progress(); Store.save();
             toast('Kopia wczytana.');

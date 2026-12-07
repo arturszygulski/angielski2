@@ -1095,7 +1095,7 @@ window.Sync = (function () {
   }
   function payload() {
     const c = JSON.parse(JSON.stringify(Store.data));
-    c.settings.apiKey = ''; c.settings.gKey = '';
+    c.settings.apiKey = ''; c.settings.gKey = ''; c.settings.azKey = '';
     c.savedAt = new Date().toISOString();
     return JSON.stringify(c);
   }
@@ -1115,4 +1115,78 @@ window.Sync = (function () {
     catch (e) { if (e && e.name === 'NotFoundError') return null; throw e; }
   }
   return { supported, handle, choose, forget, perm, write, read };
+})();
+
+/* upd343: ocena wymowy — Azure Pronunciation Assessment (REST, krótkie nagrania). Klucz tylko w przeglądarce (settings.azKey), bez kopii. */
+window.Pron = (function () {
+  let bad = null;
+  const st = () => Store.data.settings;
+  const on = () => !!(st().azKey || '').trim() && !!(st().azRegion || '').trim();
+  const region = () => String(st().azRegion || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const setBad = b => { bad = b; try { window.dispatchEvent(new Event('pron-health')); } catch (e) { } };
+  /* nagranie z mikrofonu → WAV 16 kHz mono; kończy po ciszy (~0,9 s) albo po maxMs */
+  function record(maxMs, onLevel) {
+    let stopFn;
+    const p = new Promise(async (resolve, reject) => {
+      let stream;
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } }); }
+      catch (e) { return reject(new Error('brak dostępu do mikrofonu')); }
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1), chunks = [];
+      let heard = false, quietSince = 0, done = false; const t0 = Date.now();
+      const finish = async () => {
+        if (done) return; done = true;
+        try { proc.disconnect(); src.disconnect(); } catch (e) { }
+        stream.getTracks().forEach(t => t.stop());
+        const sr = ctx.sampleRate; try { await ctx.close(); } catch (e) { }
+        const n = chunks.reduce((a, c) => a + c.length, 0), all = new Float32Array(n); let o = 0; chunks.forEach(c => { all.set(c, o); o += c.length; });
+        if (!heard || n < sr * 0.3) return reject(new Error('nic nie usłyszałem'));
+        const len = Math.max(1, Math.round(n * 16000 / sr)), off = new OfflineAudioContext(1, len, 16000), buf = off.createBuffer(1, n, sr);
+        buf.copyToChannel(all, 0); const s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start();
+        const out = (await off.startRendering()).getChannelData(0);
+        const dv = new DataView(new ArrayBuffer(44 + out.length * 2)), w = (o2, str) => { for (let i = 0; i < str.length; i++) dv.setUint8(o2 + i, str.charCodeAt(i)); };
+        w(0, 'RIFF'); dv.setUint32(4, 36 + out.length * 2, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+        dv.setUint32(24, 16000, true); dv.setUint32(28, 32000, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, out.length * 2, true);
+        for (let i = 0; i < out.length; i++) { const v = Math.max(-1, Math.min(1, out[i])); dv.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7FFF, true); }
+        resolve(new Blob([dv.buffer], { type: 'audio/wav' }));
+      };
+      stopFn = finish;
+      proc.onaudioprocess = e => {
+        const d = e.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d));
+        let s = 0; for (let i = 0; i < d.length; i++) s += d[i] * d[i]; const rms = Math.sqrt(s / d.length);
+        if (onLevel) onLevel(Math.min(1, rms * 8));
+        const now = Date.now();
+        if (rms > 0.02) { heard = true; quietSince = 0; } else if (heard && !quietSince) quietSince = now;
+        if ((heard && quietSince && now - quietSince > 900) || now - t0 > maxMs) finish();
+      };
+      src.connect(proc); proc.connect(ctx.destination);
+    });
+    p.stop = () => stopFn && stopFn();
+    return p;
+  }
+  /* ocena nagrania względem tekstu; zwraca { score, accuracy, fluency, completeness, prosody, words:[{w, score, err, ph:[{p,score}]}] } */
+  async function assess(wav, ref, lang) {
+    if (!on()) throw new Error('brak klucza Azure albo regionu');
+    const cfg = { ReferenceText: ref, GradingSystem: 'HundredMark', Granularity: 'Phoneme', Dimension: 'Comprehensive', EnableMiscue: true, EnableProsodyAssessment: (lang || 'en-GB') === 'en-US' };
+    let res;
+    try {
+      res = await fetch('https://' + region() + '.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=' + (lang || 'en-GB') + '&format=detailed', {
+        method: 'POST', body: wav,
+        headers: { 'Ocp-Apim-Subscription-Key': st().azKey.trim(), 'Content-Type': 'audio/wav; codecs=audio/pcm; samplerate=16000', 'Accept': 'application/json', 'Pronunciation-Assessment': btoa(unescape(encodeURIComponent(JSON.stringify(cfg)))) }
+      });
+    } catch (e) { setBad({ msg: 'brak połączenia z Azure (sprawdź region)', at: Date.now() }); throw new Error('brak połączenia z Azure — sprawdź region'); }
+    if (res.status === 401 || res.status === 403) { setBad({ msg: 'zły klucz albo region', at: Date.now() }); throw new Error('Azure odrzucił klucz (401/403) — sprawdź klucz i region'); }
+    if (res.status === 429) throw new Error('za dużo zapytań — limit Azure, spróbuj za chwilę');
+    if (!res.ok) { setBad({ msg: 'błąd ' + res.status, at: Date.now() }); throw new Error('Azure: błąd ' + res.status); }
+    const j = await res.json();
+    if (j.RecognitionStatus && j.RecognitionStatus !== 'Success') { setBad(null); throw new Error(j.RecognitionStatus === 'NoMatch' || j.RecognitionStatus === 'InitialSilenceTimeout' ? 'nic nie rozpoznano — powiedz głośniej' : 'Azure: ' + j.RecognitionStatus); }
+    const b = (j.NBest || [])[0] || {}, pa = b.PronunciationAssessment || b, num = v => v == null ? null : Math.round(v);
+    setBad(null);
+    return {
+      score: num(pa.PronScore), accuracy: num(pa.AccuracyScore), fluency: num(pa.FluencyScore), completeness: num(pa.CompletenessScore), prosody: num(pa.ProsodyScore),
+      heard: b.Display || '',
+      words: (b.Words || []).map(x => { const q = x.PronunciationAssessment || x; return { w: x.Word, score: num(q.AccuracyScore), err: q.ErrorType || 'None', ph: (x.Phonemes || []).map(p => ({ p: p.Phoneme, score: num((p.PronunciationAssessment || p).AccuracyScore) })) }; })
+    };
+  }
+  return { on, bad: () => bad, record, assess, resetBad: () => setBad(null) };
 })();

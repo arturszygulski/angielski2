@@ -2400,3 +2400,8 @@ main.ex-card .vc-lbl { display: none; }
 .st-ind.clk { cursor: pointer; border-radius: 12px; padding: 5px 6px; background: var(--bg, #E3DED7); box-shadow: 4px 4px 8px rgba(150,140,128,.45), -3px -3px 7px rgba(255,255,255,.85); }
 .st-ind[data-tip]:hover::after, .top-btns [data-tip]:hover::after { content: attr(data-tip); position: absolute; top: calc(100% + 8px); right: 0; width: max-content; max-width: 320px; white-space: normal; text-align: left; padding: 8px 12px; border-radius: 10px; background: #4A4540; color: #fff; font-size: 13px; line-height: 1.4; font-weight: 500; z-index: 30; pointer-events: none; }
 .top-btns .btn { position: relative; }
+/* upd343: pole klucza Azure + region */
+.s3-key .s3-reg { max-width: 170px; }
+#azRes { margin-top: 6px; font-size: 14px; line-height: 1.45; }
+#azRes:empty { display: none; }
+.btn.small.az-t svg { width: 18px; height: 18px; }
