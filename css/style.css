@@ -2459,3 +2459,29 @@ main.ex-card .vc-lbl { display: none; }
 .pl-lvl b { background: #CFC9C1; }
 .pl-lvl.voice b { background: #3E9A58; }
 .pl-mid { justify-content: flex-start; padding-top: 34px; }
+/* upd347: ćwiczenia wymowy, „Jak wymówić?”, łańcuch */
+.pl-dots { display: flex; gap: 6px; }
+.pl-dots i { width: 11px; height: 11px; border-radius: 50%; background: #D6D1CA; box-shadow: inset 2px 2px 3px rgba(140,130,118,.5), inset -2px -2px 3px rgba(255,255,255,.8); }
+.pl-dots i.ok { background: #3E9A58; box-shadow: none; } .pl-dots i.mid { background: #D9A25A; box-shadow: none; } .pl-dots i.no { background: #C8473A; box-shadow: none; } .pl-dots i.sk { background: #B5AEA6; box-shadow: none; }
+.pl-dots i.cur { outline: 2px solid #67625C; outline-offset: 2px; }
+.pl-sent.one { font-size: 56px; }
+.pd-res { display: flex; gap: 18px; align-items: center; text-align: left; }
+.pl-ring.sm, .pl-ring.sm svg { width: 70px; height: 70px; }
+.pl-ring.sm > b { font-size: 22px; }
+.pd-v { font-size: 19px; }
+.pd-sub { font-size: 14px; color: #6b645d; margin-top: 3px; } .pd-sub.err { color: #B33A2E; }
+.pd-chain { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; font-weight: 700; }
+.pd-chain em { font-style: normal; color: #8A8178; }
+.pd-ch { padding: 5px 12px; border-radius: 14px; border: 1.5px solid #BDB6AD; font-size: 15px; }
+.pd-ch.done { color: #2F7A45; } .pd-ch.cur { outline: 2px solid #67625C; outline-offset: 2px; }
+.pl-done { border: 1.5px solid #BDB6AD; border-radius: 18px; padding: 10px 16px; font-size: 16px; }
+.ph-how { width: 100%; max-width: 680px; text-align: left; display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid #BDB6AD; padding-top: 12px; }
+.ph-top { display: flex; gap: 18px; align-items: center; }
+.ph-w { font: 700 28px var(--head, Quicksand), sans-serif; }
+.ph-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.ph-chips span { padding: 4px 10px; border-radius: 12px; border: 1.5px solid #BDB6AD; font: 700 18px 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; min-width: 38px; }
+.ph-chips small { font: 600 11px var(--body, Quicksand), sans-serif; }
+.ph-chips .ok { color: #2F7A45; } .ph-chips .mid { color: #9A5A1E; } .ph-chips .no { color: #B33A2E; }
+.ph-chips .sel { outline: 2px solid #67625C; outline-offset: 2px; }
+.ph-steps { margin: 0; padding-left: 22px; line-height: 1.55; font-size: 15px; }
+.ph-warn { border: 1.5px solid #BDB6AD; border-radius: 14px; padding: 8px 14px; font-size: 14px; line-height: 1.5; }

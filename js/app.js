@@ -1851,7 +1851,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.044'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.045'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4044,8 +4044,8 @@
     else { if ((T.score || 0) < 80) need.push('średnia 80'); sk.filter(k => T.sounds[k] < 70).slice(0, 2).forEach(k => need.push('<b>' + esc(PT_SND[k].split(' ')[0]) + '</b> powyżej 70')); }
     const prev = pronLab().tests.length > 1 ? pronLab().tests[pronLab().tests.length - 2] : null;
     return '<div class="pl-res">' + ring(T.score) + '<div><div class="pl-lv">Poziom W' + T.level + ' — ' + W_NAMES[T.level] + '</div><div class="pl-sub">' +
-      (T.level >= 5 ? 'Świetnie — czytasz płynnie. Dalej: mówienie swobodne.' : need.length ? 'Do W' + (T.level + 1) + ' brakuje: ' + need.join(' i ') + '.' : 'Do W' + (T.level + 1) + ': utrzymaj średnią 80 w ćwiczeniach.') +
-      (prev ? ' Poprzedni test: <b>' + prev.score + '</b> (W' + prev.level + ').' : '') + '</div></div></div>' +
+      (T.level >= 5 ? 'Czytasz płynnie. Dalej: mówienie swobodne.' : need.length ? 'Do W' + (T.level + 1) + ' brakuje: ' + need.join(' i ') + '.' : 'Do W' + (T.level + 1) + ': utrzymaj średnią 80 w ćwiczeniach.') +
+      (prev ? ' Poprzedni test: <b>' + prev.score + '</b> (W' + prev.level + ').' : '') + (sk.filter(k => T.sounds[k] < 70).length ? '<br><b>Do utrwalenia:</b> ' + sk.filter(k => T.sounds[k] < 70).map(k => esc(PT_SND[k].split(' (')[0])).join(', ') + '.' : '') + '</div></div></div>' +
       '<div class="pl-snd">' + sk.map(k => '<span>' + esc(PT_SND[k]) + '</span><span class="pl-gr"><b style="width:' + T.sounds[k] + '%"></b></span><span class="pl-v">' + T.sounds[k] + '</span>').join('') + '</div>' +
       '<div class="pl-info">Dokładność <b>' + (T.accuracy ?? '—') + '</b> · Płynność <b>' + (T.fluency ?? '—') + '</b> · Kompletność <b>' + (T.completeness ?? '—') + '</b> · Intonacja <b>' + (T.prosody ?? '—') + '</b>' + (T.prosody == null ? ' (część pominięta)' : ' (wzór US)') +
       (weak ? '<br>Najsłabszy dźwięk: <b>' + esc(PT_SND[weak]) + '</b> — ' + esc(PT_SND_TIP[weak]) + '.' : '') + '</div>';
@@ -4053,8 +4053,10 @@
   function renderPronLab() {
     if (!PT) PT = { mode: 'hub' };
     screen = 'pronlab';
-    const X = PT, L0 = pronLab(), last = L0.tests[L0.tests.length - 1];
-    const head = '<header class="ex-head"><button class="btn" id="back">' + IC.back + (X.mode === 'test' ? ' Przerwij ' : ' Wróć ') + K('Esc') + '</button><div class="ex-title"><b>Wymowa</b><span>' + (X.mode === 'test' ? 'test startowy · ok. 5 min' : last ? 'poziom W' + last.level + ' · wzór brytyjski' : 'ocena wymowy') + '</span></div><span style="width:110px"></span></header>';
+    const X = PT, L0 = pronLab();
+    if (!L0.mig347) { const hasNew = L0.tests.some(t => t.steps); if (hasNew) L0.tests = L0.tests.filter(t => t.steps); L0.mig347 = 1; const lt = L0.tests[L0.tests.length - 1]; if (lt) L0.level = Math.max(L0.level || 0, lt.level); Store.save(); } // upd347: pierwszy test (ucięte nagrania) usunięty
+    const last = L0.tests[L0.tests.length - 1];
+    const head = '<header class="ex-head"><button class="btn" id="back">' + IC.back + (X.mode === 'test' || X.mode === 'drill' ? ' Przerwij ' : ' Wróć ') + K('Esc') + '</button><div class="ex-title"><b>Wymowa</b><span>' + (X.mode === 'test' ? 'test startowy · ok. 5 min' : X.mode === 'drill' ? 'ćwiczenie · 3 min' : last ? 'poziom W' + (L0.level || last.level) + ' · wzór brytyjski' : 'ocena wymowy') + '</span></div><span style="width:110px"></span></header>';
     let body = '', ctl = '';
     if (X.mode === 'hub') {
       if (!Pron.on()) {
@@ -4066,8 +4068,37 @@
       } else {
         const days = Math.floor((Date.now() - last.at) / U.DAY);
         body = '<div class="pl-tag">' + (X.fresh ? 'WYNIK TESTU' : 'TWOJA WYMOWA') + ' · ' + new Date(last.at).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' }) + (last.dur ? ' · ' + Math.floor(last.dur / 60) + ' min ' + (last.dur % 60) + ' s' : '') + '</div>' + pronLevelHtml(last);
-        ctl = '<button class="btn" id="plStart">' + (days >= 25 ? 'Test miesięczny ' : 'Powtórz test ') + K('T') + '</button><span style="flex:1"></span><button class="btn primary" id="plPairs">Ćwicz: pary dźwięków ' + K('Enter') + '</button>';
+        const dn = X.done ? '<div class="pl-done">Ćwiczenie zakończone: <b>' + (X.done.avg ?? '—') + '</b> średnio z ' + X.done.n + ' nagrań.' + (X.done.up ? ' <b>Awans na W' + L0.level + '!</b>' : '') + '</div>' : '';
+        const bad = Object.keys(L0.bad || {}).filter(w => L0.bad[w].n >= 2).sort((a, b) => L0.bad[b].n - L0.bad[a].n).slice(0, 6);
+        body = body.replace('<div class="pl-res">', dn + '<div class="pl-res">') + (bad.length ? '<div class="pl-info">Twoje trudne słowa: ' + bad.map(w => '<b lang="en">' + esc(w) + '</b>').join(', ') + ' — wracają w ćwiczeniach.</div>' : '');
+        ctl = '<button class="btn" id="plStart">' + (days >= 25 ? 'Test miesięczny ' : 'Powtórz test ') + K('T') + '</button><button class="btn" id="plPairs">Pary dźwięków ' + K('P') + '</button><span style="flex:1"></span><button class="btn primary" id="plDrill">Ćwicz 3 min ' + K('Enter') + '</button>';
       }
+    } else if (X.mode === 'drill') {
+      const it = pdItem(), cur = X.cur, col = v => v == null ? '' : v >= 80 ? 'ok' : v >= 60 ? 'mid' : 'no';
+      const dots = '<span class="pl-dots">' + X.q.map((q, k) => '<i class="' + (k < X.i ? col(X.res[k]) || 'sk' : k === X.i ? 'cur' : '') + '"></i>').join('') + '</span>';
+      const lab = X.chain ? 'ŁAŃCUCH · KROK ' + (X.chain.k + 1) + ' Z ' + X.chain.steps.length : X.q[X.i].kind === 'snd' ? 'DŹWIĘK · ' + esc(PT_SND[X.q[X.i].snd] || '') : X.q[X.i].kind === 'bad' ? 'TWOJE TRUDNE SŁOWO' : X.q[X.i].kind === 'w4' ? 'INTONACJA (wzór US)' : X.q[X.i].kind === 'w5' ? 'CZYTANIE' : 'ZDANIE Z TWOICH SŁÓWEK';
+      const chainHtml = X.chain ? '<div class="pd-chain">' + X.chain.steps.map((t, k) => '<span class="pd-ch' + (X.chain.ok[k] === true ? ' done' : '') + (k === X.chain.k ? ' cur' : '') + '" lang="en">' + esc(t) + (X.chain.ok[k] === true ? ' ✓' : X.chain.ok[k] ? ' ·' : '') + '</span>').join('<em>→</em>') + '</div>' : '';
+      let txt;
+      if (cur && cur.r) { const toks = it.t.split(' '), ws = cur.r.words.filter(w => w.err !== 'Insertion'), same = ws.length === toks.length;
+        txt = '<div class="pl-sent' + (toks.length > 14 ? ' para' : toks.length === 1 ? ' one' : '') + '" lang="en">' + (same ? toks.map((t, j) => '<span class="pw ' + col(ws[j].score) + (ws[j].err === 'Omission' ? ' om' : '') + '">' + esc(t) + '</span>').join(' ') : cur.r.words.map(w => '<span class="pw ' + col(w.score) + '">' + esc(w.w) + '</span>').join(' ')) + '</div>'; }
+      else txt = '<div class="pl-sent' + (it.t.split(' ').length > 14 ? ' para' : it.t.split(' ').length === 1 ? ' one' : '') + '" lang="en">' + esc(it.t) + '</div>';
+      let st;
+      if (X.phase === 'rec') st = '<div class="pl-micbox"><div class="pl-mic on">' + IC.mic + '</div><div class="pl-say">MÓW TERAZ</div></div><div class="pl-lvl" id="ptLvl">' + '<b></b>'.repeat(9) + '</div>';
+      else if (X.phase === 'prep') st = '<div class="pl-micbox"><div class="pl-mic wait">' + IC.mic + '</div><div class="pl-say wait">CZEKAJ…</div></div><div class="pl-st">Włączam mikrofon — jeszcze nie mów.</div>';
+      else if (X.phase === 'busy') st = '<div class="pl-micbox"><div class="pl-mic off">' + IC.mic + '</div><div class="pl-say wait">NAGRANO</div></div><div class="pl-st">Oceniam…</div>';
+      else if (X.phase === 'err') st = '<div class="pl-st err">Nie wyszło: ' + esc(X.err) + '</div>';
+      else if (X.phase === 'show') {
+        const bad = cur.r.words.filter(w => w.score != null && w.score < 80 && w.err !== 'Insertion').sort((a, b) => a.score - b.score);
+        st = '<div class="pd-res"><span class="pl-ring sm"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="pl-r0"/><circle cx="18" cy="18" r="15" class="pl-r1" stroke-dasharray="' + (94.25 * cur.s / 100).toFixed(1) + ' 94.25" transform="rotate(-90 18 18)"/></svg><b>' + cur.s + '</b></span><div><b class="pd-v">' + (cur.s >= 80 ? 'Dobrze' : cur.s >= 60 ? 'Zrozumiałe' : 'Jeszcze nie') + (bad.length ? ' — ' + bad.length + (bad.length === 1 ? ' słowo' : bad.length < 5 ? ' słowa' : ' słów') + ' do szlifu' : '') + '</b>' +
+          (it.lang === 'en-US' && cur.r.prosody != null ? '<div class="pd-sub">Intonacja ' + cur.r.prosody + ' · wymowa ' + cur.r.score + '</div>' : '') +
+          (cur.r.completeness != null && cur.r.completeness < 70 ? '<div class="pd-sub err">Chyba nie wszystko nagrałem — powtórz (Spacja).</div>' : '') + '</div></div>' + (X.how ? pdHowHtml(cur.r) : '');
+      } else st = '<div class="pl-st">Za chwilę włączę mikrofon…</div>';
+      body = '<div class="pl-top"><span class="pl-tag">' + lab + '</span>' + dots + '</div>' + chainHtml + '<div class="pl-mid">' + txt + st + '</div>';
+      const after = X.phase === 'show' || X.phase === 'err', low = cur && cur.s < 70;
+      ctl = (after ? '<button class="btn" id="ptListen" style="background:#D6DEEA;color:#2C4A72">' + IC.speaker + ' Wolno ' + K('S') + '</button>' : '') +
+        (X.phase === 'show' && !X.how ? '<button class="btn" id="pdHow">Jak wymówić? ' + K('J') + '</button>' : '') +
+        (X.phase === 'show' && !X.chain && low ? '<button class="btn" id="pdChain">Łańcuch ' + K('L') + '</button>' : '') + '<span style="flex:1"></span>' +
+        (X.phase === 'rec' || X.phase === 'prep' ? '<button class="btn" id="ptStop">Gotowe ' + K('Enter') + '</button>' : after ? '<button class="btn" id="pdAgain">Jeszcze raz ' + K('Spacja') + '</button>' + (X.phase === 'show' ? '<button class="btn primary" id="pdNext">Dalej ' + K('Enter') + '</button>' : '<button class="btn" id="pdSkip">Pomiń ' + K('Alt+K') + '</button>') : '');
     } else {
       const it = PT_ITEMS[X.i], pi = it.part, inPart = PT_ITEMS.filter(x => x.part === pi), k = inPart.indexOf(it) + 1, cur = X.res[X.i];
       const parts = '<div class="pl-parts">' + PT_PARTS.map((n, p) => '<span class="' + (p + 1 < pi ? 'done' : p + 1 === pi ? 'cur' : '') + '"><i></i>' + n + '</span>').join('<em>·</em>') + '</div>';
@@ -4094,23 +4125,152 @@
         (X.phase === 'rec' || X.phase === 'prep' ? '<button class="btn" id="ptStop">Gotowe ' + K('Enter') + '</button>' : after ? '<button class="btn" id="ptAgain">Jeszcze raz ' + K('Spacja') + '</button>' + (X.phase === 'show' ? '<button class="btn primary" id="ptNext">Dalej ' + K('Enter') + '</button>' : '') : '');
     }
     app.innerHTML = '<div class="wrap narrow pl-wrap">' + head + '<main class="pl-card">' + body + '<div class="pl-ctl">' + ctl + '</div></main></div>';
-    const back = () => { if (PT && PT.rec) { try { PT.rec.stop(); } catch (e) { } } const was = PT && PT.mode; PT = null; if (was === 'test') { PT = { mode: 'hub' }; return renderPronLab(); } go('home'); };
+    const back = () => { if (PT && PT.rec) { try { PT.rec.stop(); } catch (e) { } } const was = PT && PT.mode; PT = null; if (was === 'test' || was === 'drill') { PT = { mode: 'hub' }; return renderPronLab(); } go('home'); };
     $('#back').onclick = back;
     const on2 = (id, f) => { const b = $('#' + id); if (b) b.onclick = f; };
     on2('plStart', startPronTest); on2('plPairs', () => { PT = null; startPron(); }); on2('plSet', () => go('settings'));
     on2('ptSkip', () => ptNext(true)); on2('ptNext', () => ptNext(false)); on2('ptAgain', ptRecord); on2('ptStop', () => PT.rec && PT.rec.stop());
-    on2('ptListen', () => { const it = PT_ITEMS[PT.i]; Speech.speak(it.t); });
+    on2('ptListen', () => { const it = PT.mode === 'drill' ? pdItem() : PT_ITEMS[PT.i]; Speech.speak(it.t, PT.mode === 'drill' ? 0.75 : undefined); });
+    on2('plDrill', startPronDrill); on2('pdNext', pdNext); on2('pdAgain', pdRecord); on2('pdChain', pdChain); on2('pdSkip', () => { PT.cur = null; PT.chain = null; pdNext(); });
+    on2('pdHow', () => { PT.how = {}; renderPronLab(); });
     keyHandler = e => {
       if (e.repeat) return;
       if (e.key === 'Escape') { e.preventDefault(); back(); return; }
       if (e.altKey && e.code === 'KeyK' && $('#ptSkip')) { e.preventDefault(); ptNext(true); return; }
-      if (e.key === 'Enter' && !onButton()) { const b = $('#ptNext') || $('#ptStop') || $('#plStart.primary') || $('.pl-ctl .btn.primary'); if (b) { e.preventDefault(); b.click(); } return; }
+      if (e.altKey && e.code === 'KeyK' && $('#pdSkip')) { e.preventDefault(); $('#pdSkip').click(); return; }
+      if (plainKey(e, 'Space') && $('#pdAgain')) { e.preventDefault(); pdRecord(); return; }
+      if (plainKey(e, 'KeyJ') && $('#pdHow')) { e.preventDefault(); $('#pdHow').click(); return; }
+      if (plainKey(e, 'KeyL') && $('#pdChain')) { e.preventDefault(); pdChain(); return; }
+      if (PT && PT.how && PT.how.w && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); const n = document.querySelectorAll('.ph-chips span').length; if (n) { PT.how.sel = (PT.how.sel + (e.key === 'ArrowRight' ? 1 : n - 1)) % n; renderPronLab(); } return; }
+      if (e.key === 'Enter' && !onButton()) { const b = $('#pdNext') || $('#ptNext') || $('#ptStop') || $('#plStart.primary') || $('.pl-ctl .btn.primary'); if (b) { e.preventDefault(); b.click(); } return; }
       if (plainKey(e, 'Space') && $('#ptAgain')) { e.preventDefault(); ptRecord(); return; }
       if (plainKey(e, 'KeyS') && $('#ptListen')) { e.preventDefault(); $('#ptListen').click(); return; }
       if (plainKey(e, 'KeyT') && $('#plStart')) { e.preventDefault(); startPronTest(); return; }
       if (plainKey(e, 'KeyP') && $('#plPairs')) { e.preventDefault(); $('#plPairs').click(); }
     };
+    if (X.mode === 'drill' && X.phase === 'idle' && !X.kick) { X.kick = true; setTimeout(() => { if (PT === X && X.phase === 'idle') pdRecord(); }, 700); }
     if (X.mode === 'test' && X.phase === 'idle' && !X.kick) { X.kick = true; setTimeout(() => { if (PT === X && X.phase === 'idle') ptRecord(); }, 700); }
+  }
+
+
+  /* ================= upd347: WYMOWA — codzienne ćwiczenia (3 min), „Jak wymówić?”, łańcuch ================= */
+  const SAPI_IPA = { aa: 'ɑː', ae: 'æ', ah: 'ʌ', ao: 'ɔː', aw: 'aʊ', ax: 'ə', ay: 'aɪ', b: 'b', ch: 'tʃ', d: 'd', dh: 'ð', eh: 'e', er: 'ɜː', ey: 'eɪ', f: 'f', g: 'g', h: 'h', ih: 'ɪ', iy: 'iː', jh: 'dʒ', k: 'k', l: 'l', m: 'm', n: 'n', ng: 'ŋ', ow: 'əʊ', oy: 'ɔɪ', p: 'p', r: 'r', s: 's', sh: 'ʃ', t: 't', th: 'θ', uh: 'ʊ', uw: 'uː', v: 'v', w: 'w', y: 'j', z: 'z', zh: 'ʒ', ax_r: 'ə' };
+  const phIpa = p => { const k = String(p || '').toLowerCase(); return SAPI_IPA[k] || p; };
+  const PH_HOW = {
+    'θ': { u: 'lekko rozchylone, rozluźnione', j: 'czubek języka między zębami (widać go!)', d: 'dmuchnij powietrze przez język i zęby — bez głosu', b: 'mówisz „f” albo „s” („fink”, „sink”)', pl: 'jak sepleniące „s”', w: ['thin', 'three'] },
+    'ð': { u: 'lekko rozchylone', j: 'czubek języka między zębami', d: 'jak θ, ale z głosem — język lekko drży', b: 'mówisz „d” albo „z” („dis”, „zis”)', pl: 'dźwięczne sepleniące „z”', w: ['the', 'this'] },
+    'ɜː': { u: 'rozluźnione — ani uśmiech, ani dziobek', j: 'płasko na środku ust, czubek za dolnymi zębami', d: 'długie, zamyślone „yyy…”, ale bardziej otwarte', b: '„o” i „r” („wor-ld”, „bord”) — w wymowie brytyjskiej nie ma „r”', pl: 'długie „y” z luźnymi ustami', w: ['her', 'were'] },
+    'æ': { u: 'szeroko otwarte, kąciki lekko w bok', j: 'nisko, czubek za dolnymi zębami', d: 'między „a” i „e” — jak „e” przy szeroko otwartych ustach', b: 'mówisz czyste „e” („bed” zamiast „bad”)', pl: 'otwarte „e” wpadające w „a”', w: ['cat', 'bad'] },
+    'ʌ': { u: 'lekko otwarte, luźne', j: 'nisko, na środku', d: 'krótkie, płaskie „a”', b: 'mówisz „o” albo „u” („cop” zamiast „cup”)', pl: 'krótkie polskie „a”', w: ['cup', 'fun'] },
+    'iː': { u: 'lekki uśmiech', j: 'wysoko z przodu', d: 'długie, napięte „i”', b: 'za krótkie — „live” zamiast „leave”', pl: 'długie „ii”', w: ['see', 'sheep'] },
+    'ɪ': { u: 'luźne, bez uśmiechu', j: 'trochę niżej niż przy „i”', d: 'krótkie, luźne — między „i” a „y”', b: 'za długie albo czyste „i” („sheep” zamiast „ship”)', pl: 'polskie „y” w stronę „i”', w: ['it', 'ship'] },
+    'w': { u: 'mocno zaokrąglone, w dziobek', j: 'tył języka w górę', d: 'krótkie „ł”, od razu przejdź w samogłoskę', b: 'mówisz „v” („very” i „wery” się mieszają)', pl: 'polskie „ł”', w: ['we', 'well'] },
+    'v': { u: 'górne zęby lekko na dolnej wardze', j: 'luźno', d: 'dźwięczne „w” jak w polskim „woda”', b: 'zamieniasz na „w” angielskie („wery”)', pl: 'polskie „w”', w: ['very', 'van'] },
+    'ŋ': { u: 'lekko otwarte', j: 'tył języka dotyka miękkiego podniebienia', d: 'dźwięk przez nos, jak w polskim „bank”', b: 'dodajesz „g” albo „k” na końcu („sing-g”, „sink”)', pl: 'jak „n” w „ręka” bez „k”', w: ['sing', 'long'] },
+    'r': { u: 'lekko zaokrąglone', j: 'czubek uniesiony, NIE dotyka podniebienia, nie drga', d: 'miękkie „r” bez wibracji; na końcu słowa w brytyjskim znika', b: 'polskie wibrujące „r”', pl: 'bez wibracji, prawie jak „ł”', w: ['red', 'right'] },
+    'l': { u: 'luźne', j: 'czubek za górnymi zębami, tył języka w górę (na końcu słowa)', d: 'na końcu „ciemne”, głębokie „l”', b: 'za jasne, polskie „l”', pl: 'trochę jak „ł”', w: ['all', 'feel'] },
+    'ə': { u: 'całkiem luźne', j: 'w spoczynku', d: 'krótkie, słabe „y/e” — bez akcentu', b: 'czytasz pełną samogłoskę jak napisano', pl: 'bardzo krótkie „y”', w: ['about', 'a'] },
+    'ɒ': { u: 'zaokrąglone, otwarte', j: 'nisko z tyłu', d: 'krótkie „o” z otwartymi ustami', b: 'za długie albo zamknięte „o”', pl: 'krótkie polskie „o”', w: ['hot', 'not'] },
+    'ɔː': { u: 'mocno zaokrąglone', j: 'z tyłu', d: 'długie „oo”', b: 'za krótkie albo z „r”', pl: 'długie „o”', w: ['saw', 'more'] },
+    'əʊ': { u: 'najpierw luźne, potem zaokrąglone', j: 'od środka w tył', d: 'dwugłoska „eł”', b: 'czyste polskie „o” („no” zamiast „neł”)', pl: 'jak „eł”', w: ['go', 'no'] },
+    'eɪ': { u: 'lekki uśmiech', j: 'od średniej do wysokiej', d: 'dwugłoska „ej”', b: 'czyste „e”', pl: 'polskie „ej”', w: ['day', 'say'] },
+    'z': { u: 'jak przy „s”', j: 'czubek za górnymi zębami', d: 'dźwięczne — gardło drga, także na końcu słowa', b: 'na końcu ubezdźwięczniasz („is” jak „is” z „s”)', pl: 'polskie „z”, utrzymane do końca', w: ['zoo', 'is'] },
+    'd': { u: 'luźne', j: 'czubek na wałku za zębami', d: 'krótkie, dźwięczne także na końcu słowa', b: 'na końcu zamieniasz na „t” („worlt”)', pl: 'polskie „d”, nie „t”', w: ['do', 'good'] },
+    't': { u: 'luźne', j: 'czubek na wałku za zębami (nie na zębach)', d: 'z lekkim wydechem na początku słowa', b: 'za miękkie, polskie „t” na zębach', pl: 'polskie „t” z dmuchnięciem', w: ['tea', 'top'] },
+    'h': { u: 'otwarte', j: 'luźno', d: 'sam wydech, jak chuchanie na szybę', b: 'twarde polskie „ch”', pl: 'ciche „h” z wydechu', w: ['hi', 'house'] },
+    'uː': { u: 'mocno zaokrąglone', j: 'wysoko z tyłu', d: 'długie „uu”', b: 'za krótkie', pl: 'długie „u”', w: ['you', 'food'] },
+    'ʊ': { u: 'lekko zaokrąglone, luźne', j: 'wysoko z tyłu, luźno', d: 'krótkie, luźne „u”', b: 'za długie, napięte „uu”', pl: 'krótkie „u”', w: ['book', 'good'] }
+  };
+  const PD_BANK = {
+    th: ['think', 'three', 'thank you', 'mouth', 'both', 'this', 'weather', 'brother', 'Thursday', 'I think so.', 'Thank you very much.', 'This is my brother.', 'Both of them think so.', 'The weather is better this month.'],
+    ae: ['cat', 'black', 'have', 'man', 'bag', 'cup', 'bus', 'love', 'fun', 'I have a black cat.', 'My brother loves fun.', 'Can you help that man?', 'Run for the bus!'],
+    ii: ['sheep', 'ship', 'leave', 'live', 'feel', 'fill', 'seat', 'sit', 'Please sit in this seat.', 'I live here, but I leave at six.', 'Did you feel it?', 'We need a bigger ship.'],
+    wv: ['very', 'well', 'west', 'vest', 'wine', 'vine', 'world', 'We went to Venice.', 'Very well, thank you.', 'Will you visit us?', 'What a wonderful view!'],
+    end: ['works', 'watched', 'asked', 'likes', 'missed', 'helped', 'played', 'She works and he watched.', 'I asked and she helped.', 'He likes it but missed it.', 'They played and laughed.'],
+    ng: ['sing', 'long', 'thing', 'morning', 'singing', 'wrong', 'ring', "I'm singing in the morning.", 'Something is wrong.', 'It was a long evening.', 'Bring the young king.'],
+    er: ['world', 'bird', 'work', 'learn', 'first', 'girl', 'heard', 'The first girl learned it.', 'I work all over the world.', 'Have you heard the bird?']
+  };
+  const PD_W4 = ['Did you see it?', 'Are you coming tonight?', 'Where do you live?', 'I need eggs, milk and bread.', 'We have red, green and blue.', "I didn't say that. She did!", "It's not my car, it's yours.", 'Really? I had no idea!', 'Could you help me, please?', 'What a beautiful day!', "You're from Poland, aren't you?", 'First we eat, then we talk.'];
+  const PD_W5 = ['I usually get up at seven. Then I have coffee and read the news before work.', 'Last summer we went to the seaside. The weather was perfect and the water was warm.', 'My neighbour has a small garden. In the spring it is full of flowers and birds.', 'On Sundays I like to ride my bike. Sometimes I go thirty or forty kilometres.', 'Learning a language takes time. A few minutes every day is better than hours once a week.', 'The train was late again, so I called my friend and told her to start without me.'];
+  PT_SND.er = '/ɜː/ (world, bird)'; PT_SND_TIP.er = 'usta luźne, język płasko, bez „r”';
+  function pronWeak() {
+    const L0 = pronLab(), T = L0.tests[L0.tests.length - 1], sn = Object.assign({}, T ? T.sounds : {});
+    Object.keys(L0.snd || {}).forEach(k => { const a = L0.snd[k]; if (a.length >= 3) sn[k] = Math.round(a.reduce((x, y) => x + y, 0) / a.length); });
+    return Object.keys(sn).filter(k => PD_BANK[k]).sort((a, b) => sn[a] - sn[b]).map(k => ({ k, v: sn[k] }));
+  }
+  function startPronDrill() {
+    const L0 = pronLab(), T = L0.tests[L0.tests.length - 1], lvl = L0.level || (T && T.level) || 2, weak = pronWeak().filter(x => x.v < 80).slice(0, 2), q = [];
+    const pick = (arr, n) => U.shuffle(arr.slice()).slice(0, n);
+    (weak.length ? weak : pronWeak().slice(0, 1)).forEach(x => pick(PD_BANK[x.k], 2).forEach(t => q.push({ t, snd: x.k, kind: 'snd' })));
+    const hard = Object.keys(L0.bad || {}).filter(w => L0.bad[w].n >= 2).sort((a, b) => L0.bad[b].n - L0.bad[a].n).slice(0, 1); hard.forEach(t => q.push({ t, kind: 'bad' }));
+    if (lvl >= 4) pick(PD_W4, 3).forEach(t => q.push({ t, kind: 'w4', lang: 'en-US' }));
+    else { const own = WORDS.list.filter(w => D().cards[w.id] && w.s && w.s.indexOf('_') >= 0).map(w => w.s.replace('_', w.answers[0])).filter(s => s.split(' ').length <= (lvl >= 3 ? 12 : 7)); pick(own.length ? own : PD_W4, 3).forEach(t => q.push({ t: t.charAt(0).toUpperCase() + t.slice(1), kind: 'own' })); }
+    if (lvl >= 5) pick(PD_W5, 1).forEach(t => q.push({ t, kind: 'w5' }));
+    PT = { mode: 'drill', q, i: 0, res: [], phase: 'idle', at: Date.now(), how: null, chain: null };
+    go('pronlab');
+  }
+  const pdItem = () => PT.chain ? { t: PT.chain.steps[PT.chain.k], lang: PT.q[PT.i].lang, kind: 'chain' } : PT.q[PT.i];
+  async function pdRecord() {
+    if (!PT || PT.mode !== 'drill') return;
+    const it = pdItem(), X = PT; X.phase = 'prep'; X.err = ''; X.how = null; renderPronLab();
+    const words = it.t.split(' ').length;
+    try {
+      X.rec = Pron.record(words > 14 ? 30000 : words > 3 ? 12000 : 5000, (lv, voice) => { const m = document.getElementById('ptLvl'); if (m) { m.classList.toggle('voice', !!voice); [...m.children].forEach((b, k) => b.style.height = Math.max(4, Math.round(lv * (10 + 18 * Math.sin((k + 1) * 1.3 + Date.now() / 120) ** 2))) + 'px'); } },
+        words > 14 ? 2500 : words > 3 ? 1400 : 1100, () => { if (PT === X && X.phase === 'prep') { X.phase = 'rec'; renderPronLab(); } });
+      const wav = await X.rec; X.rec = null; if (PT !== X) return;
+      X.phase = 'busy'; renderPronLab();
+      const r = await Pron.assess(wav, it.t, it.lang || 'en-GB'); if (PT !== X) return;
+      const s = it.lang === 'en-US' && r.prosody != null ? Math.round((r.score + r.prosody) / 2) : r.score;
+      X.cur = { r, s };
+      pdLog(it, r, s);
+      if (X.chain) { if (s >= 70) X.chain.ok[X.chain.k] = true; }
+      X.phase = 'show'; renderPronLab();
+    } catch (e) { X.rec = null; if (PT !== X) return; X.phase = 'err'; X.err = e.message || String(e); renderPronLab(); }
+  }
+  function pdLog(it, r, s) {
+    const L0 = pronLab(); L0.att = L0.att || []; L0.snd = L0.snd || {}; L0.bad = L0.bad || {};
+    L0.att.push({ at: Date.now(), t: it.t, s, acc: r.accuracy, flu: r.fluency, comp: r.completeness, pro: r.prosody, kind: it.kind, snd: it.snd || '' });
+    if (L0.att.length > 1500) L0.att.splice(0, L0.att.length - 1500);
+    if (it.snd && s != null) { const a = L0.snd[it.snd] = L0.snd[it.snd] || []; a.push(s); if (a.length > 20) a.shift(); }
+    r.words.forEach(w => { const k = String(w.w || '').toLowerCase(); if (!k || w.score == null) return;
+      if (w.score < 60) { const b = L0.bad[k] = L0.bad[k] || { n: 0 }; b.n++; b.last = Date.now(); }
+      else if (w.score >= 80 && L0.bad[k]) { L0.bad[k].n--; if (L0.bad[k].n <= 0) delete L0.bad[k]; } });
+    Store.save();
+  }
+  function pdNext() {
+    const X = PT; if (X.rec) { try { X.rec.stop(); } catch (e) { } }
+    if (X.chain) { const ch = X.chain; ch.tries = ch.tries || []; ch.tries[ch.k] = (ch.tries[ch.k] || 0) + 1;
+      if (!ch.ok[ch.k] && ch.tries[ch.k] >= 3) ch.ok[ch.k] = 'skip'; // po 3 próbach krok zaliczony warunkowo — nie męczymy w kółko
+      if (X.chain.ok[X.chain.k] && X.chain.k < X.chain.steps.length - 1) { X.chain.k++; X.cur = null; X.phase = 'idle'; renderPronLab(); return setTimeout(() => PT === X && X.phase === 'idle' && pdRecord(), 600); }
+      if (X.chain.ok[X.chain.steps.length - 1]) { X.chain = null; } else { X.cur = null; X.phase = 'idle'; renderPronLab(); return setTimeout(() => PT === X && X.phase === 'idle' && pdRecord(), 600); } }
+    X.res[X.i] = X.cur ? X.cur.s : null; X.cur = null; X.i++;
+    if (X.i >= X.q.length || Date.now() - X.at > 3.5 * 60000) return pdFinish();
+    X.phase = 'idle'; renderPronLab(); setTimeout(() => PT === X && X.phase === 'idle' && pdRecord(), 600);
+  }
+  function pdChain() {
+    const X = PT, it = X.q[X.i], w = it.t.replace(/[.!?]$/, '').split(' ');
+    let steps;
+    if (w.length > 2) { steps = []; for (let n = Math.min(2, w.length); n < w.length; n += 2) steps.push(w.slice(-n).join(' ')); steps.push(it.t); } // zdanie: od końca
+    else { const worst = pdWorst(X.cur.r), ph = worst && worst.ph.length ? worst.ph.slice().sort((a, b) => a.score - b.score)[0] : null, H = ph && PH_HOW[phIpa(ph.p)]; steps = (H ? H.w.slice() : []).concat([it.t]); }
+    X.chain = { steps, k: 0, ok: [] }; X.cur = null; X.how = null; X.phase = 'idle'; renderPronLab(); setTimeout(() => PT === X && X.phase === 'idle' && pdRecord(), 600);
+  }
+  const pdWorst = r => r.words.filter(w => w.score != null && w.err !== 'Insertion').sort((a, b) => a.score - b.score)[0];
+  function pdFinish() {
+    const L0 = pronLab(), v = PT.res.filter(x => x != null), avg = v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null;
+    // awans: średnia ≥80 z ostatnich 20 prób i żaden dźwięk <70
+    const last = (L0.att || []).slice(-20), la = last.length >= 20 ? Math.round(last.reduce((a, b) => a + (b.s || 0), 0) / last.length) : 0, low = pronWeak().filter(x => x.v < 70);
+    let up = false; if (la >= 80 && !low.length && (L0.level || 1) < 6 && (L0.lastUp || 0) < Date.now() - 7 * U.DAY) { L0.level = (L0.level || 1) + 1; L0.lastUp = Date.now(); up = true; }
+    L0.days = L0.days || {}; L0.days[U.dayKey()] = (L0.days[U.dayKey()] || 0) + Math.round((Date.now() - PT.at) / 1000); Store.save();
+    PT = { mode: 'hub', done: { avg, n: v.length, up } }; renderPronLab();
+  }
+  function pdHowHtml(r) {
+    const worst = pdWorst(r); if (!worst) return '';
+    const ph = (worst.ph || []).map(p => ({ p: phIpa(p.p), score: p.score }));
+    if (PT.how == null || PT.how.w !== worst.w) PT.how = { w: worst.w, sel: ph.length ? ph.indexOf(ph.slice().sort((a, b) => a.score - b.score)[0]) : -1 };
+    const sel = ph[PT.how.sel], H = sel && PH_HOW[sel.p], col = v => v >= 80 ? 'ok' : v >= 60 ? 'mid' : 'no';
+    return '<div class="ph-how"><div class="ph-top"><b class="ph-w" lang="en">' + esc(worst.w) + '</b><span class="ph-chips">' + ph.map((p, k) => '<span class="' + col(p.score) + (k === PT.how.sel ? ' sel' : '') + '">' + esc(p.p) + '<small>' + p.score + '</small></span>').join('') + '</span></div>' +
+      (H ? '<ol class="ph-steps"><li><b>Usta:</b> ' + H.u + '</li><li><b>Język:</b> ' + H.j + '</li><li><b>Dźwięk:</b> ' + H.d + '</li></ol><div class="ph-warn">⚠ Częsty błąd Polaków: ' + H.b + '. Po polsku: <i>' + H.pl + '</i>.</div>'
+        : '<div class="ph-warn">' + (sel ? 'Głoska <b>' + esc(sel.p) + '</b> — posłuchaj wolno (S) i powtórz łańcuchem (L).' : 'Posłuchaj wolno (S) i powtórz łańcuchem (L).') + '</div>') + '</div>';
   }
 
   /* ================= PRZEGLĄD POZIOMU (np. A1): wpisz → „Umiem” albo do nauki ================= */
