@@ -1854,7 +1854,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.049'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.050'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4046,9 +4046,9 @@
     if (T.steps && T.level < 5) { const v = T.steps[T.level]; need.push('<b>' + SN[T.level] + '</b> co najmniej 70 (' + (v == null ? 'część nie była oceniana' : 'masz ' + v) + ')'); } // upd346: poziom wynika z części testu
     else { if ((T.score || 0) < 80) need.push('średnia 80'); sk.filter(k => T.sounds[k] < 70).slice(0, 2).forEach(k => need.push('<b>' + esc(PT_SND[k].split(' ')[0]) + '</b> powyżej 70')); }
     const prev = pronLab().tests.length > 1 ? pronLab().tests[pronLab().tests.length - 2] : null;
-    return '<div class="pl-res">' + ring(T.score) + '<div><div class="pl-lv">Poziom W' + T.level + ' — ' + W_NAMES[T.level] + '</div><div class="pl-sub">' +
+    return '<div class="pl-res pl-res3">' + ring(T.score) + '<div><div class="pl-lv">Poziom W' + T.level + ' — ' + W_NAMES[T.level] + '</div><div class="pl-sub">' +
       (T.level >= 5 ? 'Czytasz płynnie. Dalej: mówienie swobodne.' : need.length ? 'Do W' + (T.level + 1) + ' brakuje: ' + need.join(' i ') + '.' : 'Do W' + (T.level + 1) + ': utrzymaj średnią 80 w ćwiczeniach.') +
-      (prev ? ' Poprzedni test: <b>' + prev.score + '</b> (W' + prev.level + ').' : '') + (sk.filter(k => T.sounds[k] < 70).length ? '<br><b>Do utrwalenia:</b> ' + sk.filter(k => T.sounds[k] < 70).map(k => esc(PT_SND[k].split(' (')[0])).join(', ') + '.' : '') + '</div></div></div>' +
+      (prev ? ' Poprzedni test: <b>' + prev.score + '</b> (W' + prev.level + ').' : '') + (sk.filter(k => T.sounds[k] < 70).length ? '<br><b>Do utrwalenia:</b> ' + sk.filter(k => T.sounds[k] < 70).map(k => esc(PT_SND[k].split(' (')[0])).join(', ') + '.' : '') + '</div></div>' + pronMiniHtml() + '</div>' +
       '<div class="pl-snd">' + sk.map(k => '<span>' + esc(PT_SND[k]) + '</span><span class="pl-gr"><b style="width:' + T.sounds[k] + '%"></b></span><span class="pl-v">' + T.sounds[k] + '</span>').join('') + '</div>' +
       '<div class="pl-info">Dokładność <b>' + (T.accuracy ?? '—') + '</b> · Płynność <b>' + (T.fluency ?? '—') + '</b> · Kompletność <b>' + (T.completeness ?? '—') + '</b> · Intonacja <b>' + (T.prosody ?? '—') + '</b>' + (T.prosody == null ? ' (część pominięta)' : ' (wzór US)') +
       (weak ? '<br>Najsłabszy dźwięk: <b>' + esc(PT_SND[weak]) + '</b> — ' + esc(PT_SND_TIP[weak]) + '.' : '') + '</div>';
@@ -4128,7 +4128,7 @@
         (X.phase === 'rec' || X.phase === 'prep' ? '<button class="btn" id="ptStop">Gotowe ' + K('Enter') + '</button>' : after ? '<button class="btn" id="ptAgain">Jeszcze raz ' + K('Spacja') + '</button>' + (X.phase === 'show' ? '<button class="btn primary" id="ptNext">Dalej ' + K('Enter') + '</button>' : '') : '');
     }
     app.innerHTML = '<div class="wrap narrow pl-wrap">' + head + '<main class="pl-card">' + body + '<div class="pl-ctl">' + ctl + '</div></main></div>';
-    const back = () => { if (PT && PT.rec) { try { PT.rec.stop(); } catch (e) { } } const was = PT && PT.mode; PT = null; if (was === 'test' || was === 'drill') { PT = { mode: 'hub' }; return renderPronLab(); } go('home'); };
+    const back = () => { if (PT && PT.rec) { try { PT.rec.stop(); } catch (e) { } } const was = PT && PT.mode, wasG = PT && PT.guide; PT = null; if (wasG && GUIDE) return go('guide'); if (was === 'test' || was === 'drill') { PT = { mode: 'hub' }; return renderPronLab(); } go('home'); };
     $('#back').onclick = back;
     const on2 = (id, f) => { const b = $('#' + id); if (b) b.onclick = f; };
     on2('plStart', startPronTest); on2('plPairs', () => { PT = null; startPron(); }); on2('plSet', () => go('settings'));
@@ -4211,7 +4211,7 @@
     Object.keys(L0.snd || {}).forEach(k => { const a = L0.snd[k]; if (a.length >= 3) sn[k] = Math.round(a.reduce((x, y) => x + y, 0) / a.length); });
     return Object.keys(sn).filter(k => PD_BANK[k]).sort((a, b) => sn[a] - sn[b]).map(k => ({ k, v: sn[k] }));
   }
-  function startPronDrill() {
+  function startPronDrill(guide) {
     const L0 = pronLab(), T = L0.tests[L0.tests.length - 1], lvl = L0.level || (T && T.level) || 2, weak = pronWeak().filter(x => x.v < 80).slice(0, 2), q = [];
     const pick = (arr, n) => U.shuffle(arr.slice()).slice(0, n);
     (weak.length ? weak : pronWeak().slice(0, 1)).forEach(x => pick(PD_BANK[x.k], 2).forEach(t => q.push({ t, snd: x.k, kind: 'snd' })));
@@ -4219,7 +4219,7 @@
     if (lvl >= 4) pick(PD_W4, 3).forEach(t => q.push({ t, kind: 'w4', lang: 'en-US' }));
     else { const own = WORDS.list.filter(w => D().cards[w.id] && w.s && w.s.indexOf('_') >= 0).map(w => w.s.replace('_', w.answers[0])).filter(s => s.split(' ').length <= (lvl >= 3 ? 12 : 7)); pick(own.length ? own : PD_W4, 3).forEach(t => q.push({ t: t.charAt(0).toUpperCase() + t.slice(1), kind: 'own' })); }
     if (lvl >= 5) pick(PD_W5, 1).forEach(t => q.push({ t, kind: 'w5' }));
-    PT = { mode: 'drill', q, i: 0, res: [], phase: 'idle', at: Date.now(), how: null, chain: null };
+    PT = { mode: 'drill', q, i: 0, res: [], phase: 'idle', at: Date.now(), how: null, chain: null, guide: guide === true };
     go('pronlab');
   }
   const pdItem = () => PT.chain ? { t: PT.chain.steps[PT.chain.k], lang: PT.q[PT.i].lang, kind: 'chain' } : PT.q[PT.i];
@@ -4247,8 +4247,8 @@
     if (L0.att.length > 1500) L0.att.splice(0, L0.att.length - 1500);
     if (it.snd && s != null) { const a = L0.snd[it.snd] = L0.snd[it.snd] || []; a.push(s); if (a.length > 20) a.shift(); }
     r.words.forEach(w => { const k = String(w.w || '').toLowerCase(); if (!k || w.score == null) return;
-      if (w.score < 60) { const b = L0.bad[k] = L0.bad[k] || { n: 0 }; b.n++; b.last = Date.now(); }
-      else if (w.score >= 80 && L0.bad[k]) { L0.bad[k].n--; if (L0.bad[k].n <= 0) delete L0.bad[k]; } });
+      if (w.score < 60) { const b = L0.bad[k] = L0.bad[k] || { n: 0 }; b.n++; b.last = Date.now(); if (b.n >= 2) b.was = 1; if (L0.mastered) delete L0.mastered[k]; }
+      else if (w.score >= 80 && L0.bad[k]) { L0.bad[k].n--; if (L0.bad[k].n <= 0) { if (L0.bad[k].was) (L0.mastered = L0.mastered || {})[k] = Date.now(); delete L0.bad[k]; } } });
     Store.save();
   }
   function pdNext() {
@@ -4278,6 +4278,7 @@
     const last = (L0.att || []).slice(-20), la = last.length >= 20 ? Math.round(last.reduce((a, b) => a + (b.s || 0), 0) / last.length) : 0, low = pronWeak().filter(x => x.v < 70);
     let up = false; if (la >= 80 && !low.length && (L0.level || 1) < 6 && (L0.lastUp || 0) < Date.now() - 7 * U.DAY) { L0.level = (L0.level || 1) + 1; L0.lastUp = Date.now(); up = true; }
     L0.days = L0.days || {}; L0.days[U.dayKey()] = (L0.days[U.dayKey()] || 0) + Math.round((Date.now() - PT.at) / 1000); Store.save();
+    if (PT.guide && GUIDE) { const ok = v.filter(x => x >= 80).length; PT = null; if (up) setTimeout(() => toast('Awans wymowy na W' + L0.level + '!'), 300); return guideStepDone({ total: v.length, correct: ok, xp: v.length * 8 }); }
     PT = { mode: 'hub', done: { avg, n: v.length, up } }; renderPronLab();
   }
   function pdHowHtml(r) {
@@ -4288,6 +4289,64 @@
     return '<div class="ph-how"><div class="ph-top"><b class="ph-w" lang="en">' + esc(worst.w) + '</b><span class="ph-chips">' + ph.map((p, k) => '<span class="' + col(p.score) + (k === PT.how.sel ? ' sel' : '') + '">' + esc(p.p || '·') + '<small>' + p.score + '</small></span>').join('') + '</span></div>' +
       (PT.howBusy ? '<div class="ph-warn">Sprawdzam głoski…</div>' : H ? '<ol class="ph-steps"><li><b>Usta:</b> ' + H.u + '</li><li><b>Język:</b> ' + H.j + '</li><li><b>Dźwięk:</b> ' + H.d + '</li></ol><div class="ph-warn">⚠ Częsty błąd Polaków: ' + H.b + '. Po polsku: <i>' + H.pl + '</i>.</div>'
         : '<div class="ph-warn">' + (sel && sel.p ? 'Głoska <b>' + esc(sel.p) + '</b> — posłuchaj wolno (S) i powtórz łańcuchem (L).' : 'Posłuchaj wolno (S) i powtórz łańcuchem (L) — najpierw samo słowo, potem w zdaniu.') + '</div>') + '</div>';
+  }
+
+
+  /* ================= upd352: WYMOWA — wykresy (Statystyki → Wymowa, mały wykres 14 dni) ================= */
+  function prDaily(from) { // średnie dzienne z ćwiczeń: { dayKey: {s, acc, flu, pro, n} }
+    const out = {}; (pronLab().att || []).forEach(a => { if (a.at < from) return; const k = U.dayKey(a.at), o = out[k] = out[k] || { s: [], acc: [], flu: [], pro: [] };
+      if (a.s != null) o.s.push(a.s); if (a.acc != null) o.acc.push(a.acc); if (a.flu != null) o.flu.push(a.flu); if (a.pro != null) o.pro.push(a.pro); });
+    Object.keys(out).forEach(k => { const o = out[k]; ['s', 'acc', 'flu', 'pro'].forEach(f => o[f] = ptAvg(o[f])); });
+    return out;
+  }
+  function prLine(days, series, o) { // days: [dayKey], series: [{v:[..|null], c, w}], o: {w,h,min,max,tests:[{i,v}],labels:bool}
+    const W = o.w, H = o.h, L = o.L ?? 40, R = 14, T = 14, B = o.labels === false ? 10 : 26, n = days.length, mn = o.min, mx = o.max;
+    const X = i => L + (W - L - R) * (n > 1 ? i / (n - 1) : 0.5), Y = v => T + (H - T - B) * (1 - (Math.max(mn, Math.min(mx, v)) - mn) / (mx - mn));
+    let g = (o.grid || []).map(v => '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="#CFC9C1"' + (v === 80 && o.dash80 ? ' stroke-dasharray="4 4"' : '') + '/>' + (L > 20 ? '<text x="' + (L - 7) + '" y="' + (Y(v) + 4).toFixed(1) + '" font-size="11" text-anchor="end" fill="#8A8178">' + v + '</text>' : '<text x="' + (W - R) + '" y="' + (Y(v) - 4).toFixed(1) + '" font-size="10" text-anchor="end" fill="#8A8178">' + v + '</text>')).join('');
+    series.forEach(s => { let seg = '', pts = ''; s.v.forEach((v, i) => { if (v == null) return; seg += (seg ? ' L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); if (s.dots) pts += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="' + (s.dots) + '" fill="' + s.c + '"/>'; });
+      if (seg) g += '<path d="' + seg + '" fill="none" stroke="' + s.c + '" stroke-width="' + (s.w || 2.5) + '" stroke-linejoin="round" stroke-linecap="round"/>' + pts; });
+    (o.tests || []).forEach(t => { g += '<circle cx="' + X(t.i).toFixed(1) + '" cy="' + Y(t.v).toFixed(1) + '" r="' + (o.small ? 5.5 : 8) + '" fill="#E3DED7" stroke="#2F4F7F" stroke-width="' + (o.small ? 2.2 : 3) + '"/>' + (o.small ? '' : '<text x="' + Math.max(L + 22, Math.min(W - R - 22, X(t.i))).toFixed(1) + '" y="' + Math.max(11, Y(t.v) - 13).toFixed(1) + '" font-size="12" font-weight="700" text-anchor="middle" fill="#2F4F7F">test ' + t.v + '</text>'); });
+    if (o.labels !== false) { const idx = n <= 1 ? [0] : [0, Math.round((n - 1) / 3), Math.round(2 * (n - 1) / 3), n - 1];
+      g += [...new Set(idx)].map(i => '<text x="' + X(i).toFixed(1) + '" y="' + (H - 7) + '" font-size="11" text-anchor="middle" fill="#8A8178">' + new Date(days[i] + 'T12:00:00').toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' }) + '</text>').join(''); }
+    if (o.ticks) g += days.map((k, i) => '<rect x="' + (X(i) - 1.5).toFixed(1) + '" y="' + (H - 6) + '" width="3" height="3" rx="1.5" fill="' + (o.ticks[i] ? '#5A84BC' : '#CFC9C1') + '"/>').join('');
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" preserveAspectRatio="none" style="display:block;max-height:' + H + 'px">' + g + '</svg>';
+  }
+  function prDays(n) { const out = [], t0 = U.startOfDay(); for (let i = n - 1; i >= 0; i--) out.push(U.dayKey(U.addDays(t0, -i))); return out; }
+  function pronMiniHtml() {
+    const days = prDays(14), dd = prDaily(U.addDays(U.startOfDay(), -13)), vals = days.map(k => dd[k] ? dd[k].s : null), have = vals.filter(v => v != null).length;
+    const L0 = pronLab(), tests = L0.tests.map(t => ({ i: days.indexOf(U.dayKey(t.at)), v: t.score })).filter(t => t.i >= 0);
+    const last7 = ptAvg(vals.slice(7)), prev7 = ptAvg(vals.slice(0, 7)), d = last7 != null && prev7 != null ? last7 - prev7 : null;
+    const head = '<div class="pm-h"><span>OSTATNIE 14 DNI</span>' + (last7 != null ? '<span class="pm-k">7 dni: <b>' + last7 + '</b>' + (d ? ' <b class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '+' : '') + d + '</b>' : '') + '</span>' : '') + '</div>';
+    if (have < 3) return '<div class="pm14">' + head + '<div class="pm-empty">Wykres pojawi się po 3 dniach ćwiczeń (masz ' + have + ').</div></div>';
+    return '<div class="pm14">' + head + prLine(days, [{ v: vals, c: '#5A84BC', dots: 2.6 }], { w: 300, h: 100, min: 60, max: 100, grid: [80], dash80: true, L: 10, labels: false, tests, small: true, ticks: vals.map(v => v != null) }) + '<div class="pm-f">○ test · kropki = dni z ćwiczeniem</div></div>';
+  }
+  function pronStatsHtml(mode) {
+    const L0 = pronLab(), n = mode === 'all' ? Math.max(14, Math.min(365, daysBetween(L0.tests.length ? U.startOfDay(L0.tests[0].at) : U.startOfDay(), U.startOfDay()) + 1)) : mode === 'month' ? 30 : 14;
+    const days = prDays(n), dd = prDaily(U.addDays(U.startOfDay(), -(n - 1))), col = f => days.map(k => dd[k] ? dd[k][f] : null);
+    if (!L0.tests.length) return '<div class="prs-empty">Zrób test wymowy (Wymowa → Enter) — wtedy pojawią się tu wykresy postępów.</div>';
+    const first = L0.tests[0], last = L0.tests[L0.tests.length - 1], prevT = L0.tests[L0.tests.length - 2];
+    const all7 = prDaily(U.addDays(U.startOfDay(), -13)), d14 = prDays(14), s7 = ptAvg(d14.slice(7).map(k => all7[k] && all7[k].s)), p7 = ptAvg(d14.slice(0, 7).map(k => all7[k] && all7[k].s));
+    const dlt = (a, b) => a != null && b != null && a !== b ? '<em class="' + (a > b ? 'up' : 'dn') + '">' + (a > b ? '+' : '') + (a - b) + '</em>' : '';
+    const nAtt = (L0.att || []).length, dWith = days.filter(k => dd[k]).length;
+    const kpi = '<div class="prs-kpi"><div>Poziom<b>W' + (L0.level || last.level) + '</b></div><div>Ostatnie 7 dni<b>' + (s7 ?? '—') + dlt(s7, p7) + '</b></div><div>Ostatni test<b>' + last.score + (prevT ? dlt(last.score, prevT.score) : '') + '</b></div><div>Nagrań<b>' + nAtt + '</b></div><div>Dni z wymową<b>' + dWith + ' z ' + n + '</b></div></div>';
+    const tests = L0.tests.map(t => ({ i: days.indexOf(U.dayKey(t.at)), v: t.score })).filter(t => t.i >= 0);
+    const main = '<div class="prs-card prs-main"><div class="prs-tag"><span>WYNIK WYMOWY · ŚREDNIA DZIENNA Z ĆWICZEŃ I TESTY</span><span>' + n + ' dni</span></div>' + kpi +
+      (dWith + tests.length ? prLine(days, [{ v: col('s'), c: '#5A84BC', dots: 3, w: 3 }], { w: 640, h: 215, min: 50, max: 100, grid: [50, 60, 70, 80, 90, 100], tests }) : '<div class="prs-empty">Brak ćwiczeń w tym okresie.</div>') + '</div>';
+    const cur = {}; pronWeak().forEach(x => cur[x.k] = x.v);
+    const sk = Object.keys(PT_SND).filter(k => cur[k] != null).sort((a, b) => cur[a] - cur[b]);
+    const snd = '<div class="prs-card"><div class="prs-tag"><span>DŹWIĘKI · TERAZ I START</span><span>| = test startowy</span></div><div class="prs-snd">' + sk.map(k => { const a = first.sounds[k], b = cur[k];
+      return '<span>' + esc(PT_SND[k]) + '</span><span class="pl-gr prs-gr"><b style="width:' + b + '%"></b>' + (a != null ? '<u style="left:' + a + '%"></u>' : '') + '</span><span class="pl-v">' + b + '</span><span class="prs-d' + (a != null && b > a ? ' up' : '') + '">' + (a == null ? 'nowy' : b > a ? '+' + (b - a) : b < a ? '−' + (a - b) : '0') + '</span>'; }).join('') + '</div>' +
+      (sk[0] ? '<div class="small-note">Najsłabszy: ' + esc(PT_SND[sk[0]]) + ' — na początek następnego ćwiczenia.</div>' : '') + '</div>';
+    const l3 = [{ v: col('acc'), c: '#5A84BC', n: 'Dokładność' }, { v: col('flu'), c: '#9DB7DA', n: 'Płynność' }, { v: col('pro'), c: '#2F4F7F', n: 'Intonacja' }];
+    const lines = '<div class="prs-card"><div class="prs-tag"><span>DOKŁADNOŚĆ · PŁYNNOŚĆ · INTONACJA</span></div>' + prLine(days, l3, { w: 300, h: 135, min: 50, max: 100, grid: [60, 80, 100], labels: false, L: 30 }) +
+      '<div class="prs-leg">' + l3.map(s => { const v = s.v.filter(x => x != null); return '<span><i style="background:' + s.c + '"></i>' + s.n + ' <b>' + (v.length ? v[v.length - 1] : '—') + '</b></span>'; }).join('') + '</div></div>';
+    const mins = days.map(k => Math.round((((D().days[k] || {}).secBy || {}).pron || 0) / 60)), mmax = Math.max(6, ...mins), bw = 270 / n;
+    const bars = '<svg viewBox="0 0 310 150" width="100%" style="display:block">' + mins.map((m, i) => m ? '<rect x="' + (34 + i * bw).toFixed(1) + '" y="' + (130 - m / mmax * 115).toFixed(1) + '" width="' + Math.max(2, bw - 4).toFixed(1) + '" height="' + (m / mmax * 115).toFixed(1) + '" rx="3" fill="#5A84BC"/>' : '<rect x="' + (34 + i * bw).toFixed(1) + '" y="128" width="' + Math.max(2, bw - 4).toFixed(1) + '" height="2" rx="1" fill="#CFC9C1"/>').join('') +
+      '<line x1="30" x2="306" y1="' + (130 - 3 / mmax * 115).toFixed(1) + '" y2="' + (130 - 3 / mmax * 115).toFixed(1) + '" stroke="#9C958C" stroke-dasharray="4 4"/><text x="26" y="' + (134 - 3 / mmax * 115).toFixed(1) + '" font-size="11" text-anchor="end" fill="#6b645d">3</text></svg>';
+    const minC = '<div class="prs-card"><div class="prs-tag"><span>MINUTY WYMOWY DZIENNIE</span><span>cel 3 min</span></div>' + bars + '</div>';
+    const bad = Object.keys(L0.bad || {}).filter(w => L0.bad[w].n >= 2), mst = Object.keys(L0.mastered || {}).sort((a, b) => L0.mastered[b] - L0.mastered[a]).slice(0, 12);
+    const words = '<div class="prs-card prs-words"><div class="prs-tag"><span>TRUDNE SŁOWA</span></div><b>Opanowane: ' + Object.keys(L0.mastered || {}).length + '</b><div class="prs-wl">' + (mst.length ? mst.map(w => '<span class="ok" lang="en">' + esc(w) + '</span>').join('') : '<span class="none">jeszcze żadne</span>') + '</div><b>Do ćwiczenia: ' + bad.length + '</b><div class="prs-wl">' + (bad.length ? bad.slice(0, 12).map(w => '<span lang="en">' + esc(w) + '</span>').join('') : '<span class="none">brak</span>') + '</div></div>';
+    return '<div class="prs"><div class="prs-top">' + main + snd + '</div><div class="prs-bot">' + lines + minC + words + '</div></div>';
   }
 
   /* ================= PRZEGLĄD POZIOMU (np. A1): wpisz → „Umiem” albo do nauki ================= */
@@ -5938,7 +5997,7 @@
     if (checkBadges().length) Store.save();
     const sd = statsData(mode);
     const skLegend = '<div class="legend">' + Object.keys(SK_COLORS).map(k => '<span><i style="background:' + SK_COLORS[k] + ';height:3px"></i>' + SKILL_NAME[k] + '</span>').join('') + '</div>';
-    const TABS = [['min', 'Minuty'], ['sk', 'Umiejętności'], ['act', 'Aktywność i rekordy'], null, ['vm', 'Mapa słownictwa'], ['mi', 'Kamienie milowe'], null, ['rep', 'Raporty'], ['pl', 'Poziom gracza'], ['bd', 'Odznaki']];
+    const TABS = [['min', 'Minuty'], ['sk', 'Umiejętności'], ['pr', 'Wymowa'], ['act', 'Aktywność i rekordy'], null, ['vm', 'Mapa słownictwa'], ['mi', 'Kamienie milowe'], null, ['rep', 'Raporty'], ['pl', 'Poziom gracza'], ['bd', 'Odznaki']];
     const TL = TABS.filter(Boolean);
     let tab = D().settings.stTab; if (tab === 'acc' || tab === 'lvl') tab = 'sk'; if (!TL.some(t => t[0] === tab)) tab = 'min';
     const ph = (h, right) => '<div class="row between st-ph"><h3>' + h + '</h3>' + (right || '') + '</div>';
@@ -5957,6 +6016,7 @@
           '<div class="st-side"><div class="st-lbl">Poziom w czasie</div>' + levelsChartHtml() + kv('Poziom zdań', sentLevel() + ' / 5') +
           '<div class="st-kv"><span>' + (due ? 'Test miesiąca czeka na Ciebie' : 'Następny test miesiąca · ' + new Date(nextTestAt()).toLocaleDateString('pl-PL')) + '</span><span class="row" style="gap:8px">' + (lastTestEntry() ? '<button class="btn small" id="sLastTest">Ostatni wynik</button>' : '') + '<button class="btn small' + (due ? ' primary' : '') + '" id="sTest">Zrób test</button></span></div></div></div>';
       }
+      if (tab === 'pr') return pronStatsHtml(mode);
       if (tab === 'vm') return '<div class="vm vm-view">' + vocabMapHtml(true) + '</div>';
       if (tab === 'mi') return '<div class="mi-st">' + milesHtml() + '</div>';
       if (tab === 'pl') {
@@ -7466,6 +7526,8 @@
     const okId = id => { const it = itemFor(id); return it && typeEnabled(it.type); };
     const mg = mistakeGroups(14, 0).find(g => g.ids.filter(okId).length >= 3);
     if (mg) add({ type: 'mistakes', title: 'Twoje błędy', mode: 'play', why: 'Najczęściej wraca: ' + mg.cat + '.', queue: U.shuffle(mg.ids.filter(okId)).slice(0, per).map(id => ({ id, isNew: false })) });
+    // upd352: Wymowa 3 min (Azure) — gdy jest klucz i test, a dziś jeszcze nie było ćwiczenia wymowy
+    { const L0 = pronLab(), wk = L0.tests.length ? pronWeak()[0] : null; if (Pron.on() && L0.tests.length && !((L0.days || {})[U.dayKey()] >= 60)) { add({ type: 'pronaz', title: 'Wymowa 3 min', mode: 'pronaz', why: 'Codziennie 3 minuty wymowy' + (wk ? ' — najpierw ' + PT_SND[wk.k] + ' (' + wk.v + ').' : '.') }); used.pron = 1; } }
     // wymowa — gdy w „Powiedz to” zebrały się pary mylonych słów
     { const pm = pronMine(); if (pm.length >= 2 && Recog.supported()) add({ type: 'pron', title: 'Wymowa', mode: 'pron', why: 'Pary, które mylisz w „Powiedz to”: ' + pm.slice(0, 3).map(p => p.a + ' – ' + p.b).join(', ') + '.' }); }
     // audycja z AI, jeśli nie było jej od 2 dni (temat dobierze AI)
@@ -7481,7 +7543,7 @@
     // dopełnienie najrzadziej używanym
     GUIDE_BLOCK.slice().sort((a, b) => usage(useKey(a)) - usage(useKey(b))).forEach(t => { if (steps.length < 3 && !used[t]) { const q = guideBlock(t, per); if (q) add({ type: t, title: USE_NAME[t], mode: 'play', why: 'Najrzadziej ćwiczone ostatnio.', queue: q }); } });
     // kolejność: powtórki i nowe na początku, audycja na końcu, reszta przemieszana rodzajem
-    const head = steps.filter(x => x.mode === 'srs'), tail = steps.filter(x => x.mode === 'listen'), mid = steps.filter(x => x.mode === 'play' || x.mode === 'pron');
+    const head = steps.filter(x => x.mode === 'srs'), tail = steps.filter(x => x.mode === 'listen'), mid = steps.filter(x => x.mode === 'play' || x.mode === 'pron' || x.mode === 'pronaz');
     return head.slice(0, 1).concat(mid.slice(0, 1), head.slice(1), mid.slice(1), tail);
   }
   function startGuide() {
@@ -7512,6 +7574,7 @@
   function runGuideStep() {
     const g = GUIDE, x = g && g.steps[g.i]; if (!x) return;
     if (x.mode === 'pron') return startPron(true);
+    if (x.mode === 'pronaz') return startPronDrill(true);
     if (x.mode === 'listen') {
       LS = { phase: 'pick', lvl: levels().listening };
       go('listen');
