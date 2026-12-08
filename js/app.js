@@ -1628,7 +1628,7 @@
           '<div class="prompt-lbl hx">Przetłumacz na angielski' + (it.fromText ? ' · zdanie z tekstu <b>' + esc(it.fromText) + '</b>' : '') + '</div>' +
           '<div class="pl-sent">' + esc(it.pl) + '</div>' +
           (fbFull
-            ? '<div class="sentence" lang="en">' + esc(fullSentence(it)) + '</div>' + (S.fb.ans ? '<div class="hint">Ty: ' + tyMark(S.fb.ans, S.fb.points) + '</div>' : '') +
+            ? '<div class="answer-box" style="max-width:820px"><label>Po angielsku — wpisz albo powiedz</label><div class="ans-row"><input class="answer" style="font-size:22px" disabled value="' + esc(S.fb.ans || '') + '"></div></div>' +
               '<button class="btn pill" id="speak">' + IC.speaker + ' Odsłuchaj ' + K('S') + '</button>'
             : '<div class="answer-box" style="max-width:820px"><label for="ans">Po angielsku — wpisz albo powiedz</label>' +
               (it.letters ? '<div class="fl-hint" lang="en" title="pierwsze litery słów">' + esc(fullSentence(it).split(/\s+/).map(w => { const m = /^([^A-Za-z]*)([A-Za-z])/.exec(w); return m ? m[1] + m[2] + '…' : w; }).join(' ')) + '</div>' : '') +
@@ -1677,9 +1677,10 @@
     }
 
     let lower;
+    const popMode = fbFull && it.type === 'translate' && !!it.pl; // upd354: ocena tłumaczenia w okienku nad planszą
     if (ph === 'answer') lower = controls;
     else if (ph === 'checking') lower = '<div class="checking"><span class="spinner"></span>' + (it.type === 'translate' ? 'AI sprawdza, czy Anglik by Cię zrozumiał…' : 'AI sprawdza Twoją odpowiedź…') + '</div>';
-    else lower = feedbackHtml(it) +
+    else lower = (popMode ? '<div class="fb-pop ' + popCls(it) + '"><div class="sentence pop-s" lang="en">' + popSentence(it) + '</div>' + (S.fb.ans ? '<div class="hint pop-ty">Ty: ' + tyMark(S.fb.ans, S.fb.points) + '</div>' : '') : '') + feedbackHtml(it) +
       '<div id="explain" class="explain inset" hidden></div>' +
       '<div id="report" class="explain report inset" hidden></div>' +
       (S.ygOpen ? ygPanelHtml() : '') +
@@ -1688,7 +1689,7 @@
       (canSimplify(it, S.fb) ? '<button class="btn" id="simpBtn">' + ((D().sentFails || {})[c.id] >= 3 ? '<span class="rec-dot" title="To zdanie nie wychodzi kilka razy — spróbuj prostszej wersji"></span>' : '') + 'Uprość ' + K('Z') + '</button>' : '') +
       (it.simple ? '' : '<button class="btn' + (D().cards[c.id] && D().cards[c.id].hard ? ' pressed' : '') + '" id="hardBtn" title="Dla mnie trudne — niech wraca częściej (kliknij jeszcze raz, by zdjąć)">Trudne ' + K('T') + '</button>') +
       ((D().cards[c.id] && D().cards[c.id].state === 'known') || it.stub ? '' : '<button class="btn" id="known">Umiem to ' + K('Alt+Enter') + '</button>') +
-      '<button class="btn" id="next">Dalej ' + K('Enter') + '</button></div>' +
+      '<button class="btn" id="next">Dalej ' + K('Enter') + '</button></div>' + (popMode ? '</div>' : '') +
       (it.w && !it.fromText ? '<button class="btn yg-ic" id="ygBtn" title="Filmy — posłuchaj słowa w filmach (V)" aria-label="Filmy (V)"' + (S.ygOpen ? ' disabled' : '') + '><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4" fill="#C2584A"/><path d="M10 9.2v5.6l4.8-2.8z" fill="#fff"/></svg></button>' : '') +
       (fixInfo(it) ? '<button class="btn rep-ic trash-ic" id="trashBtn" data-tip="' + (fixInfo(it).kind === 'w' ? 'Usuń to słowo z nauki' : 'Usuń to zdanie z nauki') + ' · Del" aria-label="Usuń z nauki (Delete)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>' : '') +
       (fixInfo(it) ? '<button class="btn rep-ic" id="repBtn" title="Zdanie jest złe? (X)" aria-label="Zdanie jest złe? (X)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></button>' : '');
@@ -1854,7 +1855,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.051'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.052'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -1881,7 +1882,7 @@
       if (ph === 'answer' && it && it.w && it.w.answers) { const t = plNoLeak(el.textContent, it.w.answers); if (t && t !== el.textContent) el.textContent = t; }
       const n = el.textContent.length; el.classList.toggle('long', n > 22 && n <= 40); el.classList.toggle('xlong', n > 40);
     });
-    main.querySelectorAll('.sentence:not(.tsent)').forEach(fitSentence);
+    main.querySelectorAll('.sentence:not(.tsent):not(.pop-s)').forEach(fitSentence);
   }
   /* stały układ: rząd po odpowiedzi w tym samym stylu i miejscach co przed; ramka karty nie zmienia wysokości (upd320) */
   const FB_IC = {
@@ -2618,11 +2619,10 @@
         const nE = fb.points.filter(x => x.kind !== 'style').length, nS = fb.points.length - nE;
         const pl = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? b : c;
         title = (fb.kind === 'bad' ? 'Jeszcze nie' : fb.m === 'ai-ok' ? 'Dobrze' : 'Zrozumiałe') + ' — ' + [nE ? nE + ' ' + pl(nE, 'błąd', 'błędy', 'błędów') : '', nS ? nS + ' do poprawy' : ''].filter(Boolean).join(', ') + '.';
-        const cap = fb.kind === 'bad' ? 2 : 3, more = pts.length - cap; // upd336: w karcie 3 najważniejsze, reszta w „Dopytaj”
-        main = pts.length ? '<ul class="fb-pts">' + pts.slice(0, cap).map(x => '<li>' + (x.wrong ? '<s>' + esc(x.wrong) + '</s> → ' : '') + '<b lang="en">' + esc(x.right) + '</b>' + (x.why ? ' — ' + esc(x.why) : '') + '</li>').join('') + '</ul>' : '';
+        const cap = 6, more = pts.length - cap; // upd354: okienko mieści wszystkie (do 6) // upd336: w karcie 3 najważniejsze, reszta w „Dopytaj”
+        main = pts.length ? '<ul class="fb-pts">' + pts.slice(0, cap).map(x => '<li' + (x.kind === 'style' ? ' class="st"' : '') + '><b lang="en">' + esc(x.right) + '</b>' + (x.why ? ' — ' + esc(x.why) : '') + (x.kind === 'style' ? ' <i>(nie liczy się)</i>' : '') + '</li>').join('') + '</ul>' : '';
         if (more > 0) title += '<span class="fb-more">+ ' + more + ' ' + pl(more, 'drobniejszy', 'drobniejsze', 'drobniejszych') + (AI.enabled() ? ' — Dopytaj ' + K('E') : ' — zaznaczone w „Ty”') + '</span>';
-        if (fb.expl && fb.expl.length < 160 && more <= 0) smalls.push(ai(fb.expl));
-        fb._pts = true;
+        fb._pts = true; fb._noAi = true; // upd354: bez linii AI — powtarzała punkty
       } else {
       if (fb.kind === 'typo') { title = 'Zrozumiałe — da się lepiej.'; main = better ? 'Lepiej: <b lang="en">' + esc(better) + '</b>' + xp : xp.replace(' · ', ''); }
       else if (fb.kind === 'bad') main = better ? 'Poprawiona wersja: <b lang="en">' + esc(better) + '</b>' : 'Przykładowe tłumaczenie jest wyżej.';
@@ -2644,7 +2644,7 @@
       else if (fb.kind !== 'idk') main = esc(it.w.answers[0]) + ' — ' + esc(it.w.pl) + xp;
       else main = esc(it.w.answers[0]) + ' — ' + esc(it.w.pl);
     }
-    if (fb.kind === 'bad' && fb.expl && fb.m !== 'ai-ok' && !fb._diff) smalls.push(ai(fb.expl));
+    if (fb.kind === 'bad' && fb.expl && fb.m !== 'ai-ok' && !fb._diff && !fb._noAi) smalls.push(ai(fb.expl));
     if (fb.kind === 'bad' && !fb.expl && fb.aiErr) smalls.push(esc(fb.aiErr));
     if ((fb.kind === 'bad' || fb.kind === 'idk') && !(fb._pts && fb.stepMsg && !it.stub)) tailNote = '<span class="fb-more">· wróci w tej sesji</span>'; // upd337: bez osobnej linii
     if (fb.wsc && fb.wsc.bm) smalls.push('<span class="bk-msg">' + fb.wsc.bm + '</span>');
@@ -2658,6 +2658,17 @@
   }
   function m(fb) { return fb.m; }
   /* upd335: w linii „Ty:” błąd przekreślony, „do poprawy” podkreślone */
+  /* upd354: okienko oceny — kolor wg wyniku, w zdaniu wzorcowym poprawki podkreślone */
+  function popCls(it) { const k = S.fb.kind; return k === 'bad' || k === 'idk' ? 'bad' : k === 'typo' || k === 'uns' ? 'uns' : 'ok'; }
+  function popSentence(it) {
+    const s = fullSentence(it), marks = [];
+    (S.fb.points || []).forEach(x => { if (x.kind === 'style' || !x.right) return; const r = String(x.right).trim(); if (!r) return;
+      const re = new RegExp('(^|[^\\p{L}])(' + r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![\\p{L}])', 'iu'), m = re.exec(s); if (!m) return;
+      const a = m.index + m[1].length, b = a + m[2].length; if (!marks.some(z => a < z[1] && b > z[0])) marks.push([a, b]); });
+    marks.sort((x, y) => x[0] - y[0]); let h = '', i = 0;
+    marks.forEach(([a, b]) => { h += esc(s.slice(i, a)) + '<u class="fx">' + esc(s.slice(a, b)) + '</u>'; i = b; });
+    return '<span class="ps-t">' + h + esc(s.slice(i)) + '</span>';
+  }
   function tyMark(ans, pts) {
     let h = esc(ans);
     (pts || []).forEach(x => { const w = esc(x.wrong || '').trim(); if (!w) return;
