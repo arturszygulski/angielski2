@@ -273,7 +273,9 @@ window.AI = (function () {
       'Podpowiedź po polsku: "' + item.pl + '"\n' +
       'Zdanie: "' + item.s.replace('_', '_____') + '"\n' +
       'Oczekiwana odpowiedź: "' + item.answers[0] + '"\n' +
-      'Odpowiedź Artura: "' + answer + '"\n\n' +
+      'Odpowiedź Artura: "' + answer + '"\n' +
+      'Zdanie z odpowiedzią Artura (upd355 — oceniaj DOKŁADNIE to zdanie, słowo po słowie): "' + item.s.replace('_', answer) + '"\n' +
+      'Najpierw przeczytaj to zdanie w całości. Jeśli jako całość jest niegramatyczne albo bez sensu (np. dwa czasowniki obok siebie: „I lived freeloaded…”), to fits=false i acceptable=false — nawet gdy słowo Artura pasuje znaczeniem do podpowiedzi.\n\n' +
       'Oceń, czy odpowiedź Artura jest gramatycznie poprawna i naturalna w tym zdaniu ORAZ zgodna ze znaczeniem podpowiedzi (bliski synonim jest w porządku; literówka, która tworzy inne słowo, nie). ' +
       'Uznaj (acceptable=true) każde słowo, którego rodzimy użytkownik angielskiego naturalnie użyłby w tym zdaniu w tym samym sensie — nawet jeśli oczekiwana odpowiedź jest częstsza (np. „There is no proof that…” = „There is no evidence that…”). Odrzucaj tylko, gdy zdanie staje się błędne, wyraźnie nienaturalne albo zmienia znaczenie. ' +
       'Jeśli uznajesz, w explanation krótko napisz, czym się różnią oba słowa (np. proof = rozstrzygający dowód, evidence = dowody, przesłanki). ' +
@@ -281,7 +283,7 @@ window.AI = (function () {
       'Dodatkowo pole fits: true, jeśli odpowiedź Artura (nawet gdy znaczy co innego niż podpowiedź) tworzy poprawne, naturalne i sensowne zdanie; inaczej false. Gdy acceptable=false i fits=true, w explanation napisz krótko, co znaczy jego słowo i że chodziło o inne.\n' +
       'Zwróć dokładnie: {"acceptable": true albo false, "fits": true albo false, "explanation": "..."}';
     const j = await callJSON(system, user + SHORT1 + fmtJ('explanation'), 500, 25000, { type: 'object', required: ['acceptable', 'fits', 'explanation'], properties: { acceptable: { type: 'boolean' }, fits: { type: 'boolean' }, explanation: STR } });
-    return { acceptable: !!j.acceptable, fits: !!j.fits, explanation: String(j.explanation || '') };
+    return { acceptable: !!j.acceptable && !!j.fits, fits: !!j.fits, explanation: String(j.explanation || '') }; // upd355: zdanie musi być poprawne jako całość
   }
 
   /* proste, pełne zdania dla słów z Twoich tekstów (upd302) */
