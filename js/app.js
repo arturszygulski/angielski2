@@ -1677,10 +1677,11 @@
     }
 
     let lower;
-    const popMode = fbFull && it.type === 'translate' && !!it.pl; // upd354: ocena tłumaczenia w okienku nad planszą
+    const popTr = fbFull && it.type === 'translate' && !!it.pl; // upd354: ocena tłumaczenia w okienku nad planszą
+    const popMode = popTr || (fbFull && it.type !== 'translate'); // upd356: okienko we wszystkich ćwiczeniach
     if (ph === 'answer') lower = controls;
     else if (ph === 'checking') lower = '<div class="checking"><span class="spinner"></span>' + (it.type === 'translate' ? 'AI sprawdza, czy Anglik by Cię zrozumiał…' : 'AI sprawdza Twoją odpowiedź…') + '</div>';
-    else lower = (popMode ? '<div class="fb-pop ' + popCls(it) + '"><div class="sentence pop-s" lang="en">' + popSentence(it) + '</div>' + (S.fb.ans ? '<div class="hint pop-ty">Ty: ' + tyMark(S.fb.ans, S.fb.points) + '</div>' : '') : '') + feedbackHtml(it) +
+    else lower = (popMode ? '<div class="fb-pop ' + popCls(it) + (popTr ? '' : ' slim') + '">' + (popTr ? '<div class="sentence pop-s" lang="en">' + popSentence(it) + '</div>' + (S.fb.ans ? '<div class="hint pop-ty">Ty: ' + tyMark(S.fb.ans, S.fb.points) + '</div>' : '') : '') : '') + feedbackHtml(it) +
       '<div id="explain" class="explain inset" hidden></div>' +
       '<div id="report" class="explain report inset" hidden></div>' +
       (S.ygOpen ? ygPanelHtml() : '') +
@@ -1833,7 +1834,42 @@
   /* słowa z tekstów: zamiast wycinka transkrypcji — proste pełne zdanie od AI, oryginał zostaje w srcS (upd302) */
   let SIMPLE_BUSY = false;
   function needsSimple(c) { return c && c.textId && !c.simple && !c.simpleErr; }
+  /* upd356: zanim słowo z tekstu wejdzie do nauki — AI sprawdza zaznaczenie (pełna fraza, znaczenie, czy warto) */
+  let VET_BUSY = false;
+  async function vetTextWords() {
+    if (VET_BUSY || !AI.enabled()) return;
+    const cust = D().custom || {}, fx = D().fixes || {};
+    const ids = Object.keys(cust).filter(id => cust[id].textId && !cust[id].vet && !fx['w:' + id]).slice(0, 20);
+    if (!ids.length) return;
+    VET_BUSY = true; let changed = 0, blocked = 0;
+    try {
+      const src = c => String(c.srcS || c.s || '').replace(/_/g, c.answers[0]).replace(/^…\s*|\s*…$/g, '');
+      const res = await AI.vetWords(ids.map(id => { const c = cust[id]; return { sel: c.answers[0], src: src(c), pl: String(c.pl || '') }; }));
+      ids.forEach((id, k) => {
+        const r = res[k], c = cust[id]; if (!r || !c) return;
+        c.vet = 1;
+        const full = src(c), f = { key: 'w:' + id, kind: 'w', wid: id, full: c.s.replace('_', c.answers[0]), word: c.answers[0], label: c.answers[0] + ' — ' + c.s.replace('_', c.answers[0]) };
+        if (!r.ok) { blockFix(f, 'Kontrola AI zaznaczenia: ' + (r.problem || 'nie nadaje się do nauki')); blocked++; return; }
+        const at = r.form ? full.toLowerCase().indexOf(r.form.toLowerCase()) : -1;
+        const newForm = at >= 0 && U.norm(r.form) !== U.norm(c.answers[0]) ? full.slice(at, at + r.form.length) : '';
+        const newPl = r.pl || '';
+        if (newForm) { c.srcS = full; c.s = full.slice(0, at) + '_' + full.slice(at + r.form.length); c.answers = [newForm]; delete c.simple; delete c.simpleErr; delete c.qc; }
+        if (newForm || (newPl && U.norm(newPl) !== U.norm(String(c.pl).replace(/\s*\([^)]*\)\s*$/, '')))) {
+          c.vetWas = (c.vetWas || '') || (f.word + ' — ' + c.pl);
+          if (newPl) c.pl = newPl + (r.unit && U.norm(r.unit) !== U.norm(c.answers[0]) ? ' (' + r.unit + ')' : '');
+          const w = WORDS.byId[id]; if (w) { w.s = c.s; w.answers = c.answers; w.pl = c.pl; }
+          if (D().plCache) delete D().plCache['tr:' + id];
+          if (D().trVar) delete D().trVar[id];
+          changed++;
+        }
+      });
+      Store.save();
+      if (changed || blocked) toast('Kontrola AI zaznaczonych słów: poprawiono ' + changed + ', wyłączono ' + blocked + '. Wyłączone przywrócisz w Dzienniku błędów → Poprawione zdania.');
+    } catch (e) { } finally { VET_BUSY = false; }
+    if (Object.keys(D().custom || {}).some(id => { const c = D().custom[id]; return c.textId && !c.vet && !(D().fixes || {})['w:' + id]; })) setTimeout(vetTextWords, 3000);
+  }
   async function fixTextSentences() {
+    if (!VET_BUSY && AI.enabled() && Object.keys(D().custom || {}).some(id => { const c = D().custom[id]; return c.textId && !c.vet && !(D().fixes || {})['w:' + id]; })) await vetTextWords(); // upd356: najpierw weryfikacja zaznaczenia
     if (SIMPLE_BUSY || !AI.enabled()) return;
     const cust = D().custom || {}, ids = Object.keys(cust).filter(id => needsSimple(cust[id])).slice(0, 15);
     if (!ids.length) return;
@@ -1855,7 +1891,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.053'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.054'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';

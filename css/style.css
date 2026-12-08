@@ -2519,7 +2519,7 @@ main.ex-card .vc-lbl { display: none; }
 .st-t-pr .prs-tag { margin-bottom: 4px; }
 
 /* ===== upd354: ocena tłumaczenia w okienku nad planszą ===== */
-main.ex-card:has(> .fb-pop)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgba(233,229,223,.55); z-index: 4; pointer-events: none; }
+main.ex-card:has(> .fb-pop)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgba(233,229,223,.3); z-index: 4; pointer-events: none; }
 main.ex-card > .fb-pop { position: absolute; left: 28px; right: 28px; bottom: 62px; z-index: 5; max-height: calc(100% - 170px); overflow-y: auto; scrollbar-width: thin;
   display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 18px 24px 16px; border-radius: 26px; text-align: left;
   box-shadow: 8px 8px 18px #CDC4BC, -6px -6px 14px #F8F5F1; animation: popUp .18s ease-out; }

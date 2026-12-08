@@ -779,6 +779,21 @@ window.AI = (function () {
     (j.items || []).forEach((r, k) => { const i = (r.n >= 1 && r.n <= list.length) ? r.n - 1 : k; if (i < list.length && !out[i]) out[i] = { ok: r.ok === true, problem: String(r.problem || ''), fixed: String(r.fixed || '').trim() }; });
     return out;
   }
+  /* upd356: weryfikacja słów zaznaczonych w tekstach — czy to sensowna jednostka do nauki, pełna fraza, dobre znaczenie */
+  async function vetWords(list) {
+    const system = 'Jesteś surowym, doświadczonym nauczycielem angielskiego i leksykografem. Sprawdzasz słowa, które dorosły Polak zaznaczył w angielskim tekście (często transkrypcji z błędami), zanim trafią do nauki. Odpowiadasz wyłącznie przez narzędzie.';
+    const user = 'Dla każdej pozycji: zaznaczenie Artura, zdanie źródłowe, polskie znaczenie zapisane przy nim.\n' +
+      list.map((x, i) => (i + 1) + '. zaznaczenie: "' + x.sel + '" | zdanie: "' + x.src + '" | znaczenie: "' + x.pl + '"').join('\n') +
+      '\n\nZasady:\n- unit — jednostka, której warto się uczyć, w formie słownikowej (np. zaznaczone "off" w "he freeloaded off his parents" → "freeload off"; "lived off" → "live off"; "make" w "make up your mind" → "make up your mind"). Jeśli zaznaczenie jest częścią phrasal verba, kolokacji albo idiomu — rozszerz do całości. Pojedyncze słowo samo w sobie sensowne — zostaw.' +
+      '\n- form — DOKŁADNY fragment zdania źródłowego (te same litery i forma, kolejne słowa), który odpowiada unit i zawiera zaznaczenie; jeśli zdanie jest zepsute i nie da się — pusty tekst.' +
+      '\n- pl — krótkie, poprawne polskie znaczenie unit w tym kontekście (1–4 słowa, np. "żyć na czyimś koszcie"), bez nawiasów i bez angielskich słów.' +
+      '\n- ok — false, gdy nie warto się tego uczyć: imię/nazwa własna, wtrącenie (um, you know), błąd transkrypcji, ucięty fragment, słowo bez sensu w tym zdaniu, zdanie źródłowe tak zepsute, że nie da się z niego zrobić ćwiczenia. Inaczej true.' +
+      '\n- problem — gdy ok=false albo gdy coś zmieniłeś: krótko po polsku, co było nie tak (np. „zaznaczone samo off — to część freeload off”).';
+    const j = await callJSON(system, user, Math.min(6000, 300 + list.length * 120), 90000, { type: 'object', required: ['items'], properties: { items: { type: 'array', items: { type: 'object', required: ['n', 'ok', 'unit', 'form', 'pl', 'problem'], properties: { n: { type: 'integer' }, ok: { type: 'boolean' }, unit: STR, form: STR, pl: STR, problem: STR } } } } });
+    const out = list.map(() => null);
+    (j.items || []).forEach((r, k) => { const i = (r.n >= 1 && r.n <= list.length) ? r.n - 1 : k; if (i < list.length && !out[i]) out[i] = { ok: r.ok !== false, unit: String(r.unit || '').trim(), form: String(r.form || '').trim(), pl: String(r.pl || '').trim(), problem: String(r.problem || '').trim() }; });
+    return out;
+  }
   /* Zgłoszenie „Zdanie jest złe”: AI sprawdza jedno ćwiczenie i proponuje poprawkę */
   async function reviewSentence(c, why) {
     const system = 'Jesteś surowym, uczciwym korektorem angielskich ćwiczeń dla dorosłego Polaka. Sprawdzasz samo ćwiczenie (zdanie i klucz odpowiedzi), a nie odpowiedź Artura.';
@@ -843,7 +858,7 @@ window.AI = (function () {
 
   async function test() { await call('Odpowiadasz jednym słowem.', 'Napisz: OK', 10); return true; }
 
-  return { enabled, punctLines, guidePlan: smart(guidePlan), topicPack: smart(topicPack), askFree: smart(askFree), chatWords, memHook: smart(memHook), stubDrill: smart(stubDrill), hardDrill: smart(hardDrill), trVariants, checkAnswer: smart(checkAnswer), checkTypo, checkSentence: smart(checkSentence), makeExamples, analyzeMistakes, explainPhrase: smart(explainPhrase), translateSentence, askAboutText: smart(askAboutText), trIntro: smart(trIntro), trJudge: smart(trJudge), trRetell: smart(trRetell), trBack, punctuate, newWords, translateBatch, judgeTranslation: smart(judgeTranslation), makeListening, makeTenseItems, makeDistractors, enDefs, simpleSentences, ygOptions: smart(ygOptions), checkSentences, reviewSentence: smart(reviewSentence), talkTurn, talkHint, talkSummary: smart(talkSummary), explainMistake: smart(explainMistake), discussMistake: smart(discussMistake), simplifySentence, test, testSmart: async () => { smartErr = ''; await smart(test)(); if (smartErr) throw new AIError(400, smartErr); return true; }, smartErr: () => smartErr, bad: () => (Store.data.aiBad || null), lastModel: () => lastModel, lastAt: () => lastAt, humanError };
+  return { enabled, punctLines, guidePlan: smart(guidePlan), topicPack: smart(topicPack), askFree: smart(askFree), chatWords, memHook: smart(memHook), stubDrill: smart(stubDrill), hardDrill: smart(hardDrill), trVariants, checkAnswer: smart(checkAnswer), checkTypo, checkSentence: smart(checkSentence), makeExamples, analyzeMistakes, explainPhrase: smart(explainPhrase), translateSentence, askAboutText: smart(askAboutText), trIntro: smart(trIntro), trJudge: smart(trJudge), trRetell: smart(trRetell), trBack, punctuate, newWords, translateBatch, judgeTranslation: smart(judgeTranslation), makeListening, makeTenseItems, makeDistractors, enDefs, simpleSentences, ygOptions: smart(ygOptions), checkSentences, vetWords: smart(vetWords), reviewSentence: smart(reviewSentence), talkTurn, talkHint, talkSummary: smart(talkSummary), explainMistake: smart(explainMistake), discussMistake: smart(discussMistake), simplifySentence, test, testSmart: async () => { smartErr = ''; await smart(test)(); if (smartErr) throw new AIError(400, smartErr); return true; }, smartErr: () => smartErr, bad: () => (Store.data.aiBad || null), lastModel: () => lastModel, lastAt: () => lastAt, humanError };
 })();
 
 /* ---------- Mowa (syntezator przeglądarki) ---------- */
