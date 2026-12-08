@@ -1854,7 +1854,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.050'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.051'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2464,6 +2464,8 @@
     const isFirst = !(c.id in S.first);
     if (isFirst && it.type === 'translate' && !it.stub && (m === 'typo' || !correct) && m !== 'idk') { const sm = extra.side && extra.side.length ? stubDetectSide(it, extra.side) : stubDetect(it, extra); if (sm) extra = Object.assign({}, extra, { stubMsg: sm }); }
     if (isFirst && it.stub) extra = Object.assign({}, extra, { stubMsg: stubProgress(it, kind, correct) });
+    if (isFirst) { const pr0 = D().cards[c.id]; if (pr0 && pr0.state === 'review' && pr0.last && !it.stub) { // upd353: zapis pamięci — po ilu dniach od ostatniej nauki i czy pamiętałeś bez pomocy
+      const rl = D().retLog = D().retLog || []; rl.push([Date.now(), Math.round((Date.now() - pr0.last) / U.DAY * 10) / 10, correct && m !== 'typo' && !S.hint && !S.unsure ? 1 : 0, it.type]); if (rl.length > 6000) rl.splice(0, rl.length - 6000); } }
     if (isFirst) { S.snap = S.snap || {}; const pc0 = D().cards[c.id]; const wk0 = scaleKey(it), ws0 = wk0 && (D().wsc || {})[wk0]; S.snap[c.id] = { card: pc0 ? JSON.parse(JSON.stringify(pc0)) : null, mlen: (D().mistakes || []).length, wk: wk0, wsc: ws0 ? JSON.parse(JSON.stringify(ws0)) : null }; }
     S.stepMsg = '';
     if (isFirst && it.ts) pushTenseHist(it.ts.tid, correct);
