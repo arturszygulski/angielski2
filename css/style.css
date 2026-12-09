@@ -2658,3 +2658,14 @@ main.ex-card > .fb-pop.uns { border-color: #DCC59B; }
 .sn-api .s3-vcs { grid-template-columns: 1fr; gap: 4px; }
 .sn-api .s3-vcs .s3-vc { height: 28px; }
 @media (max-width: 1100px) and (min-width: 761px) { .sn-col { grid-column: 1 / -1; flex-direction: row; } .sn-col > .set-card { flex: 1; min-width: 0; } .sn-grid > #syncCard { grid-column: 1 / -1; } }
+
+/* ===== upd360: Filmy (YouTube) zawsze na górze planszy ===== */
+main.ex-card > .btn.yg-top { position: absolute; top: 86px; left: 92px; width: 38px; height: 38px; padding: 0; min-height: 0; margin: 0; display: grid; place-items: center; border-radius: 50%; z-index: 2; color: var(--ink-2); }
+main.ex-card > .btn.yg-top svg { width: 18px; height: 18px; }
+main.ex-card.has-vcp > .btn.yg-top { left: 156px; top: 93px; }
+main.ex-card > .btn.yg-top.yg-solo { left: 40px; top: 86px; }
+
+/* ===== upd361: „Powiedz to” — słowa według oceny Azure ===== */
+.azw { padding: 0 1px; border-radius: 4px; }
+.azw.g { color: #2F7A45; } .azw.y { color: #9A6A1E; background: rgba(214,170,80,.16); } .azw.r { color: #B33A2E; background: rgba(200,82,75,.12); }
+.azw.om { color: #B33A2E; text-decoration: line-through; opacity: .8; }

@@ -128,7 +128,8 @@
     if (type === 'speak' && speakMuted()) return false;
     const g = D().settings.games || {};
     if (g[type] === false) return false;
-    if (type === 'speak' && !Recog.supported()) return false;
+    if (type === 'speak' && !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return false;
+    if (type === 'speak' && !Pron.on()) return false; // upd361: „Powiedz to” ocenia tylko Azure — bez klucza ćwiczenie wypada z sesji
     if (type === 'translate' && !AI.enabled()) return false;
     if (/^tense_/.test(type) && g.tenses === false) return false;
     if (type === 'tense_t' && !AI.enabled()) return false;
@@ -1460,7 +1461,7 @@
     if (!c) return finishSession(true);
     const raw = itemFor(c.id);
     if (raw && raw.type === 'speak' && speakMuted()) { S.queue.splice(S.pos, 1); resetCardState(); return renderExercise(); }
-    if (!raw || (!typeEnabled(raw.type) && !(S.play && (raw.type !== 'speak' || Recog.supported())))) { S.queue.splice(S.pos, 1); resetCardState(); return renderExercise(); }
+    if (!raw || (!typeEnabled(raw.type) && !(S.play && (raw.type !== 'speak' || Pron.on())))) { S.queue.splice(S.pos, 1); resetCardState(); return renderExercise(); }
     const it = curView(c);
     if (!it.pl && (it.type === 'translate' || it.fromPl)) it.pl = (D().plCache || {})[c.id] || null;
     const TP = TYPES[it.type], ph = S.phase, st = D().settings;
@@ -1653,20 +1654,21 @@
         '<div class="sentence"><span>' + esc(a) + '</span><span class="gap inset deep' + (fbFull ? '' : ' dots') + '">' + (fbFull ? esc(it.w.answers[0]) : '______') + '</span><span>' + esc(b) + '</span></div>';
       if (fbFull) {
         const heard = S.fb.heard2 != null ? S.fb.heard2 : S.fb.heard;
-        if (heard) {
+        if (S.fb.azw) body += '<div class="interim inset deep wd">' + (S.fb.tries ? 'Próba ' + (S.fb.tries + 1) + ' · ' : '') + '<b>Wymowa ' + (S.fb.az2 != null ? S.fb.az2 : S.fb.az) + '</b> · ' + azWordsHtml(S.fb.azw) + '</div>' + (S.fb.tries && S.fb.az2 >= 80 ? '<div class="fb ok" role="status" style="max-width:640px">' + IC.check + '<span><b>Teraz dobrze!</b></span></div>' : '');
+        else if (heard) {
           const dfx = wordDiff(fullSentence(it), heard), match = speakMatch(dfx);
           body += '<div class="interim inset deep wd">' + (S.fb.tries ? 'Próba ' + (S.fb.tries + 1) + ' — u' : 'U') + 'słyszałem: „' + dfx.B.map((w, k) => dfx.bNear[k] ? '<u class="near">' + esc(w) + '</u>' : dfx.bOk[k] ? esc(w) : '<s>' + esc(w) + '</s>').join(' ') + '”</div>' +
             (match ? (S.fb.tries ? '<div class="fb ok" role="status" style="max-width:640px">' + IC.check + '<span><b>Teraz się zgadza!</b></span></div>' : '')
               : '<div class="hint wd">Wzór: ' + dfx.A.map((w, k) => dfx.aOk[k] ? esc(w) : '<mark>' + esc(w) + '</mark>').join(' ') + '</div>');
         }
         body += '<div class="row center" style="gap:14px"><button class="btn pill" id="speak">' + IC.speaker + ' Posłuchaj wzoru ' + K('S') + '</button>' +
-          (Recog.supported() ? '<button class="btn pill' + (S.reListening ? ' primary' : '') + '" id="reMic">' + IC.mic + ' ' + (S.reListening ? 'Słucham… (kliknij, by skończyć)' : 'Powiedz jeszcze raz') + ' ' + K('M') + '</button>' : '') + '</div>' +
+          (Pron.on() ? '<button class="btn pill' + (S.reListening ? ' primary' : '') + '" id="reMic">' + IC.mic + ' ' + (S.reListening ? 'Nagrywam… (kliknij, by skończyć)' : 'Powiedz jeszcze raz') + ' ' + K('M') + '</button>' : '') + '</div>' +
           (S.reListening ? '<div class="interim inset deep" id="interim" aria-live="polite">' + esc(S.interim || '') + '</div>' : '');
       } else {
         body += '<button class="btn mic' + (S.listening ? ' on primary' : '') + '" id="mic" aria-label="' + (S.listening ? 'Zatrzymaj nagrywanie' : 'Mów (Spacja)') + '">' + IC.mic + '</button>' +
-          '<div class="small-note">' + (S.listening ? 'Słucham… mów spokojnie po angielsku — skończę po chwili ciszy albo gdy klikniesz jeszcze raz' : S.spPend ? 'Źle zrozumiałem? ' + K('Spacja') + ' — powiedz jeszcze raz, ta próba się nie liczy · ' + K('Enter') + ' — sprawdź' : K('Spacja') + ' albo kliknij, żeby mówić') + '</div>' + micHint() +
+          '<div class="small-note">' + (S.listening ? 'Mów spokojnie całe zdanie — skończę po chwili ciszy albo gdy klikniesz jeszcze raz' : S.spPend ? 'Chcesz poprawić? ' + K('Spacja') + ' — powiedz jeszcze raz, ta próba się nie liczy · ' + K('Enter') + ' — zatwierdź' : K('Spacja') + ' albo kliknij, żeby mówić') + '</div>' + micHint() +
           (S.spPend && !S.listening
-            ? (function () { const dfx = wordDiff(fullSentence(it), S.spPend.heard); return '<div class="interim inset deep wd" id="interim">Usłyszałem: „' + dfx.B.map((w, k) => dfx.bNear[k] ? '<u class="near">' + esc(w) + '</u>' : dfx.bOk[k] ? esc(w) : '<s>' + esc(w) + '</s>').join(' ') + '”</div>'; })()
+            ? (function () { const dfx = wordDiff(fullSentence(it), S.spPend.heard); if (S.spPend.azw) return '<div class="interim inset deep wd" id="interim"><b>Wymowa ' + S.spPend.az + '</b> · ' + azWordsHtml(S.spPend.azw) + '</div>'; return '<div class="interim inset deep wd" id="interim">Usłyszałem: „' + dfx.B.map((w, k) => dfx.bNear[k] ? '<u class="near">' + esc(w) + '</u>' : dfx.bOk[k] ? esc(w) : '<s>' + esc(w) + '</s>').join(' ') + '”</div>'; })()
             : '<div class="interim inset deep" id="interim" aria-live="polite">' + esc(S.interim || '') + '</div>') +
           (S.recogErr ? '<div class="fb bad" role="status" style="max-width:640px">' + IC.alert + '<span>' + esc(S.recogErr) + '</span></div>' : '');
       }
@@ -1804,7 +1806,7 @@
   /* „Odsłuchaj zdanie” rzadko używane: mała ikonka głośnika na początku zdania (klawisz bez zmian) */
   function speakIcon() {
     const b = document.getElementById('speak'), sent = document.querySelector('.ex-card .sentence');
-    if (!b || !sent) return;
+    if (!b || !sent || sent.closest('.fb-pop')) { ygTop(); return; } // upd360: gdy zdanie jest w okienku oceny, Filmy i tak zostają na górze planszy
     const k = b.querySelector('.kbd'), key = k ? k.textContent.trim() : 'S';
     b.className = 'btn spk-ic'; b.innerHTML = IC.speaker;
     b.title = 'Odsłuchaj zdanie (' + key + ')'; b.setAttribute('aria-label', b.title);
@@ -1812,6 +1814,14 @@
     // Filmy (YouTube) razem z głośnikiem, przed nim
     const y = document.getElementById('ygBtn');
     if (y) { y.className = 'btn spk-ic yg-in'; sent.insertBefore(y, b); }
+  }
+  /* upd360: przycisk Filmy (YouTube) zawsze na górze planszy, nigdy w okienku oceny ani na dole */
+  function ygTop() {
+    const y = document.getElementById('ygBtn'), main = document.querySelector('main.ex-card');
+    if (!y || !main) return;
+    const sp = document.getElementById('speak'), spTop = sp && !sp.closest('.fb-pop') && main.contains(sp);
+    y.className = 'btn yg-top' + (spTop ? '' : ' yg-solo');
+    if (y.parentElement !== main) main.appendChild(y);
   }
   /* wspólny dolny rząd przycisków we wszystkich ćwiczeniach: Zgaduję | … | Sprawdź (pod cienką kreską) */
   function unifyControls() {
@@ -1891,7 +1901,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.057'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.059'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2085,7 +2095,7 @@
       if (e.repeat || !S) return;
       const p = S.phase;
       if (S.trashAsk) { e.preventDefault(); if (e.key === 'Enter') trashDo(it, c); else if (e.key === 'Escape') trashCancel(); return; } // upd341
-      if (e.key === 'Escape') { e.preventDefault(); if (S.listening) Recog.stop(); finishSession(false); return; }
+      if (e.key === 'Escape') { e.preventDefault(); if (S.listening) stopListening(); finishSession(false); return; }
       if (p === 'answer') {
         if (altKey(e, 'KeyU') || (e.key === 'Enter' && e.altKey && !e.ctrlKey && !e.metaKey)) { e.preventDefault(); markKnown(); return; }
         if (altKey(e, 'KeyW')) { e.preventDefault(); dontKnow(); return; }
@@ -2255,7 +2265,7 @@
   }
   function skipCard() {
     if (!S || S.phase !== 'answer') return;
-    if (S.listening) Recog.stop();
+    if (S.listening) stopListening();
     { const it0 = itemFor(cur().id); if (it0 && it0.type === 'speak') { NOSPEAK_UNTIL = Date.now() + 10 * 60000; for (let i = S.queue.length - 1; i > S.pos; i--) { const x = itemFor(S.queue[i].id); if (x && x.type === 'speak') S.queue.splice(i, 1); } toast('Przez 10 minut bez ćwiczeń z mówieniem.', 2500); } }
     if (S.boss) S.bossHit[cur().id] = 1;
     S.queue.splice(S.pos, 1);
@@ -2279,47 +2289,69 @@
       'start': 'Nie udało się uruchomić mikrofonu — spróbuj jeszcze raz.'
     })[err] || ('Błąd rozpoznawania mowy: ' + err);
   }
+  /* upd361: „Powiedz to” — nagranie i ocena wymowy w Azure względem zdania wzorcowego (rozpoznawanie Google poprawiało słowa z kontekstu) */
+  function azSpeakJudge(r, it) {
+    const ws = (r.words || []).filter(x => x.err !== 'Insertion');
+    let tgt = null;
+    for (const a of it.w.answers) {
+      const toks = U.norm(a).split(/\s+/).filter(Boolean); if (!toks.length) continue;
+      for (let i = 0; i + toks.length <= ws.length && !tgt; i++) if (toks.every((t, j) => U.norm(ws[i + j].w) === t)) tgt = ws.slice(i, i + toks.length);
+      if (tgt) break;
+    }
+    const tOk = tgt ? tgt.every(x => x.err !== 'Omission' && (x.score || 0) >= 60) : (r.completeness || 0) >= 80;
+    const sc = r.score || 0, comp = r.completeness == null ? 100 : r.completeness;
+    const m = tOk && sc >= 80 && comp >= 80 ? 'exact' : tOk && sc >= 60 ? 'typo' : 'wrong';
+    const heard = (r.words || []).filter(x => x.err !== 'Omission').map(x => x.w).join(' ');
+    return { m, heard, hasTarget: tOk, score: sc, words: (r.words || []).filter(x => x.err !== 'Insertion').map(x => ({ w: x.w, s: x.err === 'Omission' ? 0 : (x.score || 0), om: x.err === 'Omission' })) };
+  }
+  /* słowa zdania pokolorowane według oceny Azure: zielone 80+, żółte 60–79, czerwone poniżej, przekreślone — pominięte */
+  function azWordsHtml(ws) { return (ws || []).map(x => '<span class="azw ' + (x.om ? 'om' : x.s >= 80 ? 'g' : x.s >= 60 ? 'y' : 'r') + '" title="' + (x.om ? 'pominięte' : 'wymowa ' + x.s) + '">' + esc(x.w) + '</span>').join(' '); }
+  /* przerwanie nagrania przy wyjściu z ćwiczenia — bez wysyłania do Azure */
+  function stopListening() { if (S && S.azRec) { const r = S.azRec; r.cancelled = true; S.azRec = null; S.listening = false; S.reListening = false; try { r.stop(); } catch (e) { } } else if (S && S.listening) Recog.stop(); }
+  function azRecord(onDone) {
+    const sess = S, c = cur(), it = curView(c), full = fullSentence(it);
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    S.recogErr = ''; S.interim = 'Nagrywam — mów teraz…'; S.listening = true;
+    renderExercise();
+    const words = full.split(/\s+/).length;
+    const rec = Pron.record(words > 14 ? 20000 : 12000, null, 1400);
+    S.azRec = rec;
+    rec.then(async wav => {
+      if (rec.cancelled || S !== sess || cur() !== c) return;
+      S.azRec = null; S.interim = 'Oceniam wymowę…'; const el = document.getElementById('interim'); if (el) el.textContent = S.interim;
+      try {
+        const r = await Pron.assess(wav, full, 'en-GB');
+        if (S !== sess || cur() !== c) return;
+        S.listening = false; S.interim = '';
+        onDone(azSpeakJudge(r, it), r);
+      } catch (e) {
+        if (S !== sess || cur() !== c) return;
+        S.listening = false; S.interim = ''; S.recogErr = 'Ocena wymowy (Azure) nie zadziałała: ' + e.message; renderExercise();
+      }
+    }).catch(e => {
+      if (rec.cancelled || S !== sess || cur() !== c) return;
+      S.azRec = null; S.listening = false; S.interim = ''; S.recogErr = e.message === 'nic nie usłyszałem' ? 'Nic nie usłyszałem — naciśnij Spację i spróbuj jeszcze raz.' : 'Mikrofon: ' + e.message; renderExercise();
+    });
+  }
   function toggleListen() {
     if (!S || S.phase !== 'answer') return;
-    if (S.listening) { Recog.stop(); return; }
-    const sess = S, c = cur(), it = curView(c);
-    if (window.speechSynthesis) speechSynthesis.cancel();
-    S.recogErr = ''; S.interim = ''; S.listening = true;
-    renderExercise();
-    Recog.listen({
-      onInterim: t => { if (S !== sess || cur() !== c) return; S.interim = t; const el = document.getElementById('interim'); if (el) el.textContent = t; },
-      onResult: alts => {
-        if (S !== sess || cur() !== c) return;
-        S.listening = false;
-        const full = fullSentence(it);
-        /* uczciwa ocena (upd214): liczy się najbardziej prawdopodobne odczytanie; szukane słowo tylko w dalszym odczytaniu = „prawie” */
-        const top = alts[0], topT = containsTarget(top, it.w.answers);
-        let bs = listenScore(full, top), bt = topT, alt = false;
-        if (!topT) { const k = alts.findIndex(a => containsTarget(a, it.w.answers)); if (k > 0) { bs = listenScore(full, alts[k]); bt = true; alt = true; } }
-        let m = bt && bs >= 0.9 ? 'exact' : bt && bs >= 0.45 ? 'typo' : 'wrong'; // „Dobrze” tylko gdy prawie całe zdanie się zgadza
-        if (alt && m === 'exact') m = 'typo';
-        if (!topT) { const pp = pronNoteConfusion(it.w.answers[0], top, full); if (pp) { Store.save(); setTimeout(() => toast('Para „' + pp.a + ' – ' + pp.b + '” trafiła do ćwiczeń Wymowy (Graj → 0).'), 600); } }
-        const el = S.spPend ? S.spPend.el : (Date.now() - S.cardStart) / 1000;
-        const best = top;
-        S.spPend = { m, el, heard: best, score: bs, hasTarget: bt };
-        // całe zdanie się zgadza — oceniamy od razu; inaczej najpierw pokazujemy, co usłyszałem (można powtórzyć, zanim program oceni)
-        if (speakMatch(wordDiff(full, best)) && m === 'exact') return confirmSpeak();
-        renderExercise();
-      },
-      onError: err => {
-        if (S !== sess || cur() !== c) return;
-        S.listening = false;
-        if (err !== 'aborted') S.recogErr = recogMsg(err);
-        renderExercise();
-      }
+    if (S.listening) { if (S.azRec) { try { S.azRec.stop(); } catch (e) { } } return; } // drugie naciśnięcie kończy nagranie wcześniej
+    if (!Pron.on()) { S.recogErr = 'To ćwiczenie ocenia Azure — wpisz klucz i region w Ustawieniach (Klucze i usługi).'; renderExercise(); return; }
+    const c = cur();
+    azRecord(J => {
+      const el = S.spPend ? S.spPend.el : (Date.now() - S.cardStart) / 1000;
+      S.spPend = { m: J.m, el, heard: J.heard, score: J.score, hasTarget: J.hasTarget, az: J.score, azw: J.words };
+      // dobra wymowa — oceniamy od razu; inaczej najpierw pokazujemy wynik (można powtórzyć, zanim program oceni)
+      if (J.m === 'exact') return confirmSpeak();
+      renderExercise();
     });
   }
 
   function confirmSpeak() {
     if (!S || S.phase !== 'answer' || !S.spPend) return;
-    if (S.listening) Recog.stop();
+    stopListening();
     const c = cur(), it = curView(c), P = S.spPend;
-    applyOutcome(c, it, P.m, P.el, { heard: P.heard, score: P.score, hasTarget: P.hasTarget });
+    applyOutcome(c, it, P.m, P.el, { heard: P.heard, score: P.score, hasTarget: P.hasTarget, az: P.az, azw: P.azw });
   }
   /* mówienie: pełna zgodność zdania (literówki rozpoznawania dopuszczalne) */
   function speakMatch(dfx) { return dfx.aOk.every(Boolean) && dfx.bOk.every(Boolean); }
@@ -2328,28 +2360,29 @@
     if (!S || S.phase !== 'feedback') return;
     const sess = S, c = cur(), it = curView(c);
     if (it.type !== 'speak') return;
-    if (S.reListening) { Recog.stop(); return; }
+    if (S.reListening) { if (S.azRec) { try { S.azRec.stop(); } catch (e) { } } return; }
+    if (!Pron.on()) return;
     if (window.speechSynthesis) speechSynthesis.cancel();
-    S.reListening = true; S.interim = ''; renderExercise();
-    Recog.listen({
-      onInterim: t => { if (S !== sess || cur() !== c) return; S.interim = t; const el = document.getElementById('interim'); if (el) el.textContent = t; },
-      onResult: alts => {
-        if (S !== sess || cur() !== c) return;
-        S.reListening = false;
-        const full = fullSentence(it);
-        let best = alts[0], bs = -1; alts.forEach(a => { const sc = listenScore(full, a); if (sc > bs) { bs = sc; best = a; } });
-        if (S.fb.heard2 != null || S.fb.heard) S.fb.tries = (S.fb.tries || 0) + 1;
-        S.fb.heard2 = best;
-        if (speakMatch(wordDiff(full, best))) Sound.play('ok');
-        renderExercise();
-      },
-      onError: err => { if (S !== sess || cur() !== c) return; S.reListening = false; if (err !== 'aborted') toast(recogMsg(err)); renderExercise(); }
-    });
+    S.reListening = true; S.interim = 'Nagrywam — mów teraz…'; renderExercise();
+    const full = fullSentence(it), rec = Pron.record(full.split(/\s+/).length > 14 ? 20000 : 12000, null, 1400);
+    S.azRec = rec;
+    rec.then(async wav => {
+      if (rec.cancelled || S !== sess || cur() !== c) return;
+      S.azRec = null; S.interim = 'Oceniam wymowę…'; const el = document.getElementById('interim'); if (el) el.textContent = S.interim;
+      const r = await Pron.assess(wav, full, 'en-GB');
+      if (S !== sess || cur() !== c) return;
+      const J = azSpeakJudge(r, it);
+      S.reListening = false; S.interim = '';
+      if (S.fb.heard2 != null || S.fb.heard) S.fb.tries = (S.fb.tries || 0) + 1;
+      S.fb.heard2 = J.heard; S.fb.az2 = J.score; S.fb.azw = J.words;
+      if (J.m === 'exact') Sound.play('ok');
+      renderExercise();
+    }).catch(e => { if (rec.cancelled || S !== sess || cur() !== c) return; S.azRec = null; S.reListening = false; S.interim = ''; toast(e.message === 'nic nie usłyszałem' ? 'Nic nie usłyszałem — spróbuj jeszcze raz.' : 'Ocena wymowy: ' + e.message); renderExercise(); });
   }
   function dontKnow() {
     if (!S || S.phase !== 'answer') return;
     const c = cur();
-    if (S.listening) Recog.stop();
+    if (S.listening) stopListening();
     S.emptyPrompt = false;
     applyOutcome(c, curView(c), 'idk', 0, {});
   }
@@ -2675,8 +2708,8 @@
           (sel[i] === 'learn' ? '' : '<button class="btn small' + (sel[i] === 'typo' ? ' sel' : '') + '" data-styp="' + i + '"' + (sel[i] ? ' disabled' : '') + '>Literówka</button>') + '</span></span>').join('') +
           '<small class="fs-note">Wybrane trafi do „Moje błędy → Do nauki”. Bez wyboru — nic się nie dzieje.</small></span></span>'); }
     } else if (it.type === 'speak') {
-      if (fb.kind === 'bad') main = fb.hasTarget ? 'Słowo było dobre, ale zdanie niepełne.' : 'Nie usłyszałem słowa <b>' + esc(it.w.answers[0]) + '</b>.';
-      else if (fb.kind === 'typo') { main = esc(it.w.answers[0]) + xp; smalls.push('Słowo dobre, ale nie całe zdanie się zgadza — przekreślone usłyszałem inaczej, zaznaczonych brakuje. Powiedz jeszcze raz (M), aż się zgodzi.'); }
+      if (fb.kind === 'bad') main = fb.azw ? (fb.hasTarget ? 'Słowo dobre, ale wymowa zdania za słaba (poniżej 60).' : 'Słowo <b>' + esc(it.w.answers[0]) + '</b> niewyraźne albo pominięte.') : fb.hasTarget ? 'Słowo było dobre, ale zdanie niepełne.' : 'Nie usłyszałem słowa <b>' + esc(it.w.answers[0]) + '</b>.';
+      else if (fb.kind === 'typo') { main = esc(it.w.answers[0]) + xp; smalls.push(fb.azw ? 'Słowo dobre, ale wymowa jeszcze nie całkiem — żółte i czerwone słowa popraw. Posłuchaj wzoru (S) i powiedz jeszcze raz (M).' : 'Słowo dobre, ale nie całe zdanie się zgadza — przekreślone usłyszałem inaczej, zaznaczonych brakuje. Powiedz jeszcze raz (M), aż się zgodzi.'); }
       else if (fb.kind !== 'idk') main = esc(it.w.answers[0]) + ' — ' + esc(it.w.pl) + xp;
       else main = esc(it.w.answers[0]) + ' — ' + esc(it.w.pl);
     }
@@ -2851,7 +2884,7 @@
   function hardIds() { const cc = D().cards; return Object.keys(cc).filter(id => cc[id].hard && itemFor(id) && typeEnabled(itemFor(id).type)); }
   function next() {
     if (!S) return;
-    if (S.listening || S.reListening) { Recog.stop(); S.reListening = false; }
+    if (S.listening || S.reListening) { stopListening(); Recog.stop(); S.reListening = false; S.azRec = null; }
     ygTeardown();
     S.pos++;
     resetCardState();
@@ -2911,7 +2944,7 @@
   function markKnown() {
     if (!S) return;
     const c = cur(), id = c.id;
-    if (S.listening) Recog.stop();
+    if (S.listening) stopListening();
     const prevCard = D().cards[id] ? Object.assign({}, D().cards[id]) : null;
     const hadFirst = id in S.first;
     const fam = knownFamily(id).filter(x => x !== id), prevFam = {};
@@ -2954,7 +2987,7 @@
 
   function finishSession(completed) {
     if (!S) return go('home');
-    if (S.listening) Recog.stop();
+    if (S.listening || S.reListening) stopListening();
     S.paused = true;
     const t = Store.today();
     if (S.quick && completed && S.total > 0) t.quick = true;
@@ -3327,7 +3360,7 @@
       '<div class="s3-games">' +
       gameCb('race', 'Rozgrzewka (' + raceSec() + ' s)', 'Na początek sesji — długość zmienisz w Graj') + gameCb('order', 'Ułóż zdanie') +
       gameCb('error', 'Znajdź błąd') + gameCb('dictation', 'Dyktando') +
-      gameCb('speak', 'Powiedz to', Recog.supported() ? '' : 'Ta przeglądarka nie rozpoznaje mowy', !Recog.supported()) + gameCb('particle', 'Phrasal verbs') +
+      gameCb('speak', 'Powiedz to' + (Pron.on() ? '' : ' · Azure'), Pron.on() ? 'Ocenia wymowę Azure' : 'Wymaga klucza Azure (Klucze i usługi)', !Pron.on()) + gameCb('particle', 'Phrasal verbs') +
       gameCb('tenses', 'Czasy', 'Zdania z otwartych lekcji w codziennych sesjach') + gameCb('translate', 'Przetłumacz' + (AI.enabled() ? '' : ' · AI'), AI.enabled() ? '' : 'Wymaga klucza API', !AI.enabled()) +
       '</div></section>' +
       '<section class="set-card s3 sn-grow"><h2>Dane</h2>' +
@@ -3696,7 +3729,7 @@
     { id: 'race25', name: 'Błyskawica', desc: '25 trafień w wyścigu', test: () => (D().raceBest || 0) >= 25 },
     { id: 'boss1', name: 'Pogromca bossa', desc: 'Pokonaj bossa tygodnia', test: () => Object.values(D().boss || {}).some(b => b.won) },
     { id: 'bossClean', name: 'Czysta walka', desc: 'Pokonaj bossa bez błędu', test: () => Object.values(D().boss || {}).some(b => b.clean) },
-    { id: 'allGames', name: 'Wszechstronny', desc: 'Zagraj we wszystkie gry', test: () => ['cloze', 'order', 'error', 'dictation', 'speak'].filter(t => t !== 'speak' || Recog.supported()).every(t => (D().typesPlayed || {})[t]) },
+    { id: 'allGames', name: 'Wszechstronny', desc: 'Zagraj we wszystkie gry', test: () => ['cloze', 'order', 'error', 'dictation', 'speak'].filter(t => t !== 'speak' || Pron.on()).every(t => (D().typesPlayed || {})[t]) },
     { id: 'custom5', name: 'Własny słownik', desc: 'Dodaj 5 własnych słów', test: () => Object.keys(D().custom || {}).length >= 5 },
     { id: 'xp1000', name: '1 000 XP', desc: 'Zdobądź 1 000 XP', test: () => D().xp >= 1000 },
     { id: 'xp5000', name: '5 000 XP', desc: 'Zdobądź 5 000 XP', test: () => D().xp >= 5000 },
@@ -3773,7 +3806,7 @@
     { id: 'pron', title: 'Wymowa', desc: 'pary dźwięków: tram – Trump, ship – sheep' }
   ];
   function gameNote(id) {
-    if (id === 'speak' && !Recog.supported()) return 'ta przeglądarka nie rozpoznaje mowy';
+    if (id === 'speak' && !Pron.on()) return 'wymaga klucza Azure (Ustawienia → Klucze i usługi)';
     if (id === 'yg' && !CAN_EMBED) return 'uruchom program przez Uruchom.bat';
     if (id === 'translate' && !AI.enabled()) return 'wymaga klucza API w ustawieniach';
     return '';
@@ -5161,7 +5194,7 @@
     if (!qaAllowed()) return;
     if (chatId) { const c = (D().aiChats || []).find(x => x.id === chatId); if (c) { QA.chat = c; QA.words = null; QA.wmsg = ''; } }
     QA.open = true; QA.openedAt = Date.now(); QA.err = '';
-    if (S && S.listening) Recog.stop();
+    if (S && S.listening) stopListening();
     renderQA(); qaFabSync();
     setTimeout(() => { const i = document.getElementById('qaIn'); if (i) i.focus(); }, 30);
   }
@@ -5277,7 +5310,7 @@
     if (!QA.chat || !QA.chat.msgs.length) return;
     if (!AI.enabled()) return;
     const ret = screen === 'exercise' && S ? S : null;
-    if (ret) { if (S.listening) Recog.stop(); S.paused = true; }
+    if (ret) { if (S.listening) stopListening(); S.paused = true; }
     const chat = QA.chat;
     qaClose(true);
     D().topics = D().topics || {};
@@ -8551,16 +8584,13 @@
     const t = Store.today();
     const xp = Math.min(100, me.length * 5) + (goal ? 20 : 0);
     D().xp += xp; t.xp += xp;
-    t.sk = t.sk || {}; const ska = t.sk.speaking || (t.sk.speaking = [0, 0]);
-    me.forEach(m => { const ok = m.ok !== false; pushHist('speaking', ok); ska[1]++; if (ok) ska[0]++; t.total++; if (ok) t.correct++; });
+    // upd361: Rozmowa nie wpływa na poziom ani trafność Mówienia — rozpoznawanie Google zgaduje słowa z kontekstu
     D().convos = D().convos || [];
     D().convos.push({ at: Date.now(), id: X.scene.id, title: X.scene.title, lvl: X.lvl, turns: me.length, avgWords: avg, hints: X.hintsUsed, goal, score: X.sum ? X.sum.score : null, msgs: X.msgs.map(m => ({ r: m.role, t: m.text })) });
     if (D().convos.length > 100) D().convos.splice(0, D().convos.length - 100);
     D().convos.forEach((c, i, a) => { if (i < a.length - 20) delete c.msgs; });
     D().typesPlayed = D().typesPlayed || {}; D().typesPlayed.talk = 1;
     X.xp = xp; X.avg = avg; X.goalFinal = goal;
-    const lv = levels(), h = hist().speaking || [];
-    if (promoteReady('speaking')) { lv.speaking++; hist().speaking = []; X.promo = 'Mówienie: poziom ' + L[lv.speaking] + '.'; recordLevels('promo'); }
     progress();
     X.newBadges = checkBadges();
     Store.save(); syncAfterSession();
@@ -9447,6 +9477,8 @@
 
   /* ---------- Start ---------- */
   Store.load();
+  /* upd361: jednorazowo — historia Mówienia z rozpoznawania Google (niewiarygodna) czyszczona; poziom bez zmian, dalej liczy tylko Azure */
+  try { if (D().profile && !D().spkAz) { hist().speaking = []; D().spkAz = Date.now(); Store.save(); } } catch (e) { }
   registerCustom();
   // jednorazowo: „Umiem to” zaznaczone wcześniej obejmuje wszystkie ćwiczenia z danym słowem
   if (!D().knownFamilyV1) {
