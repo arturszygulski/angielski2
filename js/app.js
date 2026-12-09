@@ -1891,7 +1891,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.056'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.057'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3138,6 +3138,7 @@
   function refreshSyncUI() {
     const el = document.getElementById('syncLine'); if (el) { el.innerHTML = syncLineHtml(); bindSyncLine(); }
     const st = document.getElementById('syncStatus'); if (st) st.innerHTML = syncStatusHtml();
+    const sd = document.getElementById('syncDot'); if (sd) sd.innerHTML = syncDotHtml();
     const ch = document.getElementById('syncChipBox'); if (ch) { ch.innerHTML = syncChipHtml(); bindSyncChip(); }
   }
   /* zapis z limitem czasu — Dysk Google potrafi „zawiesić” zapis bez błędu (upd264) */
@@ -3226,14 +3227,24 @@
     if (!offered) await syncNow(false); // przy starcie: próbny zapis — przełącznik pokaże, czy Dysk naprawdę działa
     refreshSyncUI();
   }
+  /* upd359: krótki stan Dysku w nagłówku panelu Kopii */
+  function syncDotHtml() {
+    const st = D().settings; let c = '', t;
+    if (!Sync.supported) t = 'nieobsługiwane';
+    else if (!st.syncFolder) t = 'niepodłączony';
+    else if (syncState.needsPerm) { c = 'bad'; t = 'potrzebna zgoda'; }
+    else if (syncState.busy) t = 'zapisuję…';
+    else if (syncState.status && !syncState.ok) { c = 'bad'; t = 'błąd zapisu'; }
+    else if (D().lastSync) { c = 'ok'; t = 'zapisano ' + fmtTime(D().lastSync); }
+    else t = 'jeszcze bez zapisu';
+    return '<span class="sn-st ' + c + '"><i></i>' + t + '</span>';
+  }
+  /* upd359: w panelu Kopii folder i datę widać raz (nagłówek + ścieżka) — tu tylko komunikaty: zapis trwa, błąd, potrzebna zgoda */
   function syncStatusHtml() {
-    const d = D();
-    if (!Sync.supported) return '<span class="status bad">Ta przeglądarka tego nie obsługuje — użyj Chrome albo Edge.</span>';
-    if (!d.settings.syncFolder) return 'Folder: <b>nie wybrano</b>';
-    return 'Folder: <b>' + esc(d.settings.syncFolder) + '</b> · ostatni zapis: <b>' + (d.lastSync ? fmtTime(d.lastSync) : 'jeszcze nie było') + '</b>' +
-      (syncState.busy ? '<br><span class="status">' + (syncState.phase === 'perm' ? 'Czekam na zgodę przeglądarki na zapis w folderze (okienko przy pasku adresu)…' : 'Zapisuję… (' + Math.round((Date.now() - (syncState.busyAt || Date.now())) / 1000) + ' s)') + '</span>' : syncState.ok && syncState.status ? '<br><span class="status ok">' + esc(syncState.status) + '</span>' : '') +
-      (syncState.status && !syncState.ok ? '<br><span class="status bad">' + esc(syncState.status) + '</span>' : '') +
-      (syncState.needsPerm ? '<br><span class="status bad">Przeglądarka potrzebuje Twojej zgody — kliknij „Zapisz teraz”.</span>' : '');
+    if (!Sync.supported || !D().settings.syncFolder) return '';
+    return (syncState.busy ? '<span class="status">' + (syncState.phase === 'perm' ? 'Czekam na zgodę przeglądarki na zapis w folderze (okienko przy pasku adresu)…' : 'Zapisuję… (' + Math.round((Date.now() - (syncState.busyAt || Date.now())) / 1000) + ' s)') + '</span>' : '') +
+      (syncState.status && !syncState.ok ? '<span class="status bad">' + esc(syncState.status) + '</span>' : '') +
+      (syncState.needsPerm ? '<span class="status bad">Przeglądarka potrzebuje Twojej zgody — kliknij „Zapisz teraz”.</span>' : '');
   }
 
   /* ================= USTAWIENIA ================= */
@@ -3265,10 +3276,27 @@
     /* pole liczbowe z własnymi strzałkami (bez systemowych prostokątnych przycisków) (upd247) */
     const numIn = (id, v, min, max) => '<span class="s3-numw"><input id="' + id + '" class="txt num s3-num" type="number" min="' + min + '" max="' + max + '" value="' + v + '"><span class="s3-spin"><button type="button" tabindex="-1" data-spin="' + id + ':1" aria-label="więcej">' + CHV('M2 6l4-4 4 4') + '</button><button type="button" tabindex="-1" data-spin="' + id + ':-1" aria-label="mniej">' + CHV('M2 2l4 4 4-4') + '</button></span></span>';
     const gameCb = (key, label, title, disabled) => '<label class="check s3-cb"' + (title ? ' title="' + esc(title) + '"' : '') + '><input type="checkbox" data-game="' + key + '"' + (games[key] !== false && !disabled ? ' checked' : '') + (disabled ? ' disabled' : '') + '> ' + label + '</label>';
+    /* upd359: nowy układ Ustawień (makieta v5 z 9.12) — rząd 1: Nauka | Lektor | Ćwiczenia + Dane; rząd 2: Klucze i usługi (3 jednakowe panele) | Kopie zapasowe */
+    const dotSt = (cls, txt, id) => '<span class="sn-st ' + cls + '"' + (id ? ' id="' + id + '"' : '') + '><i></i>' + txt + '</span>';
+    const aiBad = AI.bad && AI.bad(), aiSt = !AI.enabled() ? ['off', 'wyłączone'] : aiBad ? ['bad', 'błąd'] : ['ok', 'włączone'];
+    const gOn = !!(st.gKey || '').trim(), gBad = Speech.gBad && Speech.gBad(), gSt = !gOn ? ['off', 'wyłączone'] : gBad ? ['bad', 'błąd'] : ['ok', 'włączone'];
+    const azBad = Pron.bad(), azSt = !Pron.on() ? ['off', 'wyłączone'] : azBad ? ['bad', 'błąd'] : ['ok', 'włączone'];
+    const EYE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const keyF = (id, val, ph) => '<div class="sn-f"><label for="' + id + '">Klucz</label><span class="sn-kw"><input id="' + id + '" class="txt s3-txt" type="password" autocomplete="off" spellcheck="false" placeholder="' + ph + '" value="' + esc(val || '') + '"><button type="button" class="sn-eye" data-eye="' + id + '" title="Pokaż klucz" aria-label="Pokaż klucz">' + EYE + '</button></span></div>';
+    const fld = (lbl, ctl, id) => '<div class="sn-f"' + (id ? ' id="' + id + '"' : '') + '><label>' + lbl + '</label>' + ctl + '</div>';
+    const apiP = (ic, name, use, stt, body, testId) => '<div class="sn-api"><div class="sn-api-h"><span class="sn-ic">' + ic + '</span><span class="sn-nm"><b>' + name + '</b><small>' + use + '</small></span>' + dotSt(stt[0], stt[1]) + '</div>' + body + '<div class="sn-api-f"><button class="btn small sn-test" id="' + testId + '">Testuj</button></div></div>';
+    const IC_SP = SI('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>').replace(/15/g, '18'), IC_SPK = SI('<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>').replace(/15/g, '18'), IC_MIC = SI('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>').replace(/15/g, '18');
+    const acc = st.ygAccent || 'us', accUS = acc === 'us' || acc === 'all', accUK = acc === 'uk' || acc === 'all';
+    const used = Pron.usedMin();
+    const gVoices = gOn ? '<div class="s3-vcs">' + [['gUKm', 'en-GB-Chirp3-HD-Charon', 'UK ♂'], ['gUKf', 'en-GB-Chirp3-HD-Aoede', 'UK ♀'], ['gUSm', 'en-US-Chirp3-HD-Charon', 'US ♂'], ['gUSf', 'en-US-Chirp3-HD-Aoede', 'US ♀']].map(x => {
+        const grp = (Speech.GVOICES.find(v => v[0] === x[1]) || [])[2];
+        return '<label><i class="vtag ' + (x[2].indexOf('♀') >= 0 ? 'f' : 'm') + '">' + x[2].slice(0, 2) + '</i><select id="' + x[0] + '" class="txt s3-sel s3-vc">' + Speech.GVOICES.filter(v => v[2] === grp).map(v => '<option value="' + v[0] + '"' + ((st[x[0]] || x[1]) === v[0] ? ' selected' : '') + '>' + v[1] + '</option>').join('') + '</select></label>';
+      }).join('') + '</div>' : '';
+    const syncOn = Sync.supported && !!st.syncFolder;
     app.innerHTML =
-      '<div class="wrap s3-wrap">' +
+      '<div class="wrap s3-wrap sn-wrap">' +
       '<header class="ex-head"><button class="btn" id="back">' + IC.back + ' Wróć ' + K('Esc') + '</button><div class="ex-title"><b>Ustawienia</b></div><div style="width:110px"></div></header>' +
-      '<div class="s3-grid">' +
+      '<div class="sn-grid">' +
 
       '<section class="set-card s3"><h2>Nauka</h2>' +
       row('Imię', '<input id="name" class="txt s3-txt" value="' + esc(d.profile.name) + '">', 'name') +
@@ -3283,32 +3311,18 @@
       '</section>' +
 
       '<section class="set-card s3"><h2>Lektor i dźwięk</h2>' +
-      row('Głos Google HD', '<span class="s3-key"><input id="gKey" class="txt s3-txt" type="password" autocomplete="off" spellcheck="false" placeholder="klucz Google Cloud (AIza…)" value="' + esc(st.gKey || '') + '"><button class="btn small" id="gTest" title="Posłuchaj głosu" aria-label="Posłuchaj głosu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button></span>', 'gkey') +
-      row('Wymowa (Azure)', '<span class="s3-key"><input id="azKey" class="txt s3-txt" type="password" autocomplete="off" spellcheck="false" placeholder="klucz Azure (KEY 1)" value="' + esc(st.azKey || '') + '"><button class="btn small az-t" id="azTest" title="Test: powiedz „Think about it”" aria-label="Test oceny wymowy">' + IC.mic + '</button></span>', 'azkey') + // upd343
-      row('Region Azure', '<input id="azRegion" class="txt s3-txt" autocomplete="off" spellcheck="false" placeholder="np. swedencentral" value="' + esc(st.azRegion || '') + '">', 'azreg') +
-      row('Nagrania w tym miesiącu', '<span class="s3-note">' + Pron.usedMin() + ' min z 300 (darmowy limit F0)' + (Pron.usedMin() >= 240 ? ' — <b style="color:#B33A2E">blisko limitu</b>' : '') + '</span>', 'azuse') +
-      '<div class="small-note" id="azRes"></div>' +
-      ((st.gKey || '').trim() ? row('Przełączanie lektorów', '<span class="s3-vcs">' + [['gUKm', 'en-GB-Chirp3-HD-Charon', 'UK · mężczyźni', 'UK ♂'], ['gUKf', 'en-GB-Chirp3-HD-Aoede', 'UK · kobiety', 'UK ♀'], ['gUSm', 'en-US-Chirp3-HD-Charon', 'US · mężczyźni', 'US ♂'], ['gUSf', 'en-US-Chirp3-HD-Aoede', 'US · kobiety', 'US ♀']].map(x => '<label><i class="vtag ' + (x[3].indexOf('♀') >= 0 ? 'f' : 'm') + '">' + x[3].slice(0, 2) + '</i>' + ((k, def, grp) => '<select id="' + k + '" class="txt s3-sel s3-vc">' + Speech.GVOICES.filter(v => v[2] === grp).map(v => '<option value="' + v[0] + '"' + ((st[k] || def) === v[0] ? ' selected' : '') + '>' + v[1].split(' — ')[0] + '</option>').join('') + '</select>')(x[0], x[1], x[2]) + '</label>').join('') + '</span>', 'gvc') : '') +
-      ((st.gKey || '').trim() ? row('Lektor główny', '<select id="gVoice" class="txt s3-sel">' + [...new Set(Speech.GVOICES.map(v => v[2]))].map(g => '<optgroup label="' + g + '">' + Speech.GVOICES.filter(v => v[2] === g).map(v => '<option value="' + v[0] + '"' + ((st.gVoice || 'en-GB-Chirp3-HD-Charon') === v[0] ? ' selected' : '') + '>' + v[1] + '</option>').join('') + '</optgroup>').join('') + '</select>', 'gvoice') : row('Głos', '<select id="voice" class="txt s3-sel">' + voiceOpts + '</select>', 'voice')) +
+      (gOn ? row('Głos (Google HD)', '<select id="gVoice" class="txt s3-sel">' + [...new Set(Speech.GVOICES.map(v => v[2]))].map(g => '<optgroup label="' + g + '">' + Speech.GVOICES.filter(v => v[2] === g).map(v => '<option value="' + v[0] + '"' + ((st.gVoice || 'en-GB-Chirp3-HD-Charon') === v[0] ? ' selected' : '') + '>' + v[1] + '</option>').join('') + '</optgroup>').join('') + '</select>', 'gVoice')
+        : row('Głos', '<select id="voice" class="txt s3-sel">' + voiceOpts + '</select>', 'voice')) +
       row('Tempo lektora', '<span class="s3-rng"><input id="rate" type="range" min="0.6" max="1.2" step="0.05" value="' + (st.rate || 0.95) + '" style="accent-color:#5A84BC"><span class="small-note" id="rateVal">' + rateLabel(st.rate || 0.95) + '</span></span>', 'rate') +
-      row('Głośność dźwięków', '<span class="s3-rng"><input id="volume" type="range" min="5" max="100" step="5" value="' + (st.volume == null ? 50 : st.volume) + '" aria-label="Głośność dźwięków" style="accent-color:#5A84BC"></span>', 'volume') +
-      row('Akcent w filmach (YouGlish)', '<div class="lvl-pills s3-pills">' + [['us', 'US'], ['uk', 'UK'], ['all', 'oba']].map(a => '<button class="btn pill small' + ((st.ygAccent || 'us') === a[0] ? ' pressed' : '') + '" data-acc="' + a[0] + '">' + a[1] + '</button>').join('') + '</div>') +
-      '<div class="s3-cbs">' + cb('sounds', st.sounds !== false, 'Dźwięki włączone') + cb('speakAfter', !!st.speakAfter, 'Czytaj zdanie po odpowiedzi') + cb('autoOk', st.autoOk !== false, 'Zatwierdzaj automatycznie') + '</div>' +
-      '<p class="small-note desc" style="margin:0" id="voiceNote">' + voiceNote() + '</p>' +
-      '<p class="small-note desc" style="margin:0">' + (CAN_EMBED ? 'Filmy YouGlish odtwarzają się w programie.' : 'Program otwarty z pliku — filmy YouGlish otworzą się w nowej karcie. Żeby grały w programie, uruchamiaj go plikiem <b>Uruchom.bat</b>.') + '</p>' +
+      row('Głośność dźwięków', '<span class="s3-rng"><input id="volume" type="range" min="5" max="100" step="5" value="' + (st.volume == null ? 50 : st.volume) + '" aria-label="Głośność dźwięków" style="accent-color:#5A84BC"><span class="small-note" id="volVal">' + (st.volume == null ? 50 : st.volume) + '%</span></span>', 'volume') +
+      row('Akcent w filmach', '<div class="lvl-pills s3-pills"><button class="btn pill small' + (accUS ? ' pressed' : '') + '" data-acc="us" aria-pressed="' + accUS + '">US</button><button class="btn pill small' + (accUK ? ' pressed' : '') + '" data-acc="uk" aria-pressed="' + accUK + '">UK</button></div>') +
+      '<div class="s3-cbs sn-cbs">' + cb('sounds', st.sounds !== false, 'Dźwięki włączone') + cb('speakAfter', !!st.speakAfter, 'Czytaj zdanie po odpowiedzi') + cb('autoOk', st.autoOk !== false, 'Sprawdzaj po pauzie w mówieniu') + '</div>' +
+      '<p class="small-note desc" style="margin:0" id="voiceNote">' + (gOn ? 'Czyta głos Google HD — zmienisz go tutaj; głosy do przełączania (UK/US, kobiety/mężczyźni) są w panelu Google.' : voiceNote()) + '</p>' +
+      '<p class="small-note desc" style="margin:0">Akcent w filmach: wciśnij US, UK albo oba. ' + (CAN_EMBED ? 'Filmy YouGlish odtwarzają się w programie.' : 'Program otwarty z pliku — filmy YouGlish otworzą się w nowej karcie. Żeby grały w programie, uruchamiaj go plikiem <b>Uruchom.bat</b>.') + ' „Sprawdzaj po pauzie w mówieniu” — odpowiedź mówiona sprawdza się sama, gdy przestaniesz mówić; ułożone zdanie — gdy wszystkie kafelki są dobrze.</p>' +
       '<div class="s3-foot"><button class="btn small" id="testVoice">' + SIC.speaker + 'Test głosu</button><button class="btn small" id="testSound">' + SIC.sound + 'Posłuchaj dźwięków</button></div>' +
       '</section>' +
 
-      '<section class="set-card s3"><h2>Sztuczna inteligencja</h2>' +
-      '<p class="small-note desc" style="margin:0">Z kluczem API program wyjaśnia błędy po polsku i uznaje poprawne odpowiedzi napisane inaczej niż wzorzec. Klucz założysz na <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. Zostaje tylko w tej przeglądarce i nie trafia do kopii. Szybki model: sprawdzanie odpowiedzi, rozmowa, zdania do słówek. Model do wyjaśnień: Wyjaśnij, ocena tłumaczeń, plan „Krok po kroku”.</p>' +
-      row('Klucz API', '<span class="s3-key"><input id="key" class="txt s3-txt" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" value="' + esc(st.apiKey) + '"><button class="btn small" id="showKey" aria-label="Pokaż klucz">' + IC.eye + '</button></span>', 'key') +
-      row('Model szybki', '<input id="model" class="txt s3-txt" spellcheck="false" value="' + esc(st.model) + '">', 'model') +
-      '<div class="s3-r" id="smartField"' + (st.smartOn === false ? ' hidden' : '') + '><label for="modelSmart">Do wyjaśnień</label><input id="modelSmart" class="txt s3-txt" spellcheck="false" value="' + esc(st.modelSmart == null ? 'claude-sonnet-5-5' : st.modelSmart) + '"></div>' +
-      '<div class="s3-cbs">' + cb('smartOn', st.smartOn !== false, 'Lepszy model do wyjaśnień') + '</div>' +
-      '<div class="small-note s3-mini">Bez klucza działa wszystko poza Tłumaczem z AI, Rozmową, Audycją i oceną zdań.</div>' +
-      '<div class="s3-foot"><span class="status" id="aiStatus"></span><button class="btn small primary" id="testAi">' + SIC.ok + 'Sprawdź połączenie</button></div>' +
-      '</section>' +
-
+      '<div class="sn-col">' +
       '<section class="set-card s3"><h2>Ćwiczenia w sesjach</h2>' +
       '<div class="s3-games">' +
       gameCb('race', 'Rozgrzewka (' + raceSec() + ' s)', 'Na początek sesji — długość zmienisz w Graj') + gameCb('order', 'Ułóż zdanie') +
@@ -3316,27 +3330,45 @@
       gameCb('speak', 'Powiedz to', Recog.supported() ? '' : 'Ta przeglądarka nie rozpoznaje mowy', !Recog.supported()) + gameCb('particle', 'Phrasal verbs') +
       gameCb('tenses', 'Czasy', 'Zdania z otwartych lekcji w codziennych sesjach') + gameCb('translate', 'Przetłumacz' + (AI.enabled() ? '' : ' · AI'), AI.enabled() ? '' : 'Wymaga klucza API', !AI.enabled()) +
       '</div></section>' +
+      '<section class="set-card s3 sn-grow"><h2>Dane</h2>' +
+      '<div class="sn-stats"><div><small>Słów<br>w bazie</small><b>' + fmtNum(WORDS.list.length) + '</b></div><div><small>Elementów<br>w nauce</small><b>' + fmtNum(studied) + '</b></div><div><small>Zdobyte<br>XP</small><b>' + fmtNum(d.xp) + '</b></div><div><small>Najlepsze<br>combo</small><b>×' + (d.bestCombo || 0) + '</b></div></div>' +
+      '<div class="s3-foot"><button class="btn small s3-danger" id="wipe">' + SIC.trash + 'Usuń dane</button>' + (knownOther.length ? '<button class="btn small" id="knownOther">' + SIC.list + 'Znane zdania (' + knownOther.length + ')</button>' : '') + '<button class="btn small" id="toBook" title="Znane słowa (' + knownWords + ') przywrócisz w Moim słowniku">' + SIC.book + 'Otwórz słownik</button></div>' +
+      '</section></div>' +
 
-      '<section class="set-card s3" id="syncCard"><h2>Kopie zapasowe</h2>' +
-      '<p class="small-note desc" style="margin:0">Dysk Google: wskaż folder na Dysku Google na komputerze (np. <b>G:\\Mój dysk\\Angielski</b>). Po każdej sesji program zapisze tam postępy; w podfolderze „kopie” zostają kopie z 14 ostatnich dni. Kopia w pliku trafia do folderu Pobrane. Klucz API nie jest zapisywany w kopiach.</p>' +
-      '<div class="small-note s3-sync" id="syncStatus">' + syncStatusHtml() + '</div>' +
-      (Sync.supported ? '<div class="s3-btns"><button class="btn small primary" id="syncPick">' + SIC.folder + (st.syncFolder ? 'Zmień folder' : 'Wybierz folder') + '</button>' +
-        (st.syncFolder ? '<button class="btn small" id="syncNow">' + SIC.up + 'Zapisz teraz</button><button class="btn small" id="syncLoad">' + SIC.down + 'Wczytaj z Dysku</button><button class="s3-link" id="syncOff">' + SIC.unlink + 'Odłącz</button>' : '') + '</div>' : '') +
-      '<div class="s3-r"><label>Kopia w pliku</label><span class="small-note">' + (d.lastBackup ? new Date(d.lastBackup).toLocaleDateString('pl-PL') : 'jeszcze nie było') + '</span></div>' +
-      '<div class="s3-foot"><button class="btn small" id="export">' + SIC.save + 'Zapisz plik</button><button class="btn small" id="import">' + SIC.load + 'Wczytaj plik</button><input type="file" id="file" accept=".json,application/json" hidden></div>' +
+      '<section class="set-card s3 sn-keys"><h2>Klucze i usługi</h2>' +
+      '<p class="small-note desc" style="margin:0">Klucze zostają tylko w tej przeglądarce i nie trafiają do kopii. <b>Claude</b> (<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>): wyjaśnia błędy po polsku i uznaje poprawne odpowiedzi napisane inaczej niż wzorzec; szybki model — sprawdzanie odpowiedzi, rozmowa, zdania do słówek; model do wyjaśnień — Wyjaśnij, ocena tłumaczeń, plan „Krok po kroku”. Bez klucza działa wszystko poza Tłumaczem z AI, Rozmową, Audycją i oceną zdań. <b>Google</b>: lektor wysokiej jakości (głosy HD); bez klucza czyta głos przeglądarki. <b>Azure</b>: ocena wymowy (darmowy limit F0: 300 min nagrań w miesiącu); test — powiedz „Think about it”.</p>' +
+      '<div class="sn-apis">' +
+      apiP(IC_SP, 'Claude', 'asystent AI', aiSt,
+        keyF('key', st.apiKey, 'sk-ant-…') + fld('Model szybki', '<input id="model" class="txt s3-txt" spellcheck="false" value="' + esc(st.model) + '">') +
+        fld('Model do wyjaśnień', '<input id="modelSmart" class="txt s3-txt" spellcheck="false" value="' + esc(st.modelSmart == null ? 'claude-sonnet-5-5' : st.modelSmart) + '">', 'smartField') +
+        cb('smartOn', st.smartOn !== false, 'Lepszy model do wyjaśnień') + '<div class="sn-res" id="aiStatus"></div>', 'testAi') +
+      apiP(IC_SPK, 'Google', 'głos lektora HD', gSt,
+        keyF('gKey', st.gKey, 'AIza…') + (gOn ? fld('Głosy do przełączania', gVoices) : '<div class="sn-hint">Bez klucza czyta zwykły głos z przeglądarki.</div>') + '<div class="sn-res" id="gRes"></div>', 'gTest') +
+      apiP(IC_MIC, 'Azure', 'ocena wymowy', azSt,
+        keyF('azKey', st.azKey, 'KEY 1') + fld('Region', '<input id="azRegion" class="txt s3-txt" autocomplete="off" spellcheck="false" placeholder="np. swedencentral" value="' + esc(st.azRegion || '') + '">') +
+        fld('Nagrania w tym miesiącu', '<span class="sn-use"><span class="sn-bar"><i style="width:' + Math.min(100, Math.round(used / 3)) + '%' + (used >= 240 ? ';background:#C8524B' : '') + '"></i></span><small>' + used + ' z 300 min' + (used >= 240 ? ' — blisko limitu' : '') + '</small></span>') +
+        '<div class="sn-res" id="azRes"></div>', 'azTest') +
+      '</div>' +
+      '<div class="s3-foot"><button class="btn small" id="testAll">' + SIC.ok + 'Sprawdź wszystkie</button></div>' +
       '</section>' +
 
-      '<section class="set-card s3"><h2>Inne</h2>' +
-      '<div class="s3-r"><label>W nauce · w bazie</label><b>' + fmtNum(studied) + ' · ' + fmtNum(WORDS.list.length) + '</b></div>' +
-      '<div class="s3-r"><label>XP · combo · rozgrzewka</label><b>' + fmtNum(d.xp) + ' · ×' + d.bestCombo + ' · ' + (d.raceBest || 0) + '</b></div>' +
-      '<div class="s3-foot"><button class="btn small s3-danger" id="wipe">' + SIC.trash + 'Usuń dane</button>' + (knownOther.length ? '<button class="btn small" id="knownOther">' + SIC.list + 'Znane zdania (' + knownOther.length + ')</button>' : '') + '<button class="btn small" id="toBook" title="Znane słowa (' + knownWords + ') przywrócisz w Moim słowniku">' + SIC.book + 'Otwórz słownik</button></div>' +
+      '<section class="set-card s3" id="syncCard"><h2>Kopie zapasowe</h2>' +
+      '<p class="small-note desc" style="margin:0">Dysk Google: wskaż folder na Dysku Google na komputerze (np. <b>G:\\Mój dysk\\Angielski</b>). Po każdej sesji program zapisze tam postępy; w podfolderze „kopie” zostają kopie z 14 ostatnich dni. Kopia w pliku trafia do folderu Pobrane — możesz ją przenieść np. na pendrive. Klucze nie są zapisywane w kopiach.</p>' +
+      '<div class="sn-blk"><div class="sn-blk-h"><b>Dysk Google</b><span id="syncDot">' + syncDotHtml() + '</span></div>' +
+      '<div class="sn-path">' + SIC.folder + '<span>' + (!Sync.supported ? 'ta przeglądarka nie zapisuje do folderu — użyj Chrome albo Edge' : st.syncFolder ? esc(st.syncFolder) : 'nie wybrano folderu') + '</span>' +
+        (syncOn ? '<button class="s3-link" id="syncPick2">zmień</button><button class="s3-link" id="syncOff">odłącz</button>' : '') + '</div>' +
+      '<div class="small-note s3-sync" id="syncStatus">' + syncStatusHtml() + '</div>' +
+      (Sync.supported ? '<div class="sn-btns">' + (syncOn ? '<button class="btn small" id="syncLoad">' + SIC.down + 'Wczytaj z Dysku</button><button class="btn small" id="syncNow">' + SIC.up + 'Zapisz teraz</button>' : '<button class="btn small sn-wide" id="syncPick">' + SIC.folder + 'Wybierz folder</button>') + '</div>' : '') + '</div>' +
+      '<div class="sn-blk"><div class="sn-blk-h"><b>Plik na komputerze</b>' + dotSt('', d.lastBackup ? 'ostatnio ' + new Date(d.lastBackup).toLocaleDateString('pl-PL') : 'jeszcze nie było') + '</div>' +
+      '<div class="sn-path">' + SIC.save + '<span>kopia ręczna, np. na pendrive</span></div>' +
+      '<div class="sn-btns"><button class="btn small" id="import">' + SIC.load + 'Wczytaj z pliku</button><button class="btn small" id="export">' + SIC.save + 'Zapisz do pliku</button><input type="file" id="file" accept=".json,application/json" hidden></div></div>' +
       '</section>' +
       '</div></div>';
 
     const save = () => Store.save();
     const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = fn; };
     on('#back', () => go(d.profile.placementDone ? 'home' : 'welcome'));
-    on('#syncPick', () => pickSyncFolder(false));
+    on('#syncPick', () => pickSyncFolder(false)); on('#syncPick2', () => pickSyncFolder(false));
     on('#syncNow', async () => { if (!(await Sync.handle())) { toast('Wskaż folder kopii jeszcze raz — ta przeglądarka nie ma do niego dostępu.', 6000); return pickSyncFolder(); } const ok = await syncNow(true); toast(ok ? 'Zapisano na Dysku Google.' : 'Nie udało się zapisać: ' + (syncState.status || 'nieznany błąd'), 9000); if (screen === 'settings') renderSettings(); });
     on('#syncLoad', async () => { const h = await Sync.handle(); if (!h) return; if (await Sync.perm(h, true) === 'granted') checkRemote(h, true); });
     on('#syncOff', async () => { await Sync.forget(); syncState.status = ''; syncState.needsPerm = false; renderSettings(); toast('Odłączono folder kopii. Pliki na Dysku zostały.'); });
@@ -3359,24 +3391,31 @@
         out.innerHTML = 'Działa ✓ Wynik <b>' + r.score + '</b> · dokładność ' + r.accuracy + ' · płynność ' + r.fluency + ' — ' + r.words.map(w => '<b lang="en" style="color:' + col(w.score) + '">' + esc(w.w) + ' ' + w.score + '</b>').join(', ');
       } catch (e) { out.textContent = 'Nie działa: ' + e.message; }
     });
-    on('#gTest', async () => { st.gKey = $('#gKey').value.trim(); save(); if (!st.gKey) return toast('Wklej najpierw klucz Google.'); try { Speech.resetG(); await Speech.gTest(); Speech.speak('Hello! This is your new English voice.'); toast('Głos Google działa.'); } catch (e) { toast('Głos Google nie działa: ' + e.message, 8000); } });
-    on('#showKey', () => { const k = $('#key'); k.type = k.type === 'password' ? 'text' : 'password'; });
+    const gRun = async quiet => { const out = $('#gRes'); st.gKey = $('#gKey').value.trim(); save(); if (!st.gKey) { out.className = 'sn-res bad'; out.textContent = 'Wklej najpierw klucz Google.'; return; } out.className = 'sn-res'; out.textContent = 'Sprawdzam…'; try { Speech.resetG(); await Speech.gTest(); if (!quiet) Speech.speak('Hello! This is your new English voice.'); out.className = 'sn-res ok'; out.textContent = '✓ Głos Google działa.'; } catch (e) { out.className = 'sn-res bad'; out.textContent = 'Nie działa: ' + e.message; } };
+    on('#gTest', () => gRun(false));
+    $$('[data-eye]').forEach(b => b.onclick = () => { const k = $('#' + b.dataset.eye); k.type = k.type === 'password' ? 'text' : 'password'; b.classList.toggle('on', k.type === 'text'); });
     $('#model').oninput = e => { st.model = e.target.value.trim() || 'claude-haiku-5-5'; save(); };
     $('#modelSmart').oninput = e => { st.modelSmart = e.target.value.trim(); save(); };
     $('#smartOn').onchange = e => { st.smartOn = e.target.checked; save(); $('#smartField').hidden = !e.target.checked; };
-    on('#testAi', async () => {
+    const aiRun = async () => {
       const s = $('#aiStatus');
-      if (!AI.enabled()) { s.className = 'status bad'; s.textContent = 'Najpierw wklej klucz API.'; return; }
-      s.className = 'status'; s.textContent = 'Sprawdzam…';
+      if (!AI.enabled()) { s.className = 'sn-res bad'; s.textContent = 'Najpierw wklej klucz API.'; return; }
+      s.className = 'sn-res'; s.textContent = 'Sprawdzam…';
       try {
         await AI.test();
-        if (st.smartOn === false) { s.className = 'status ok'; s.textContent = '✓ Połączenie działa (lepszy model wyłączony).'; return; }
-        try { await AI.testSmart(); s.className = 'status ok'; s.textContent = '✓ Połączenie działa (oba modele).'; }
-        catch (e2) { s.className = 'status bad'; s.textContent = 'Szybki model działa, model do wyjaśnień nie: ' + AI.humanError(e2); }
+        if (st.smartOn === false) { s.className = 'sn-res ok'; s.textContent = '✓ Połączenie działa (lepszy model wyłączony).'; return; }
+        try { await AI.testSmart(); s.className = 'sn-res ok'; s.textContent = '✓ Połączenie działa (oba modele).'; }
+        catch (e2) { s.className = 'sn-res bad'; s.textContent = 'Szybki model działa, model do wyjaśnień nie: ' + AI.humanError(e2); }
       }
-      catch (e) { s.className = 'status bad'; s.textContent = AI.humanError(e); }
-    });
-    $$('[data-acc]').forEach(b => b.onclick = () => { st.ygAccent = b.dataset.acc; save(); renderSettings(); });
+      catch (e) { s.className = 'sn-res bad'; s.textContent = AI.humanError(e); }
+    };
+    on('#testAi', aiRun);
+    on('#testAll', async () => { const az = $('#azRes'); if (az) { az.className = 'sn-res'; az.textContent = Pron.on() ? 'Wymowę sprawdzisz przyciskiem „Testuj” — trzeba coś powiedzieć.' : 'Brak klucza Azure.'; } await Promise.all([aiRun(), gRun(true)]); });
+    $$('[data-acc]').forEach(b => b.onclick = () => { // upd359: US i UK niezależnie; oba wciśnięte = 'all'; co najmniej jeden zostaje
+      const cur = st.ygAccent || 'us'; let us = cur === 'us' || cur === 'all', uk = cur === 'uk' || cur === 'all';
+      if (b.dataset.acc === 'us') us = !us; else uk = !uk;
+      if (!us && !uk) return;
+      st.ygAccent = us && uk ? 'all' : us ? 'us' : 'uk'; save(); renderSettings(); });
     $$('[data-game]').forEach(cb => cb.onchange = () => { st.games = Object.assign({}, st.games, { [cb.dataset.game]: cb.checked }); save(); });
     $('#name').oninput = e => { d.profile.name = e.target.value.trim(); save(); };
     const num = (id, key, min, max) => { $('#' + id).onchange = e => { let v = Math.round(+e.target.value); if (!isFinite(v)) v = st[key]; v = Math.min(max, Math.max(min, v)); st[key] = v; e.target.value = v; save(); }; };
@@ -3387,6 +3426,7 @@
     $('#rate').oninput = e => { st.rate = +e.target.value; $('#rateVal').textContent = rateLabel(st.rate); };
     $('#rate').onchange = () => { save(); Speech.speak('Practice a little English every day.'); };
     $('#sounds').onchange = e => { st.sounds = e.target.checked; save(); if (st.sounds) Sound.play('ok'); };
+    $('#volume').oninput = e => { $('#volVal').textContent = e.target.value + '%'; };
     $('#volume').onchange = e => { st.volume = +e.target.value; save(); Sound.play('ok'); };
     on('#testSound', () => { ['ok', 'uns', 'bad', 'combo'].forEach((n, i) => setTimeout(() => Sound.play(n), i * 650)); });
     $('#speakAfter').onchange = e => { st.speakAfter = e.target.checked; save(); };
