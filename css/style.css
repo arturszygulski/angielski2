@@ -2549,3 +2549,27 @@ main.ex-card > .fb-pop { max-height: calc(100% - 130px); }
 main.ex-card .fb-pop #speak, main.ex-card .fb-pop .sentence > .btn.spk-ic.yg-in { position: static !important; top: auto; left: auto; margin: 0 !important; }
 .fb-pop .pop-ty { margin-top: 4px !important; }
 main.ex-card > .fb-pop:has(#explain:not([hidden])) { max-height: calc(100% - 80px); }
+
+/* ===== upd357: informacja bez wypukłości — wypukłe tylko to, co klikalne ===== */
+/* okienko oceny nad planszą: płaskie, obrys w kolorze tła */
+main.ex-card > .fb-pop { box-shadow: none; border: 1.5px solid #BDB6AD; }
+main.ex-card > .fb-pop.ok { border-color: #B3CBB7; }
+main.ex-card > .fb-pop.bad { border-color: #DDB7BE; }
+main.ex-card > .fb-pop.uns { border-color: #DCC59B; }
+/* zegar celu dziennego na ekranie głównym: pierścień płaski */
+.kring .mid { box-shadow: none; border: 1.5px solid #CEC7BE; }
+/* ekran powitalny */
+.welcome .modal.raised { background: none; box-shadow: none; border: 1.5px solid #BDB6AD; }
+.welcome .logo.raised { box-shadow: none; border: 1.5px solid #BDB6AD; }
+/* zdobyte odznaki (Statystyki) */
+.badge .medal.raised { box-shadow: none; border: 1.5px solid #DCC08E; }
+/* kafelki wyniku testu poziomu */
+.skill.raised { background: none; box-shadow: none; border: 1.5px solid #BDB6AD; }
+/* okno „krok zrobiony” w Krok po kroku */
+.gd-card { box-shadow: none; }
+/* dymek ze słowem w transkrypcji, okienko haczyka, panel AI */
+.tr-wpop { box-shadow: none; border: 1.5px solid #BDB6AD; }
+.hk-pop { box-shadow: none; }
+.qa-panel { box-shadow: none; }
+/* podpowiedzi po najechaniu */
+.ctl-row [data-tip]:hover::after { box-shadow: none; }
