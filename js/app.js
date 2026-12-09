@@ -1891,7 +1891,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.055'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.056'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -7506,16 +7506,17 @@
   setInterval(() => { const c = document.getElementById('kClock'); if (c) { c.textContent = kClock(); const dd = document.getElementById('kDay'); if (dd) dd.textContent = kDay(); } }, 15000);
   function ringProgress(p, sec, goalMin) {
     if (p <= 0) return '';
-    const C = 2 * Math.PI * 87, col = (sec || 0) >= DAY_MIN_SEC ? '#5A84BC' : '#A9C3E3';
+    const C = 2 * Math.PI * 87, col = (sec || 0) >= DAY_MIN_SEC ? '#5A84BC' : '#DC766F'; // upd358: do 5 min czerwony
     if (p >= 100) return '<svg class="prg" viewBox="0 0 188 188" aria-hidden="true"><circle cx="94" cy="94" r="87" fill="none" stroke="' + col + '" stroke-width="14"/></svg>';
     const cap = 7, len = Math.max(0.01, C * p / 100 - 2 * cap);
     return '<svg class="prg" viewBox="0 0 188 188" aria-hidden="true"><circle cx="94" cy="94" r="87" fill="none" stroke="' + col + '" stroke-width="14" stroke-linecap="round" stroke-dasharray="' + len.toFixed(2) + ' ' + (2 * C).toFixed(1) + '" stroke-dashoffset="' + (-cap) + '"/></svg>';
   }
-  function ringMark(goalMin) { // kreska „dzień zaliczony” w miejscu 5 min z celu dziennego
+  function ringMark(goalMin) { // upd358: niebieska kropka „dzień zaliczony” w miejscu 5 min z celu dziennego
     const f = DAY_MIN_SEC / 60 / (goalMin || 15); if (f >= 1) return '';
-    const a = f * 2 * Math.PI, r1 = 79, r2 = 66;
-    return '<svg class="kticks kmark" viewBox="0 0 188 188" aria-hidden="true"><line x1="' + (94 + r1 * Math.sin(a)).toFixed(2) + '" y1="' + (94 - r1 * Math.cos(a)).toFixed(2) + '" x2="' + (94 + r2 * Math.sin(a)).toFixed(2) + '" y2="' + (94 - r2 * Math.cos(a)).toFixed(2) + '"/></svg>';
+    const a = f * 2 * Math.PI, r = 71;
+    return '<svg class="kticks kmark" viewBox="0 0 188 188" aria-hidden="true"><circle cx="' + (94 + r * Math.sin(a)).toFixed(2) + '" cy="' + (94 - r * Math.cos(a)).toFixed(2) + '" r="4.2"/></svg>';
   }
+
   function ringTicks() {
     let t = ''; for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30, L = i % 5 ? 4 : 7, r1 = 77, r2 = r1 - L; t += '<line x1="' + (94 + r1 * Math.sin(a)).toFixed(2) + '" y1="' + (94 - r1 * Math.cos(a)).toFixed(2) + '" x2="' + (94 + r2 * Math.sin(a)).toFixed(2) + '" y2="' + (94 - r2 * Math.cos(a)).toFixed(2) + '" stroke-width="' + (i % 5 ? 0.8 : 1.2) + '"/>'; }
     return '<svg class="kticks" viewBox="0 0 188 188" aria-hidden="true">' + t + '</svg>';

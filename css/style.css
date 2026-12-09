@@ -2573,3 +2573,7 @@ main.ex-card > .fb-pop.uns { border-color: #DCC59B; }
 .qa-panel { box-shadow: none; }
 /* podpowiedzi po najechaniu */
 .ctl-row [data-tip]:hover::after { box-shadow: none; }
+
+/* ===== upd358: zegar celu — kropka w miejscu 5 min, do 5 min czerwony ===== */
+.kring .kmark { stroke: none; fill: #5A84BC; }
+.kin .kmn.pre b { color: #DC766F; }
