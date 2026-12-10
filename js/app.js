@@ -1654,7 +1654,7 @@
         '<div class="sentence"><span>' + esc(a) + '</span><span class="gap inset deep' + (fbFull ? '' : ' dots') + '">' + (fbFull ? esc(it.w.answers[0]) : '______') + '</span><span>' + esc(b) + '</span></div>';
       if (fbFull) {
         const heard = S.fb.heard2 != null ? S.fb.heard2 : S.fb.heard;
-        if (S.fb.azw) body += '<div class="interim inset deep wd">' + (S.fb.tries ? 'Próba ' + (S.fb.tries + 1) + ' · ' : '') + '<b>Wymowa ' + (S.fb.az2 != null ? S.fb.az2 : S.fb.az) + '</b> · ' + azWordsHtml(S.fb.azw) + '</div>' + (S.fb.tries && S.fb.az2 >= 80 ? '<div class="fb ok" role="status" style="max-width:640px">' + IC.check + '<span><b>Teraz dobrze!</b></span></div>' : '');
+        if (S.fb.azw) body += '<div class="interim inset deep wd">' + (S.fb.tries ? 'Próba ' + (S.fb.tries + 1) + ' · ' : '') + '<b>Wymowa ' + (S.fb.az2 != null ? S.fb.az2 : S.fb.az) + '</b> · ' + azWordsHtml(S.fb.azw) + '</div>' + myWavHtml(S.azHeard) + (S.fb.tries && S.fb.az2 >= 80 ? '<div class="fb ok" role="status" style="max-width:640px">' + IC.check + '<span><b>Teraz dobrze!</b></span></div>' : '');
         else if (heard) {
           const dfx = wordDiff(fullSentence(it), heard), match = speakMatch(dfx);
           body += '<div class="interim inset deep wd">' + (S.fb.tries ? 'Próba ' + (S.fb.tries + 1) + ' — u' : 'U') + 'słyszałem: „' + dfx.B.map((w, k) => dfx.bNear[k] ? '<u class="near">' + esc(w) + '</u>' : dfx.bOk[k] ? esc(w) : '<s>' + esc(w) + '</s>').join(' ') + '”</div>' +
@@ -1668,7 +1668,7 @@
         body += '<button class="btn mic' + (S.listening && (!S.azPh || S.azPh === 'rec') ? ' on primary' : '') + '" id="mic" aria-label="' + (S.listening ? 'Zatrzymaj nagrywanie' : 'Mów (Spacja)') + '">' + IC.mic + '</button>' +
           (S.azPh ? azPhaseHtml() : '<div class="small-note">' + (S.listening ? 'Mów spokojnie całe zdanie — skończę po chwili ciszy albo gdy klikniesz jeszcze raz' : S.spPend ? 'Chcesz poprawić? ' + K('Spacja') + ' — powiedz jeszcze raz, ta próba się nie liczy · ' + K('Enter') + ' — zatwierdź' : K('Spacja') + ' albo kliknij, żeby mówić') + '</div>') + (S.azPh ? '' : micHint()) +
           (S.spPend && !S.listening
-            ? (function () { const dfx = wordDiff(fullSentence(it), S.spPend.heard); if (S.spPend.azw) return '<div class="interim inset deep wd" id="interim"><b>Wymowa ' + S.spPend.az + '</b> · ' + azWordsHtml(S.spPend.azw) + '</div>'; return '<div class="interim inset deep wd" id="interim">Usłyszałem: „' + dfx.B.map((w, k) => dfx.bNear[k] ? '<u class="near">' + esc(w) + '</u>' : dfx.bOk[k] ? esc(w) : '<s>' + esc(w) + '</s>').join(' ') + '”</div>'; })()
+            ? (function () { const dfx = wordDiff(fullSentence(it), S.spPend.heard); if (S.spPend.azw) return '<div class="interim inset deep wd" id="interim"><b>Wymowa ' + S.spPend.az + '</b> · ' + azWordsHtml(S.spPend.azw) + '</div>' + myWavHtml(S.azHeard); return '<div class="interim inset deep wd" id="interim">Usłyszałem: „' + dfx.B.map((w, k) => dfx.bNear[k] ? '<u class="near">' + esc(w) + '</u>' : dfx.bOk[k] ? esc(w) : '<s>' + esc(w) + '</s>').join(' ') + '”</div>'; })()
             : S.azPh ? '' : '<div class="interim inset deep" id="interim" aria-live="polite">' + esc(S.interim || '') + '</div>') +
           (S.recogErr ? '<div class="fb bad" role="status" style="max-width:640px">' + IC.alert + '<span>' + esc(S.recogErr) + '</span></div>' : '');
       }
@@ -1901,7 +1901,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.062'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.063'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2306,6 +2306,17 @@
   }
   /* słowa zdania pokolorowane według oceny Azure: zielone 80+, żółte 60–79, czerwone poniżej, przekreślone — pominięte */
   function azWordsHtml(ws) { return (ws || []).map(x => '<span class="azw ' + (x.om ? 'om' : x.s >= 80 ? 'g' : x.s >= 60 ? 'y' : 'r') + '" title="' + (x.om ? 'pominięte' : 'wymowa ' + x.s) + '">' + esc(x.w) + '</span>').join(' '); }
+  /* upd364: odsłuchanie dokładnie tego nagrania, które poszło do oceny Azure + co Azure rozpoznał */
+  let myWav = null, myWavAudio = null;
+  function keepWav(wav) { myWav = wav; }
+  function myWavHtml(heard) {
+    if (!myWav) return '';
+    const sec = Math.max(0, (myWav.size - 44) / 32000);
+    return '<div class="mywav"><button type="button" class="btn small" data-mywav>' + IC.speaker + 'Moje nagranie ' + K('O') + '</button><span>' + sec.toFixed(1).replace('.', ',') + ' s' + (heard != null ? ' · Azure usłyszał: „<b lang="en">' + esc(heard || '—') + '</b>”' : '') + '</span></div>';
+  }
+  function playMyWav() { if (!myWav) return; try { if (myWavAudio) { myWavAudio.pause(); URL.revokeObjectURL(myWavAudio.src); } myWavAudio = new Audio(URL.createObjectURL(myWav)); myWavAudio.play(); } catch (e) { } }
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-mywav]')) { e.preventDefault(); playMyWav(); } });
+  document.addEventListener('keydown', e => { if (e.code === 'KeyO' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.repeat && document.querySelector('[data-mywav]') && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); e.stopPropagation(); playMyWav(); } }, true);
   /* upd363: jak w Wymowie — CZEKAJ… (mikrofon się włącza) → MÓW TERAZ ze słupkami głośności → NAGRANO, oceniam */
   function azLevel(lv, voice) { const m = document.getElementById('spLvl'); if (m) { m.classList.toggle('voice', !!voice); [...m.children].forEach((b, k) => b.style.height = Math.max(4, Math.round(lv * (10 + 18 * Math.sin((k + 1) * 1.3 + Date.now() / 120) ** 2))) + 'px'); } }
   function azPhaseHtml() {
@@ -2329,9 +2340,10 @@
       if (rec.cancelled || S !== sess || cur() !== c) return;
       S.azRec = null; S.azPh = 'busy'; renderExercise();
       try {
+        keepWav(wav);
         const r = await Pron.assess(wav, full, 'en-GB');
         if (S !== sess || cur() !== c) return;
-        S.listening = false; S.interim = ''; S.azPh = null;
+        S.listening = false; S.interim = ''; S.azPh = null; S.azHeard = r.heard || '';
         onDone(azSpeakJudge(r, it), r);
       } catch (e) {
         if (S !== sess || cur() !== c) return;
@@ -2378,7 +2390,8 @@
     rec.then(async wav => {
       if (rec.cancelled || S !== sess || cur() !== c) return;
       S.azRec = null; S.azPh = 'busy'; renderExercise();
-      const r = await Pron.assess(wav, full, 'en-GB');
+      keepWav(wav);
+      const r = await Pron.assess(wav, full, 'en-GB'); S.azHeard = r.heard || '';
       if (S !== sess || cur() !== c) return;
       const J = azSpeakJudge(r, it);
       S.reListening = false; S.interim = ''; S.azPh = null;
@@ -4140,7 +4153,7 @@
       const wav = await PT.rec; PT.rec = null;
       if (!PT || PT.mode !== 'test') return;
       PT.phase = 'busy'; renderPronLab();
-      const r = await Pron.assess(wav, it.t, it.lang || 'en-GB');
+      keepWav(wav); const r = await Pron.assess(wav, it.t, it.lang || 'en-GB');
       if (!PT || PT.mode !== 'test') return;
       PT.res[PT.i] = { r, s: ptScoreOf(it, r) }; PT.phase = 'show'; renderPronLab();
     } catch (e) { PT.rec = null; if (!PT || PT.mode !== 'test') return; PT.phase = 'err'; PT.err = e.message || String(e); renderPronLab(); }
@@ -4226,7 +4239,7 @@
         const bad = cur.r.words.filter(w => w.score != null && w.score < 80 && w.err !== 'Insertion').sort((a, b) => a.score - b.score);
         st = '<div class="pd-res"><span class="pl-ring sm"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="pl-r0"/><circle cx="18" cy="18" r="15" class="pl-r1" stroke-dasharray="' + (94.25 * cur.s / 100).toFixed(1) + ' 94.25" transform="rotate(-90 18 18)"/></svg><b>' + cur.s + '</b></span><div><b class="pd-v">' + (cur.s >= 80 ? 'Dobrze' : cur.s >= 60 ? 'Zrozumiałe' : 'Jeszcze nie') + (bad.length ? ' — ' + bad.length + (bad.length === 1 ? ' słowo' : bad.length < 5 ? ' słowa' : ' słów') + ' do szlifu' : '') + '</b>' +
           (it.lang === 'en-US' && cur.r.prosody != null ? '<div class="pd-sub">Intonacja ' + cur.r.prosody + ' · wymowa ' + cur.r.score + '</div>' : '') +
-          (cur.r.completeness != null && cur.r.completeness < 70 ? '<div class="pd-sub err">Chyba nie wszystko nagrałem — powtórz (Spacja).</div>' : '') + '</div></div>' + (X.how ? pdHowHtml(cur.r) : '');
+          (cur.r.completeness != null && cur.r.completeness < 70 ? '<div class="pd-sub err">Chyba nie wszystko nagrałem — odsłuchaj nagranie (O) i powtórz (Spacja).</div>' : '') + myWavHtml(cur.r.heard) + '</div></div>' + (X.how ? pdHowHtml(cur.r) : '');
       } else st = '<div class="pl-st">Za chwilę włączę mikrofon…</div>';
       body = '<div class="pl-top"><span class="pl-tag">' + lab + '</span>' + dots + '</div>' + chainHtml + '<div class="pl-mid">' + txt + st + '</div>';
       const after = X.phase === 'show' || X.phase === 'err', low = cur && (cur.s < 70 || ((pdWorst(cur.r) || {}).score ?? 100) < 60);
@@ -4252,7 +4265,7 @@
         : X.phase === 'busy' ? '<div class="pl-micbox"><div class="pl-mic off">' + IC.mic + '</div><div class="pl-say wait">NAGRANO</div></div><div class="pl-st">Oceniam…</div>'
         : X.phase === 'err' ? '<div class="pl-st err">Nie wyszło: ' + esc(X.err) + '</div>'
         : X.phase === 'show' ? '<div class="pl-st"><b class="pw ' + col(cur.s) + '">' + cur.s + '</b> ' + (cur.s >= 80 ? 'dobrze' : cur.s >= 60 ? 'prawie' : 'do poprawy') + (it.lang === 'en-US' && cur.r.prosody != null ? ' · intonacja ' + cur.r.prosody : '') + '</div>' +
-          (cur.r.completeness != null && cur.r.completeness < 70 ? '<div class="pl-st err">Chyba nie wszystko nagrałem (kompletność ' + cur.r.completeness + ') — powtórz: Spacja.</div>' : '')
+          (cur.r.completeness != null && cur.r.completeness < 70 ? '<div class="pl-st err">Chyba nie wszystko nagrałem (kompletność ' + cur.r.completeness + ') — odsłuchaj (O) i powtórz: Spacja.</div>' : '') + myWavHtml(cur.r.heard)
         : '<div class="pl-st">Za chwilę włączę mikrofon…</div>';
       body = '<div class="pl-top"><span class="pl-tag">TEST WYMOWY · CZĘŚĆ ' + pi + ' Z 4</span><span class="pl-cnt">' + (pi === 4 ? 'akapit' : (pi === 1 ? 'słowo ' : 'zdanie ') + k + ' z ' + inPart.length) + '</span></div>' + parts + prog + '<div class="pl-mid">' + txt + st + '</div>';
       const after = X.phase === 'show' || X.phase === 'err';
@@ -4365,7 +4378,7 @@
       const wav = await X.rec; X.rec = null; if (PT !== X) return;
       X.phase = 'busy'; renderPronLab();
       const r = await Pron.assess(wav, it.t, it.lang || 'en-GB'); if (PT !== X) return;
-      X.wav = wav; X.wavLang = it.lang || 'en-GB';
+      X.wav = wav; X.wavLang = it.lang || 'en-GB'; keepWav(wav);
       const s = it.lang === 'en-US' && r.prosody != null ? Math.round((r.score + r.prosody) / 2) : r.score;
       X.cur = { r, s };
       pdLog(it, r, s);

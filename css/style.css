@@ -2672,3 +2672,8 @@ main.ex-card > .btn.yg-top.yg-solo { left: 40px; top: 86px; }
 
 /* ===== upd363: „Powiedz to” — CZEKAJ… / MÓW TERAZ ze słupkami, jak w Wymowie ===== */
 .sp-az { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 72px; }
+
+/* ===== upd364: odsłuch własnego nagrania ===== */
+.mywav { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 14px; color: var(--ink-2); }
+.pd-res .mywav { justify-content: flex-start; }
+.mywav .btn.small svg { width: 15px; height: 15px; }
