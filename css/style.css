@@ -2669,3 +2669,6 @@ main.ex-card > .btn.yg-top.yg-solo { left: 40px; top: 86px; }
 .azw { padding: 0 1px; border-radius: 4px; }
 .azw.g { color: #2F7A45; } .azw.y { color: #9A6A1E; background: rgba(214,170,80,.16); } .azw.r { color: #B33A2E; background: rgba(200,82,75,.12); }
 .azw.om { color: #B33A2E; text-decoration: line-through; opacity: .8; }
+
+/* ===== upd363: „Powiedz to” — CZEKAJ… / MÓW TERAZ ze słupkami, jak w Wymowie ===== */
+.sp-az { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 72px; }

@@ -1663,13 +1663,13 @@
         }
         body += '<div class="row center" style="gap:14px"><button class="btn pill" id="speak">' + IC.speaker + ' Posłuchaj wzoru ' + K('S') + '</button>' +
           (Pron.on() ? '<button class="btn pill' + (S.reListening ? ' primary' : '') + '" id="reMic">' + IC.mic + ' ' + (S.reListening ? 'Nagrywam… (kliknij, by skończyć)' : 'Powiedz jeszcze raz') + ' ' + K('M') + '</button>' : '') + '</div>' +
-          (S.reListening ? '<div class="interim inset deep" id="interim" aria-live="polite">' + esc(S.interim || '') + '</div>' : '');
+          (S.reListening ? (S.azPh ? azPhaseHtml() : '<div class="interim inset deep" id="interim" aria-live="polite">' + esc(S.interim || '') + '</div>') : '');
       } else {
-        body += '<button class="btn mic' + (S.listening ? ' on primary' : '') + '" id="mic" aria-label="' + (S.listening ? 'Zatrzymaj nagrywanie' : 'Mów (Spacja)') + '">' + IC.mic + '</button>' +
-          '<div class="small-note">' + (S.listening ? 'Mów spokojnie całe zdanie — skończę po chwili ciszy albo gdy klikniesz jeszcze raz' : S.spPend ? 'Chcesz poprawić? ' + K('Spacja') + ' — powiedz jeszcze raz, ta próba się nie liczy · ' + K('Enter') + ' — zatwierdź' : K('Spacja') + ' albo kliknij, żeby mówić') + '</div>' + micHint() +
+        body += '<button class="btn mic' + (S.listening && (!S.azPh || S.azPh === 'rec') ? ' on primary' : '') + '" id="mic" aria-label="' + (S.listening ? 'Zatrzymaj nagrywanie' : 'Mów (Spacja)') + '">' + IC.mic + '</button>' +
+          (S.azPh ? azPhaseHtml() : '<div class="small-note">' + (S.listening ? 'Mów spokojnie całe zdanie — skończę po chwili ciszy albo gdy klikniesz jeszcze raz' : S.spPend ? 'Chcesz poprawić? ' + K('Spacja') + ' — powiedz jeszcze raz, ta próba się nie liczy · ' + K('Enter') + ' — zatwierdź' : K('Spacja') + ' albo kliknij, żeby mówić') + '</div>') + (S.azPh ? '' : micHint()) +
           (S.spPend && !S.listening
             ? (function () { const dfx = wordDiff(fullSentence(it), S.spPend.heard); if (S.spPend.azw) return '<div class="interim inset deep wd" id="interim"><b>Wymowa ' + S.spPend.az + '</b> · ' + azWordsHtml(S.spPend.azw) + '</div>'; return '<div class="interim inset deep wd" id="interim">Usłyszałem: „' + dfx.B.map((w, k) => dfx.bNear[k] ? '<u class="near">' + esc(w) + '</u>' : dfx.bOk[k] ? esc(w) : '<s>' + esc(w) + '</s>').join(' ') + '”</div>'; })()
-            : '<div class="interim inset deep" id="interim" aria-live="polite">' + esc(S.interim || '') + '</div>') +
+            : S.azPh ? '' : '<div class="interim inset deep" id="interim" aria-live="polite">' + esc(S.interim || '') + '</div>') +
           (S.recogErr ? '<div class="fb bad" role="status" style="max-width:640px">' + IC.alert + '<span>' + esc(S.recogErr) + '</span></div>' : '');
       }
       const sFirst = S.hint === 1 && !fbFull && !it.readAloud ? '<div class="hint">Podpowiedź: zaczyna się od „' + esc(fullSentence(it).split(' ').slice(0, 2).join(' ')) + ' …”</div>' : '';
@@ -1901,7 +1901,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.061'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.062'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2306,31 +2306,40 @@
   }
   /* słowa zdania pokolorowane według oceny Azure: zielone 80+, żółte 60–79, czerwone poniżej, przekreślone — pominięte */
   function azWordsHtml(ws) { return (ws || []).map(x => '<span class="azw ' + (x.om ? 'om' : x.s >= 80 ? 'g' : x.s >= 60 ? 'y' : 'r') + '" title="' + (x.om ? 'pominięte' : 'wymowa ' + x.s) + '">' + esc(x.w) + '</span>').join(' '); }
+  /* upd363: jak w Wymowie — CZEKAJ… (mikrofon się włącza) → MÓW TERAZ ze słupkami głośności → NAGRANO, oceniam */
+  function azLevel(lv, voice) { const m = document.getElementById('spLvl'); if (m) { m.classList.toggle('voice', !!voice); [...m.children].forEach((b, k) => b.style.height = Math.max(4, Math.round(lv * (10 + 18 * Math.sin((k + 1) * 1.3 + Date.now() / 120) ** 2))) + 'px'); } }
+  function azPhaseHtml() {
+    const ph = S && S.azPh;
+    if (ph === 'prep') return '<div class="sp-az"><div class="pl-say wait">CZEKAJ…</div><div class="pl-st">Włączam mikrofon — jeszcze nie mów.</div></div>';
+    if (ph === 'rec') return '<div class="sp-az"><div class="pl-say">MÓW TERAZ</div><div class="pl-lvl" id="spLvl">' + '<b></b>'.repeat(9) + '</div><div class="pl-st">Skończę po chwili ciszy albo gdy klikniesz mikrofon.</div></div>';
+    if (ph === 'busy') return '<div class="sp-az"><div class="pl-say wait">NAGRANO</div><div class="pl-st">Oceniam wymowę…</div></div>';
+    return '';
+  }
   /* przerwanie nagrania przy wyjściu z ćwiczenia — bez wysyłania do Azure */
-  function stopListening() { if (S && S.azRec) { const r = S.azRec; r.cancelled = true; S.azRec = null; S.listening = false; S.reListening = false; try { r.stop(); } catch (e) { } } else if (S && S.listening) Recog.stop(); }
+  function stopListening() { if (S && S.azRec) { const r = S.azRec; r.cancelled = true; S.azRec = null; S.azPh = null; S.listening = false; S.reListening = false; try { r.stop(); } catch (e) { } } else if (S && S.listening) Recog.stop(); }
   function azRecord(onDone) {
     const sess = S, c = cur(), it = curView(c), full = fullSentence(it);
     if (window.speechSynthesis) speechSynthesis.cancel();
-    S.recogErr = ''; S.interim = 'Nagrywam — mów teraz…'; S.listening = true;
+    S.recogErr = ''; S.interim = ''; S.listening = true; S.azPh = 'prep';
     renderExercise();
     const words = full.split(/\s+/).length;
-    const rec = Pron.record(words > 14 ? 20000 : 12000, null, 1400);
+    const rec = Pron.record(words > 14 ? 20000 : 12000, azLevel, 1400, () => { if (S === sess && S.azPh === 'prep') { S.azPh = 'rec'; renderExercise(); } });
     S.azRec = rec;
     rec.then(async wav => {
       if (rec.cancelled || S !== sess || cur() !== c) return;
-      S.azRec = null; S.interim = 'Oceniam wymowę…'; const el = document.getElementById('interim'); if (el) el.textContent = S.interim;
+      S.azRec = null; S.azPh = 'busy'; renderExercise();
       try {
         const r = await Pron.assess(wav, full, 'en-GB');
         if (S !== sess || cur() !== c) return;
-        S.listening = false; S.interim = '';
+        S.listening = false; S.interim = ''; S.azPh = null;
         onDone(azSpeakJudge(r, it), r);
       } catch (e) {
         if (S !== sess || cur() !== c) return;
-        S.listening = false; S.interim = ''; S.recogErr = 'Ocena wymowy (Azure) nie zadziałała: ' + e.message; renderExercise();
+        S.listening = false; S.interim = ''; S.azPh = null; S.recogErr = 'Ocena wymowy (Azure) nie zadziałała: ' + e.message; renderExercise();
       }
     }).catch(e => {
       if (rec.cancelled || S !== sess || cur() !== c) return;
-      S.azRec = null; S.listening = false; S.interim = ''; S.recogErr = e.message === 'nic nie usłyszałem' ? 'Nic nie usłyszałem — naciśnij Spację i spróbuj jeszcze raz.' : 'Mikrofon: ' + e.message; renderExercise();
+      S.azRec = null; S.listening = false; S.interim = ''; S.azPh = null; S.recogErr = e.message === 'nic nie usłyszałem' ? 'Nic nie usłyszałem — naciśnij Spację i spróbuj jeszcze raz.' : 'Mikrofon: ' + e.message; renderExercise();
     });
   }
   function toggleListen() {
@@ -2363,21 +2372,21 @@
     if (S.reListening) { if (S.azRec) { try { S.azRec.stop(); } catch (e) { } } return; }
     if (!Pron.on()) return;
     if (window.speechSynthesis) speechSynthesis.cancel();
-    S.reListening = true; S.interim = 'Nagrywam — mów teraz…'; renderExercise();
-    const full = fullSentence(it), rec = Pron.record(full.split(/\s+/).length > 14 ? 20000 : 12000, null, 1400);
+    S.reListening = true; S.interim = ''; S.azPh = 'prep'; renderExercise();
+    const full = fullSentence(it), rec = Pron.record(full.split(/\s+/).length > 14 ? 20000 : 12000, azLevel, 1400, () => { if (S === sess && S.azPh === 'prep') { S.azPh = 'rec'; renderExercise(); } });
     S.azRec = rec;
     rec.then(async wav => {
       if (rec.cancelled || S !== sess || cur() !== c) return;
-      S.azRec = null; S.interim = 'Oceniam wymowę…'; const el = document.getElementById('interim'); if (el) el.textContent = S.interim;
+      S.azRec = null; S.azPh = 'busy'; renderExercise();
       const r = await Pron.assess(wav, full, 'en-GB');
       if (S !== sess || cur() !== c) return;
       const J = azSpeakJudge(r, it);
-      S.reListening = false; S.interim = '';
+      S.reListening = false; S.interim = ''; S.azPh = null;
       if (S.fb.heard2 != null || S.fb.heard) S.fb.tries = (S.fb.tries || 0) + 1;
       S.fb.heard2 = J.heard; S.fb.az2 = J.score; S.fb.azw = J.words;
       if (J.m === 'exact') Sound.play('ok');
       renderExercise();
-    }).catch(e => { if (rec.cancelled || S !== sess || cur() !== c) return; S.azRec = null; S.reListening = false; S.interim = ''; toast(e.message === 'nic nie usłyszałem' ? 'Nic nie usłyszałem — spróbuj jeszcze raz.' : 'Ocena wymowy: ' + e.message); renderExercise(); });
+    }).catch(e => { if (rec.cancelled || S !== sess || cur() !== c) return; S.azRec = null; S.reListening = false; S.interim = ''; S.azPh = null; toast(e.message === 'nic nie usłyszałem' ? 'Nic nie usłyszałem — spróbuj jeszcze raz.' : 'Ocena wymowy: ' + e.message); renderExercise(); });
   }
   function dontKnow() {
     if (!S || S.phase !== 'answer') return;
