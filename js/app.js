@@ -1901,7 +1901,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.059'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.061'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2440,21 +2440,22 @@
     if (it.ts) return submitTense(it, c, asUnsure, elapsed, guard, checking);
     if (it.type === 'translate') {
       if (S.listening) Recog.stop();
-      let m = U.norm(ans) === U.norm(full) ? 'exact' : 'wrong', expl = '', aiErr = '', better = '', wordOk = null, side = [], pts = [];
+      let m = U.norm(ans) === U.norm(full) ? 'exact' : 'wrong', expl = '', aiErr = '', better = '', wordOk = null, side = [], pts = [], probOk, probNote = '';
+      const sx = it.stub ? stubs()[it.stub] : null, prob = sx ? { wrong: sx.wrong, right: sx.right, rule: sx.rule } : null;
       const lw = it.vw || (!it.stub && !it.fromText && it.w && it.w.answers && it.w.answers[0] ? it.w.answers[0] : '');
       if (m === 'wrong') {
         if (AI.enabled()) {
           checking();
           try {
-            const r = await AI.judgeTranslation(it.pl, full, ans.trim(), '', !!S.spoken, lw);
-            expl = r.explanation; better = r.better; wordOk = r.wordOk; side = r.side || []; pts = r.points || [];
+            const r = await AI.judgeTranslation(it.pl, full, ans.trim(), '', !!S.spoken, lw, prob);
+            expl = r.explanation; better = r.better; wordOk = r.wordOk; side = r.side || []; pts = r.points || []; probOk = r.problemOk; probNote = r.problemNote || '';
             m = r.verdict === 'natural' ? 'ai-ok' : r.verdict === 'understandable' ? 'typo' : 'wrong';
           } catch (e) { aiErr = AI.humanError(e); m = listenScore(full, ans) >= 0.8 ? 'typo' : 'wrong'; }
           if (!guard()) return;
         } else m = listenScore(full, ans) >= 0.8 ? 'typo' : 'wrong';
       }
       const wOk = lw && wordOk && side.length && m !== 'ai-ok';
-      return applyOutcome(c, it, m, elapsed, { ans, expl, aiErr, better, wordOk: wOk && m !== 'wrong' ? lw : '', wordKeep: wOk && m === 'wrong' ? lw : '', side: m !== 'ai-ok' ? side : [], points: pts });
+      return applyOutcome(c, it, m, elapsed, { ans, expl, aiErr, better, wordOk: wOk && m !== 'wrong' ? lw : '', wordKeep: wOk && m === 'wrong' ? lw : '', side: m !== 'ai-ok' ? side : [], points: pts, probOk, probNote });
     }
 
     if (it.type === 'dictation') {
@@ -2533,7 +2534,7 @@
 
     const isFirst = !(c.id in S.first);
     if (isFirst && it.type === 'translate' && !it.stub && (m === 'typo' || !correct) && m !== 'idk') { const sm = extra.side && extra.side.length ? stubDetectSide(it, extra.side) : stubDetect(it, extra); if (sm) extra = Object.assign({}, extra, { stubMsg: sm }); }
-    if (isFirst && it.stub) extra = Object.assign({}, extra, { stubMsg: stubProgress(it, kind, correct) });
+    if (isFirst && it.stub) extra = Object.assign({}, extra, { stubMsg: stubProgress(it, kind, correct, extra) });
     if (isFirst) { const pr0 = D().cards[c.id]; if (pr0 && pr0.state === 'review' && pr0.last && !it.stub) { // upd353: zapis pamięci — po ilu dniach od ostatniej nauki i czy pamiętałeś bez pomocy
       const rl = D().retLog = D().retLog || []; rl.push([Date.now(), Math.round((Date.now() - pr0.last) / U.DAY * 10) / 10, correct && m !== 'typo' && !S.hint && !S.unsure ? 1 : 0, it.type]); if (rl.length > 6000) rl.splice(0, rl.length - 6000); } }
     if (isFirst) { S.snap = S.snap || {}; const pc0 = D().cards[c.id]; const wk0 = scaleKey(it), ws0 = wk0 && (D().wsc || {})[wk0]; S.snap[c.id] = { card: pc0 ? JSON.parse(JSON.stringify(pc0)) : null, mlen: (D().mistakes || []).length, wk: wk0, wsc: ws0 ? JSON.parse(JSON.stringify(ws0)) : null }; }
@@ -4914,16 +4915,29 @@
     return msg;
   }
   /* karta upartego błędu: dobra odpowiedź w nowy dzień = +1, błąd = od nowa; 4 dni = opanowany */
-  function stubProgress(it, kind, correct) {
+  function stubProgress(it, kind, correct, extra) {
     const x = stubs()[it.stub]; if (!x) return ''; const LB = x.mine ? 'Twój problem' : 'Uparty błąd';
     const dk = U.dayKey(Date.now()); x.lastDay = dk;
-    if (correct && kind === 'ok' && !S.hint && !S.unsure) {
+    /* upd362: liczy się tylko zwrot, którego dotyczy problem — inne błędy w zdaniu (literówka, liczba mnoga…) nie zerują licznika */
+    let tOk = correct && kind === 'ok', other = false;
+    const aiJ = extra && typeof extra.probOk === 'boolean' && kind !== 'idk';
+    if (aiJ) { other = extra.probOk && !tOk; tOk = extra.probOk; } // upd362: AI oceniło sam problem w tym zdaniu
+    else if (!tOk && kind !== 'idk' && x.right && S && S.answer) {
+      // różnica błąd → poprawka (np. at → on); same słowa wokół (Friday/Monday) się nie liczą
+      const dif = (a, b) => { const A = stubTok(a), B = stubTok(b); return { add: B.filter(t => A.indexOf(t) < 0), del: A.filter(t => B.indexOf(t) < 0) }; };
+      const pd = dif(x.wrong, x.right), ans = stubTok(S.answer);
+      const hitSide = ((extra && extra.side) || []).some(sd => { const sdd = dif(sd.wrong, sd.right); return sdd.add.some(t => pd.add.indexOf(t) >= 0) || sdd.del.some(t => pd.del.indexOf(t) >= 0); });
+      const byDiff = pd.add.length && pd.add.length <= 3 && pd.add.every(t => ans.indexOf(t) >= 0) && !pd.del.some(t => ans.indexOf(t) >= 0);
+      if (!hitSide && (containsTarget(S.answer, [x.right]) || byDiff)) { tOk = true; other = true; }
+    }
+    if (tOk && !S.hint && !S.unsure) {
       if (x.days.indexOf(dk) < 0) x.days.push(dk);
       if (x.days.length >= STUB_DAYS) { x.state = 'done'; x.doneAt = Date.now(); Store.save(); return LB + ' <b>' + esc(x.right) + '</b> opanowany ✓ — ' + STUB_DAYS + ' dni bez błędu.'; }
-      Store.save(); return LB + ': dobrze — ' + x.days.length + '/' + STUB_DAYS + ' dni bez błędu.';
+      Store.save(); return LB + ': dobrze — ' + x.days.length + '/' + STUB_DAYS + ' dni bez błędu.' + (other ? ' Inne błędy w zdaniu nie psują tego licznika.' : '');
     }
     x.days = []; Store.save();
-    return LB + ': jeszcze nie — liczę od nowa (0/' + STUB_DAYS + ').' + (x.rule ? ' <b>Zasada:</b> ' + (x.mine ? qaFmt(x.rule) : esc(x.rule)) : '');
+    const note = extra && extra.probNote;
+    return LB + ': jeszcze nie — liczę od nowa (0/' + STUB_DAYS + ').' + (note ? ' ' + esc(note) : x.rule ? ' <b>Przypomnienie zasady:</b> ' + (x.mine ? qaFmt(x.rule) : esc(x.rule)) : '');
   }
   /* zdania do ćwiczeń i nazwa zasady od AI; bez AI — zdania, w których błąd się zdarzył */
   const STUB_BUSY = {};

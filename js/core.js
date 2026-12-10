@@ -533,7 +533,7 @@ window.AI = (function () {
     t = t.replace(/,(?=\S)/g, ', ');
     return t ? t[0].toUpperCase() + t.slice(1) : t;
   }
-  async function judgeTranslation(pl, reference, answer, focus, spoken, word) {
+  async function judgeTranslation(pl, reference, answer, focus, spoken, word, problem) {
     answer = tidyEn(answer);
     const system = 'Jesteś życzliwym nauczycielem angielskiego dla dorosłego Polaka. Liczy się to, czy Anglik zrozumie Artura. Odpowiadasz wyłącznie jednym obiektem JSON, bez żadnego innego tekstu.';
     const user =
@@ -554,16 +554,18 @@ window.AI = (function () {
       '\nPOINTS (upd335): WSZYSTKIE różnice do poprawy jako osobne punkty, od najważniejszej do najdrobniejszej, maks. 8. kind = "error" przy błędzie (gramatyka, złe słowo, brak/zbędne słowo), "style" gdy jest poprawnie, ale naturalniej brzmi inaczej. Bez różnic — pusta lista. Nie powtarzaj całego poprawnego zdania.' +
       '\nUPD354 — BŁĄD czy WARIANT: jeśli wersja Artura też jest poprawna po angielsku (brytyjskim lub amerykańskim), np. „in the cinema” obok „at the cinema”, „film” obok „movie”, „Did you see” obok „Have you seen” — to NIE jest błąd: kind = "style" albo pomiń. "error" tylko wtedy, gdy rodzimy użytkownik uznałby to za błąd. Verdict wynika z błędów: same "style" → "natural"; błędy, ale sens jasny → "understandable"; "wrong" tylko przy innym sensie albo gdy trudno zrozumieć.' +
       (word ? ', "word_ok": true/false, "side": [{"wrong": "…", "right": "…", "why": "…"}]}' : '}') +
+      (problem ? '\n\nTA KARTA ĆWICZY PROBLEM ARTURA (upd362): kiedyś napisał "' + problem.wrong + '" zamiast "' + problem.right + '"' + (problem.rule ? ' (zasada: ' + problem.rule + ')' : '') + '. Oceń OSOBNO, tylko na podstawie TEJ odpowiedzi Artura:\n- problem_ok = true, jeśli w tym zdaniu Artur zrobił TĘ konstrukcję dobrze (np. właściwy przyimek, forma, słowo) — inne błędy w zdaniu (literówki, liczba mnoga, szyk, inne słowa) NIE mają tu znaczenia; false, jeśli w tym miejscu znowu się pomylił albo pominął tę konstrukcję.\n- problem_note = przy false JEDNO krótkie zdanie po polsku do Artura (2. osoba): co napisał w tym miejscu (cytuj JEGO słowa) i jak poprawnie; przy true — pusty tekst. Nie przypisuj mu słów, których nie napisał.' : '') +
       (word ? '\n\nTo ćwiczenie ze SŁOWEM Z LEKCJI: "' + word + '". Oceń je OSOBNO:\n- word_ok = true, jeśli Artur użył "' + word + '" (albo równie dobrego odpowiednika w tym sensie) poprawnie — dobre słowo/zwrot, dobra forma; false, jeśli go brak, jest pomylony albo w złej formie.\n- side = błędy POZA tym słowem (np. przyimek po nim albo w innej części zdania, brak "the", pisownia innego słowa, szyk): każdy jako wrong (dokładnie fragment Artura, 1–3 słowa — NIGDY całe zdanie), right (poprawny fragment, najwyżej 4 słowa, np. „happy to see”, „the children”), why (do 10 słów po polsku, sedno zasady). Maks. 3, najważniejsze najpierw. Bez błędów — pusta lista. Nie wpisuj tu błędów samego słowa z lekcji.' : '');
     const props = { verdict: { type: 'string', enum: ['natural', 'understandable', 'wrong'] }, better: STR, explanation: STR, points: { type: 'array', items: { type: 'object', required: ['wrong', 'right', 'why', 'kind'], properties: { wrong: STR, right: STR, why: STR, kind: { type: 'string', enum: ['error', 'style'] } } } } };
+    if (problem) { props.problem_ok = { type: 'boolean' }; props.problem_note = STR; }
     if (word) { props.word_ok = { type: 'boolean' }; props.side = { type: 'array', items: { type: 'object', required: ['wrong', 'right', 'why'], properties: { wrong: STR, right: STR, why: STR } } }; }
-    const j = await callJSON(system, user + fmtJ('explanation'), 900, 30000, { type: 'object', required: word ? ['verdict', 'better', 'points', 'explanation', 'word_ok', 'side'] : ['verdict', 'better', 'points', 'explanation'], properties: props });
+    const j = await callJSON(system, user + fmtJ('explanation'), 900, 30000, { type: 'object', required: (word ? ['verdict', 'better', 'points', 'explanation', 'word_ok', 'side'] : ['verdict', 'better', 'points', 'explanation']).concat(problem ? ['problem_ok', 'problem_note'] : []), properties: props });
     let v = ['natural', 'understandable', 'wrong'].includes(j.verdict) ? j.verdict : 'wrong';
     if (v !== 'natural' && Array.isArray(j.points) && j.points.length && j.points.every(x => x && x.kind === 'style')) v = 'natural'; // upd354: same warianty to nie błąd
     if (/\.\.\.|…|\?\?/.test(answer)) v = 'wrong'; // urwana odpowiedź nigdy nie jest trafieniem
     const side = word && Array.isArray(j.side) ? j.side.filter(x => x && x.wrong && x.right && U.norm(x.wrong) !== U.norm(x.right) && String(x.wrong).trim().split(/\s+/).length <= 4 && String(x.right).trim().split(/\s+/).length <= 5).slice(0, 3).map(x => ({ wrong: String(x.wrong).trim(), right: String(x.right).trim(), why: String(x.why || '').trim() })) : [];
     const points = Array.isArray(j.points) ? j.points.filter(x => x && x.right && U.norm(x.wrong || '') !== U.norm(x.right)).slice(0, 8).map(x => ({ wrong: String(x.wrong || '').trim(), right: String(x.right).trim(), why: String(x.why || '').trim(), kind: x.kind === 'style' ? 'style' : 'error' })) : [];
-    return { verdict: v, better: String(j.better || ''), explanation: String(j.explanation || ''), wordOk: word ? j.word_ok === true : null, side, points };
+    return { verdict: v, better: String(j.better || ''), explanation: String(j.explanation || ''), wordOk: word ? j.word_ok === true : null, side, points, problemOk: problem && typeof j.problem_ok === 'boolean' ? j.problem_ok : undefined, problemNote: problem ? String(j.problem_note || '').trim() : '' };
   }
   /* uparty błąd: krótka zasada + 6 zdań PL→EN z poprawnym zwrotem (upd224) */
   async function stubDrill(wrong, right, examples) {
