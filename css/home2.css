@@ -963,3 +963,9 @@ html[data-ui=new] .qa-fab{display:none !important}
 .xw .bk-row b{font-size:16px}
 .xw .hx-wai.hx-mbody section h2{font-size:16px !important;line-height:1.15 !important;margin-bottom:0 !important}
 .xw .hx-wbulk.hx-mbody section h2{font-size:18px !important}
+/* upd387: uwagi Artura do strony głównej */
+.hn .hn-why{position:relative;top:-24px}
+.hn .hn-sep .hn-nrs{margin-top:15px}
+.hn-cg i{width:20px !important;height:20px !important}
+.hn-badge{width:226px !important;height:226px !important}
+.hn .hn-pill#wodKnown,.hn .hn-pill.hn-quick{border-color:rgba(15,59,46,.28) !important}

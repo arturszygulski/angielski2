@@ -840,3 +840,10 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - Koszyki: 4 kafelki 2×1 (lawenda, jasnożółty, mięta, szałwia), lista 8×2 stronami po 20 (`ExNew.pageList`, tylko widok).
 - Przegląd: Mapa słownictwa na całą treść.
 - Testy: klasyczny piksel w piksel jak 1.085 (4 zakładki, rozwinięte słowo, szukanie); nowy: zakładki, litery, strony, usuń + Cofnij, Esc → dom, bez błędów.
+
+### upd387 (v1.087, 14.12.2026) — strona główna: drobne poprawki Artura
+- Etykieta „Trudne” (powód słowa dnia) na wysokości angielskiego zdania.
+- Plan na dziś / Tydzień / Od początku: liczby 15 px niżej (etykiety bez zmian).
+- Kalendarz: dni jako kółka 20×20 (nie elipsy).
+- Okrąg z napisem „Krok po kroku” 226 px (było 236).
+- Obrys „Umiem” i „Szybka sesja” wyraźnie jaśniejszy (rgba .28).
