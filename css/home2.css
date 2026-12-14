@@ -417,3 +417,49 @@ html[data-ui=new][data-scr=stats] .qa-fab{display:none !important}
 .xs .hx-stkv .st-kv>span:first-child{flex:1}
 .xs .hx-stkv .btn{background:#F7F3E3 !important;border:2px solid #0F3B2E !important;border-radius:999px !important;color:#0F3B2E !important;font:700 13px HnMon !important;padding:6px 16px !important;box-shadow:none !important}
 .xs .hx-stkv .btn.primary{background:#E3EED3 !important}
+/* upd378: Wymowa */
+.xs .hx-prc .prs-card{all:unset;display:flex;flex-direction:column;gap:8px;height:100%;color:#0F3B2E;font-family:HnMon,sans-serif}
+.xs .hx-prc .prs-tag{display:flex;justify-content:space-between;font:600 11.5px HnMon;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.xs .prs-kpi{display:flex;gap:30px;font:500 12.5px HnMon}
+.xs .prs-kpi>div{display:flex;flex-direction:column}
+.xs .prs-kpi b{font:800 28px/1.1 HnLit}
+.xs .prs-kpi em,.xs .prs-snd .prs-d{font:700 12px HnMon;font-style:normal;background:none !important;color:#B5523B;margin-left:4px}
+.xs .prs-kpi em.up,.xs .prs-snd .prs-d.up{color:#3E7D52}
+.xs .hx-prm svg{width:100%;height:auto;max-height:230px}
+.xs .prs-snd{display:grid;grid-template-columns:150px 1fr 34px 40px;gap:10px 14px;align-items:center;font:500 14px HnMon}
+.xs .prs-gr{position:relative;height:9px;border-radius:999px;background:rgba(15,59,46,.12) !important;box-shadow:none !important;overflow:visible;display:block}
+.xs .prs-gr b{display:block;height:100%;border-radius:999px;background:#0F3B2E !important}
+.xs .prs-gr u{position:absolute;top:-4px;width:2.5px;height:17px;margin-left:-1px;background:#E3A21A !important}
+.xs .prs-snd .pl-v{font:800 17px HnLit;text-align:right}
+.xs .hx-prc .small-note{font:500 12.5px HnMon;color:#0F3B2E;opacity:.8}
+.xs .hx-prq{padding:14px 26px}
+.xs .hx-prq svg{width:100%;height:auto;max-height:100px}
+.xs .prs-leg{display:flex;gap:14px;font:500 12px HnMon}
+.xs .prs-leg i{display:inline-block;width:12px;height:3px;vertical-align:3px;margin-right:4px}
+.xs .hx-prw{padding:14px 26px}
+.xs .prs-words>b{font:800 17px HnLit}
+.xs .prs-wl{display:flex;flex-wrap:wrap;gap:6px}
+.xs .prs-wl span{background:#F7F3E3;border:1.5px solid rgba(15,59,46,.25);border-radius:999px;padding:2px 10px;font:600 13px HnMon;color:#0F3B2E;box-shadow:none}
+.xs .prs-wl span.ok{text-decoration:line-through;background:#E3EED3;border-color:#E3EED3}
+.xs .hx-prw .prs-card{gap:4px}
+.xs .hx-prw .prs-words>b{font-size:15px;margin-top:2px}
+.xs .hx-prw .prs-wl span{font-size:12px;padding:1px 9px}
+/* upd378: Mapa słownictwa */
+.xs .hx-vml{display:flex;flex-direction:column;gap:14px;font:500 13px/1.45 HnMon;color:#0F3B2E}
+.xs .vm-big{font:900 64px/1 HnLit;letter-spacing:-.02em;color:#0F3B2E}
+.xs .vm-big span{display:block;font:600 14px HnMon;letter-spacing:0;margin-top:6px}
+.xs .hx-vml .small-note{font:500 13px/1.45 HnMon;color:#0F3B2E;opacity:.85}
+.xs #vmGo{display:inline-block;margin:10px 0 0 !important;border:2px solid #0F3B2E;border-radius:999px;padding:5px 14px;font:700 13px HnMon;color:#0F3B2E;text-decoration:none}
+.xs .hx-vmr .legend{display:flex;gap:16px;font:500 13px HnMon}
+.xs .hx-vmr .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.xs .vm-rows{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.xs .vm-row{display:grid !important;grid-template-columns:44px 1fr 230px;align-items:center;gap:18px}
+.xs .vm-row b{font:800 18px HnLit;color:#0F3B2E}
+.xs .vm-row.cur b{text-decoration:underline;text-underline-offset:4px}
+.xs .vm-bar{display:flex;height:12px;border-radius:999px;background:rgba(15,59,46,.1) !important;box-shadow:none !important;overflow:hidden}
+.xs .vm-bar>div{height:100%}
+.xs .vm-row .small-note{font:600 12.5px HnMon;color:#0F3B2E;text-align:right;opacity:.85}
+.xs .vm-sep{height:6px}
+.xs .vm-sep{background:none !important;box-shadow:none !important;height:10px;border:0 !important}
+.xs #vmGo{display:table}
+.xs .vm-rows{gap:20px}

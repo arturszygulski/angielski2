@@ -291,6 +291,31 @@
         zoom0(); addEventListener('resize', zoom0);
         return root;
       }
+      if (ctx.tab === 'vm' && q('.vm-view')) { /* Mapa słownictwa (upd378): liczba + etap + prognoza 2×3 · poziomy 6×3 */
+        const vm = q('.vm-view'), COLv = { '#A2C0E2': '#F9D56E', '#5A84BC': '#9CCBB9', '#3F6597': '#4E8B6A', '#8CC79A': '#0F3B2E' };
+        vm.querySelectorAll('[style]').forEach(x => { let s2 = x.getAttribute('style'); Object.keys(COLv).forEach(k => { s2 = s2.split(k).join(COLv[k]).split(k.toLowerCase()).join(COLv[k]); }); x.setAttribute('style', s2); });
+        const cl = cellAt(g, 'VL', 1, 2, 2, 3, '', 'hx-stp hx-vml'), cr = cellAt(g, 'VR', 3, 2, 6, 3, '', 'hx-sep hx-stp hx-vmr');
+        const head = vm.querySelector('.vm-head'), foot = [...vm.querySelectorAll(':scope > .small-note')].pop(), lg = vm.querySelector('.legend'), rows = vm.querySelector('.vm-rows');
+        if (head) cl.appendChild(head); if (foot) cl.appendChild(foot);
+        const hd = el('div', 'hx-chh', '<div class="hx-lbl">Słowa według poziomu</div>'); if (lg) hd.appendChild(lg); cr.appendChild(hd); if (rows) cr.appendChild(rows);
+        wrap.classList.add('hx-hid'); root.appendChild(wrap);
+        const v3 = root.querySelector('.hx-ver');
+        const zoom3 = () => { if (!document.body.contains(g)) { removeEventListener('resize', zoom3); return; } const z = Math.min(1, (innerWidth - 80) / 1360, (innerHeight - 70) / 680); g.style.zoom = z; v3.style.zoom = z; };
+        zoom3(); addEventListener('resize', zoom3);
+        return root;
+      }
+      if (ctx.tab === 'pr' && q('.prs')) { /* Wymowa (upd378) — treść faktycznie wyświetlana (ocena Azure): wynik 4×2 · dźwięki 4×2 · dół: jakość 3×1, minuty 2×1, trudne słowa 3×1 */
+        const cards = [...q('.prs').querySelectorAll('.prs-card')], COLp = { '#5A84BC': '#0F3B2E', '#9DB7DA': '#8E9E6B', '#2F4F7F': '#E3A21A', '#5a84bc': '#0F3B2E', '#9db7da': '#8E9E6B', '#2f4f7f': '#E3A21A' };
+        const rec = c => { c.querySelectorAll('svg *, i, b, span').forEach(x => { ['stroke', 'fill'].forEach(a2 => { const v = x.getAttribute(a2); if (v && COLp[v]) x.setAttribute(a2, COLp[v]); }); const st = x.getAttribute('style'); if (st) { let s2 = st; Object.keys(COLp).forEach(k => { s2 = s2.split(k).join(COLp[k]); }); if (s2 !== st) x.setAttribute('style', s2); } }); return c; };
+        const pos = [[1, 2, 4, 2, 'hx-prm'], [5, 2, 4, 2, 'hx-sep hx-prsn'], [1, 4, 3, 1, 'hx-prq'], [4, 4, 2, 1, 'hx-sep hx-prq'], [6, 4, 3, 1, 'hx-sep hx-prw']];
+        cards.forEach((c, i) => { const ps = pos[i]; if (!ps) return; cellAt(g, 'P' + i, ps[0], ps[1], ps[2], ps[3], '', 'hx-stp hx-prc ' + ps[4]).appendChild(rec(c)); });
+        if (!cards.length) { const cc2 = cellAt(g, 'C', 1, 2, 8, 3, '', 'hx-stp'); cc2.appendChild(q('.st-page')); }
+        wrap.classList.add('hx-hid'); root.appendChild(wrap);
+        const v2 = root.querySelector('.hx-ver');
+        const zoom2 = () => { if (!document.body.contains(g)) { removeEventListener('resize', zoom2); return; } const z = Math.min(1, (innerWidth - 80) / 1360, (innerHeight - 70) / 680); g.style.zoom = z; v2.style.zoom = z; };
+        zoom2(); addEventListener('resize', zoom2);
+        return root;
+      }
       if (ctx.tab === 'sk' && q('.st-skl')) { /* Umiejętności wg makiety (upd377): trafność 4×2 · poziom w czasie 4×2 · dół: zakres, poziom zdań 3×1, test 4×1 */
         const sk = q('.st-skl'), sd = q('.st-t-sk .st-side');
         const cl = cellAt(g, 'SL', 1, 2, 4, 2, '', 'hx-stp hx-skl'); cl.appendChild(sk);
