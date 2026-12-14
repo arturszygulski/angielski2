@@ -1148,7 +1148,7 @@
   /* ================= NOWY DESIGN „Siatka 4×8” (podgląd ?ui=new) ================= */
   /* wygląd: ?ui=new / ?ui=old w adresie wygrywa; inaczej ustawienie „Wygląd” (st.ui), domyślnie klasyczny (upd368) */
   const uiNew = () => /[?&]ui=new\b/.test(location.search) || (!/[?&]ui=old\b/.test(location.search) && D().settings.ui === 'new');
-  let HN = false;
+  let HN = false, EXN_OFF = false;
   function uiNewFail(er) {
     HN = false; console.error('Nowy wygląd:', er);
     try { localStorage.setItem('angielski-ui-err', JSON.stringify({ at: Date.now(), ver: APP_VER, msg: String(er && er.stack || er).slice(0, 2000) })); } catch (e) { }
@@ -1791,6 +1791,19 @@
     speakIcon();
     if (ph === 'feedback') hookIcon(it);
     bindExercise(it, c);
+    /* nowy design — ekran ćwiczenia, na razie tylko podgląd z adresu ?ui=new (upd369); błąd → klasyczny */
+    HN = false; document.documentElement.dataset.ui = '';
+    if (/[?&]ui=new\b/.test(location.search) && !EXN_OFF && window.ExNew) {
+      try {
+        HN = true;
+        const g = GUIDE, gs = S.guide && g && g.steps.length ? 'krok ' + Math.min(g.steps.length, g.i + 1) + ' z ' + g.steps.length : '';
+        ExNew.layout({ phase: ph, ver: APP_VER, timerLabel: S.play || S.boss ? 'Czas gry' : 'Do końca bloku', stub: !!it.stub, sen: !!it.sen, guideStep: gs,
+          chips: { sync: syncChipHtml(), ai: aiChipHtml(), g: gChipHtml(), pron: pronChipHtml() }, ai: () => qaOpen(),
+          res: ph === 'feedback' && S.fb ? popCls(it) : '', checking: ph === 'checking', choice: it.type === 'choice' || it.type === 'particle', ask: askMode(),
+          voice: Speech.gOn() ? () => { const L = voiceCycle(), i = S.vcKey === S.pos + ':' + c.id ? S.vcI || 0 : 0; return L[i][1]; } : null });
+        document.documentElement.dataset.ui = 'new';
+      } catch (er) { HN = false; EXN_OFF = true; uiNewFail(er); return renderExercise(); }
+    }
   }
   /* który model AI odpowiedział — delikatny dopisek przy znaczku AI */
   function mdlShort(m) { m = String(m || ''); return /sonnet/i.test(m) ? 'Sonnet' : /haiku/i.test(m) ? 'Haiku' : /opus/i.test(m) ? 'Opus' : m; }
@@ -1968,7 +1981,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.067'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.071'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3219,7 +3232,7 @@
   /* AI: zielony = działa, czerwony = nie działa (brak klucza albo ostatnie zapytanie zwróciło błąd klucza/sieci) */
   /* upd342: płaskie kontrolki stanu — szara ikona i kreska w rowku: zielona działa, czerwona błąd, szara wyłączone */
   function stInd(ic, st, tip, id, click) {
-    if (HN && screen === 'home') return click ? '<button class="perm" id="' + id + '" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"></button>' : '<i class="' + st + '"' + (id ? ' id="' + id + '"' : '') + ' role="img" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"></i>';
+    if (HN && (screen === 'home' || screen === 'exercise')) return click ? '<button class="perm" id="' + id + '" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"></button>' : '<i class="' + st + '"' + (id ? ' id="' + id + '"' : '') + ' role="img" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"></i>';
     return '<' + (click ? 'button class="st-ind clk"' : 'span class="st-ind"') + (id ? ' id="' + id + '"' : '') + ' role="img" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"><span class="st-ic">' + IC[ic] + '</span><i class="st-bar ' + st + '"><b></b></i></' + (click ? 'button' : 'span') + '>';
   }
   function pronChipHtml() {
@@ -3267,7 +3280,22 @@
   }
   /* zapis z limitem czasu — Dysk Google potrafi „zawiesić” zapis bez błędu (upd264) */
   const withTimeout = (pr, ms) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error('Dysk nie odpowiada od ' + Math.round(ms / 1000) + ' s — sprawdź, czy Dysk Google działa na komputerze')), ms))]);
-  async function syncNow(ask, fresh) {
+  /* upd372: ochrona przed nadpisaniem — urządzenie ze starszymi danymi nie może zastąpić większych postępów na Dysku (14.12: wersja online z 540 kartami nadpisała 3683) */
+  function progSize(d) { let sec = 0, dn = 0; Object.values((d && d.days) || {}).forEach(x => { sec += (x && x.sec) || 0; if (isStudyDay(x)) dn++; }); return { cards: Object.keys((d && d.cards) || {}).length, sec, days: dn }; }
+  function remoteBigger(remote) { if (!remote || !remote.cards) return false; const a = progSize(remote), b = progSize(D()); return a.cards > b.cards + 20 || a.sec > b.sec + 600 || a.days > b.days + 1; }
+  const sizeTxt = z => z.cards + ' elementów w nauce · ' + Math.round(z.sec / 3600) + ' h nauki · ' + z.days + ' dni';
+  function guardWarn(remote) {
+    const a = progSize(remote), b = progSize(D());
+    modal('<h2>Nie zapisałem kopii na Dysku</h2>' +
+      '<p class="muted" style="margin:0;line-height:1.5">Na Dysku są <b>większe postępy</b> niż w tej przeglądarce — zapis by je zastąpił.<br>Na Dysku: <b>' + esc(sizeTxt(a)) + '</b><br>Tutaj: <b>' + esc(sizeTxt(b)) + '</b><br>Najpewniej ta przeglądarka ma stare dane (np. wersja online albo inny komputer). Wczytaj postępy z Dysku.</p>' +
+      '<div class="row center"><button class="btn" id="gForce">Zapisz mimo to</button><button class="btn" id="mNo" data-esc>Zostaw ' + K('Esc') + '</button><button class="btn primary" id="mYes">Wczytaj z Dysku ' + K('Enter') + '</button></div>',
+      (ov, close) => {
+        ov.querySelector('#mNo').onclick = close;
+        ov.querySelector('#mYes').onclick = () => { close(); offerRemote(remote); };
+        ov.querySelector('#gForce').onclick = async () => { close(); const ok = await syncNow(false, false, true); toast(ok ? 'Zapisano na Dysku — poprzednia kopia zastąpiona.' : 'Nie udało się zapisać: ' + (syncState.status || 'nieznany błąd'), 9000); };
+      });
+  }
+  async function syncNow(ask, fresh, force) {
     if (!Sync.supported) return false;
     if (syncState.busy && Date.now() - (syncState.busyAt || 0) < 40000) return false;
     let h;
@@ -3280,6 +3308,10 @@
       if (!fresh) { try { p = await withTimeout(Sync.perm(h, ask), 10000); } catch (e) { syncState.ok = false; syncState.needsPerm = false; syncState.status = 'Przeglądarka nie odpowiada na sprawdzenie zgody do tego folderu — kliknij „Zmień folder” i wskaż go jeszcze raz (to odświeży dostęp).'; return false; } }
       syncState.phase = 'write'; refreshSyncUI();
       if (p !== 'granted') { syncState.ok = false; syncState.status = 'Brak zgody na zapis w folderze kopii.'; syncState.needsPerm = true; return false; }
+      if (!force) {
+        let remote = null; try { remote = await withTimeout(Sync.read(h), 10000); } catch (e) { }
+        if (remoteBigger(remote)) { syncState.ok = false; syncState.status = 'Na Dysku są większe postępy niż w tej przeglądarce — nie nadpisuję. Wczytaj je w Ustawieniach (Kopie zapasowe).'; setTimeout(() => guardWarn(remote), 300); return false; }
+      }
       await withTimeout(Sync.write(h), 25000);
       syncState.ok = true; syncState.okAt = Date.now(); syncState.needsPerm = false; syncState.status = 'Zapisano na Dysku Google · ' + fmtTime(Date.now());
       return true;
@@ -3313,9 +3345,11 @@
   function offerRemote(remote) {
     const when = remote.savedAt ? new Date(remote.savedAt).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' }) : 'nieznana data';
     const localWhen = D().progressAt ? new Date(D().progressAt).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' }) : 'brak';
+    const ra = progSize(remote), la = progSize(D()), smaller = !!D().profile.placementDone && (la.cards > ra.cards + 20 || la.sec > ra.sec + 600 || la.days > ra.days + 1); // upd372
     modal('<h2>Postępy na Dysku Google</h2>' +
-      '<p class="muted" style="margin:0;line-height:1.5">Kopia na Dysku: <b>' + esc(when) + '</b> (' + Object.keys(remote.cards).length + ' elementów w nauce).<br>W tej przeglądarce ostatnia nauka: <b>' + esc(localWhen) + '</b>.<br>Wczytać kopię z Dysku? Obecne dane w tej przeglądarce zostaną zastąpione.</p>' +
-      '<div class="row center"><button class="btn" id="mNo" data-esc>Zostaw obecne ' + K('Esc') + '</button><button class="btn primary" id="mYes">Wczytaj z Dysku ' + K('Enter') + '</button></div>',
+      '<p class="muted" style="margin:0;line-height:1.5">Kopia na Dysku: <b>' + esc(when) + '</b> — ' + esc(sizeTxt(ra)) + '.<br>W tej przeglądarce: ostatnia nauka <b>' + esc(localWhen) + '</b> — ' + esc(sizeTxt(la)) + '.<br>' +
+      (smaller ? '<b style="color:var(--bad-ink)">Uwaga: kopia na Dysku ma MNIEJ postępów niż ta przeglądarka. Wczytanie zastąpi większe postępy mniejszymi — raczej zostaw obecne.</b>' : 'Wczytać kopię z Dysku? Obecne dane w tej przeglądarce zostaną zastąpione.') + '</p>' +
+      '<div class="row center"><button class="btn' + (smaller ? ' primary' : '') + '" id="mNo" data-esc>Zostaw obecne ' + K('Esc') + '</button><button class="btn' + (smaller ? '' : ' primary') + '" id="mYes">Wczytaj z Dysku' + (smaller ? '' : ' ' + K('Enter')) + '</button></div>',
       (ov, close) => {
         ov.querySelector('#mNo').onclick = close;
         ov.querySelector('#mYes').onclick = () => {
