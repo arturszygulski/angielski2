@@ -1242,6 +1242,16 @@
     const forecast = '<div class="hx-lbl">Powtórki w najbliższych dniach</div>' + (fc.some(Boolean) ? mini(fcA) : '<div class="hx-empty">brak powtórek w najbliższym tygodniu</div>');
     return { chart, side, last4, forecast };
   }
+  /* nowy design — wspólny układ modułów (upd381), podgląd ?ui=new; błąd → klasyczny widok */
+  function nmod(o, retry) {
+    HN = false; document.documentElement.dataset.ui = '';
+    if (!/[?&]ui=new\b/.test(location.search) || EXN_OFF || !window.ExNew || !ExNew.module) return;
+    try {
+      HN = true;
+      ExNew.module(Object.assign({ ver: APP_VER, chips: { sync: syncChipHtml(), ai: aiChipHtml(), g: gChipHtml(), pron: pronChipHtml() }, nav: k => k === 'ai' ? qaOpen() : go(k) }, o));
+      document.documentElement.dataset.ui = 'new';
+    } catch (er) { HN = false; EXN_OFF = true; uiNewFail(er); if (retry) retry(); }
+  }
   function homeNewBind() {
     const root = document.querySelector('.hn'); if (!root) return;
     const ai = $('#hnAi'); if (ai) ai.onclick = () => qaOpen();
@@ -2030,7 +2040,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.079'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.082'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3292,7 +3302,7 @@
   /* AI: zielony = działa, czerwony = nie działa (brak klucza albo ostatnie zapytanie zwróciło błąd klucza/sieci) */
   /* upd342: płaskie kontrolki stanu — szara ikona i kreska w rowku: zielona działa, czerwona błąd, szara wyłączone */
   function stInd(ic, st, tip, id, click) {
-    if (HN && (screen === 'home' || screen === 'exercise' || screen === 'result' || screen === 'stats')) return click ? '<button class="perm" id="' + id + '" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"></button>' : '<i class="' + st + '"' + (id ? ' id="' + id + '"' : '') + ' role="img" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"></i>';
+    if (HN) return click ? '<button class="perm" id="' + id + '" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"></button>' : '<i class="' + st + '"' + (id ? ' id="' + id + '"' : '') + ' role="img" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"></i>';
     return '<' + (click ? 'button class="st-ind clk"' : 'span class="st-ind"') + (id ? ' id="' + id + '"' : '') + ' role="img" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"><span class="st-ic">' + IC[ic] + '</span><i class="st-bar ' + st + '"><b></b></i></' + (click ? 'button' : 'span') + '>';
   }
   function pronChipHtml() {
@@ -3682,6 +3692,12 @@
     });
     if (focus === 'sync') { const el = $('#syncCard'); if (el) el.scrollIntoView({ block: 'start' }); }
     keyHandler = e => { if (e.key === 'Escape') { e.preventDefault(); $('#back').click(); } };
+    /* nowy design — Ustawienia, podgląd ?ui=new (upd380); błąd → klasyczne */
+    HN = false; document.documentElement.dataset.ui = '';
+    if (/[?&]ui=new\b/.test(location.search) && !EXN_OFF && window.ExNew && ExNew.settings) {
+      try { ExNew.settings({ ver: APP_VER }); document.documentElement.dataset.ui = 'new'; }
+      catch (er) { EXN_OFF = true; uiNewFail(er); return renderSettings(focus); }
+    }
   }
   function voiceNote() {
     const n = Speech.voices.length;
@@ -5359,6 +5375,12 @@
         const btns = $$('[data-practice]'); const b = btns[+e.key - 1]; if (b) { e.preventDefault(); b.click(); }
       }
     };
+    if (mzTab !== 'pat' && $('.mz-top')) $('.mz-top').classList.add('hx-hid');
+    const mzNote = mzTab === 'learn' ? $('.wrap.mz > .ml-box + p.small-note') : null; const mzTip = mzNote ? mzNote.textContent.trim() : ''; if (mzNote && /[?&]ui=new\b/.test(location.search)) mzNote.classList.add('hx-hid');
+    const PLAY2 = '<path d="M8 5.5v13l10-6.5z"/>';
+    nmod({ title: 'Moje błędy', tip: mzTip, wrap: '.wrap.mz', cls: 'xmz', tabs: '.mz-tabs [data-mztab]', bodyRest: true,
+      actions: [['#mlAll', 'Ćwicz wszystkie', PLAY2, 'Enter'], ['#mzAll', 'Powtórz otwarte', PLAY2, 'Enter'], ['#hardGo', 'Ćwicz trudne', PLAY2, '']],
+      info: mzTab === 'pat' ? ['.mz-top', '.mz-tabs .seg:not([role=tablist])'] : [] }, () => renderMistakes());
   }
 
 

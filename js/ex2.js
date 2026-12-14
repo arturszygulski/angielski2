@@ -359,5 +359,118 @@
     zoom(); addEventListener('resize', zoom);
     return root;
   }
-  window.ExNew = { layout, result, stats };
+  /* ---------- Ustawienia (upd380): oryginalne kontrolki przeniesione do pól siatki wg makiety ---------- */
+  function settings(ctx) {
+    const app = document.getElementById('app'), wrap = app.querySelector('.wrap.sn-wrap');
+    if (!wrap) throw new Error('ExNew: brak ustawień');
+    const q = s => wrap.querySelector(s);
+    const g = el('div', 'hx-g'), root = el('div', 'xn xt');
+    root.appendChild(g); root.appendChild(el('div', 'hx-ver', 'v. ' + esc(ctx.ver)));
+    wrap.parentNode.insertBefore(root, wrap);
+    const rowOf = id => { const e = q('#' + id); return e ? e.closest('.s3-r') || e : null; };
+    const sec = h => [...wrap.querySelectorAll('section')].find(s => (s.querySelector('h2') || {}).textContent === h);
+    const tipOf = s => s ? [...s.querySelectorAll(':scope > .desc')].map(p => p.textContent.trim()).join(' ') : '';
+    const head = (c, title, tip) => { const h = el('h3', 'hx-tt', esc(title)); c.appendChild(h); if (tip) c.title = tip; return h; };
+    const HOME = '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/>';
+    /* rząd 1 */
+    const ch = cellAt(g, 'H', 1, 1, 1, 1, '', 'hx-home');
+    const bk = q('#back'); const hb = proxy(ch, bk, svg(HOME, 30, 1.8), 'Strona główna (Esc)'); if (hb) hb.classList.add('hx-homeb');
+    const cy = cellAt(g, 'Y', 2, 1, 1, 1, '#F9D56E', 'hx-yname');
+    const nm = q('#name'); cy.innerHTML = '<div class="hx-lbl">Imię</div>'; if (nm) cy.appendChild(nm); cy.appendChild(el('b', 'hx-ytt', 'Ustawienia'));
+    const nauka = sec('Nauka');
+    const cn = cellAt(g, 'N', 3, 1, 3, 1, '', 'hx-nums'); cn.title = tipOf(nauka);
+    [['newPerDay', 'Nowe słowa dziennie', ''], ['newExtraPerDay', 'Nowe ćwiczenia dziennie', ''], ['goalMin', 'Cel dzienny', 'min'], ['blockMin', 'Blok', 'min'], ['slowSec', 'Długa odpowiedź po', 's']].forEach(x => {
+      const inp = q('#' + x[0]); if (!inp) return;
+      const r = el('div', 'hx-num'); r.innerHTML = '<span>' + x[1] + '</span>';
+      const mi = el('button', 'hx-pm', '−'), pl = el('button', 'hx-pm', '+'); mi.type = pl.type = 'button';
+      const spin = d => { const b = q('[data-spin="' + x[0] + ':' + d + '"]'); if (b) b.click(); else { inp.value = Math.max(+inp.min || 0, Math.min(+inp.max || 999, (+inp.value || 0) + d)); inp.dispatchEvent(new Event('change', { bubbles: true })); } };
+      mi.onclick = () => spin(-1); pl.onclick = () => spin(1);
+      r.appendChild(mi); r.appendChild(inp); r.appendChild(pl); r.appendChild(el('small', '', x[2]));
+      cn.appendChild(r);
+    });
+    const cl = cellAt(g, 'LV', 6, 1, 1, 1, '', 'hx-sep hx-lv'); // upd382: poziom słownictwa 1×1
+    head(cl, 'Poziom słownictwa');
+    const lvr = q('[data-lv]'); if (lvr) cl.appendChild(lvr.closest('.lvl-pills'));
+    const rt = q('#retest'); const ft = el('div', 'hx-rt'); if (rt) { ft.appendChild(rt); ft.title = 'Test poziomu ustawi od nowa poziomy wszystkich umiejętności'; } cl.appendChild(ft);
+    /* rząd 2 */
+    const lek = sec('Lektor i dźwięk'), ltip = tipOf(lek);
+    const cv = cellAt(g, 'V', 1, 2, 2, 1, '', 'hx-tile2'); head(cv, 'Głos lektora', ltip);
+    const bv = el('div', 'hx-bot'); cv.appendChild(bv);
+    const vr = q('#voice'); if (vr) bv.appendChild(vr);
+    const rr = rowOf('rate'); if (rr) { rr.classList.add('hx-inl'); bv.appendChild(rr); }
+    const cg2 = cellAt(g, 'GL', 3, 2, 2, 1, '', 'hx-sep hx-tile2'); head(cg2, 'Głośność', ltip);
+    const bg2 = el('div', 'hx-bot'); cg2.appendChild(bg2);
+    const vo = rowOf('volume'); if (vo) { vo.classList.add('hx-inl', 'hx-nolbl'); bg2.appendChild(vo); }
+    const ac = q('[data-acc]'); if (ac) { const ar = ac.closest('.s3-r'); ar.classList.add('hx-inl'); bg2.appendChild(ar); }
+    const cs2 = cellAt(g, 'SD', 5, 2, 2, 1, '', 'hx-sep hx-tile2'); head(cs2, 'Dźwięk i mówienie', ltip);
+    const bs2 = el('div', 'hx-bot'); cs2.appendChild(bs2);
+    const cbs = q('.sn-cbs'); if (cbs) bs2.appendChild(cbs);
+    const lk = el('div', 'hx-lnks'); ['testVoice', 'testSound'].forEach(id => { const b = q('#' + id); if (b) lk.appendChild(b); }); bs2.appendChild(lk);
+    const ce = cellAt(g, 'EX', 7, 2, 2, 1, '', 'hx-sep hx-tile2'); const cw = sec('Ćwiczenia w sesjach'); head(ce, 'Ćwiczenia w sesjach', tipOf(cw));
+    const gm = q('.s3-games'); if (gm) { const b2 = el('div', 'hx-bot'); b2.appendChild(gm); ce.appendChild(b2); }
+    /* rząd 3: Kopia · Claude · Google · Azure */
+    const kop = sec('Kopie zapasowe'), ck = cellAt(g, 'KO', 1, 3, 2, 2, '', 'hx-tile2 hx-kop'); head(ck, 'Kopia', tipOf(kop)); // upd382: 2×2
+    const sd0 = q('#syncDot'); if (sd0) { sd0.classList.add('hx-stbar'); ck.appendChild(sd0); }
+    const kb = el('div', 'hx-bot hx-kcols'); ck.appendChild(kb);
+    wrap.querySelectorAll('.sn-blk').forEach(b => kb.appendChild(b));
+    const apis = [...wrap.querySelectorAll('.sn-api')], klu = sec('Klucze i usługi'), ktip = tipOf(klu);
+    apis.forEach((a2, i) => {
+      const c = cellAt(g, 'API' + i, 3 + i * 2, 3, 2, 2, '', 'hx-sep hx-tile2 hx-api'); c.title = ktip; // upd382: 2×2
+      const nmb = a2.querySelector('.sn-nm b'), us = a2.querySelector('.sn-nm small');
+      head(c, (nmb ? nmb.textContent : '') + (us ? ' · ' + us.textContent : ''));
+      const st = a2.querySelector('.sn-api-h .sn-st'); if (st) { st.classList.add('hx-stbar'); c.appendChild(st); }
+      const hh = a2.querySelector('.sn-api-h'); if (hh) hh.classList.add('hx-hid');
+      const b3 = el('div', 'hx-bot'); b3.appendChild(a2); c.appendChild(b3);
+    });
+    /* rząd 4: Dane */
+    const cd = cellAt(g, 'DA', 7, 1, 2, 1, '', 'hx-sep hx-dane'); head(cd, 'Dane'); // upd382: Dane 2×1 w prawym górnym rogu
+    const sts = q('.sn-stats'), dr = el('div', 'hx-drow'); cd.appendChild(dr);
+    if (sts) dr.appendChild(sts);
+    const wy = q('[data-ui]'); if (wy) { const wr = wy.closest('.s3-r'); wr.classList.add('hx-wy'); dr.appendChild(wr); }
+    const dft = q('#wipe') && q('#wipe').closest('.s3-foot'); if (dft) { dft.classList.add('hx-dlinks'); dr.appendChild(dft); }
+    { const r2 = el('div', 'hx-drow2'); [...dr.querySelectorAll(':scope>.hx-wy,:scope>.hx-dlinks')].forEach(x => r2.appendChild(x)); dr.appendChild(r2); }
+    const ta = q('#testAll'); if (ta) ta.classList.add('hx-hid'); // „Sprawdź wszystkie” — odrzucone w makiecie
+    wrap.classList.add('hx-hid'); root.appendChild(wrap);
+    const v = root.querySelector('.hx-ver');
+    const zoom = () => { if (!document.body.contains(g)) { removeEventListener('resize', zoom); return; } const z = Math.min(1, (innerWidth - 80) / 1360, (innerHeight - 70) / 680); g.style.zoom = z; v.style.zoom = z; };
+    zoom(); addEventListener('resize', zoom);
+    return root;
+  }
+  /* ---------- Wspólny układ modułu (upd381): domek · żółty tytuł · główna akcja · [info] · moduł ikon; zakładki w pionie z lewej; treść ---------- */
+  function module(ctx) {
+    const app = document.getElementById('app'), wrap = app.querySelector(ctx.wrap || '.wrap');
+    if (!wrap) throw new Error('ExNew: brak ekranu ' + (ctx.title || ''));
+    const q = s => wrap.querySelector(s);
+    const g = el('div', 'hx-g'), root = el('div', 'xn xm ' + (ctx.cls || ''));
+    root.appendChild(g); root.appendChild(el('div', 'hx-ver', 'v. ' + esc(ctx.ver)));
+    wrap.parentNode.insertBefore(root, wrap);
+    const HOME = '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/>';
+    const ch = cellAt(g, 'H', 1, 1, 1, 1, '', 'hx-home'); const hb = proxy(ch, q(ctx.back || '#back'), svg(HOME, 30, 1.8), 'Strona główna (Esc)'); if (hb) hb.classList.add('hx-homeb');
+    const ct = cellAt(g, 'Y', 2, 1, 1, 1, '#F9D56E', 'hx-ytitle'); ct.innerHTML = '<b>' + esc(ctx.title) + '</b>'; if (ctx.tip) ct.title = ctx.tip;
+    let c0 = 3;
+    (ctx.actions || []).forEach(a2 => { const o = q(a2[0]); if (!o) return; const c = cellAt(g, 'A' + c0, c0, 1, 1, 1, '', 'hx-act1'); proxy(c, o, big(a2[2] || '<path d="M8 5.5v13l10-6.5z"/>', a2[1], '', a2[3] || ''), a2[1]); c0++; });
+    const ci = cellAt(g, 'I', c0, 1, 8 - c0, 1, '', 'hx-minfo');
+    (ctx.info || []).forEach(s2 => { const e = q(s2); if (e) ci.appendChild(e); });
+    const cs = cellAt(g, 'SS', 8, 1, 1, 1, '', 'hx-sep hx-ss');
+    cs.innerHTML = '<button class="hx-rbtn" data-hx="stats" title="Statystyki (T)">' + svg(I.chart, 22) + '</button><button class="hx-rbtn" data-hx="settings" title="Ustawienia (O)">' + svg(I.gear, 22) + '</button>' +
+      '<button class="hx-rbtn ai" data-hx="ai" title="Zapytaj AI (Alt+Q)">' + svg(I.ai, 22) + '</button><div class="hx-kon"><span id="syncChipBox">' + ctx.chips.sync + '</span><span id="aiChipBox">' + ctx.chips.ai + '</span><span id="gChipBox">' + ctx.chips.g + '</span><span id="pronChipBox">' + ctx.chips.pron + '</span></div>';
+    cs.querySelectorAll('[data-hx]').forEach(b => b.onclick = () => ctx.nav(b.dataset.hx));
+    let cc0 = 1;
+    if (ctx.tabs) {
+      const tabs = [...wrap.querySelectorAll(ctx.tabs)];
+      if (tabs.length) {
+        const cl = cellAt(g, 'TB', 1, 2, 1, 3, '', 'hx-vtabs'); cc0 = 2;
+        tabs.forEach(b => { const m = /^(.*?)\s*\((\d+)\)\s*$/.exec(b.textContent.trim()); b.innerHTML = m ? '<b>' + esc(m[1]) + '</b><small>' + m[2] + '</small>' : '<b>' + esc(b.textContent.trim()) + '</b>'; b.className = 'hx-vt' + (b.classList.contains('on') || b.getAttribute('aria-selected') === 'true' ? ' on' : ''); cl.appendChild(b); });
+      }
+    }
+    const cc = cellAt(g, 'C', cc0, 2, 9 - cc0, 3, '', 'hx-mbody' + (cc0 > 1 ? ' hx-sepl' : ''));
+    (ctx.body || []).forEach(s2 => wrap.querySelectorAll(s2).forEach(e => cc.appendChild(e)));
+    if (ctx.bodyRest) [...wrap.children].forEach(e => { if (e.tagName !== 'HEADER' && !e.classList.contains('hx-keep')) cc.appendChild(e); });
+    wrap.classList.add('hx-hid'); root.appendChild(wrap);
+    const v = root.querySelector('.hx-ver');
+    const zoom = () => { if (!document.body.contains(g)) { removeEventListener('resize', zoom); return; } const z = Math.min(1, (innerWidth - 80) / 1360, (innerHeight - 70) / 680); g.style.zoom = z; v.style.zoom = z; };
+    zoom(); addEventListener('resize', zoom);
+    return root;
+  }
+  window.ExNew = { layout, result, stats, settings, module };
 })();
