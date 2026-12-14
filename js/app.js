@@ -673,6 +673,7 @@
     if (screen === 'talk' && name !== 'talk') stopTalkAudio();
     if (screen === 'trx' && name !== 'trx' && TR && TR.mic) { Recog.stop(); TR.mic = null; }
     registerCustom();
+    if (name === 'stats' && screen !== 'stats') ST_BOARD = true; // nowy design: wejście do Statystyk = plansza działów
     screen = name; document.documentElement.dataset.scr = name;
     window.scrollTo(0, 0);
     ({ welcome: renderWelcome, home: renderHome, exercise: renderExercise, race: renderRace, result: renderResult, settings: renderSettings,
@@ -1148,7 +1149,7 @@
   /* ================= NOWY DESIGN „Siatka 4×8” (podgląd ?ui=new) ================= */
   /* wygląd: ?ui=new / ?ui=old w adresie wygrywa; inaczej ustawienie „Wygląd” (st.ui), domyślnie klasyczny (upd368) */
   const uiNew = () => /[?&]ui=new\b/.test(location.search) || (!/[?&]ui=old\b/.test(location.search) && D().settings.ui === 'new');
-  let HN = false, EXN_OFF = false;
+  let HN = false, EXN_OFF = false, ST_BOARD = true;
   function uiNewFail(er) {
     HN = false; console.error('Nowy wygląd:', er);
     try { localStorage.setItem('angielski-ui-err', JSON.stringify({ at: Date.now(), ver: APP_VER, msg: String(er && er.stack || er).slice(0, 2000) })); } catch (e) { }
@@ -1192,6 +1193,54 @@
         tip: 'Seria: ' + x.SI.cur + ' · rekord: ' + x.SI.best + ' · ' + x.SI.shields + ' ' + (x.SI.shields === 1 ? 'dzień' : 'dni') + ' ochrony. Co 10 dni nauki bez przerwy +1 dzień ochrony, co miesiąc +1 dodatkowo (max ' + SHIELD_MAX + '). Dzień bez nauki zużywa ochronę i seria trwa dalej.' },
       boss: { test: monthTestDue(), state: bw && bw.won ? 'won' : pool.length < 6 ? 'locked' : 'ready', n: pool.length, clean: !!(bw && bw.clean), last: bw && !bw.won && bw.max ? bw.hits + '/' + bw.max : '' }
     };
+  }
+  /* nowy design — dział Minuty (upd376): wykresy wg makiety, liczby z tych samych obliczeń co klasyczne (statsData, minSideHtml, lastPeriodsHtml, forecastBars) */
+  function stMinNew(sd, mode) {
+    const G = '#0F3B2E', GR = '#D3D3C7', YE = '#E3B53A', CE = '#B5523B';
+    const W = 1000, H = 330, X0 = 46, X1 = W - 10, Y0 = 46, Y1 = H - 40;
+    const vals = sd.curBars.concat(sd.prevBars, sd.avgBars || []).filter(v => v != null);
+    const maxV = Math.max(sd.goal * 1.25, Math.max.apply(null, vals.concat([1])));
+    const step = maxV <= 30 ? 10 : maxV <= 75 ? 15 : maxV <= 150 ? 30 : maxV <= 300 ? 60 : 120;
+    const top = Math.ceil(maxV / step) * step, y = v => Y1 - v / top * (Y1 - Y0);
+    let o = '';
+    for (let v = 0; v <= top; v += step) o += '<line x1="' + X0 + '" x2="' + X1 + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + G + '" stroke-opacity="' + (v ? .08 : .45) + '" stroke-width="' + (v ? 1 : 1.5) + '"/><text x="' + (X0 - 10) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="13" fill="' + G + '" fill-opacity=".7">' + v + '</text>';
+    o += '<line x1="' + X0 + '" x2="' + X0 + '" y1="' + Y0 + '" y2="' + Y1 + '" stroke="' + G + '" stroke-opacity=".45" stroke-width="1.5"/>';
+    const n = sd.labels.length, cw = (X1 - X0) / n, ser = sd.avgBars ? 3 : 2, bw = Math.min(32, cw / (ser + 1.6)), gap = 5;
+    const wk = mode === 'week';
+    sd.labels.forEach((lab, i) => {
+      const cx = X0 + cw * i + cw / 2, x0 = cx - (ser * bw + (ser - 1) * gap) / 2;
+      const bars = [[sd.prevBars[i] || 0, GR], [sd.curBars[i], G]].concat(sd.avgBars ? [[sd.avgBars[i], YE]] : []);
+      bars.forEach((b, k) => { if (b[0] == null) return; const v = b[0], h = Math.max(v > 0 ? 3 : 0, Y1 - y(v)), x = x0 + k * (bw + gap);
+        if (h) o += '<rect x="' + x.toFixed(1) + '" y="' + (Y1 - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="4" fill="' + b[1] + '"/>';
+        if (k === 1 && v >= 0.5) o += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (Y1 - h - 7).toFixed(1) + '" text-anchor="middle" font-family="HnLit" font-weight="800" font-size="16" fill="' + G + '">' + Math.round(v) + '</text>'; });
+      const we = wk && i >= 5;
+      o += '<text x="' + cx.toFixed(1) + '" y="' + (Y1 + 24) + '" text-anchor="middle" font-size="14" font-weight="' + (we ? 800 : 500) + '" fill="' + G + '"' + (sd.curBars[i] == null ? ' fill-opacity=".5"' : '') + '>' + lab.toLowerCase() + '</text>';
+    });
+    o += '<line x1="' + X0 + '" x2="' + X1 + '" y1="' + y(sd.goal) + '" y2="' + y(sd.goal) + '" stroke="' + CE + '" stroke-width="1.5" stroke-dasharray="5 4"/>';
+    const lg = (c, t, dash) => '<span class="hx-lg"><i' + (dash ? ' class="d"' : '') + ' style="' + (dash ? 'border-color:' + c : 'background:' + c) + '"></i>' + t + '</span>';
+    const title = mode === 'all' ? 'Miesiąc po miesiącu · minuty' : mode === 'week' ? 'Dzień po dniu · minuty' : 'Tydzień po tygodniu · minuty';
+    const chart = '<div class="hx-chh"><div class="hx-lbl">' + title + '</div><div class="hx-lgs">' + lg(G, mode === 'all' ? 'miesiąc' : sd.curName.toLowerCase()) + (mode === 'all' ? '' : lg(GR, sd.prevName.toLowerCase())) + (sd.avgBars ? lg(YE, 'średnio w ten dzień tygodnia') : '') + lg(CE, 'cel ' + sd.goal + ' min', 1) + '</div></div>' +
+      '<svg class="hx-ch" viewBox="0 0 ' + W + ' ' + H + '" font-family="HnMon, sans-serif">' + o + '</svg>';
+    /* boczne liczby — te same co minSideHtml */
+    const pairs = []; minSideHtml(sd).replace(/<span>(.*?)<\/span><b>(.*?)<\/b>/g, (m, a, b) => { pairs.push([a, b]); return m; });
+    const side = '<div class="hx-nrs">' + pairs.map(p => { let v = p[1], l = p[0].charAt(0).toLowerCase() + p[0].slice(1); const k = v.indexOf(' · '); if (k > 0) { l += ' · ' + v.slice(k + 3); v = v.slice(0, k); } return '<div class="hx-nr"><b>' + v + '</b><span>' + l + '</span></div>'; }).join('') + '</div>';
+    /* małe wykresy: obrys, liczby nad słupkami, bieżący żółty */
+    const mini = (arr, hl) => { const mx = Math.max.apply(null, arr.map(a => a.v).concat([1])), w = 300, h = 92, bw2 = Math.min(34, w / arr.length - 18), cw2 = w / arr.length;
+      let t = '<line x1="0" x2="' + w + '" y1="' + (h - 18) + '" y2="' + (h - 18) + '" stroke="' + G + '" stroke-opacity=".45" stroke-width="1.5"/>';
+      arr.forEach((a, i) => { const bh = Math.max(a.v > 0 ? 3 : 0, a.v / mx * (h - 44)), x = cw2 * i + cw2 / 2 - bw2 / 2;
+        if (bh) t += '<rect x="' + x.toFixed(1) + '" y="' + (h - 18 - bh).toFixed(1) + '" width="' + bw2.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" fill="' + (a.hl ? '#F9D56E' : '#F7F3E3') + '" stroke="' + G + '" stroke-width="1.3"/>';
+        t += '<text x="' + (x + bw2 / 2).toFixed(1) + '" y="' + (h - 24 - bh).toFixed(1) + '" text-anchor="middle" font-family="HnLit" font-weight="800" font-size="14" fill="' + G + '">' + a.v + '</text>' +
+          '<text x="' + (x + bw2 / 2).toFixed(1) + '" y="' + (h - 3) + '" text-anchor="middle" font-size="11" font-weight="' + (a.we ? 800 : 500) + '" fill="' + G + '" fill-opacity=".8">' + a.l + '</text>'; });
+      return '<svg class="hx-mini" viewBox="0 0 ' + w + ' ' + h + '" font-family="HnMon, sans-serif">' + t + '</svg>'; };
+    const today = U.startOfDay(), lp = [];
+    if (mode === 'week') { const m0 = mondayOf(today); for (let i = 3; i >= 0; i--) { const st = U.addDays(m0, -7 * i); lp.push({ l: new Date(st).toLocaleDateString('pl-PL', { day: 'numeric', month: 'numeric' }), v: Math.round(aggDays(st, 7).sec / 60), hl: !i }); } }
+    else { const d = new Date(today); for (let i = 3; i >= 0; i--) { const a = new Date(d.getFullYear(), d.getMonth() - i, 1), b = new Date(d.getFullYear(), d.getMonth() - i + 1, 1); lp.push({ l: MONTHS[a.getMonth()].slice(0, 3).toLowerCase(), v: Math.round(aggDays(a.getTime(), Math.round((b - a) / U.DAY)).sec / 60), hl: !i }); } }
+    const last4 = '<div class="hx-lbl">' + (mode === 'week' ? 'Ostatnie 4 tygodnie' : 'Ostatnie 4 miesiące') + '</div>' + mini(lp);
+    const c = D().cards, fc = [0, 0, 0, 0, 0, 0, 0];
+    Object.keys(c).forEach(id => { const x = c[id]; if (x.state !== 'review') return; const it = itemFor(id); if (!it || !typeEnabled(it.type)) return; const dd = Math.max(0, daysBetween(today, x.due)); if (dd < 7) fc[dd]++; });
+    const fcA = fc.map((v, i) => { const wd = new Date(U.addDays(today, i)).getDay(); return { v, l: i === 0 ? 'dziś' : i === 1 ? 'jutro' : ['nd', 'pn', 'wt', 'śr', 'cz', 'pt', 'so'][wd], hl: i === 0, we: i > 1 && (wd === 0 || wd === 6) }; });
+    const forecast = '<div class="hx-lbl">Powtórki w najbliższych dniach</div>' + (fc.some(Boolean) ? mini(fcA) : '<div class="hx-empty">brak powtórek w najbliższym tygodniu</div>');
+    return { chart, side, last4, forecast };
   }
   function homeNewBind() {
     const root = document.querySelector('.hn'); if (!root) return;
@@ -1981,7 +2030,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.073'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.076'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3243,7 +3292,7 @@
   /* AI: zielony = działa, czerwony = nie działa (brak klucza albo ostatnie zapytanie zwróciło błąd klucza/sieci) */
   /* upd342: płaskie kontrolki stanu — szara ikona i kreska w rowku: zielona działa, czerwona błąd, szara wyłączone */
   function stInd(ic, st, tip, id, click) {
-    if (HN && (screen === 'home' || screen === 'exercise' || screen === 'result')) return click ? '<button class="perm" id="' + id + '" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"></button>' : '<i class="' + st + '"' + (id ? ' id="' + id + '"' : '') + ' role="img" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"></i>';
+    if (HN && (screen === 'home' || screen === 'exercise' || screen === 'result' || screen === 'stats')) return click ? '<button class="perm" id="' + id + '" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"></button>' : '<i class="' + st + '"' + (id ? ' id="' + id + '"' : '') + ' role="img" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"></i>';
     return '<' + (click ? 'button class="st-ind clk"' : 'span class="st-ind"') + (id ? ' id="' + id + '"' : '') + ' role="img" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"><span class="st-ic">' + IC[ic] + '</span><i class="st-bar ' + st + '"><b></b></i></' + (click ? 'button' : 'span') + '>';
   }
   function pronChipHtml() {
@@ -6357,6 +6406,24 @@
       if (e.key === '1') renderStats('week'); else if (e.key === '2') renderStats('month'); else if (e.key === '3') renderStats('all');
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const k = TL.findIndex(t => t[0] === tab), nk = (k + (e.key === 'ArrowRight' ? 1 : TL.length - 1)) % TL.length; setTab(TL[nk][0]); }
     };
+    /* nowy design — Statystyki: plansza działów + otwarty dział, podgląd ?ui=new (upd375); błąd → klasyczne */
+    HN = false; document.documentElement.dataset.ui = '';
+    if (/[?&]ui=new\b/.test(location.search) && !EXN_OFF && window.ExNew && ExNew.stats) {
+      try {
+        HN = true;
+        const step = d => { const k = TL.findIndex(t => t[0] === tab); setTab(TL[(k + d + TL.length) % TL.length][0]); };
+        ExNew.stats({ ver: APP_VER, board: ST_BOARD, tab, mode, min: tab === 'min' && !ST_BOARD ? stMinNew(sd, mode) : null, chips: { sync: syncChipHtml(), ai: aiChipHtml(), g: gChipHtml(), pron: pronChipHtml() },
+          nav: k => k === 'ai' ? qaOpen() : go(k), home: () => go('home'), toBoard: () => { ST_BOARD = true; renderStats(mode); },
+          setTab: t => { ST_BOARD = false; setTab(t); }, setMode: m => renderStats(m), step });
+        document.documentElement.dataset.ui = 'new';
+        const kh = keyHandler;
+        keyHandler = e => {
+          if (e.key === 'Escape' && !ST_BOARD) { e.preventDefault(); ST_BOARD = true; renderStats(mode); return; }
+          if (ST_BOARD && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) return;
+          kh(e);
+        };
+      } catch (er) { HN = false; EXN_OFF = true; uiNewFail(er); return renderStats(mode); }
+    }
   }
   function accBoxHtml(mode, sd, skLegend) {
     return '<div class="row between"><h3>Trafność według umiejętności</h3><button class="lnk2" id="accToggle">' + (stAccLines ? 'teraz' : 'w czasie') + '</button></div>' +

@@ -215,5 +215,111 @@
     zoom(); addEventListener('resize', zoom);
     return root;
   }
-  window.ExNew = { layout, result };
+  /* ---------- Statystyki (upd375): plansza działów + otwarty dział; treść działów z oryginału ---------- */
+  const ST_T = { min: ['Minuty', '#F9D56E', '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'], sk: ['Umiejętności', '#D6CDEB', '<path d="M5 20V10M12 20V4M19 20v-7"/>'],
+    pr: ['Wymowa', '#8E9E6B', '<path d="M12 4v16M8 8v8M16 8v8M4 11v2M20 11v2"/>', 1], vm: ['Mapa słownictwa', '#CFEDE6', '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'],
+    act: ['Aktywność i rekordy', '#C7D9A7', '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.8 2.5-5 .3 1.7 1 2.6 2 3 .4-3-.3-5.7.5-8z"/>'], mi: ['Kamienie milowe', '#FBE6A6', '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'],
+    pl: ['Poziom gracza', '#F5C49B', '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'], rep: ['Raporty', '#FFFFFF', '<path d="M7 3h7l4 4v14H7z"/><path d="M10 17v-3M13 17v-6M16 17v-4"/>'],
+    bd: ['Odznaki', '#E3EED3', '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/>'] };
+  const ST_POS = { min: [1, 2, 2], sk: [3, 2, 2], pr: [5, 2, 2], vm: [7, 2, 2], act: [1, 3, 2], mi: [3, 3, 2], pl: [5, 3, 2], rep: [7, 3, 1], bd: [8, 3, 1] };
+  function stats(ctx) {
+    const app = document.getElementById('app'), wrap = app.querySelector('.wrap.st3');
+    if (!wrap) throw new Error('ExNew: brak statystyk');
+    const q = s => wrap.querySelector(s);
+    const g = el('div', 'hx-g'), root = el('div', 'xn xs' + (ctx.board ? ' xs-board' : ''));
+    root.appendChild(g); root.appendChild(el('div', 'hx-ver', 'v. ' + esc(ctx.ver)));
+    wrap.parentNode.insertBefore(root, wrap);
+    const HOME = '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/>';
+    const cs = cellAt(g, 'SS', 8, 1, 1, 1, '', 'hx-sep hx-ss');
+    cs.innerHTML = '<button class="hx-rbtn" data-hx="stats" title="Statystyki (T)" disabled>' + svg(I.chart, 22) + '</button><button class="hx-rbtn" data-hx="settings" title="Ustawienia (O)">' + svg(I.gear, 22) + '</button>' +
+      '<button class="hx-rbtn ai" data-hx="ai" title="Zapytaj AI (Alt+Q)">' + svg(I.ai, 22) + '</button><div class="hx-kon"><span id="syncChipBox">' + ctx.chips.sync + '</span><span id="aiChipBox">' + ctx.chips.ai + '</span><span id="gChipBox">' + ctx.chips.g + '</span><span id="pronChipBox">' + ctx.chips.pron + '</span></div>';
+    cs.querySelectorAll('[data-hx]').forEach(b => b.onclick = () => ctx.nav(b.dataset.hx));
+    const range = (c, r) => {
+      const cr = cellAt(g, 'RG', c, r, 1, 1, '', 'hx-range');
+      [['week', 'Tydzień', '1'], ['month', 'Miesiąc', '2'], ['all', 'Od początku', '3']].forEach(m => {
+        const b = el('button', 'hx-rg' + (ctx.mode === m[0] ? ' on' : ''), m[1]); b.type = 'button'; b.title = m[1] + ' (' + m[2] + ')';
+        b.onclick = () => ctx.setMode(m[0]); cr.appendChild(b);
+      });
+    };
+    const kpis = c0 => {
+      const items = [...wrap.querySelectorAll('.st-kp .sk')];
+      const ck = cellAt(g, 'KP', c0, 4, 9 - c0, 1, '', 'hx-sep hx-kpis');
+      items.forEach(k => {
+        const lbl = k.querySelector('span'), bb = k.querySelector('b'), em = bb && bb.querySelector('em'), sm = k.querySelector('small');
+        const val = bb ? [...bb.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() : '';
+        const d = el('div', 'hx-kpi');
+        d.innerHTML = '<div class="hx-lbl">' + esc(lbl ? lbl.textContent : '') + '</div><b>' + esc(val) + '</b>' +
+          (em ? '<small class="' + esc(em.className) + '">' + esc(em.textContent) + (em.className === 'eq' ? '' : '') + '</small>' : sm ? '<small class="nt">' + esc(sm.textContent) + '</small>' : '');
+        ck.appendChild(d);
+      });
+    };
+    if (ctx.board) {
+      const ch = cellAt(g, 'H', 1, 1, 1, 1, '', 'hx-home');
+      const hb = el('button', 'hx-px hx-homeb', svg(HOME, 30, 1.8)); hb.type = 'button'; hb.title = 'Strona główna (Esc)'; hb.onclick = ctx.home; ch.appendChild(hb);
+      cellAt(g, 'T', 2, 1, 6, 1, '', 'hx-sep hx-stt').innerHTML = '<h1>Statystyki</h1>';
+      Object.keys(ST_POS).forEach(k => {
+        const t = ST_T[k], ps = ST_POS[k];
+        const c = cellAt(g, 'D' + k, ps[0], ps[1], ps[2], 1, t[1], 'hx-btn hx-dep' + (t[3] ? ' dark' : ''));
+        const b = el('button', 'hx-px', '<span class="hx-ic">' + svg(t[2]) + '</span><span class="hx-bt"><b>' + t[0] + '</b></span>'); b.type = 'button'; b.title = t[0];
+        b.onclick = () => ctx.setTab(k); c.appendChild(b);
+      });
+      range(1, 4); kpis(2);
+    } else {
+      const t = ST_T[ctx.tab] || ST_T.min;
+      const cn = cellAt(g, 'N', 1, 1, 1, 1, '', 'hx-snav');
+      const hb = el('button', 'hx-sn', svg(HOME, 28, 1.8)); hb.type = 'button'; hb.title = 'Strona główna'; hb.onclick = ctx.home;
+      const bb = el('button', 'hx-sn', svg(I.back, 28, 2)); bb.type = 'button'; bb.title = 'Statystyki (Esc)'; bb.onclick = ctx.toBoard;
+      cn.appendChild(hb); cn.appendChild(el('i', 'hx-snl')); cn.appendChild(bb);
+      const cd = cellAt(g, 'DT', 2, 1, 1, 1, t[1], 'hx-dtile' + (t[3] ? ' dark' : ''));
+      const ar = el('div', 'hx-arr');
+      const pv = el('button', '', svg(I.back, 24, 2)); pv.type = 'button'; pv.title = 'Poprzedni dział (←)'; pv.onclick = () => ctx.step(-1);
+      const nx = el('button', '', svg('<path d="M9 6l6 6-6 6"/>', 24, 2)); nx.type = 'button'; nx.title = 'Następny dział (→)'; nx.onclick = () => ctx.step(1);
+      ar.appendChild(pv); ar.appendChild(el('i')); ar.appendChild(nx); cd.appendChild(ar); cd.appendChild(el('b', 'hx-dn', esc(t[0])));
+      setTimeout(() => { const dn = cd.querySelector('.hx-dn'); let f = 26; while (dn && dn.scrollWidth > cd.clientWidth - 40 && f > 15) { f--; dn.style.fontSize = f + 'px'; } }, 0);
+      cellAt(g, 'E', 3, 1, 5, 1, '', '');
+      if (ctx.min) { /* Minuty wg makiety: wykres 6×2 · liczby 2×1 · ostatnie 4 tygodnie 2×1 · dół: zakres, powtórki 2×1 */
+        const m = ctx.min, page = q('.st-page');
+        cellAt(g, 'CH', 1, 2, 6, 2, '', 'hx-stch').innerHTML = m.chart;
+        cellAt(g, 'SD', 7, 2, 2, 1, '', 'hx-sep hx-stsd').innerHTML = m.side;
+        cellAt(g, 'L4', 7, 3, 2, 1, '', 'hx-sep hx-stl4').innerHTML = m.last4;
+        range(1, 4); cellAt(g, 'E4', 2, 4, 5, 1, '', 'hx-sep');
+        cellAt(g, 'FC', 7, 4, 2, 1, '', 'hx-sep hx-stl4').innerHTML = m.forecast;
+        if (page) page.classList.add('hx-hid');
+        wrap.classList.add('hx-hid'); root.appendChild(wrap);
+        const v0 = root.querySelector('.hx-ver');
+        const zoom0 = () => { if (!document.body.contains(g)) { removeEventListener('resize', zoom0); return; } const z = Math.min(1, (innerWidth - 80) / 1360, (innerHeight - 70) / 680); g.style.zoom = z; v0.style.zoom = z; };
+        zoom0(); addEventListener('resize', zoom0);
+        return root;
+      }
+      if (ctx.tab === 'sk' && q('.st-skl')) { /* Umiejętności wg makiety (upd377): trafność 4×2 · poziom w czasie 4×2 · dół: zakres, poziom zdań 3×1, test 4×1 */
+        const sk = q('.st-skl'), sd = q('.st-t-sk .st-side');
+        const cl = cellAt(g, 'SL', 1, 2, 4, 2, '', 'hx-stp hx-skl'); cl.appendChild(sk);
+        const cr = cellAt(g, 'SR', 5, 2, 4, 2, '', 'hx-sep hx-stp hx-skr');
+        const lg = q('.st-t-sk .legend'), svgEl = sd && sd.querySelector('svg');
+        const COL = { '#C8607F': '#4A9A3B', '#5E7898': '#7B5CC4', '#C39046': '#E3A21A', '#789E66': '#2F6FA8' };
+        cr.innerHTML = '<div class="hx-chh"><div class="hx-lbl">Poziom w czasie</div><div class="hx-lgs">' + [['#4A9A3B', 'Słownictwo'], ['#7B5CC4', 'Gramatyka'], ['#E3A21A', 'Słuchanie', 1], ['#2F6FA8', 'Mówienie']].map(x => '<span class="hx-lg"><i' + (x[2] ? ' class="d dot"' : '') + ' style="' + (x[2] ? 'border-color:' : 'background:') + x[0] + '"></i>' + x[1] + '</span>').join('') + '</div></div>';
+        if (svgEl) { let h = svgEl.outerHTML; Object.keys(COL).forEach(k => { h = h.split(k).join(COL[k]).split(k.toLowerCase()).join(COL[k]); }); const w = el('div', 'hx-lvch', h); cr.appendChild(w);
+          w.querySelectorAll('[stroke="#E3A21A"]').forEach(x => { if (x.tagName === 'polyline' || x.tagName === 'path' || x.tagName === 'line') { x.setAttribute('stroke-dasharray', '0.1 6'); x.setAttribute('stroke-linecap', 'round'); x.setAttribute('stroke-width', '3.5'); } }); }
+        range(1, 4);
+        const kvs = sd ? [...sd.querySelectorAll('.st-kv')] : [];
+        const c2 = cellAt(g, 'K2', 2, 4, 3, 1, '', 'hx-sep hx-stkv'), c3 = cellAt(g, 'K3', 5, 4, 4, 1, '', 'hx-sep hx-stkv');
+        kvs.forEach((k, i) => (i === 0 ? c2 : c3).appendChild(k));
+        wrap.classList.add('hx-hid'); root.appendChild(wrap);
+        const v1 = root.querySelector('.hx-ver');
+        const zoom1 = () => { if (!document.body.contains(g)) { removeEventListener('resize', zoom1); return; } const z = Math.min(1, (innerWidth - 80) / 1360, (innerHeight - 70) / 680); g.style.zoom = z; v1.style.zoom = z; };
+        zoom1(); addEventListener('resize', zoom1);
+        return root;
+      }
+      const withRange = ctx.tab === 'min' || ctx.tab === 'sk';
+      const cc = cellAt(g, 'C', 1, 2, 8, withRange ? 2 : 3, '', 'hx-stc');
+      const page = q('.st-page'); if (page) cc.appendChild(page);
+      if (withRange) { range(1, 4); kpis(2); }
+    }
+    wrap.classList.add('hx-hid'); root.appendChild(wrap);
+    const v = root.querySelector('.hx-ver');
+    const zoom = () => { if (!document.body.contains(g)) { removeEventListener('resize', zoom); return; } const z = Math.min(1, (innerWidth - 80) / 1360, (innerHeight - 70) / 680); g.style.zoom = z; v.style.zoom = z; };
+    zoom(); addEventListener('resize', zoom);
+    return root;
+  }
+  window.ExNew = { layout, result, stats };
 })();
