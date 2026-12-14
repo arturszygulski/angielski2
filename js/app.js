@@ -1051,7 +1051,7 @@
 
     /* nowy design „Siatka 4×8” — podgląd ?ui=new; błąd → klasyczny widok (plan bezpieczeństwa, PROJEKT.md) */
     let hn = null;
-    if (UI_NEW) {
+    if (uiNew()) {
       HN = true;
       try { hn = HomeNew.html(homeNewCtx({ due, freshW, freshX, skData, SI, now, t, st })); }
       catch (er) { hn = null; uiNewFail(er); }
@@ -1146,7 +1146,8 @@
   /* ---------- Słowo dnia: słowo, które sprawia trudność (otwarte błędy, trudne), stałe przez cały dzień ---------- */
   const baseWordId = id => { const it = itemFor(id); if (!it || !it.w || it.fromText) return null; const wid = id.indexOf(':') >= 0 ? id.slice(id.indexOf(':') + 1) : id; return WORDS.byId[wid] ? wid : null; };
   /* ================= NOWY DESIGN „Siatka 4×8” (podgląd ?ui=new) ================= */
-  const UI_NEW = /[?&]ui=new\b/.test(location.search);
+  /* wygląd: ?ui=new / ?ui=old w adresie wygrywa; inaczej ustawienie „Wygląd” (st.ui), domyślnie klasyczny (upd368) */
+  const uiNew = () => /[?&]ui=new\b/.test(location.search) || (!/[?&]ui=old\b/.test(location.search) && D().settings.ui === 'new');
   let HN = false;
   function uiNewFail(er) {
     HN = false; console.error('Nowy wygląd:', er);
@@ -1967,7 +1968,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.066'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.067'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3455,6 +3456,7 @@
       '</div></section>' +
       '<section class="set-card s3 sn-grow"><h2>Dane</h2>' +
       '<div class="sn-stats"><div><small>Słów<br>w bazie</small><b>' + fmtNum(WORDS.list.length) + '</b></div><div><small>Elementów<br>w nauce</small><b>' + fmtNum(studied) + '</b></div><div><small>Zdobyte<br>XP</small><b>' + fmtNum(d.xp) + '</b></div><div><small>Najlepsze<br>combo</small><b>×' + (d.bestCombo || 0) + '</b></div></div>' +
+      row('Wygląd', '<div class="lvl-pills s3-pills" title="Nowy wygląd — na razie strona główna; kolejne ekrany dochodzą stopniowo">' + [['classic', 'klasyczny'], ['new', 'nowy']].map(x => '<button class="btn pill small' + ((st.ui === 'new') === (x[0] === 'new') ? ' pressed' : '') + '" data-ui="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>') +
       '<div class="s3-foot"><button class="btn small s3-danger" id="wipe">' + SIC.trash + 'Usuń dane</button>' + (knownOther.length ? '<button class="btn small" id="knownOther">' + SIC.list + 'Znane zdania (' + knownOther.length + ')</button>' : '') + '<button class="btn small" id="toBook" title="Znane słowa (' + knownWords + ') przywrócisz w Moim słowniku">' + SIC.book + 'Otwórz słownik</button></div>' +
       '</section></div>' +
 
@@ -3554,6 +3556,7 @@
     on('#testSound', () => { ['ok', 'uns', 'bad', 'combo'].forEach((n, i) => setTimeout(() => Sound.play(n), i * 650)); });
     $('#speakAfter').onchange = e => { st.speakAfter = e.target.checked; save(); };
     $('#autoOk').onchange = e => { st.autoOk = e.target.checked; save(); };
+    $$('[data-ui]').forEach(b => b.onclick = () => { D().settings.ui = b.dataset.ui; save(); renderSettings(); toast(b.dataset.ui === 'new' ? 'Nowy wygląd włączony — strona główna. Powrót: Ustawienia → Wygląd: klasyczny.' : 'Klasyczny wygląd włączony.'); });
     $$('[data-lv]').forEach(b => b.onclick = () => { const lv = levels(); lv.vocab = +b.dataset.lv; save(); renderSettings(); toast('Nowe słowa będą z poziomu ' + L[lv.vocab] + '.'); });
     on('#export', () => { exportBackup(); renderSettings(); });
     on('#import', () => $('#file').click());

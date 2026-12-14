@@ -55,7 +55,7 @@ window.Store = (function () {
       profile: { name: '', levels: null, placementDone: false, createdAt: Date.now() },
       settings: {
         apiKey: '', model: 'claude-haiku-5-5', modelSmart: 'claude-sonnet-5-5', newPerDay: 8, newExtraPerDay: 6, blockMin: 5, goalMin: 15, voiceURI: '', speakAfter: true, slowSec: 20, maxReviewsPerDay: 150,
-        sounds: true, volume: 50, rate: 0.95, syncFolder: '', ygAccent: 'us', playMin: 10, playQ: 25, raceSec: 60,
+        sounds: true, volume: 50, rate: 0.95, syncFolder: '', ygAccent: 'us', ui: 'classic', playMin: 10, playQ: 25, raceSec: 60,
         games: { race: true, order: true, error: true, dictation: true, speak: true, translate: true, particle: true, tenses: true }
       },
       cards: {}, days: {}, xp: 0, bestCombo: 0, raceBest: 0, lastBackup: 0, lastSync: 0, progressAt: 0,
