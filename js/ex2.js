@@ -275,7 +275,7 @@
       const pv = el('button', '', svg(I.back, 24, 2)); pv.type = 'button'; pv.title = 'Poprzedni dział (←)'; pv.onclick = () => ctx.step(-1);
       const nx = el('button', '', svg('<path d="M9 6l6 6-6 6"/>', 24, 2)); nx.type = 'button'; nx.title = 'Następny dział (→)'; nx.onclick = () => ctx.step(1);
       ar.appendChild(pv); ar.appendChild(el('i')); ar.appendChild(nx); cd.appendChild(ar); cd.appendChild(el('b', 'hx-dn', esc(t[0])));
-      setTimeout(() => { const dn = cd.querySelector('.hx-dn'); let f = 26; while (dn && dn.scrollWidth > cd.clientWidth - 40 && f > 15) { f--; dn.style.fontSize = f + 'px'; } }, 0);
+      setTimeout(() => { const dn = cd.querySelector('.hx-dn'); if (!dn) return; let f = 26; dn.style.whiteSpace = t[0].indexOf(' ') > 0 && t[0].length > 12 ? 'normal' : 'nowrap'; while ((dn.scrollWidth > cd.clientWidth - 40 || dn.offsetHeight > 64) && f > 15) { f--; dn.style.fontSize = f + 'px'; } }, 0);
       cellAt(g, 'E', 3, 1, 5, 1, '', '');
       if (ctx.min) { /* Minuty wg makiety: wykres 6×2 · liczby 2×1 · ostatnie 4 tygodnie 2×1 · dół: zakres, powtórki 2×1 */
         const m = ctx.min, page = q('.st-page');
@@ -289,6 +289,18 @@
         const v0 = root.querySelector('.hx-ver');
         const zoom0 = () => { if (!document.body.contains(g)) { removeEventListener('resize', zoom0); return; } const z = Math.min(1, (innerWidth - 80) / 1360, (innerHeight - 70) / 680); g.style.zoom = z; v0.style.zoom = z; };
         zoom0(); addEventListener('resize', zoom0);
+        return root;
+      }
+      if (ctx.tab === 'act' && q('#heatBox')) { /* Aktywność i rekordy (upd379): mapa roku 6×3 · rekordy 2×2 · seria i dni 2×1 */
+        const ch2 = cellAt(g, 'AH', 1, 2, 6, 3, '', 'hx-stp hx-act'); ch2.appendChild(q('#heatHead')); ch2.appendChild(q('#heatBox'));
+        const kv = [...q('.st-act .st-side').querySelectorAll('.st-kv')];
+        const cr1 = cellAt(g, 'AR', 7, 2, 2, 2, '', 'hx-sep hx-stp hx-akv'), cr2 = cellAt(g, 'AS', 7, 4, 2, 1, '', 'hx-sep hx-stp hx-akv');
+        cr1.innerHTML = '<div class="hx-lbl">Rekordy</div>';
+        kv.forEach((k, i) => (i < kv.length - 2 ? cr1 : cr2).appendChild(k));
+        wrap.classList.add('hx-hid'); root.appendChild(wrap);
+        const v4 = root.querySelector('.hx-ver');
+        const zoom4 = () => { if (!document.body.contains(g)) { removeEventListener('resize', zoom4); return; } const z = Math.min(1, (innerWidth - 80) / 1360, (innerHeight - 70) / 680); g.style.zoom = z; v4.style.zoom = z; };
+        zoom4(); addEventListener('resize', zoom4);
         return root;
       }
       if (ctx.tab === 'vm' && q('.vm-view')) { /* Mapa słownictwa (upd378): liczba + etap + prognoza 2×3 · poziomy 6×3 */
@@ -335,6 +347,7 @@
         zoom1(); addEventListener('resize', zoom1);
         return root;
       }
+      if (ctx.tab === 'mi') { const hr = q('.mi-st > .row.between'), sn = hr && hr.querySelector('.small-note'); if (sn) { const lb = el('div', 'hx-lbl hx-mil', esc(sn.textContent)); hr.parentNode.insertBefore(lb, hr); } }
       const withRange = ctx.tab === 'min' || ctx.tab === 'sk';
       const cc = cellAt(g, 'C', 1, 2, 8, withRange ? 2 : 3, '', 'hx-stc');
       const page = q('.st-page'); if (page) cc.appendChild(page);

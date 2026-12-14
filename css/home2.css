@@ -463,3 +463,75 @@ html[data-ui=new][data-scr=stats] .qa-fab{display:none !important}
 .xs .vm-sep{background:none !important;box-shadow:none !important;height:10px;border:0 !important}
 .xs #vmGo{display:table}
 .xs .vm-rows{gap:20px}
+/* upd379: Aktywność i rekordy */
+.xs .hx-act{display:flex;flex-direction:column;gap:8px}
+.xs .hx-act .st-ph h3{font:600 11.5px HnMon;letter-spacing:.12em;text-transform:uppercase;opacity:.8;margin:0}
+.xs .hx-act .hy-nav{display:flex;align-items:center;gap:6px}
+.xs .hx-act .hy-nav b{font:800 22px HnLit;color:#0F3B2E}
+.xs .hx-act .hy-nav .btn{all:unset;cursor:pointer;width:28px;height:28px;display:grid;place-items:center;color:#0F3B2E;border-radius:50%}
+.xs .hx-act .hy-nav .btn:disabled{opacity:.3;cursor:default}
+.xs .hx-act .hy-wrap i{border-radius:3px !important;box-shadow:none !important}
+.xs .hx-act .hy-wrap i[style*="transparent"]{background:rgba(15,59,46,.07) !important}
+.xs [style*="#D0DFF0"],.xs [style*="#d0dff0"]{background:#E3EED3 !important}
+.xs [style*="#A2C0E2"],.xs [style*="#a2c0e2"]{background:#C7D9A7 !important}
+.xs [style*="#6E97CB"],.xs [style*="#6e97cb"]{background:#8E9E6B !important}
+.xs [style*="#3F6597"],.xs [style*="#3f6597"]{background:#0F3B2E !important}
+.xs .hx-act .hy-wrap .l,.xs .hx-act .hy-wrap .m{font:500 10.5px HnMon;color:#0F3B2E;opacity:.75}
+.xs .hy-leg{display:flex;align-items:center;gap:6px;font:500 12px HnMon;color:#0F3B2E;justify-content:flex-end}
+.xs .hy-leg .s{width:12px;height:12px;border-radius:3px;box-shadow:none !important}
+.xs .hy-leg .s[style*="transparent"]{background:rgba(15,59,46,.07) !important}
+.xs .hx-akv{display:flex;flex-direction:column;justify-content:center;gap:2px}
+.xs .hx-akv .st-kv{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px;padding:7px 0;border-bottom:1px solid rgba(15,59,46,.12);font:500 12.5px HnMon;color:#0F3B2E}
+.xs .hx-akv .st-kv:last-child{border:0}
+.xs .hx-akv .st-kv b{order:-1;font:800 22px HnLit;white-space:nowrap}
+/* upd379: Kamienie milowe — zdobyte ciemne z żółtą liczbą, następny przerywany ciemny, reszta obrys */
+.xs .mi-st>.row.between h2{font:600 11.5px HnMon !important;letter-spacing:.12em;text-transform:uppercase;opacity:.8;color:#0F3B2E}
+.xs .mi-st>.row.between h2{font-size:0 !important} .xs .mi-st>.row.between h2::after{content:"zdobyte";font:600 11.5px HnMon;letter-spacing:.12em}
+.xs .mi-st>.row.between{display:none !important}
+.xs .mi-t b{font:800 20px HnLit !important;color:#0F3B2E !important}
+.xs .mi-t span{font:500 12.5px HnMon;color:#0F3B2E;opacity:.75}
+.xs .mi-m{background:#F7F3E3 !important;border:1.5px solid rgba(15,59,46,.3) !important;color:#0F3B2E !important;box-shadow:none !important;font:800 15px HnLit !important}
+.xs .mi-m small{font:500 9.5px HnMon !important;color:inherit !important;opacity:.85}
+.xs .mi-m.on{background:#0F3B2E !important;border-color:#0F3B2E !important;color:#F9D56E !important}
+.xs .mi-m.on small{color:#F7F3E3 !important}
+.xs .mi-m.nxt{border:2px dashed #0F3B2E !important;background:#F7F3E3 !important;color:#0F3B2E !important}
+.xs .mi-ln{background:rgba(15,59,46,.25) !important;height:1.5px !important}
+.xs .mi-next{font:500 12.5px HnMon !important;color:#0F3B2E !important;opacity:.85}
+.xs .mi-trk{border-color:rgba(15,59,46,.12) !important}
+/* upd379: Raporty — pełny pasek, zmiany jako kolorowy tekst */
+.xs .st-rep{display:flex;flex-direction:column}
+.xs .st-rp{all:unset;cursor:pointer;display:grid;grid-template-columns:200px 1fr 110px 70px 170px 16px;align-items:center;gap:16px;padding:9px 0;border-bottom:1px solid rgba(15,59,46,.12);font:500 14px HnMon;color:#0F3B2E}
+.xs .st-rp::after{content:"›";font:600 18px HnMon;opacity:.6}
+.xs .st-rp small{font:500 11px HnMon;opacity:.7}
+.xs .st-rpb{position:relative;height:8px;border-radius:999px;background:rgba(15,59,46,.12) !important;box-shadow:none !important;overflow:hidden;display:block}
+.xs .st-rpb>i{display:block !important;height:100%;background:#0F3B2E !important;border-radius:999px}
+.xs .st-rpb .seg-row{display:none !important}
+.xs .st-rp>b{font:800 18px HnLit;text-align:right}
+.xs .st-rp em{font:700 12px HnMon;font-style:normal;background:none !important;color:#B5523B;padding:0 !important}
+.xs .st-rp em.up{color:#3E7D52} .xs .st-rp em.up::before,.xs .st-rp em.dn::before{content:""}
+.xs .st-rpn{font:500 12px HnMon;opacity:.75}
+/* Poziom gracza */
+.xs .st-pl .pl-top b{font:900 64px/1 HnLit;color:#0F3B2E}
+.xs .st-pl .pink{color:#0F3B2E !important;font:800 24px HnLit}
+.xs .st-pl .pl-rn{font:600 14px HnMon;color:#0F3B2E;opacity:.6}
+.xs .st-pl .pl-row.cur .pl-rn{opacity:1;font-weight:800;color:#0F3B2E !important}
+.xs .st-pl .pl-dot{background:#F7F3E3 !important;border:1.5px solid rgba(15,59,46,.35) !important;box-shadow:none !important}
+.xs .st-pl .pl-dot.on{background:#0F3B2E !important;border-color:#0F3B2E !important}
+.xs .st-pl .pl-dot.me{background:#F9D56E !important;border:2px solid #0F3B2E !important}
+.xs .st-pl .pl-rg{font:500 11.5px HnMon;color:#0F3B2E;opacity:.7}
+.xs .st-pl .st-kv{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(15,59,46,.12);font:500 13px HnMon}
+.xs .st-pl .st-kv b{order:-1;font:800 22px HnLit;white-space:nowrap}
+.xs .st-pl .bar{height:8px !important;border-radius:999px;background:rgba(15,59,46,.12) !important;box-shadow:none !important}
+.xs .st-pl .bar>div{background:#0F3B2E !important;border-radius:999px}
+/* Odznaki — zdobyte: jasna szałwia + ciemne kółko z żółtą gwiazdką; reszta: obrys z postępem */
+.xs .st-bgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.xs .st-bt{background:#F7F3E3 !important;border:1.5px solid rgba(15,59,46,.18) !important;border-radius:14px !important;box-shadow:none !important;padding:10px 12px !important;color:#0F3B2E}
+.xs .st-bt.on{background:#E3EED3 !important;border-color:#E3EED3 !important}
+.xs .st-bt i{background:rgba(15,59,46,.12) !important;color:#F9D56E !important;box-shadow:none !important;font-style:normal}
+.xs .st-bt.on i{background:#0F3B2E !important}
+.xs .st-bt b{font:800 14px/1.2 HnLit !important;color:#0F3B2E}
+.xs .st-bt small{font:500 11px HnMon;color:#0F3B2E;opacity:.75}
+.xs .st-bt .bp{background:rgba(15,59,46,.12) !important;box-shadow:none !important}
+.xs .st-bt .bp span{background:#0F3B2E !important}
+.xs .st-rpb.seg-on{display:block !important;height:8px !important;overflow:hidden !important;background:rgba(15,59,46,.12) !important}
+.xs .st-rpb.seg-on>:first-child{position:static !important;opacity:1 !important;height:100% !important}
