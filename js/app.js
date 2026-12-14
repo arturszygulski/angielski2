@@ -1017,13 +1017,14 @@
       const p = dim ? 0 : promoPct(sk);
       return { sk, name: nm, lv: lv[sk], p, c, dim, small: dim ? 'wyłączone' : top(lv[sk]) ? 'najwyższy poziom' : 'do ' + L[lv[sk] + 1] + ': ' + p + '%', tip: dim ? '' : promoTip(sk), per: L.map((x, i) => skLvPct(sk, i)) };
     };
-    const tiles = [
+    const skData = [
       { sk: 'vocab', name: 'Słownictwo', lv: lv.vocab, p: vm, c: SK_COLORS.vocab, small: vm + '% słów ' + L[lv.vocab], tip: 'Znasz ' + vm + '% słów poziomu ' + L[lv.vocab] + ' z bazy programu.',
         per: (function () { const rows = vocabMap().rows; return rows.map(r => r.total ? Math.round((r.mast + r.known) / r.total * 100) : 0); })() },
       skTile('grammar', 'Gramatyka', SK_COLORS.grammar, !typeEnabled('order') && !typeEnabled('error')),
       skTile('listening', 'Słuchanie', SK_COLORS.listening, !typeEnabled('dictation')),
       skTile('speaking', 'Mówienie', SK_COLORS.speaking, !typeEnabled('speak'))
-    ].map(s => {
+    ];
+    const tiles = skData.map(s => {
       let bands = '';
       for (let i = L.length - 1; i >= 0; i--) {
         const h = s.dim ? 0 : s.per[i] || 0; // każdy poziom osobno: etykieta · cienki pasek · procent (upd229)
@@ -1048,7 +1049,15 @@
     const hasSync = !!st.syncFolder;
     const needBackup = !hasSync && Object.keys(d.cards).length >= 20 && Date.now() - (d.lastBackup || 0) > 7 * U.DAY;
 
-    app.innerHTML =
+    /* nowy design „Siatka 4×8” — podgląd ?ui=new; błąd → klasyczny widok (plan bezpieczeństwa, PROJEKT.md) */
+    let hn = null;
+    if (UI_NEW) {
+      HN = true;
+      try { hn = HomeNew.html(homeNewCtx({ due, freshW, freshX, skData, SI, now, t, st })); }
+      catch (er) { hn = null; uiNewFail(er); }
+    }
+    HN = !!hn; document.documentElement.dataset.ui = hn ? 'new' : '';
+    app.innerHTML = hn ||
       '<div class="wrap">' +
       '<header class="top">' + wodHtml() +
       '<div class="row top-r" style="gap:18px"><div class="st-grid" aria-label="Stan usług">' +
@@ -1096,6 +1105,7 @@
       '</div><footer class="app-ver">v. ' + APP_VER + '</footer></div>';
 
     $('#settings').onclick = () => go('settings');
+    if (hn) { try { homeNewBind(); } catch (er) { uiNewFail(er); } }
     setTimeout(fixTextSentences, 1500);
     const bindAi = () => { };
     bindAi();
@@ -1135,6 +1145,62 @@
 
   /* ---------- Słowo dnia: słowo, które sprawia trudność (otwarte błędy, trudne), stałe przez cały dzień ---------- */
   const baseWordId = id => { const it = itemFor(id); if (!it || !it.w || it.fromText) return null; const wid = id.indexOf(':') >= 0 ? id.slice(id.indexOf(':') + 1) : id; return WORDS.byId[wid] ? wid : null; };
+  /* ================= NOWY DESIGN „Siatka 4×8” (podgląd ?ui=new) ================= */
+  const UI_NEW = /[?&]ui=new\b/.test(location.search);
+  let HN = false;
+  function uiNewFail(er) {
+    HN = false; console.error('Nowy wygląd:', er);
+    try { localStorage.setItem('angielski-ui-err', JSON.stringify({ at: Date.now(), ver: APP_VER, msg: String(er && er.stack || er).slice(0, 2000) })); } catch (e) { }
+    setTimeout(() => toast('Nowy wygląd chwilowo wyłączony — pokazuję klasyczny.', 6000), 400);
+  }
+  /* dane dla js/home2.js — te same liczby co klasyczna strona główna */
+  function homeNewCtx(x) {
+    const d = D(), st = x.st, sec = x.t.sec || 0;
+    const p = wodPick(), w = p && WORDS.byId[p.id];
+    let wod = null;
+    if (w) { const ab = splitSentence(w.s); wod = { word: w.answers[0], pl: w.pl, a: ab[0], b: ab[1], hook: !!((hookGet(w.id) && hookGet(w.id).t) || AI.enabled()),
+      why: p.src === 'hard' ? 'trudne' : p.src === 'weak' ? 'do utrwalenia' : '', whyTip: p.src === 'hard' ? 'Słowo dnia — sprawia Ci trudność' : p.src === 'weak' ? 'Słowo dnia — warto utrwalić' : '' }; }
+    const end = U.addDays(U.startOfDay(), 1), mid = U.addDays(end, -7);
+    let known = 0; bkWords().forEach(z => { if (bkStat(z.id) !== 'learn') known++; });
+    let tsec = 0; Object.values(d.days).forEach(z => { tsec += (z && z.sec) || 0; });
+    const ok = d.okAt || {}, cl = {};
+    (d.mistakes || []).forEach(m => { const a = ok[m.id]; if (a && a > m.at && U.dayKey(a) !== U.dayKey(m.at)) cl[m.id] = 1; });
+    const S0 = stubs(), nMist = Object.keys(S0).filter(q => S0[q].state === 'active').length;
+    const NT = { texts: ['Moje teksty', 'czytaj i tłumacz z AI'], words: ['Moje słówka', 'dodaj własne słowa'], tenses: ['Czasy', 'oś czasu i ćwiczenia w zdaniach'], mistakes: ['Moje błędy', 'Twoje błędy jako lekcje do nauki'],
+      talk: ['Rozmowa', 'scenki z AI — mów i dogadaj się'], pron: ['Wymowa', 'test i ocena wymowy'], listen: ['Audycja', 'minuta słuchania i 4 pytania'], play: ['Graj', 'wybierz grę, bez limitu'] };
+    const nav = {};
+    const NI2 = Object.assign({}, NAV_IDLE, { pron: ['pron', 'pronlab'], mistakes: 'mistakes' });
+    Object.keys(NT).forEach(k => { const ik = NI2[k], n = ik ? idleDays(ik) : null; nav[k] = { title: NT[k][0], tip: NT[k][1] + (ik ? ' · ' + idleTxt(n) : ''), idle: n, count: k === 'mistakes' ? nMist : 0 }; });
+    const y = x.now.getFullYear(), mo = x.now.getMonth(), days = [];
+    for (let dd = 1, n = new Date(y, mo + 1, 0).getDate(); dd <= n; dd++) { const k = U.dayKey(new Date(y, mo, dd)); days.push({ d: dd, done: isStudyDay(d.days[k]), prot: !!x.SI.prot[k], today: dd === x.now.getDate() }); }
+    const bw = (d.boss || {})[weekKey()], pool = bw && bw.won ? [] : bossPool();
+    const g = GUIDE, gn = g ? g.steps.length : 0;
+    return {
+      ver: APP_VER, L, wod, blockMin: st.blockMin,
+      plan: { due: x.due, newW: x.freshW, newX: x.freshX },
+      week: { a: weekStats(mid, end), b: weekStats(U.addDays(end, -14), mid) },
+      all: { known, sec: tsec, closed: Object.keys(cl).length },
+      chips: { sync: syncChipHtml(), ai: aiChipHtml(), g: gChipHtml(), pron: pronChipHtml() },
+      goal: { sec, min: st.goalMin, daySec: DAY_MIN_SEC, clock: kClock(), day: kDay(),
+        tip: 'Dziś ' + Math.floor(sec / 60) + ' z ' + st.goalMin + ' min · ' + (sec >= DAY_MIN_SEC ? 'dzień zaliczony ✓' : 'do zaliczenia dnia: ' + Math.ceil((DAY_MIN_SEC - sec) / 60) + ' min') },
+      guideTip: g && g.i < gn ? 'Wróć do planu — krok ' + (g.i + 1) + ' z ' + gn : g ? 'Plan zrobiony — kliknij, a program ułoży kolejne kroki' : 'Program układa plan i prowadzi Cię krok po kroku',
+      nav,
+      skills: x.skData.map(s => ({ name: s.name, lv: s.lv, per: s.per, small: s.small, dim: !!s.dim, tip: s.tip })),
+      cal: { month: MONTHS[mo], offset: (new Date(y, mo, 1).getDay() + 6) % 7, days },
+      streak: { cur: x.SI.cur, best: x.SI.best, rec: x.SI.cur > 0 && x.SI.cur >= x.SI.best, shields: x.SI.shields, max: SHIELD_MAX,
+        tip: 'Seria: ' + x.SI.cur + ' · rekord: ' + x.SI.best + ' · ' + x.SI.shields + ' ' + (x.SI.shields === 1 ? 'dzień' : 'dni') + ' ochrony. Co 10 dni nauki bez przerwy +1 dzień ochrony, co miesiąc +1 dodatkowo (max ' + SHIELD_MAX + '). Dzień bez nauki zużywa ochronę i seria trwa dalej.' },
+      boss: { test: monthTestDue(), state: bw && bw.won ? 'won' : pool.length < 6 ? 'locked' : 'ready', n: pool.length, clean: !!(bw && bw.clean), last: bw && !bw.won && bw.max ? bw.hits + '/' + bw.max : '' }
+    };
+  }
+  function homeNewBind() {
+    const root = document.querySelector('.hn'); if (!root) return;
+    const ai = $('#hnAi'); if (ai) ai.onclick = () => qaOpen();
+    const q = $('#quick'); if (q) q.addEventListener('click', e => e.stopPropagation());
+    const gd = $('#guide'); if (gd) gd.addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); gd.click(); } });
+    const sy = $('#wodSay'); if (sy) sy.addEventListener('click', () => { sy.classList.add('play'); setTimeout(() => sy.classList.remove('play'), 2200); });
+    HomeNew.after(root);
+  }
+
   function wodPick() {
     const today = U.dayKey(), cur = D().wod;
     if (cur && cur.day === today && WORDS.byId[cur.id]) return cur;
@@ -1901,7 +1967,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.063'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.066'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3152,6 +3218,7 @@
   /* AI: zielony = działa, czerwony = nie działa (brak klucza albo ostatnie zapytanie zwróciło błąd klucza/sieci) */
   /* upd342: płaskie kontrolki stanu — szara ikona i kreska w rowku: zielona działa, czerwona błąd, szara wyłączone */
   function stInd(ic, st, tip, id, click) {
+    if (HN && screen === 'home') return click ? '<button class="perm" id="' + id + '" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"></button>' : '<i class="' + st + '"' + (id ? ' id="' + id + '"' : '') + ' role="img" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"></i>';
     return '<' + (click ? 'button class="st-ind clk"' : 'span class="st-ind"') + (id ? ' id="' + id + '"' : '') + ' role="img" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"><span class="st-ic">' + IC[ic] + '</span><i class="st-bar ' + st + '"><b></b></i></' + (click ? 'button' : 'span') + '>';
   }
   function pronChipHtml() {
@@ -4199,6 +4266,7 @@
       (weak ? '<br>Najsłabszy dźwięk: <b>' + esc(PT_SND[weak]) + '</b> — ' + esc(PT_SND_TIP[weak]) + '.' : '') + '</div>';
   }
   function renderPronLab() {
+    if (!(Store.today().ty || {}).pronlab) { bumpUse('pronlab'); Store.save(); } // upd367: „dni bez” na kafelku (nowy design)
     if (!PT) PT = { mode: 'hub' };
     screen = 'pronlab';
     const X = PT, L0 = pronLab();
@@ -5101,6 +5169,7 @@
       '<span lang="en">' + txt + '</span><span class="mz-st ' + (open ? 'open' : 'ok') + '">' + (open ? 'otwarte' : 'opanowane ✓') + '</span></div>';
   }
   function renderMistakes() {
+    if (!(Store.today().ty || {}).mistakes) { bumpUse('mistakes'); Store.save(); } // upd367: „dni bez” na kafelku (nowy design)
     S = null;
     screen = 'mistakes';
     const all = mzRange >= 3650;
