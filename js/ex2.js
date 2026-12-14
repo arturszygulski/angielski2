@@ -116,14 +116,14 @@
       if (chk) proxy(ch, chk, '<span class="hx-kc">Enter</span><b class="hx-mt">Sprawdź</b>', 'Sprawdź (Enter)');
       else if (ctx.checking) ch.innerHTML = '<b class="hx-mt sm">AI sprawdza…</b>';
       else if (ctx.choice) ch.innerHTML = '<b class="hx-mt dim">Sprawdź</b><small class="hx-ms">wybierz 1–4</small>';
+      else ch.style.background = ''; // brak działania (np. Powiedz to przed nagraniem) — pole bez koloru
     } else {
-      const s1 = side('S1', 7, 2, '#D6CDEB'), s2 = side('S2', 8, 2, '#CFEDE6'), s3 = side('S3', 7, 3, ''), s4 = side('S4', 8, 3, '#FFFFFF');
+      const s1 = side('S1', 7, 2, '#D6CDEB'), s2 = side('S2', 8, 2, ''), s3 = side('S3', 7, 3, ''), s4 = side('S4', 8, 3, '#FFFFFF'); // upd373: kolory na przekątnej (Uprość bez koloru)
       const ex = $('#exBtn');
       proxy(s1, ex, big(I.explain, ex && ex.textContent.indexOf('Zwi') === 0 ? 'Zwiń' : ctx.ask ? 'Dopytaj' : 'Wyjaśnij', 'AI wyjaśni, możesz dopytać', 'E'), 'Wyjaśnij (E)');
       if (!ex) s1.style.background = '';
       const smp = $('#simpBtn');
       proxy(s2, smp, big(I.simp, 'Uprość', 'prostsza wersja zdania', 'Z') + (smp && smp.querySelector('.rec-dot') ? '<i class="hx-rec" title="To zdanie nie wychodzi kilka razy — spróbuj prostszej wersji"></i>' : ''), 'Uprość (Z)');
-      if (!smp) s2.style.background = '';
       proxy(s3, $('#hardBtn'), big(I.hard, 'Trudne', 'niech wraca częściej', 'T'), 'Trudne (T)');
       const yg = $('#ygBtn');
       proxy(s4, yg, big(I.film, 'Filmy', 'słowo w filmach', 'V'), 'Filmy (V)');
@@ -158,5 +158,62 @@
     const inp = document.getElementById('ans'); if (inp && !inp.disabled && ph === 'answer') { try { inp.focus({ preventScroll: true }); } catch (e) { } }
     return root;
   }
-  window.ExNew = { layout };
+  /* ---------- Podsumowanie sesji (upd374): te same elementy, siatka 8×4 wg makiety ---------- */
+  function result(ctx) {
+    const app = document.getElementById('app'), wrap = app.querySelector('.wrap.rs');
+    if (!wrap) throw new Error('ExNew: brak podsumowania');
+    const q = s => wrap.querySelector(s);
+    const g = el('div', 'hx-g'), root = el('div', 'xn xr');
+    root.appendChild(g); root.appendChild(el('div', 'hx-ver', 'v. ' + esc(ctx.ver)));
+    wrap.parentNode.insertBefore(root, wrap);
+    /* rząd 1 */
+    const h1 = q('header h1'), sub = q('header p');
+    const ct = cellAt(g, 'T', 1, 1, 3, 1, '', 'hx-rtitle');
+    const gl = q('.rs-goal'), gb = gl && gl.querySelector('.gbar > div');
+    ct.innerHTML = '<h1>' + esc(h1 ? h1.textContent : '') + '</h1><p>' + esc(sub ? sub.textContent : '') + '</p>' +
+      '<div class="hx-goal"><span>Cel ' + ctx.goal + ' min</span><span class="hx-gb"><i style="width:' + (gb ? gb.style.width : '0') + '"></i></span><span>' + esc(ctx.goalTxt) + '</span></div>';
+    const ks = [...wrap.querySelectorAll('.rs-k')].map(k => [k.querySelector('b').textContent, k.querySelector('span').textContent]).filter(k => k[1] !== 'seria');
+    const nrs = rows => '<div class="hx-nrs">' + rows.map(r => '<div class="hx-nr"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></div>').join('') + '</div>';
+    cellAt(g, 'K1', 4, 1, 2, 1, '', 'hx-sep hx-kp').innerHTML = nrs(ks.slice(0, 3));
+    cellAt(g, 'K2', 6, 1, 2, 1, '', 'hx-sep hx-kp').innerHTML = nrs(ks.slice(3));
+    const cs = cellAt(g, 'SS', 8, 1, 1, 1, '', 'hx-sep hx-ss');
+    cs.innerHTML = '<button class="hx-rbtn" data-hx="stats" title="Statystyki (T)">' + svg(I.chart, 22) + '</button><button class="hx-rbtn" data-hx="settings" title="Ustawienia (O)">' + svg(I.gear, 22) + '</button>' +
+      '<button class="hx-rbtn ai" data-hx="ai" title="Zapytaj AI (Alt+Q)">' + svg(I.ai, 22) + '</button><div class="hx-kon"><span id="syncChipBox">' + ctx.chips.sync + '</span><span id="aiChipBox">' + ctx.chips.ai + '</span><span id="gChipBox">' + ctx.chips.g + '</span><span id="pronChipBox">' + ctx.chips.pron + '</span></div>';
+    cs.querySelectorAll('[data-hx]').forEach(b => b.onclick = () => ctx.nav(b.dataset.hx));
+    /* rzędy 2–3: wydarzenia (tylko gdy są) · Z czym był kłopot · Dziś nowe */
+    const ev = [...wrap.querySelectorAll(':scope > .fb')], badges = [...wrap.querySelectorAll(':scope > .rs-sec')].filter(x => x.querySelector('.badges'));
+    const tr = q('.rs-trouble'), nw = q('#rsNew');
+    let c0 = 1;
+    if (ev.length || badges.length) {
+      const ce = cellAt(g, 'EV', 1, 2, 2, 2, '#F9D56E', 'hx-ev'); c0 = 3;
+      ev.forEach(e => { e.classList.add('hx-evi'); ce.appendChild(e); });
+      badges.forEach(b => ce.appendChild(b));
+    }
+    const wT = c0 === 1 ? 4 : 3, wN = 8 - c0 + 1 - wT;
+    const ctr = cellAt(g, 'TR', c0, 2, wT, 2, '#FFFFFF', 'hx-list');
+    if (tr) ctr.appendChild(tr); else ctr.innerHTML = '<section class="rs-sec"><h2>Z czym był kłopot</h2><p class="hx-empty">Nic — wszystko poszło gładko.</p></section>';
+    const cnw = cellAt(g, 'NW', c0 + wT, 2, wN, 2, '#CFEDE6', 'hx-list');
+    if (nw) cnw.appendChild(nw);
+    /* rząd 4: zapis na Dysku 6×1 · Jeszcze jeden blok 1×1 · Zakończ 1×1 */
+    const csy = cellAt(g, 'SY', 1, 4, 6, 1, '', 'hx-sync');
+    const sl = q('#syncLine'); if (sl) csy.appendChild(sl);
+    const more = q('#more'), end = q('#end');
+    const lim = !!ctx.lim;
+    const cm = cellAt(g, 'MO', 7, 4, 1, 1, '', 'hx-sep');
+    const ce2 = cellAt(g, 'EN', 8, 4, 1, 1, '#E3EED3', 'hx-endc');
+    const ic = '<path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/>';
+    if (lim) {
+      proxy(cm, end, big(I.back, 'Wróć', '', 'Esc'), 'Wróć (Esc)');
+      proxy(ce2, more, '<span class="hx-kc">Enter</span><span class="hx-bt"><b>Kolejna runda</b></span>', 'Kolejna runda (Enter)');
+    } else {
+      proxy(cm, more, big(ic, 'Jeszcze jeden blok', ctx.blockTxt || '', 'B'), 'Jeszcze jeden blok (B)');
+      proxy(ce2, end, '<span class="hx-kc">Enter</span><span class="hx-bt"><b>Zakończ na dziś</b></span>', 'Zakończ na dziś (Enter)');
+    }
+    wrap.classList.add('hx-hid'); root.appendChild(wrap); // oryginał zostaje (ukryty) — skróty klawiszowe klikają te same przyciski
+    const v = root.querySelector('.hx-ver');
+    const zoom = () => { if (!document.body.contains(g)) { removeEventListener('resize', zoom); return; } const z = Math.min(1, (innerWidth - 80) / 1360, (innerHeight - 70) / 680); g.style.zoom = z; v.style.zoom = z; };
+    zoom(); addEventListener('resize', zoom);
+    return root;
+  }
+  window.ExNew = { layout, result };
 })();

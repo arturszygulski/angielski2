@@ -1981,7 +1981,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.071'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.073'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3217,6 +3217,17 @@
       if (!e.altKey && !e.ctrlKey && /^[1-3]$/.test(e.key)) { const b = $$('[data-next]')[+e.key - 1]; if (b) { e.preventDefault(); b.click(); } }
     };
     $$('[data-next]').forEach(b => b.onclick = () => { S = null; goStale(b.dataset.next); });
+    /* nowy design — podsumowanie sesji, podgląd ?ui=new (upd374); błąd → klasyczny */
+    HN = false; document.documentElement.dataset.ui = '';
+    if (/[?&]ui=new\b/.test(location.search) && !EXN_OFF && window.ExNew && ExNew.result) {
+      try {
+        HN = true;
+        const gn = $('.rs-goal .small-note');
+        ExNew.result({ ver: APP_VER, goal, goalTxt: (gn ? gn.textContent.replace(/^✓\s*/, '') : '') + ' · seria ' + str + ' ' + (str === 1 ? 'dzień' : 'dni'), lim: !!r.lim, blockTxt: D().settings.blockMin + ' min',
+          chips: { sync: syncChipHtml(), ai: aiChipHtml(), g: gChipHtml(), pron: pronChipHtml() }, nav: k => k === 'ai' ? qaOpen() : go(k) });
+        document.documentElement.dataset.ui = 'new';
+      } catch (er) { HN = false; EXN_OFF = true; uiNewFail(er); return renderResult(r); }
+    }
   }
 
   /* ================= KOPIA NA DYSKU GOOGLE ================= */
@@ -3232,7 +3243,7 @@
   /* AI: zielony = działa, czerwony = nie działa (brak klucza albo ostatnie zapytanie zwróciło błąd klucza/sieci) */
   /* upd342: płaskie kontrolki stanu — szara ikona i kreska w rowku: zielona działa, czerwona błąd, szara wyłączone */
   function stInd(ic, st, tip, id, click) {
-    if (HN && (screen === 'home' || screen === 'exercise')) return click ? '<button class="perm" id="' + id + '" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"></button>' : '<i class="' + st + '"' + (id ? ' id="' + id + '"' : '') + ' role="img" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"></i>';
+    if (HN && (screen === 'home' || screen === 'exercise' || screen === 'result')) return click ? '<button class="perm" id="' + id + '" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"></button>' : '<i class="' + st + '"' + (id ? ' id="' + id + '"' : '') + ' role="img" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"></i>';
     return '<' + (click ? 'button class="st-ind clk"' : 'span class="st-ind"') + (id ? ' id="' + id + '"' : '') + ' role="img" aria-label="' + esc(tip) + '" data-tip="' + esc(tip) + '"><span class="st-ic">' + IC[ic] + '</span><i class="st-bar ' + st + '"><b></b></i></' + (click ? 'button' : 'span') + '>';
   }
   function pronChipHtml() {
