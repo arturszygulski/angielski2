@@ -2040,7 +2040,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.085'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.086'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -5627,7 +5627,7 @@
     const pager = pages > 1 ? '<div class="bk-pg"><button class="btn raised" id="bkPrev"' + (BK.page ? '' : ' disabled') + ' aria-label="Poprzednia strona">‹</button><span>strona ' + (BK.page + 1) + ' z ' + pages + '</span><button class="btn raised" id="bkNext"' + (BK.page < pages - 1 ? '' : ' disabled') + ' aria-label="Następna strona">›</button></div>' : '';
     return '<div class="book"><div class="bk-page">' +
       (q ? '<h3 class="bk-q">„' + esc(BK.q.trim()) + '”</h3><div class="bk-sub">' + (list.length ? 'znaleziono ' + list.length : 'nic nie znaleziono — może jeszcze tego słowa nie poznałeś') + '</div>'
-        : '<h3>' + BK.letter + '<span>' + BK.letter.toLowerCase() + '</span></h3><div class="bk-sub">' + list.length + ' ' + (list.length === 1 ? 'słowo' : 'słów') + ' na literę ' + BK.letter + ' · kliknij słowo — szczegóły i „Przywróć do nauki”</div>') +
+        : '<h3>' + BK.letter + '<span>' + BK.letter.toLowerCase() + '</span></h3><div class="bk-sub">' + list.length + ' ' + (list.length === 1 ? 'słowo' : 'słów') + ' na literę ' + BK.letter + (uiNewOn() ? '' : ' · kliknij słowo — szczegóły i „Przywróć do nauki”') + '</div>') +
       (all.length ? '<div class="bk-cols">' + ent + '</div>' : '<p class="small-note">Słownik zapełni się, gdy zaczniesz się uczyć — każde poznane słowo trafi tutaj.</p>') + pager + '</div>' +
       '<div class="bk-tabs">' + tabs + '</div></div>';
   }
@@ -5687,7 +5687,26 @@
       '<div class="bk-list">' + list.map(w => { const b = basketOf(w.id), r = ws[w.id] || {};
         return '<div class="bk-row"><b>' + esc(w.answers[0]) + '</b><span class="small-note">' + esc(w.pl) + '</span>' + wordDots(w.id) + '<small>' + (b ? BASKET_NAME[b] + (r.bd ? ' · wraca ' + new Date(r.bd).toLocaleDateString('pl-PL', { day: 'numeric', month: 'numeric' }) : '') : 'nauka · ' + wordLv(w.id) + '/5') + '</small></div>'; }).join('') + '</div></section>';
   }
-  function renderWords(tab) {
+  /* nowy design Moich słówek (upd386) — ten sam ekran, ułożony w siatce; klasyczny bez zmian */
+  function renderWords(tab) { renderWords0(tab); wordsNew(); }
+  function uiNewOn() { return /[?&]ui=new\b/.test(location.search) && !EXN_OFF && !!window.ExNew; }
+  function wordsNew() {
+    const T = wTab, re = () => renderWords();
+    const base = { title: 'Moje słówka', wrap: '.wrap.bk-wrap', cls: 'xw xw-' + T, htabs: '.ex-head .seg [role=tab]', tabOrder: ['Mój słownik', 'Moje własne', 'Koszyki', 'Przegląd'], tabCount: ['Moje własne'] };
+    const cells = {
+      dict: [['.bk-top', 1, 2, 1, 3, 'hx-wside'], ['#bkBox', 2, 2, 7, 3, 'hx-wbook hx-sep']],
+      own: [['§Dodaj słowo', 1, 2, 3, 2, 'hx-wadd'], ['§Dodaj wiele', 1, 4, 2, 1, 'hx-wbulk hx-topl'], ['§Nowe słowa od AI', 3, 4, 1, 1, 'hx-wai hx-topl hx-sep'], ['§Twoje słowa', 4, 2, 5, 3, 'hx-wown hx-sep']],
+      bk: [['.bk-box.bk0', 1, 2, 2, 1, 'hx-wb hx-wb0'], ['.bk-box.bk1', 3, 2, 2, 1, 'hx-wb hx-wb1'], ['.bk-box.bk2', 5, 2, 2, 1, 'hx-wb hx-wb2'], ['.bk-box.bk3', 7, 2, 2, 1, 'hx-wb hx-wb3'], ['.bk-list', 1, 3, 8, 2, 'hx-wbl']],
+      rev: [['.st-f.vm', 1, 2, 8, 3, 'hx-wrev']]
+    }[T];
+    const after = r => {
+      r.querySelectorAll('.hx-mbody section').forEach(s => { const d = [...s.querySelectorAll('.desc')].map(x => x.textContent.trim()).join(' '); if (d) s.title = d; });
+      if (T === 'bk' && ExNew.pageList) ExNew.pageList(r.querySelector('.bk-list'), '.bk-row', 20);
+      if (T === 'own') { const h = r.querySelector('.hx-wown h2'); if (h) h.insertAdjacentHTML('afterend', '<div class="hx-wlg"><span><i class="n"></i>nowe</span><span><i class="l"></i>w nauce</span><span><i class="m"></i>opanowane</span><span><i class="k"></i>znane</span></div>'); }
+    };
+    nmod(Object.assign(base, { cells, after }), re);
+  }
+  function renderWords0(tab) {
     if (!(Store.today().ty || {}).words) { bumpUse('words'); Store.save(); }
     S = null;
     if (tab) wTab = tab;

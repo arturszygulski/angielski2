@@ -450,8 +450,20 @@
     const ch = cellAt(g, 'H', 1, 1, 1, 1, '', 'hx-home'); const hb = proxy(ch, q(ctx.back || '#back'), svg(HOME, 30, 1.8), 'Strona główna (Esc)'); if (hb) hb.classList.add('hx-homeb');
     const ct = cellAt(g, 'Y', 2, 1, 1, 1, '#F9D56E', 'hx-ytitle'); ct.innerHTML = '<b>' + esc(ctx.title) + '</b>'; if (ctx.tip) ct.title = ctx.tip;
     let c0 = 3;
+    /* upd386: zakładki poziomo w rzędzie 1 (Moje słówka) — przenoszone oryginalne przyciski */
+    if (ctx.htabs) {
+      let tabs = [...wrap.querySelectorAll(ctx.htabs)];
+      const lab = b => b.textContent.trim().replace(/\s*\([\d\s\u00a0]+\)\s*$/, '');
+      if (ctx.tabOrder) tabs.sort((a, b) => ctx.tabOrder.indexOf(lab(a)) - ctx.tabOrder.indexOf(lab(b)));
+      tabs.forEach(b => {
+        const m = /\(([\d\s\u00a0]+)\)\s*$/.exec(b.textContent.trim()), nm = lab(b), on = b.classList.contains('on') || b.getAttribute('aria-selected') === 'true';
+        const c = cellAt(g, 'T' + c0, c0, 1, 1, 1, '', 'hx-sep hx-htc'); c0++;
+        b.innerHTML = '<b>' + esc(nm) + '</b>' + (m && (ctx.tabCount || []).indexOf(nm) >= 0 ? '<small>' + esc(m[1].trim()) + '</small>' : '');
+        b.className = 'hx-ht' + (on ? ' on' : ''); c.appendChild(b);
+      });
+    }
     (ctx.actions || []).forEach(a2 => { const o = q(a2[0]); if (!o) return; const c = cellAt(g, 'A' + c0, c0, 1, 1, 1, '', 'hx-act1'); proxy(c, o, big(a2[2] || '<path d="M8 5.5v13l10-6.5z"/>', a2[1], '', a2[3] || ''), a2[1]); c0++; });
-    const ci = cellAt(g, 'I', c0, 1, 8 - c0, 1, '', 'hx-minfo');
+    const ci = cellAt(g, 'I', c0, 1, 8 - c0, 1, '', 'hx-minfo' + (ctx.htabs ? ' hx-sep' : ''));
     (ctx.info || []).forEach(s2 => { const e = q(s2); if (e) ci.appendChild(e); });
     const cs = cellAt(g, 'SS', 8, 1, 1, 1, '', 'hx-sep hx-ss');
     cs.innerHTML = '<button class="hx-rbtn" data-hx="stats" title="Statystyki (T)">' + svg(I.chart, 22) + '</button><button class="hx-rbtn" data-hx="settings" title="Ustawienia (O)">' + svg(I.gear, 22) + '</button>' +
@@ -465,14 +477,27 @@
         tabs.forEach(b => { const m = /^(.*?)\s*\((\d+)\)\s*$/.exec(b.textContent.trim()); b.innerHTML = m ? '<b>' + esc(m[1]) + '</b><small>' + m[2] + '</small>' : '<b>' + esc(b.textContent.trim()) + '</b>'; b.className = 'hx-vt' + (b.classList.contains('on') || b.getAttribute('aria-selected') === 'true' ? ' on' : ''); cl.appendChild(b); });
       }
     }
-    const cc = cellAt(g, 'C', cc0, 2, 9 - cc0, 3, '', 'hx-mbody' + (cc0 > 1 ? ' hx-sepl' : ''));
-    (ctx.body || []).forEach(s2 => wrap.querySelectorAll(s2).forEach(e => cc.appendChild(e)));
-    if (ctx.bodyRest) [...wrap.children].forEach(e => { if (e.tagName !== 'HEADER' && !e.classList.contains('hx-keep')) cc.appendChild(e); });
+    /* upd386: własny układ pól — [selektor | '§tytuł sekcji', kolumna, rząd, szer., wys., klasy] */
+    const pick = s => s[0] === '§' ? [...wrap.querySelectorAll('section')].find(x => { const h = x.querySelector('h2'); return h && h.textContent.trim().indexOf(s.slice(1)) === 0; }) : q(s);
+    if (ctx.cells) { ctx.cells.forEach(a => { const e = pick(a[0]); if (!e) return; const c = cellAt(g, 'P' + a[1] + a[2], a[1], a[2], a[3], a[4], '', 'hx-mbody ' + (a[5] || '')); c.appendChild(e); }); if (ctx.after) ctx.after(root, g); }
+    const cc = ctx.cells ? null : cellAt(g, 'C', cc0, 2, 9 - cc0, 3, '', 'hx-mbody' + (cc0 > 1 ? ' hx-sepl' : ''));
+    if (cc) (ctx.body || []).forEach(s2 => wrap.querySelectorAll(s2).forEach(e => cc.appendChild(e)));
+    if (cc && ctx.bodyRest) [...wrap.children].forEach(e => { if (e.tagName !== 'HEADER' && !e.classList.contains('hx-keep')) cc.appendChild(e); });
     wrap.classList.add('hx-hid'); root.appendChild(wrap);
     const v = root.querySelector('.hx-ver');
     const zoom = () => { if (!document.body.contains(g)) { removeEventListener('resize', zoom); return; } const z = Math.min(1, (innerWidth - 80) / 1360, (innerHeight - 70) / 680); g.style.zoom = z; v.style.zoom = z; };
     zoom(); addEventListener('resize', zoom);
     return root;
   }
-  window.ExNew = { layout, result, stats, settings, module };
+  /* upd386: strony listy bez przewijania — n wierszy na stronę, ‹ strona X z Y › (tylko widok) */
+  function pageList(box, rowSel, n) {
+    if (!box) return; const rows = [...box.querySelectorAll(rowSel)]; if (rows.length <= n) return;
+    const pages = Math.ceil(rows.length / n); let p = 0;
+    const pg = el('div', 'hx-lpg'); box.parentNode.insertBefore(pg, box);
+    const show = () => { rows.forEach((r, i) => r.classList.toggle('hx-off', Math.floor(i / n) !== p));
+      pg.innerHTML = '<button type="button" class="hx-pgb" data-d="-1"' + (p ? '' : ' disabled') + ' aria-label="Poprzednia strona">' + svg('<path d="M15 6l-6 6 6 6"/>', 18, 2.2) + '</button><span>strona ' + (p + 1) + ' z ' + pages + '</span><button type="button" class="hx-pgb" data-d="1"' + (p < pages - 1 ? '' : ' disabled') + ' aria-label="Następna strona">' + svg('<path d="M9 6l6 6-6 6"/>', 18, 2.2) + '</button>';
+      pg.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { p = Math.max(0, Math.min(pages - 1, p + +b.dataset.d)); show(); }); };
+    show();
+  }
+  window.ExNew = { layout, result, stats, settings, module, pageList };
 })();

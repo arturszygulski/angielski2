@@ -832,3 +832,11 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - Poziom słownictwa 2×1 (c6–7 r1): 5 kółeczek w jednym rzędzie, pod spodem Test poziomu.
 - Wygląd osobny kafelek 1×1 (c8 r1): klasyczny / nowy jeden pod drugim (zapis działa).
 - Dane 2×2 bez Wyglądu: liczby 46 px, pod kreską Usuń dane / Otwórz słownik.
+
+### upd386 (v1.086, 14.12.2026) — Moje słówka w nowym designie (?ui=new)
+- `renderWords` = `renderWords0` (bez zmian) + `wordsNew()` → `nmod` z nowymi opcjami ExNew.module: `htabs` (zakładki poziomo c3–6, kolejność Mój słownik · Moje własne · Koszyki · Przegląd, liczba tylko przy Moje własne), `cells` (własne pola: selektor albo '§tytuł sekcji'), `after`.
+- Mój słownik: c1 liczba + legenda + szukaj; c2–8 książka (litera, „N słów na literę X” — podpowiedź „kliknij słowo…” tylko w klasycznym), 3 kolumny × 10, strony ‹ ›, litery A–Z 2 kolumny. Kolory stanów: opanowane #0F3B2E, znane #8E9E6B, w nauce #F9D56E, nowe #D9D2BE.
+- Moje własne: Dodaj słowo 3×2, Dodaj wiele 2×1, Nowe słowa od AI 1×1, Twoje słowa 5×3 (2 kolumny, legenda 4 stanów); opisy w podpowiedziach.
+- Koszyki: 4 kafelki 2×1 (lawenda, jasnożółty, mięta, szałwia), lista 8×2 stronami po 20 (`ExNew.pageList`, tylko widok).
+- Przegląd: Mapa słownictwa na całą treść.
+- Testy: klasyczny piksel w piksel jak 1.085 (4 zakładki, rozwinięte słowo, szukanie); nowy: zakładki, litery, strony, usuń + Cofnij, Esc → dom, bez błędów.
