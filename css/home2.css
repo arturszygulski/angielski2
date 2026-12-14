@@ -713,3 +713,47 @@ html[data-ui=new] .qa-fab{display:none !important}
 .xt .hx-dane .hx-dlinks{flex-direction:column;display:flex}
 #app .xt .hx-yname #name{flex:0 0 30px !important;height:30px !important;width:100%}
 .xt .hx-dane .sn-stats>div{flex-direction:column-reverse !important}
+/* upd383: kompozycja Ustawień — kółeczka poziomu, Dane 2×2, API etykieta nad polem, Kopia 2×2 */
+.hx-lv{padding:14px 14px 12px !important;gap:6px !important;overflow:hidden}
+#app .xt .hx-lv .lvl-pills{display:grid !important;grid-template-columns:repeat(3,30px);gap:6px 8px;justify-content:start}
+#app .xt .hx-lv .lvl-pills .btn{width:30px !important;height:30px !important;min-width:0 !important;padding:0 !important;border-radius:50% !important;font-size:11.5px !important;flex:none !important;display:flex;align-items:center;justify-content:center}
+#app .xt .hx-lv .hx-rt .btn{padding:3px 8px !important;font-size:11.5px !important}
+/* Dane: liczby 2×2 po lewej, po prawej linki u góry i Wygląd na dole */
+.xt .hx-dane .hx-drow{display:grid !important;grid-template-columns:auto 1fr;gap:0 16px;flex:1;margin-top:2px}
+.xt .hx-dane .sn-stats{grid-template-columns:auto auto !important;gap:6px 14px !important;justify-content:start !important;align-content:start}
+.xt .hx-dane .sn-stats b{font-size:18px}
+.xt .hx-dane .hx-drow2{flex-direction:column !important;justify-content:space-between !important;align-items:flex-end !important;gap:6px}
+.xt .hx-dane .hx-dlinks{align-items:flex-end !important}
+.xt .hx-dane .hx-drow2 .hx-dlinks{order:0}
+.xt .hx-dane .hx-drow2 .hx-wy{order:1;align-items:flex-end}
+/* API: etykieta nad polem, pole na całą szerokość, oczko nad polem po prawej, bez przewijania */
+.xt .hx-api .hx-bot,.xt .hx-kop .hx-bot{overflow:visible !important;flex:1;display:flex;flex-direction:column;margin-top:10px !important}
+.xt .hx-api,.xt .hx-kop{overflow:hidden !important}
+.xt .hx-api .sn-api{display:flex !important;flex-direction:column;gap:9px !important;flex:1}
+.xt .hx-api .sn-f{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:3px !important;position:relative}
+.xt .hx-api .sn-f>label{font:600 9.5px/1.2 HnMon !important;letter-spacing:.12em;text-transform:uppercase;color:#0F3B2E;opacity:.75;margin:0 !important;min-width:0 !important;width:auto !important}
+.xt .hx-api .sn-kw{position:static !important;display:block !important;width:100%}
+#app .xt .hx-api .sn-f input.txt{width:100% !important;height:28px !important;min-height:0 !important;padding:0 10px !important;font-size:13px !important;border-radius:8px !important;box-sizing:border-box;flex:none !important}
+.xt .hx-api .sn-eye{position:absolute !important;right:2px !important;top:-6px !important;transform:none !important;width:24px;height:24px;padding:0 !important;background:transparent !important;box-shadow:none !important}
+.xt .hx-api .sn-use{display:flex;align-items:center;gap:10px;width:100%}
+.xt .hx-api .sn-use .sn-bar{flex:1;width:auto !important}
+.xt .hx-api .sn-use small{white-space:nowrap;font-size:11.5px}
+.xt .hx-api .s3-cb{font-size:12.5px !important;margin:0 !important}
+.xt .hx-api .sn-hint{font-size:12px;line-height:1.3}
+.xt .hx-api .sn-res:empty{display:none}
+.xt .hx-api .sn-api-f{margin-top:auto !important;display:flex;justify-content:flex-end}
+/* Kopia: dwa bloki po pół wysokości, przyciski jako pełne akcje */
+.xt .hx-kop .hx-kcols{flex:1;display:grid !important;grid-template-rows:1fr 1fr;gap:0 !important}
+.xt .hx-kop .sn-blk{display:flex;flex-direction:column;gap:6px;padding:0 0 12px !important;border:0 !important;min-height:0}
+.xt .hx-kop .sn-blk+.sn-blk{border-top:1.5px solid rgba(15,59,46,.14) !important;padding:12px 0 0 !important}
+.xt .hx-kop .sn-blk-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.xt .hx-kop .sn-blk-h b{font:600 9.5px/1.2 HnMon;letter-spacing:.12em;text-transform:uppercase}
+.xt .hx-kop .sn-path{font-size:13px}
+.xt .hx-kop .s3-sync:empty{display:none}
+.xt .hx-kop .sn-btns{margin-top:auto;display:grid !important;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+#app .xt .hx-kop .sn-btns .btn{background:#E3EED3 !important;border:0 !important;border-radius:10px !important;height:34px;justify-content:center;font:600 12.5px HnMon !important;text-decoration:none !important;color:#0F3B2E !important;box-shadow:none !important;width:100%}
+.hx-lv{gap:4px !important;padding-top:12px !important}
+#app .xt .hx-lv .lvl-pills{gap:5px 8px !important}
+#app .xt .hx-api .sn-test{background:#E3EED3 !important;border:0 !important;border-radius:10px !important;height:34px;padding:0 22px !important;font:600 12.5px HnMon !important;text-decoration:none !important;color:#0F3B2E !important;box-shadow:none !important}
+.xt .hx-api .sn-api{gap:7px !important;padding-bottom:0 !important}
+.xt .hx-api .hx-bot,.xt .hx-kop .hx-bot{padding-bottom:0 !important;margin-bottom:0 !important}

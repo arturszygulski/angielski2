@@ -814,3 +814,10 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - Dane 2×1 w prawym górnym rogu (c7–8 r1): 4 liczby w rzędzie, pod nimi Wygląd + Usuń dane / Otwórz słownik.
 - Kopia (Dysk Google + Plik na komputerze, jedno pod drugim) 2×2 (c1–2 r3–4); Claude, Google, Azure po 2×2 (r3–4).
 - Klasyczny wygląd bez zmian (sett.py), test funkcji setf.py OK, brak błędów.
+
+### upd383 (v1.083, 14.12.2026) — kompozycja kafelków Ustawień
+- Poziom słownictwa: kółeczka A1–C1 (30 px, 3 w rzędzie), bez ucinania.
+- Dane: 4 liczby w siatce 2×2 po lewej; po prawej linki u góry, Wygląd na dole po prawej.
+- API (Claude, Google, Azure): etykieta nad polem, pole na całą szerokość, oczko nad polem po prawej; bez przewijania; „Testuj” jako jasnozielony przycisk na dole kafelka.
+- Kopia 2×2: dwa bloki po pół wysokości (Dysk Google / Plik na komputerze), przyciski jasnozielone na pełną szerokość na dole bloków.
+- Testy: setf.py, oczko pokazuje klucz, region się zapisuje, klasyczny bez zmian.
