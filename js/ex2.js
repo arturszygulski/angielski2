@@ -409,13 +409,15 @@
     const ce = cellAt(g, 'EX', 7, 2, 2, 1, '', 'hx-sep hx-tile2'); const cw = sec('Ćwiczenia w sesjach'); head(ce, 'Ćwiczenia w sesjach', tipOf(cw));
     const gm = q('.s3-games'); if (gm) { const b2 = el('div', 'hx-bot'); b2.appendChild(gm); ce.appendChild(b2); }
     /* rząd 3: Kopia · Claude · Google · Azure */
-    const kop = sec('Kopie zapasowe'), ck = cellAt(g, 'KO', 1, 3, 2, 2, '', 'hx-tile2 hx-kop'); head(ck, 'Kopia', tipOf(kop)); // upd382: 2×2
+    const kop = sec('Kopie zapasowe'), ck = cellAt(g, 'KO', 1, 3, 2, 2, '', 'hx-tile2 hx-kop hx-topl'); head(ck, 'Kopia', tipOf(kop)); // upd382: 2×2
     const sd0 = q('#syncDot'); if (sd0) { sd0.classList.add('hx-stbar'); ck.appendChild(sd0); }
     const kb = el('div', 'hx-bot hx-kcols'); ck.appendChild(kb);
     wrap.querySelectorAll('.sn-blk').forEach(b => kb.appendChild(b));
     const apis = [...wrap.querySelectorAll('.sn-api')], klu = sec('Klucze i usługi'), ktip = tipOf(klu);
     apis.forEach((a2, i) => {
-      const c = cellAt(g, 'API' + i, 3 + i * 2, 3, 2, 2, '', 'hx-sep hx-tile2 hx-api'); c.title = ktip; // upd382: 2×2
+      // upd384: Claude 2×2; Google 2×1 nad Azure 2×1 (oddzielone kreseczką)
+      const pos = [[3, 3, 2, 2, ' hx-topl'], [5, 3, 2, 1, ' hx-topl hx-api1'], [5, 4, 2, 1, ' hx-azb hx-api1']][i] || [3 + i * 2, 3, 2, 2, ''];
+      const c = cellAt(g, 'API' + i, pos[0], pos[1], pos[2], pos[3], '', 'hx-sep hx-tile2 hx-api' + pos[4]); c.title = ktip;
       const nmb = a2.querySelector('.sn-nm b'), us = a2.querySelector('.sn-nm small');
       head(c, (nmb ? nmb.textContent : '') + (us ? ' · ' + us.textContent : ''));
       const st = a2.querySelector('.sn-api-h .sn-st'); if (st) { st.classList.add('hx-stbar'); c.appendChild(st); }
@@ -423,7 +425,7 @@
       const b3 = el('div', 'hx-bot'); b3.appendChild(a2); c.appendChild(b3);
     });
     /* rząd 4: Dane */
-    const cd = cellAt(g, 'DA', 7, 1, 2, 1, '', 'hx-sep hx-dane'); head(cd, 'Dane'); // upd382: Dane 2×1 w prawym górnym rogu
+    const cd = cellAt(g, 'DA', 7, 3, 2, 2, '', 'hx-sep hx-dane hx-dane2 hx-topl'); head(cd, 'Dane'); // upd384: Dane 2×2 w miejscu Azure
     const sts = q('.sn-stats'), dr = el('div', 'hx-drow'); cd.appendChild(dr);
     if (sts) dr.appendChild(sts);
     const wy = q('[data-ui]'); if (wy) { const wr = wy.closest('.s3-r'); wr.classList.add('hx-wy'); dr.appendChild(wr); }

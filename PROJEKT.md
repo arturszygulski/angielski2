@@ -821,3 +821,9 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - API (Claude, Google, Azure): etykieta nad polem, pole na całą szerokość, oczko nad polem po prawej; bez przewijania; „Testuj” jako jasnozielony przycisk na dole kafelka.
 - Kopia 2×2: dwa bloki po pół wysokości (Dysk Google / Plik na komputerze), przyciski jasnozielone na pełną szerokość na dole bloków.
 - Testy: setf.py, oczko pokazuje klucz, region się zapisuje, klasyczny bez zmian.
+
+### upd384 (v1.084, 14.12.2026) — Ustawienia: kreska między rzędami, Azure pod Google, Dane 2×2
+- Pozioma kreska między rzędem 2 (Głos lektora…) a rzędem 3 (Kopia, Claude, Google, Dane).
+- Google 2×1 (c5–6 r3) i Azure 2×1 (c5–6 r4), oddzielone krótką kreseczką; „Testuj” obok pola klucza; w Azure pod kluczem: Region | Nagrania w tym miesiącu.
+- Dane 2×2 (c7–8 r3–4) w miejscu Azure: 4 duże liczby 2×2, pod kreską Wygląd, na dole Usuń dane / Otwórz słownik. Prawy górny kafelek (c7–8 r1) pusty.
+- Testy: setf/seti (oczko, region), sett (klasyczny) bez błędów.
