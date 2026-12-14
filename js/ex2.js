@@ -388,7 +388,7 @@
       r.appendChild(mi); r.appendChild(inp); r.appendChild(pl); r.appendChild(el('small', '', x[2]));
       cn.appendChild(r);
     });
-    const cl = cellAt(g, 'LV', 6, 1, 1, 1, '', 'hx-sep hx-lv'); // upd382: poziom słownictwa 1×1
+    const cl = cellAt(g, 'LV', 6, 1, 2, 1, '', 'hx-sep hx-lv hx-lv2'); // upd385: poziom słownictwa 2×1
     head(cl, 'Poziom słownictwa');
     const lvr = q('[data-lv]'); if (lvr) cl.appendChild(lvr.closest('.lvl-pills'));
     const rt = q('#retest'); const ft = el('div', 'hx-rt'); if (rt) { ft.appendChild(rt); ft.title = 'Test poziomu ustawi od nowa poziomy wszystkich umiejętności'; } cl.appendChild(ft);
@@ -428,7 +428,7 @@
     const cd = cellAt(g, 'DA', 7, 3, 2, 2, '', 'hx-sep hx-dane hx-dane2 hx-topl'); head(cd, 'Dane'); // upd384: Dane 2×2 w miejscu Azure
     const sts = q('.sn-stats'), dr = el('div', 'hx-drow'); cd.appendChild(dr);
     if (sts) dr.appendChild(sts);
-    const wy = q('[data-ui]'); if (wy) { const wr = wy.closest('.s3-r'); wr.classList.add('hx-wy'); dr.appendChild(wr); }
+    const wy = q('[data-ui]'); if (wy) { const cw2 = cellAt(g, 'WY', 8, 1, 1, 1, '', 'hx-sep hx-wyc'); head(cw2, 'Wygląd'); const wr = wy.closest('.s3-r'); wr.classList.add('hx-wy'); cw2.appendChild(wr); } // upd385: Wygląd 1×1 obok poziomu
     const dft = q('#wipe') && q('#wipe').closest('.s3-foot'); if (dft) { dft.classList.add('hx-dlinks'); dr.appendChild(dft); }
     { const r2 = el('div', 'hx-drow2'); [...dr.querySelectorAll(':scope>.hx-wy,:scope>.hx-dlinks')].forEach(x => r2.appendChild(x)); dr.appendChild(r2); }
     const ta = q('#testAll'); if (ta) ta.classList.add('hx-hid'); // „Sprawdź wszystkie” — odrzucone w makiecie

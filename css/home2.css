@@ -793,3 +793,18 @@ html[data-ui=new] .qa-fab{display:none !important}
 #app .xt .hx-api1 .sn-test{height:28px !important}
 .xt .hx-dane.hx-dane2 .hx-drow,.xt .hx-dane.hx-dane2 .hx-drow2{width:100%;align-self:stretch}
 .xt .hx-api1 .sn-api{grid-template-columns:1.6fr 1fr auto !important}
+/* upd385: Poziom słownictwa 2×1, Wygląd 1×1, większe liczby w Danych */
+#app .xt .hx-lv.hx-lv2 .lvl-pills{grid-template-columns:repeat(5,34px) !important;gap:8px !important}
+#app .xt .hx-lv.hx-lv2 .lvl-pills .btn{width:34px !important;height:34px !important;font-size:12.5px !important}
+.xt .hx-lv.hx-lv2{gap:12px !important;padding:16px 20px !important}
+.xt .hx-lv.hx-lv2 .hx-rt{margin-top:auto}
+#app .xt .hx-lv.hx-lv2 .hx-rt .btn{width:auto !important;padding:4px 14px !important}
+.xt .hx-wyc{padding:16px 16px !important}
+.xt .hx-wyc .hx-wy{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:8px;margin-top:auto}
+.xt .hx-wyc .hx-wy>label{display:none !important}
+.xt .hx-wyc .s3-pills{display:flex !important;flex-direction:column;gap:8px}
+#app .xt .hx-wyc .s3-pills .btn{width:100% !important;justify-content:center;padding:6px 0 !important;font-size:12.5px !important}
+.xt .hx-dane.hx-dane2 .hx-drow{gap:10px}
+.xt .hx-dane.hx-dane2 .sn-stats{gap:26px 20px !important;margin-top:8px}
+.xt .hx-dane.hx-dane2 .sn-stats b{font-size:46px !important}
+.xt .hx-dane.hx-dane2 .sn-stats small{font-size:12px !important}

@@ -827,3 +827,8 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - Google 2×1 (c5–6 r3) i Azure 2×1 (c5–6 r4), oddzielone krótką kreseczką; „Testuj” obok pola klucza; w Azure pod kluczem: Region | Nagrania w tym miesiącu.
 - Dane 2×2 (c7–8 r3–4) w miejscu Azure: 4 duże liczby 2×2, pod kreską Wygląd, na dole Usuń dane / Otwórz słownik. Prawy górny kafelek (c7–8 r1) pusty.
 - Testy: setf/seti (oczko, region), sett (klasyczny) bez błędów.
+
+### upd385 (v1.085, 14.12.2026) — Poziom 2×1, Wygląd 1×1, większe liczby w Danych
+- Poziom słownictwa 2×1 (c6–7 r1): 5 kółeczek w jednym rzędzie, pod spodem Test poziomu.
+- Wygląd osobny kafelek 1×1 (c8 r1): klasyczny / nowy jeden pod drugim (zapis działa).
+- Dane 2×2 bez Wyglądu: liczby 46 px, pod kreską Usuń dane / Otwórz słownik.
