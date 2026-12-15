@@ -1121,3 +1121,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd447 (v1.147) — Krok po kroku nie wraca do zrobionych zadań po odświeżeniu
 - Przyczyna: kolejka kroku była zapisana w całości, a postęp w środku kroku tylko w pamięci — po odświeżeniu (np. nowa wersja) krok zaczynał się od początku i pytał o te same słowa. Teraz każde zadanie zrobione w kroku trafia od razu do zapisanego planu (steps[i].done); po odświeżeniu krok rusza tylko z pozostałymi. Same słowa i ich postęp (kropki, powtórki) zapisywały się już wcześniej po każdej odpowiedzi.
+
+### upd448 (v1.148) — Filmy i Odsłuchaj w rogu działają po odpowiedzi
+- Przyczyna: słowo oceny (ŚWIETNIE! itd.) jako blok na całą szerokość przykrywało ikony w prawym górnym rogu — kliknięcie trafiało w napis. Teraz ikony leżą nad treścią (z-index 50), a słowo oceny ma szerokość tekstu. Przed odpowiedzią głośnik działał.

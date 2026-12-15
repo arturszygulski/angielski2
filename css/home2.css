@@ -2032,3 +2032,7 @@ html[data-ui="new"] #app .play-big.vcp>b{display:none !important}
 html[data-ui="new"] #app .play-big .vci{width:auto !important;height:auto !important;border:0 !important;box-shadow:none !important;outline:0 !important;background:none !important;color:#F7F3E3 !important;display:grid !important;place-items:center}
 html[data-ui="new"] #app .play-big .vci svg,html[data-ui="new"] #app .play-big>svg{width:36px !important;height:36px !important;color:#F7F3E3 !important;stroke:#F7F3E3 !important}
 html[data-ui="new"] #app .play-big:hover{background:#1C5342 !important}
+/* upd448: ikony w rogu panelu zawsze nad treścią (nagłówek oceny je przykrywał) */
+.xn .hx-cic,.xpl .hx-cic{z-index:50 !important}
+html[data-ui="new"] #app .fb[class*="lv-"]>span>b:first-child{display:inline-block !important}
+html[data-ui="new"] #app .fb[class*="lv-"]>span>.fb-chips{display:flex}
