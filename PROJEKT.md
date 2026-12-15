@@ -1103,3 +1103,7 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd442 (v1.142) — Statystyki: otwarty dział na białym
 - Po wybraniu działu treść (rzędy 2–4) białe; kafelek z nazwą działu bez zmian (zielony); kreska nad białym polem znika, kreski działowe w środku zostają. Plansza wyboru działów — kremowa. Rozszerzona ZASADA: białe = to, czym się teraz zajmujesz (zadanie albo otwarta treść).
+
+### upd443 (v1.143) — „Zrób test” 1×1, biała treść w Moich słówkach i Moich błędach
+- Statystyki: „Zrób test” jako kafelek 1×1 w prawym dolnym rogu (jasna zieleń, ikona testu, P w dymku).
+- Ta sama zasada co w Statystykach (whiteOpen): ekrany z wybraną zakładką — Moje słówka (Mój słownik, Moje własne, Koszyki, Przegląd) i Moje błędy — treść w rzędach 2–4 na białym; kolorowe panele (koszyki) zostają.

@@ -984,10 +984,16 @@
     ns.forEach(n => { const v = n.nodeValue; if (v.indexOf(' ') < 0) return; const w = v.replace(ORPH, (m, a, b) => a + b + '\u00A0').replace(ORPH, (m, a, b) => a + b + '\u00A0'); if (w !== v) n.nodeValue = w; });
   }
   window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx, tenses, tense, talk, listen, play, report, test, placement, welcome, race };
-  /* upd442: Statystyki — po wybraniu działu treść (rzędy 2–4) na białym, kafelek z nazwą jak był; kreski działowe w środku zostają, kreska nad białym polem znika */
+  /* upd442–443: ZASADA — otwarty dział / wybrana zakładka: treść (rzędy 2–4) na białym, kafelek z nazwą bez zmian; kreska nad białym polem znika, kreski działowe w środku zostają */
+  function whiteOpen(g) { if (!g) return; [...g.children].forEach(c => { const row = parseInt(c.style.gridRow) || 0; if (c.classList.contains('hx-hl')) { if (row === 2) c.remove(); return; } if (row >= 2 && !c.style.background) { c.style.background = '#FFFFFF'; c.classList.add('hx-white'); } }); }
   { const st0 = window.ExNew.stats; window.ExNew.stats = function (ctx) { const r = st0.apply(this, arguments);
-      if (!ctx.board) { const g = document.querySelector('#app .xs .hx-g'); if (g) [...g.children].forEach(c => { const row = parseInt(c.style.gridRow) || 0; if (c.classList.contains('hx-hl')) { if (row === 2) c.remove(); return; } if (row >= 2 && !c.style.background) { c.style.background = '#FFFFFF'; c.classList.add('hx-white'); } }); }
+      if (!ctx.board) { const g = document.querySelector('#app .xs .hx-g'); whiteOpen(g);
+        /* „Zrób test” — kafelek 1×1 w prawym dolnym rogu */
+        const tb = document.getElementById('sTest'), host = tb && tb.closest('.hx-c');
+        if (g && tb && host && !g.querySelector('.hx-stest')) { const m = /(\d+)\s*\/\s*span\s*(\d+)/.exec(host.style.gridColumn || ''), mr = /(\d+)/.exec(host.style.gridRow || '');
+          if (m && +m[1] + +m[2] - 1 === 8 && +m[2] > 1) { host.style.gridColumn = m[1] + ' / span ' + (+m[2] - 1); const e = cellAt(g, 'STEST', 8, mr ? +mr[1] : 4, 1, 1, '#E3EED3', 'hx-act1 hx-stest'); proxy(e, tb, big(IC_P.test, 'Zrób test', '', 'P'), 'Test miesiąca — zrób test'); } } }
       return r; }; }
+  { const md0 = window.ExNew.module; window.ExNew.module = function (ctx) { const r = md0.apply(this, arguments); if (ctx && (ctx.htabs || ctx.tabs)) whiteOpen(document.querySelector('#app .hx-g')); return r; }; }
   Object.keys(window.ExNew).forEach(k => { const f = window.ExNew[k]; window.ExNew[k] = function () { const r = f.apply(this, arguments); try { orph(document.getElementById('app')); } catch (e) { } return r; }; });
   window.ExNew.orph = orph;
 })();
