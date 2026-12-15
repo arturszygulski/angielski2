@@ -2075,7 +2075,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.120'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.121'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3547,7 +3547,7 @@
     const EYE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
     const keyF = (id, val, ph) => '<div class="sn-f"><label for="' + id + '">Klucz</label><span class="sn-kw"><input id="' + id + '" class="txt s3-txt" type="password" autocomplete="off" spellcheck="false" placeholder="' + ph + '" value="' + esc(val || '') + '"><button type="button" class="sn-eye" data-eye="' + id + '" title="Pokaż klucz" aria-label="Pokaż klucz">' + EYE + '</button></span></div>';
     const fld = (lbl, ctl, id) => '<div class="sn-f"' + (id ? ' id="' + id + '"' : '') + '><label>' + lbl + '</label>' + ctl + '</div>';
-    const apiP = (ic, name, use, stt, body, testId) => '<div class="sn-api"><div class="sn-api-h"><span class="sn-ic">' + ic + '</span><span class="sn-nm"><b>' + name + '</b><small>' + use + '</small></span>' + dotSt(stt[0], stt[1]) + '</div>' + body + '<div class="sn-api-f"><button class="btn small sn-test" id="' + testId + '">Testuj</button></div></div>';
+    const apiP = (ic, name, use, stt, body, testId) => '<div class="sn-api"><div class="sn-api-h"><span class="sn-ic">' + ic + '</span><span class="sn-nm"><b>' + name + '</b><small>' + use + '</small></span>' + dotSt(stt[0], stt[1]) + '</div>' + body + '<div class="sn-api-f"><button class="btn small sn-test" id="' + testId + '">Test</button></div></div>';
     const IC_SP = SI('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>').replace(/15/g, '18'), IC_SPK = SI('<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>').replace(/15/g, '18'), IC_MIC = SI('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>').replace(/15/g, '18');
     const acc = st.ygAccent || 'us', accUS = acc === 'us' || acc === 'all', accUK = acc === 'uk' || acc === 'all';
     const used = Pron.usedMin();
@@ -3582,13 +3582,13 @@
       '<div class="s3-cbs sn-cbs">' + cb('sounds', st.sounds !== false, 'Dźwięki włączone') + cb('speakAfter', !!st.speakAfter, 'Czytaj zdanie po odpowiedzi') + cb('autoOk', st.autoOk !== false, 'Sprawdzaj po pauzie w mówieniu') + '</div>' +
       '<p class="small-note desc" style="margin:0" id="voiceNote">' + (gOn ? 'Czyta głos Google HD — zmienisz go tutaj; głosy do przełączania (UK/US, kobiety/mężczyźni) są w panelu Google.' : voiceNote()) + '</p>' +
       '<p class="small-note desc" style="margin:0">Akcent w filmach: wciśnij US, UK albo oba. ' + (CAN_EMBED ? 'Filmy YouGlish odtwarzają się w programie.' : 'Program otwarty z pliku — filmy YouGlish otworzą się w nowej karcie. Żeby grały w programie, uruchamiaj go plikiem <b>Uruchom.bat</b>.') + ' „Sprawdzaj po pauzie w mówieniu” — odpowiedź mówiona sprawdza się sama, gdy przestaniesz mówić; ułożone zdanie — gdy wszystkie kafelki są dobrze.</p>' +
-      '<div class="s3-foot"><button class="btn small" id="testVoice">' + SIC.speaker + 'Test głosu</button><button class="btn small" id="testSound">' + SIC.sound + 'Posłuchaj dźwięków</button></div>' +
+      '<div class="s3-foot"><button class="btn small" id="testVoice" title="Test głosu lektora">' + SIC.speaker + 'Test</button><button class="btn small" id="testSound" title="Posłuchaj dźwięków">' + SIC.sound + 'Test</button></div>' +
       '</section>' +
 
       '<div class="sn-col">' +
       '<section class="set-card s3"><h2>Ćwiczenia w sesjach</h2>' +
       '<div class="s3-games">' +
-      gameCb('race', 'Rozgrzewka (' + raceSec() + ' s)', 'Na początek sesji — długość zmienisz w Graj') + gameCb('order', 'Ułóż zdanie') +
+      gameCb('race', 'Na start (' + raceSec() + ' s)', 'Na początek sesji — długość zmienisz w Graj') + gameCb('order', 'Ułóż zdanie') +
       gameCb('error', 'Znajdź błąd') + gameCb('dictation', 'Dyktando') +
       gameCb('speak', 'Powiedz to' + (Pron.on() ? '' : ' · Azure'), Pron.on() ? 'Ocenia wymowę Azure' : 'Wymaga klucza Azure (Klucze i usługi)', !Pron.on()) + gameCb('particle', 'Phrasal verbs') +
       gameCb('tenses', 'Czasy', 'Zdania z otwartych lekcji w codziennych sesjach') + gameCb('translate', 'Przetłumacz' + (AI.enabled() ? '' : ' · AI'), AI.enabled() ? '' : 'Wymaga klucza API', !AI.enabled()) +
@@ -3674,7 +3674,7 @@
       catch (e) { s.className = 'sn-res bad'; s.textContent = AI.humanError(e); }
     };
     on('#testAi', aiRun);
-    on('#testAll', async () => { const az = $('#azRes'); if (az) { az.className = 'sn-res'; az.textContent = Pron.on() ? 'Wymowę sprawdzisz przyciskiem „Testuj” — trzeba coś powiedzieć.' : 'Brak klucza Azure.'; } await Promise.all([aiRun(), gRun(true)]); });
+    on('#testAll', async () => { const az = $('#azRes'); if (az) { az.className = 'sn-res'; az.textContent = Pron.on() ? 'Wymowę sprawdzisz przyciskiem „Test” — trzeba coś powiedzieć.' : 'Brak klucza Azure.'; } await Promise.all([aiRun(), gRun(true)]); });
     $$('[data-acc]').forEach(b => b.onclick = () => { // upd359: US i UK niezależnie; oba wciśnięte = 'all'; co najmniej jeden zostaje
       const cur = st.ygAccent || 'us'; let us = cur === 'us' || cur === 'all', uk = cur === 'uk' || cur === 'all';
       if (b.dataset.acc === 'us') us = !us; else uk = !uk;

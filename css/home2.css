@@ -1822,3 +1822,17 @@ html[data-ui="new"] #app .btn.pressed,html[data-ui="new"] #app .btn.pressed:focu
 .xt .hx-gapi .s3-vcs label{display:flex !important;align-items:center;gap:4px !important;min-width:0;overflow:visible}
 .xt .hx-gapi .s3-vcs i.vtag{width:28px !important;height:22px !important;font-size:10.5px !important;flex:0 0 28px !important;margin:0 !important}
 #app .xt .hx-gapi .s3-vcs select.s3-vc{flex:1 1 auto;min-width:0;width:auto !important;padding:0 16px 0 6px !important;font-size:12px !important;background-position:right 4px center !important}
+/* ===== upd421: przyciski „Test” — wszystkie jednakowe; bez kreski pod „Dźwięk i mówienie”; Dane mieszczą się ===== */
+.xt .hx-tile2 .sn-cbs{border-top:0 !important;padding-top:0 !important}
+.xt .hx-lnks{gap:10px !important}
+#app .xt .hx-lnks .btn,#app .xt .sn-api .sn-test{display:inline-flex !important;align-items:center;justify-content:center;gap:7px;height:30px !important;padding:0 16px !important;border:0 !important;border-radius:10px !important;background:#E3EED3 !important;color:#0F3B2E !important;text-decoration:none !important;font:600 12.5px HnMon !important;box-shadow:none !important}
+#app .xt .hx-lnks .btn svg{width:20px !important;height:20px !important;flex:none}
+#app .xt .hx-lnks .btn:hover,#app .xt .sn-api .sn-test:hover{background:#D9E6C6 !important}
+/* Dane 1×2: trzy linki bez ucinania */
+.xt .hx-dane.hx-dane2.hx-dane1 .sn-stats{gap:4px !important}
+.xt .hx-dane.hx-dane2.hx-dane1 .sn-stats b{font-size:21px !important}
+.xt .hx-dane1 .hx-drow{margin-top:4px !important;gap:6px !important}
+.xt .hx-dane1 .hx-drow2{padding-top:6px !important;gap:4px !important}
+.xt .hx-dane1 .hx-dlinks{gap:3px !important}
+.xt .hx-dane1 .hx-dlinks *{font-size:11.5px !important;line-height:1.25 !important}
+.xt .hx-dane1 .hx-dlinks svg{width:12px !important;height:12px !important}

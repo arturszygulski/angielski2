@@ -1013,3 +1013,8 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 ### upd420 (v1.120) — Google i Azure tą samą kompozycją
 - Oba kafelki 3×1: rząd 1 — „Klucz” (oczko) + pole na 2/3 szerokości, „Testuj” po prawej; rząd 2 — Google: 4 głosy w jednym wierszu (UK♂ UK♀ US♂ US♀), Azure: Region + Nagrania w tym miesiącu. Bez klucza — podpowiedź w rzędzie 2.
 - Między Google a Azure pełna kreska (zamiast krótkiej).
+
+### upd421 (v1.121) — Ustawienia: „Na start”, przyciski „Test”
+- „Rozgrzewka (60 s)” w Ćwiczeniach w sesjach → „Na start (60 s)” (tylko ten napis).
+- Wszystkie przyciski testu jednakowe: jasnozielone, napis „Test”; w Dźwięk i mówienie z większą ikoną (głośnik = test głosu, nutka = dźwięki), podpowiedź w dymku. Klucze: „Testuj” → „Test”.
+- Bez kreski pod „Dźwięk i mówienie”. Dane 1×2 ciaśniej — 3 linki (Usuń dane, Znane zdania, Otwórz słownik) mieszczą się.
