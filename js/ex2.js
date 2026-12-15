@@ -526,6 +526,8 @@
     if (cc) (ctx.body || []).forEach(s2 => wrap.querySelectorAll(s2).forEach(e => cc.appendChild(e)));
     if (cc && ctx.bodyRest) [...wrap.children].forEach(e => { if (e.tagName !== 'HEADER' && !e.classList.contains('hx-keep')) cc.appendChild(e); });
     /* upd391/396: ciągłe poziome linie nad wskazanymi rzędami — z przerwami tam, gdzie dotykają kolorowego kafelka */
+    /* upd435: ZASADA — miejsce zadania na białym tle (kolorowe pole: bez kresek) */
+    if (ctx.white) ctx.white.forEach(s => g.querySelectorAll(s).forEach(c => { c.style.background = '#FFFFFF'; c.classList.add('hx-white'); }));
     if (ctx.hlines) hlinesAt(g, ctx.hlines);
     wrap.classList.add('hx-hid'); root.appendChild(wrap);
     const v = root.querySelector('.hx-ver');
@@ -604,7 +606,7 @@
   function pairs(ctx) {
     const app = document.getElementById('app'), wrap = app.querySelector('.wrap.pr-wrap'), q = s => wrap.querySelector(s);
     const ear = !!q('.pr-opt'), done = !!q('.pr-sum');
-    const o = Object.assign({}, ctx, { title: 'Pary dźwięków', wrap: '.wrap.pr-wrap', cls: 'xpl xpr' + (ear ? ' xpr-ear' : done ? ' xpr-done' : ' xpr-mouth'), hlines: [2, 4], info: ['.pr-top'] });
+    const o = Object.assign({}, ctx, { title: 'Pary dźwięków', wrap: '.wrap.pr-wrap', white: ['.hx-prq', '.hx-prhow', '.hx-prmouth'], cls: 'xpl xpr' + (ear ? ' xpr-ear' : done ? ' xpr-done' : ' xpr-mouth'), hlines: [2, 4], info: ['.pr-top'] });
     o.cells = done ? [['.pr-sum', 1, 2, 8, 2, 'hx-prsum']]
       : ear ? [['.pr-q', 1, 2, 4, 2, 'hx-prq']] : [['.pr-card', 1, 2, 8, 2, 'hx-prmouth']];
     o.after = (root, g) => {
@@ -700,7 +702,7 @@
           const bb = b.querySelector('b'), sp = b.querySelector('span:not(.kbd)'); proxy(c, b, big(hard ? IC_P.play : IC_T.read, bb ? bb.textContent : btnLab(b), sp ? sp.textContent : '', btnKey(b)), bb ? bb.textContent : ''); }); }
       const bt = [...wrap.querySelectorAll('.tr-under button')]; if (bt.length) btnRow(g, bt, 4);
     };
-    return module(o);
+    o.white = ['.hx-trcard']; return module(o);
   }
   /* upd407: Czasy — lista (3 kolumny wg poziomów), lekcja, porównanie */
   function tenses(ctx) {
@@ -794,7 +796,7 @@
         tile(g, 'EN', 8, 4, 1, 1, q('#tkHome'), IC_P.next, 'Zakończ', '', 'Esc', '#E3EED3');
       };
     }
-    return module(o);
+    o.white = ['.hx-tkchat', '.hx-tkhints']; return module(o);
   }
   /* upd409: Audycja — wybór, słuchanie, pytanie, wynik */
   function listen(ctx) {
@@ -849,7 +851,7 @@
         tile(g, 'EN', 8, 4, 1, 1, q('#lHome'), IC_P.next, 'Zakończ', '', 'Esc', '#E3EED3');
       };
     }
-    return module(o);
+    o.white = ['.hx-lsmid', '.hx-lsprev', '.hx-lsq']; return module(o);
   }
   /* upd411: Graj — 10 gier 2×5, opis rundy, Przegląd A1, limity rundy w r4 */
   function play(ctx) {
