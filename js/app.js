@@ -1895,6 +1895,7 @@
         const g = GUIDE, gs = S.guide && g && g.steps.length ? 'krok ' + Math.min(g.steps.length, g.i + 1) + ' z ' + g.steps.length : '';
         ExNew.layout({ phase: ph, ver: APP_VER, timerLabel: S.play || S.boss ? 'Czas gry' : 'Do końca bloku', stub: !!it.stub, sen: !!it.sen, guideStep: gs,
           chips: { sync: syncChipHtml(), ai: aiChipHtml(), g: gChipHtml(), pron: pronChipHtml() }, ai: () => qaOpen(),
+          fbKind: ph === 'feedback' && S.fb ? S.fb.kind : '', fbAns: ph === 'feedback' && S.fb ? (S.fb.ans || '') : '', // upd432: luka po odpowiedzi — wpisane słowo
           res: ph === 'feedback' && S.fb ? popCls(it) : '', checking: ph === 'checking', choice: it.type === 'choice' || it.type === 'particle', ask: askMode(),
           voice: Speech.gOn() ? () => { const L = voiceCycle(), i = S.vcKey === S.pos + ':' + c.id ? S.vcI || 0 : 0; return L[i][1]; } : null });
         document.documentElement.dataset.ui = 'new';
@@ -2077,7 +2078,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.131'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.132'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';

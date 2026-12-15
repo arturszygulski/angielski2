@@ -98,6 +98,15 @@
       if (pop) { pop.classList.add('hx-pop'); main.insertBefore(pop, main.firstChild); }
       else { const fbl = main.querySelector(':scope > .fb'); if (fbl) main.insertBefore(fbl, main.firstChild); }
       const lab = main.querySelector('.answer-box > label'); if (lab) lab.textContent = 'Ty:';
+      /* upd432: po odpowiedzi zdanie całe — luka wypełniona; przy dobrej odpowiedzi Twoje słowo w kolorze oceny */
+      const fv = main.querySelector('.fb[class*="lv-"]'), lvc = fv ? (fv.className.match(/lv-(\w+)/) || [])[1] : '';
+      main.querySelectorAll('.sentence .gap:not(.dots), .ex-s .gap:not(.dots)').forEach(gp => {
+        if (!gp.textContent.replace(/[_\s]/g, '')) return;
+        gp.classList.add('hx-fill'); if (lvc) gp.classList.add('lv-' + lvc);
+        const a = (ctx.fbAns || '').trim();
+        if (ctx.fbKind === 'ok' && a && a.split(/\s+/).length <= 4 && a.length < 40) gp.textContent = a;
+      });
+      if (ctx.fbKind === 'ok' && main.querySelector('.gap.hx-fill')) { const ab2 = main.querySelector('.answer-box'); if (ab2) ab2.classList.add('hx-hid'); } // „Ty:” = to samo słowo, które już jest w zdaniu
       /* upd427: bez powtórzeń — gdy w okienku oceny jest już „Ty:”, dolne pole z odpowiedzią znika; „Ty:” znika, gdy odpowiedź = poprawne zdanie; licznik „Twojego problemu” jest w module Słowo w rzędzie 1 */
       const pty = main.querySelector('.pop-ty'), pops = main.querySelector('.pop-s'), abx = main.querySelector('.answer-box');
       const norm = s => (s || '').toLowerCase().replace(/^ty:\s*/, '').replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();

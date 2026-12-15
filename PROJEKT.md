@@ -1065,3 +1065,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
   - **JESZCZE NIE** ceglasty #B5523B — błąd; liczba błędów w czerwonawej etykiecie, uwagi „nie liczy się” w szarej.
   - „Nie wiem” — bez zmian (Rozwiązanie / Nowe dla Ciebie).
 - Liczby nie są już częścią nagłówka (było „Dobrze — 1 do poprawy.”) — są w etykietach pod słowem. Klasyczny wygląd dostaje te same słowa, bez nowego stylu.
+
+### upd432 (v1.132) — Po odpowiedzi zdanie całe
+- Luka po odpowiedzi wypełniona (wcześniej nowy styl luki chował tekst): przy ŚWIETNIE! Twoje wpisane słowo w kolorze oceny (niebieski), przy innych ocenach poprawne słowo (PRAWIE — miodowy, DOBRZE — zielony, JESZCZE NIE — ciemny); linijka „Ty:” znika, gdy powtarzałaby słowo, które już jest w zdaniu.

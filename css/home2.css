@@ -1982,3 +1982,9 @@ html[data-ui="new"] #app .fb-ch{font:500 13px HnMon;font-style:normal;border-rad
 html[data-ui="new"] #app .fb-ch.e{background:#F6E1DA;color:#8E3B28;font-weight:600}
 /* klasyczny wygląd: etykiety skromnie */
 .fb-chips{display:inline-flex;gap:6px;margin:0 6px}.fb-ch{font-style:normal;font-size:12px;opacity:.8}
+/* upd432: wypełniona luka po odpowiedzi — całe zdanie, słowo w kolorze oceny */
+html[data-ui="new"] #app .gap.hx-fill{display:inline !important;height:auto !important;min-width:0 !important;overflow:visible !important;border:0 !important;background:none !important;box-shadow:none !important;color:#0F3B2E !important;margin:0 .15em !important;padding:0 !important;font:inherit !important;line-height:inherit !important}
+html[data-ui="new"] #app .gap.hx-fill.lv-great{color:#4A8CCB !important}
+html[data-ui="new"] #app .gap.hx-fill.lv-good{color:#5E9670 !important}
+html[data-ui="new"] #app .gap.hx-fill.lv-almost{color:#C98A12 !important}
+html[data-ui="new"] #app .gap.hx-fill.lv-bad{color:#0F3B2E !important;text-decoration:underline !important;text-decoration-color:#B5523B !important;text-decoration-thickness:3px !important;text-underline-offset:6px !important}
