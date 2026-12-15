@@ -1068,3 +1068,7 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd432 (v1.132) — Po odpowiedzi zdanie całe
 - Luka po odpowiedzi wypełniona (wcześniej nowy styl luki chował tekst): przy ŚWIETNIE! Twoje wpisane słowo w kolorze oceny (niebieski), przy innych ocenach poprawne słowo (PRAWIE — miodowy, DOBRZE — zielony, JESZCZE NIE — ciemny); linijka „Ty:” znika, gdy powtarzałaby słowo, które już jest w zdaniu.
+
+### upd433 (v1.133) — Skróty tylko w dymkach; strona główna — mniejsze nazwy
+- **ZASADA:** w nowym wyglądzie żadnych plakietek ze skrótami na kafelkach i przyciskach (Esc, Enter, Alt+…, litery na stronie głównej) — skrót jest dopisany w dymku po najechaniu myszką. Opisowe podpowiedzi klawiszy (np. „Shift+Enter sprawdź jako…”) zostają.
+- Strona główna: nazwy kafelków (8 modułów, Test miesiąca) o 20% mniejsze — 23 → 18,4 px.
