@@ -991,3 +991,8 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - r2 c1–4: „Jak masz na imię?” + pole 64px; ostrzeżenie o zapisie (jeśli jest) c5–8.
 - r3: po „Pomiń test” — 5 kółek A1–C1 + opis poziomów w jednym wierszu.
 - r4: „Wczytaj z Dysku Google” c3–4 (jeśli dostępne), „Pomiń test — wybiorę poziom sam” c5–6, „Zrób test poziomu” c7–8 (zielony). Enter w polu imienia = start testu.
+
+### upd416 (v1.116) — Nowy wygląd domyślny
+- `uiNew()` decyduje wszędzie (strona główna, nmod, ćwiczenie, podsumowanie, ustawienia, statystyki, mapa): `?ui=new` / `?ui=old` w adresie wygrywa; inaczej ustawienie `settings.ui` — domyślnie nowy.
+- Jednorazowa migracja: przy pierwszym uruchomieniu 1.116 `settings.ui = 'new'` i znacznik `settings.uiDef = 1`; potem wybór użytkownika jest zapamiętany (Ustawienia → Wygląd: klasyczny / nowy). Przełączenie działa od razu, bez dopisków w adresie (usuwa `?ui=` z adresu).
+- Statystyki i pozostałe ustawienia bez zmian (dochodzi tylko `uiDef`).

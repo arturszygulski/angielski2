@@ -1176,8 +1176,14 @@
   /* ---------- Słowo dnia: słowo, które sprawia trudność (otwarte błędy, trudne), stałe przez cały dzień ---------- */
   const baseWordId = id => { const it = itemFor(id); if (!it || !it.w || it.fromText) return null; const wid = id.indexOf(':') >= 0 ? id.slice(id.indexOf(':') + 1) : id; return WORDS.byId[wid] ? wid : null; };
   /* ================= NOWY DESIGN „Siatka 4×8” (podgląd ?ui=new) ================= */
-  /* wygląd: ?ui=new / ?ui=old w adresie wygrywa; inaczej ustawienie „Wygląd” (st.ui), domyślnie klasyczny (upd368) */
-  const uiNew = () => /[?&]ui=new\b/.test(location.search) || (!/[?&]ui=old\b/.test(location.search) && D().settings.ui === 'new');
+  /* wygląd: ?ui=new / ?ui=old w adresie wygrywa; inaczej ustawienie „Wygląd” (st.ui), domyślnie nowy (upd416) */
+  /* upd416: nowy wygląd domyślny — jednorazowo przełącza na „nowy”; potem decyduje ustawienie (powrót: Ustawienia → Wygląd: klasyczny) */
+  const uiNew = () => {
+    if (/[?&]ui=new\b/.test(location.search)) return true;
+    if (/[?&]ui=old\b/.test(location.search)) return false;
+    const s = D().settings; if (!s.uiDef) { s.ui = 'new'; s.uiDef = 1; Store.save(); }
+    return s.ui !== 'classic';
+  };
   let HN = false, EXN_OFF = false, ST_BOARD = true;
   function uiNewFail(er) {
     HN = false; console.error('Nowy wygląd:', er);
@@ -1274,7 +1280,7 @@
   /* nowy design — wspólny układ modułów (upd381), podgląd ?ui=new; błąd → klasyczny widok */
   function nmod(o, retry) {
     HN = false; document.documentElement.dataset.ui = '';
-    if (!/[?&]ui=new\b/.test(location.search) || EXN_OFF || !window.ExNew || !ExNew.module) return;
+    if (!uiNew() || EXN_OFF || !window.ExNew || !ExNew.module) return;
     try {
       HN = true;
       ExNew[o.fn || 'module'](Object.assign({ ver: APP_VER, chips: { sync: syncChipHtml(), ai: aiChipHtml(), g: gChipHtml(), pron: pronChipHtml() }, nav: k => k === 'ai' ? qaOpen() : go(k) }, o));
@@ -1881,7 +1887,7 @@
     bindExercise(it, c);
     /* nowy design — ekran ćwiczenia, na razie tylko podgląd z adresu ?ui=new (upd369); błąd → klasyczny */
     HN = false; document.documentElement.dataset.ui = '';
-    if (/[?&]ui=new\b/.test(location.search) && !EXN_OFF && window.ExNew) {
+    if (uiNew() && !EXN_OFF && window.ExNew) {
       try {
         HN = true;
         const g = GUIDE, gs = S.guide && g && g.steps.length ? 'krok ' + Math.min(g.steps.length, g.i + 1) + ' z ' + g.steps.length : '';
@@ -2069,7 +2075,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.115'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.116'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3307,7 +3313,7 @@
     $$('[data-next]').forEach(b => b.onclick = () => { S = null; goStale(b.dataset.next); });
     /* nowy design — podsumowanie sesji, podgląd ?ui=new (upd374); błąd → klasyczny */
     HN = false; document.documentElement.dataset.ui = '';
-    if (/[?&]ui=new\b/.test(location.search) && !EXN_OFF && window.ExNew && ExNew.result) {
+    if (uiNew() && !EXN_OFF && window.ExNew && ExNew.result) {
       try {
         HN = true;
         const gn = $('.rs-goal .small-note');
@@ -3589,7 +3595,7 @@
       '</div></section>' +
       '<section class="set-card s3 sn-grow"><h2>Dane</h2>' +
       '<div class="sn-stats"><div><small>Słów<br>w bazie</small><b>' + fmtNum(WORDS.list.length) + '</b></div><div><small>Elementów<br>w nauce</small><b>' + fmtNum(studied) + '</b></div><div><small>Zdobyte<br>XP</small><b>' + fmtNum(d.xp) + '</b></div><div><small>Najlepsze<br>combo</small><b>×' + (d.bestCombo || 0) + '</b></div></div>' +
-      row('Wygląd', '<div class="lvl-pills s3-pills" title="Nowy wygląd — na razie strona główna; kolejne ekrany dochodzą stopniowo">' + [['classic', 'klasyczny'], ['new', 'nowy']].map(x => '<button class="btn pill small' + ((st.ui === 'new') === (x[0] === 'new') ? ' pressed' : '') + '" data-ui="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>') +
+      row('Wygląd', '<div class="lvl-pills s3-pills" title="Nowy wygląd „Siatka 4×8” na wszystkich ekranach; klasyczny — dawny wygląd">' + [['classic', 'klasyczny'], ['new', 'nowy']].map(x => '<button class="btn pill small' + ((st.ui !== 'classic') === (x[0] === 'new') ? ' pressed' : '') + '" data-ui="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>') +
       '<div class="s3-foot"><button class="btn small s3-danger" id="wipe">' + SIC.trash + 'Usuń dane</button>' + (knownOther.length ? '<button class="btn small" id="knownOther">' + SIC.list + 'Znane zdania (' + knownOther.length + ')</button>' : '') + '<button class="btn small" id="toBook" title="Znane słowa (' + knownWords + ') przywrócisz w Moim słowniku">' + SIC.book + 'Otwórz słownik</button></div>' +
       '</section></div>' +
 
@@ -3689,7 +3695,7 @@
     on('#testSound', () => { ['ok', 'uns', 'bad', 'combo'].forEach((n, i) => setTimeout(() => Sound.play(n), i * 650)); });
     $('#speakAfter').onchange = e => { st.speakAfter = e.target.checked; save(); };
     $('#autoOk').onchange = e => { st.autoOk = e.target.checked; save(); };
-    $$('[data-ui]').forEach(b => b.onclick = () => { D().settings.ui = b.dataset.ui; save(); renderSettings(); toast(b.dataset.ui === 'new' ? 'Nowy wygląd włączony — strona główna. Powrót: Ustawienia → Wygląd: klasyczny.' : 'Klasyczny wygląd włączony.'); });
+    $$('[data-ui]').forEach(b => b.onclick = () => { D().settings.ui = b.dataset.ui; D().settings.uiDef = 1; save(); if (/[?&]ui=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); EXN_OFF = false; renderSettings(); toast(b.dataset.ui === 'new' ? 'Nowy wygląd włączony. Powrót: Ustawienia → Wygląd: klasyczny.' : 'Klasyczny wygląd włączony. Powrót: Ustawienia → Wygląd: nowy.'); });
     $$('[data-lv]').forEach(b => b.onclick = () => { const lv = levels(); lv.vocab = +b.dataset.lv; save(); renderSettings(); toast('Nowe słowa będą z poziomu ' + L[lv.vocab] + '.'); });
     on('#export', () => { exportBackup(); renderSettings(); });
     on('#import', () => $('#file').click());
@@ -3723,7 +3729,7 @@
     keyHandler = e => { if (e.key === 'Escape') { e.preventDefault(); $('#back').click(); } };
     /* nowy design — Ustawienia, podgląd ?ui=new (upd380); błąd → klasyczne */
     HN = false; document.documentElement.dataset.ui = '';
-    if (/[?&]ui=new\b/.test(location.search) && !EXN_OFF && window.ExNew && ExNew.settings) {
+    if (uiNew() && !EXN_OFF && window.ExNew && ExNew.settings) {
       try { ExNew.settings({ ver: APP_VER }); document.documentElement.dataset.ui = 'new'; }
       catch (er) { EXN_OFF = true; uiNewFail(er); return renderSettings(focus); }
     }
@@ -5409,7 +5415,7 @@
       }
     };
     if (mzTab !== 'pat' && $('.mz-top')) $('.mz-top').classList.add('hx-hid');
-    const mzNote = mzTab === 'learn' ? $('.wrap.mz > .ml-box + p.small-note') : null; const mzTip = mzNote ? mzNote.textContent.trim() : ''; if (mzNote && /[?&]ui=new\b/.test(location.search)) mzNote.classList.add('hx-hid');
+    const mzNote = mzTab === 'learn' ? $('.wrap.mz > .ml-box + p.small-note') : null; const mzTip = mzNote ? mzNote.textContent.trim() : ''; if (mzNote && uiNew()) mzNote.classList.add('hx-hid');
     const PLAY2 = '<path d="M8 5.5v13l10-6.5z"/>';
     nmod({ title: 'Moje błędy', tip: mzTip, wrap: '.wrap.mz', cls: 'xmz', tabs: '.mz-tabs [data-mztab]', bodyRest: true, sepActs: true, hlines: [2],
       actions: [['#mlAll', 'Ćwicz wszystkie', PLAY2, 'Enter'], ['#mzAll', 'Powtórz otwarte', PLAY2, 'Enter'], ['#hardGo', 'Ćwicz trudne', PLAY2, '']],
@@ -5723,7 +5729,7 @@
   }
   /* nowy design Moich słówek (upd386) — ten sam ekran, ułożony w siatce; klasyczny bez zmian */
   function renderWords(tab) { renderWords0(tab); wordsNew(); }
-  function uiNewOn() { return /[?&]ui=new\b/.test(location.search) && !EXN_OFF && !!window.ExNew; }
+  function uiNewOn() { return uiNew() && !EXN_OFF && !!window.ExNew; }
   function wordsNew() {
     const T = wTab, re = () => renderWords();
     const base = { title: 'Moje słówka', wrap: '.wrap.bk-wrap', cls: 'xw xw-' + T, htabs: '.ex-head .seg [role=tab]', tabOrder: ['Mój słownik', 'Moje własne', 'Koszyki', 'Przegląd'], tabCount: ['Moje własne'], hlines: T === 'bk' ? [] : [2] };
@@ -6483,7 +6489,7 @@
     };
     /* nowy design — Statystyki: plansza działów + otwarty dział, podgląd ?ui=new (upd375); błąd → klasyczne */
     HN = false; document.documentElement.dataset.ui = '';
-    if (/[?&]ui=new\b/.test(location.search) && !EXN_OFF && window.ExNew && ExNew.stats) {
+    if (uiNew() && !EXN_OFF && window.ExNew && ExNew.stats) {
       try {
         HN = true;
         const step = d => { const k = TL.findIndex(t => t[0] === tab); setTab(TL[(k + d + TL.length) % TL.length][0]); };
