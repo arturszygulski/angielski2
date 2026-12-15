@@ -926,3 +926,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 ### upd403 (v1.103, 15.12.2026) — Moje teksty: kafelki akcji jednakowe
 - Wszystkie kafelki akcji (Nowy tekst, Wczytaj plik…, Zapisz tekst, Tłumacz z AI, Czytaj, Tłumaczenie wsteczne, Słowa z tekstu): ikona w lewym górnym rogu, klawisz w prawym górnym, nazwa do lewej i do dołu (do 2 wierszy), ta sama wysokość linii bazowej. Nowy tekst wygląda tak samo w obu trybach (w dodawaniu tylko kreska pod nazwą).
 - Dopiski (.txt · .srt · .vtt, „dalej od zdania N”, „N zdania z wczoraj”, liczba słów) pojawiają się tylko po najechaniu kursorem (lub fokusie z klawiatury) — nie przesuwają nazwy.
+
+### upd404 (v1.104, 15.12.2026) — ZASADA kafelka akcji na wszystkich ekranach
+- [ZASADA, Artur 15.12] Każdy kafelek akcji (ikona + nazwa): ikona w lewym górnym rogu, klawisz w prawym górnym, nazwa Literata 18 px do lewej i do dołu, najwyżej 2 wiersze, ta sama linia bazowa; dopiski (np. „5 min”, „zdanie”, „.txt · .srt · .vtt”) tylko po najechaniu kursorem / fokusie, bez przesuwania nazwy. Dotyczy ćwiczenia, podsumowania, Wymowy, Par dźwięków, Moich błędów, Kroku po kroku (gdzie użyty), Statystyk (działy), Moich tekstów.
