@@ -1079,3 +1079,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 ### upd435 (v1.135) — Biały pas tam, gdzie się odpowiada
 - **ZASADA:** białe tło = miejsce zadania/odpowiedzi (opcja `white` w ExNew.module; kolorowe pole bez kresek). Kremowe zostają ekrany przeglądu: strona główna, Statystyki, Ustawienia, Raport, Moje słówka/koszyki, Wymowa-start, listy Moich tekstów, lekcja Czasów (teoria — ćwiczenia Czasów idą przez ekran ćwiczenia, który jest biały).
 - Białe: Pary dźwięków (pytanie, „Jak wymówić”, mówienie), Audycja (odtwarzanie + lista pytań, pytanie z 4 wersami), Rozmowa (okno czatu + podpowiedzi), Tłumacz z AI (karta tekstu/zdania), Krok po kroku (upd434), ćwiczenia, Wymowa-ćwiczenie, Test miesiąca, Wyścig.
+
+### upd436 (v1.136) — Czytnik: tekst na białym
+- Moje teksty → czytnik: pole tekstu (c1–5, r2–4) białe; panel „Jak czytać”/słowa obok kremowy, bez kreski przy białym polu.

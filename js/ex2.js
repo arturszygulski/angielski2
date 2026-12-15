@@ -677,7 +677,8 @@
   }
   /* upd405: Czytnik — tekst c1–5 r2–4 (przewijany), panel c6–8 r2–4 (ten sam #rpanel, odświeżany przez program) */
   function reader(ctx) {
-    const o = Object.assign({}, ctx, { wrap: '.wrap.reader-wrap', cls: 'xrd', titleW: 2, home2: true, backTip: 'Teksty', hlines: [2], cells: [['.rtext', 1, 2, 5, 3, 'hx-rdtext'], ['.rpanel', 6, 2, 3, 3, 'hx-rdpanel hx-sep']],
+    const o = Object.assign({}, ctx, { wrap: '.wrap.reader-wrap', cls: 'xrd', white: ['.hx-rdtext'], // upd436: czytnik — tekst na białym
+      titleW: 2, home2: true, backTip: 'Teksty', hlines: [2], cells: [['.rtext', 1, 2, 5, 3, 'hx-rdtext'], ['.rpanel', 6, 2, 3, 3, 'hx-rdpanel hx-sep']],
       actions: [['#rPlay', 'Czytaj na głos', '<path d="M11 5l-5 4H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/>', 'Spacja']], sepActs: false, info: ['.reader-legend'] });
     const r = module(o);
     const hl = r.querySelector('.reader-legend .hint-line'); if (hl) { const c = hl.closest('.hx-minfo'); if (c) c.title = hl.textContent.trim(); hl.remove(); }

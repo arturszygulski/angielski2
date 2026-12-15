@@ -1997,3 +1997,4 @@ html[data-ui="new"] .hx-kc,html[data-ui="new"] .hn-kc,html[data-ui="new"] .hn-k,
 .xg .hx-gframe{background:#FFFFFF !important}
 .xg .hx-gframe .gd-frame{background:transparent !important;box-shadow:none !important}
 .xg .hx-gframe .gd-ico,.xg .hx-gframe [class*="gd-ic"]{background-color:#E3EED3 !important}
+.xrd .hx-rdpanel.hx-sep::before{display:none !important} /* upd436: kreska nie dotyka białego pola */
