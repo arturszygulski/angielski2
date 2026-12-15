@@ -1782,3 +1782,5 @@ html #app .xte .options .btn:last-child{border-bottom:0 !important}
 .xt .hx-dane.hx-dane2.hx-dane1 .sn-stats{gap:7px !important}
 .xt .hx-dane.hx-dane2.hx-dane1 .sn-stats b{font-size:23px !important}
 .xt .hx-dane1 .hx-dlinks{gap:4px !important}
+/* upd418: zaznaczone (ciemne) przyciski zawsze bez obrysu */
+html[data-ui="new"] #app .btn.pressed,html[data-ui="new"] #app .btn.pressed:focus,html[data-ui="new"] #app [aria-pressed="true"],html[data-ui="new"] #app .btn.on{outline:0 !important;box-shadow:none !important;border-color:transparent !important}

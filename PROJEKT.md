@@ -1000,3 +1000,7 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 ### upd417 (v1.117) — Ustawienia: 4 głosy Google bez ucinania
 - Google · głos lektora HD i Azure · ocena wymowy: po 3×1 (c5–7, r3 i r4). W Google: klucz + Testuj po lewej, 4 głosy do przełączania (UK/US ♂♀) w siatce 2×2 po prawej.
 - Dane 1×2 (c8, r3–4): 4 liczby jedna pod drugą, podpis w jednej linii, linki na dole.
+
+### upd418 (v1.118) — Linia pod 1. rzędem w Ustawieniach, bez obrysów
+- `hlinesAt(g, rows)` — wspólna funkcja ciągłych linii (moduły i Ustawienia); Ustawienia mają linię pod 1. rzędem (z pominięciem żółtego kafelka).
+- Zasada: zaznaczone (ciemne) przyciski w nowym wyglądzie zawsze bez obrysu (A1–C1, US/UK, klasyczny/nowy itd.).

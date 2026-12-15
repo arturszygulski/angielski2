@@ -431,6 +431,7 @@
     const sts = q('.sn-stats'), dr = el('div', 'hx-drow'); cd.appendChild(dr);
     if (sts) { dr.appendChild(sts); sts.querySelectorAll('small br').forEach(b => b.replaceWith(' ')); } // upd417: podpis w jednej linii
     const wy = q('[data-ui]'); if (wy) { const cw2 = cellAt(g, 'WY', 8, 1, 1, 1, '', 'hx-sep hx-wyc'); head(cw2, 'Wygląd'); const wr = wy.closest('.s3-r'); wr.classList.add('hx-wy'); cw2.appendChild(wr); } // upd385: Wygląd 1×1 obok poziomu
+    hlinesAt(g, [2]); // upd418: linia pod 1. rzędem
     const dft = q('#wipe') && q('#wipe').closest('.s3-foot'); if (dft) { dft.classList.add('hx-dlinks'); dr.appendChild(dft); }
     { const r2 = el('div', 'hx-drow2'); [...dr.querySelectorAll(':scope>.hx-wy,:scope>.hx-dlinks')].forEach(x => r2.appendChild(x)); dr.appendChild(r2); }
     const ta = q('#testAll'); if (ta) ta.classList.add('hx-hid'); // „Sprawdź wszystkie” — odrzucone w makiecie
@@ -441,6 +442,14 @@
     return root;
   }
   /* ---------- Wspólny układ modułu (upd381): domek · żółty tytuł · główna akcja · [info] · moduł ikon; zakładki w pionie z lewej; treść ---------- */
+  /* upd418: ciągłe linie pod rzędami, z pominięciem kolorowych kafelków */
+  function hlinesAt(g, rows) {
+      const span = s => { const m = /(\d+)\s*\/\s*span\s*(\d+)/.exec(s || ''); return m ? [+m[1], +m[2]] : [0, 0]; };
+      const col = [...g.children].filter(e => e.style.background).map(e => { const c = span(e.style.gridColumn), r = span(e.style.gridRow); return { c0: c[0], c1: c[0] + c[1] - 1, r0: r[0], r1: r[0] + r[1] - 1 }; });
+      rows.forEach(r => { let s = 0;
+        for (let c = 1; c <= 9; c++) { const hit = c <= 8 && col.some(k => c >= k.c0 && c <= k.c1 && (k.r1 === r - 1 || k.r0 === r));
+          if (c <= 8 && !hit) { if (!s) s = c; } else if (s) { cellAt(g, 'HL' + r + '_' + s, s, r, c - s, 1, '', 'hx-hl'); s = 0; } } });
+  }
   function module(ctx) {
     const app = document.getElementById('app'), wrap = app.querySelector(ctx.wrap || '.wrap');
     if (!wrap) throw new Error('ExNew: brak ekranu ' + (ctx.title || ''));
@@ -494,13 +503,7 @@
     if (cc) (ctx.body || []).forEach(s2 => wrap.querySelectorAll(s2).forEach(e => cc.appendChild(e)));
     if (cc && ctx.bodyRest) [...wrap.children].forEach(e => { if (e.tagName !== 'HEADER' && !e.classList.contains('hx-keep')) cc.appendChild(e); });
     /* upd391/396: ciągłe poziome linie nad wskazanymi rzędami — z przerwami tam, gdzie dotykają kolorowego kafelka */
-    if (ctx.hlines) {
-      const span = s => { const m = /(\d+)\s*\/\s*span\s*(\d+)/.exec(s || ''); return m ? [+m[1], +m[2]] : [0, 0]; };
-      const col = [...g.children].filter(e => e.style.background).map(e => { const c = span(e.style.gridColumn), r = span(e.style.gridRow); return { c0: c[0], c1: c[0] + c[1] - 1, r0: r[0], r1: r[0] + r[1] - 1 }; });
-      ctx.hlines.forEach(r => { let s = 0;
-        for (let c = 1; c <= 9; c++) { const hit = c <= 8 && col.some(k => c >= k.c0 && c <= k.c1 && (k.r1 === r - 1 || k.r0 === r));
-          if (c <= 8 && !hit) { if (!s) s = c; } else if (s) { cellAt(g, 'HL' + r + '_' + s, s, r, c - s, 1, '', 'hx-hl'); s = 0; } } });
-    }
+    if (ctx.hlines) hlinesAt(g, ctx.hlines);
     wrap.classList.add('hx-hid'); root.appendChild(wrap);
     const v = root.querySelector('.hx-ver');
     const zoom = () => { if (!document.body.contains(g)) { removeEventListener('resize', zoom); return; } const z = Math.min(1, (innerWidth - 80) / 1360, (innerHeight - 70) / 680); g.style.zoom = z; v.style.zoom = z; };
