@@ -1115,3 +1115,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd445 (v1.145) — Definicja po angielsku w jednej kolumnie
 - „Uzupełnij zdanie — podpowiedź po angielsku”: polecenie, definicja (Montserrat 22 px) i „zaczyna się na…” jedno pod drugim, od lewej.
+
+### upd446 (v1.146) — Dyktando: czysty przycisk odtwarzania
+- Duży przycisk w białym panelu: ciemne kółko 104 px z jasnym głośnikiem 36 px na środku; bez napisu lektora (UK/US — ciemny na ciemnym) i bez niebieskiej/różowej obwódki. Zmiana lektora jak dotąd: kliknij znowu (dymek).

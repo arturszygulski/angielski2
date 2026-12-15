@@ -2026,3 +2026,9 @@ html[data-ui="new"] #app main.ex-card .sentence,html[data-ui="new"] #app main.ex
 html[data-ui="new"] #app main.ex-card div:has(>.prompt-def){display:flex !important;flex-direction:column !important;align-items:flex-start !important;gap:6px;text-align:left !important;width:100%}
 html[data-ui="new"] #app .prompt-def{font:500 22px/1.4 HnMon !important;color:#0F3B2E !important;text-align:left !important;margin:0 !important;max-width:none !important;align-self:flex-start !important}
 html[data-ui="new"] #app .prompt-fl{text-align:left !important;margin:0 !important;align-self:flex-start !important;font:500 14px HnMon !important;opacity:.75}
+/* upd446: Dyktando — duży przycisk odtwarzania: samo kółko z głośnikiem na środku (bez napisu lektora i obwódki) */
+html[data-ui="new"] #app .play-big.vcp{display:grid !important;place-items:center !important;padding:0 !important;gap:0 !important;width:104px !important;height:104px !important;border-radius:50% !important}
+html[data-ui="new"] #app .play-big.vcp>b{display:none !important}
+html[data-ui="new"] #app .play-big .vci{width:auto !important;height:auto !important;border:0 !important;box-shadow:none !important;outline:0 !important;background:none !important;color:#F7F3E3 !important;display:grid !important;place-items:center}
+html[data-ui="new"] #app .play-big .vci svg,html[data-ui="new"] #app .play-big>svg{width:36px !important;height:36px !important;color:#F7F3E3 !important;stroke:#F7F3E3 !important}
+html[data-ui="new"] #app .play-big:hover{background:#1C5342 !important}
