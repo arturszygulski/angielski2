@@ -1051,3 +1051,7 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - Ocena tłumaczenia: „Dobrze!” na górze — duże (56px), beżowe (#CBBE97); potem zdanie angielskie; na końcu polskie zdanie drugim fontem (HnMon 17px).
 - Ikony Filmy/Odsłuchaj w rogu panelu wyśrodkowane w kółkach.
 - Po odpowiedzi: Zdanie złe? · Usuń z nauki · Wyjaśnij — same ikony (bez skrótów, skrót w dymku) w jednym kafelku 1×1 tuż przed „Dalej”.
+
+### upd429 (v1.129) — Ocena tłumaczenia: mniejszy nagłówek, zdanie raz
+- Nagłówek oceny („Dobrze — 1 do poprawy.”, „Jeszcze nie — 1 błąd.”) 30px zamiast 56px; dobrze = beż #B9AB7F, błąd = ceglasty.
+- Gdy opis oceny zaczyna się od poprawnego zdania (pogrubione „I always go … — odpowiedź to…”), zdanie znika z opisu — zostaje samo wyjaśnienie; poprawne zdanie jest raz, dużą czcionką pod spodem.

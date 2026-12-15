@@ -105,6 +105,8 @@
       /* upd428: ocena tłumaczenia — „Dobrze!” na górze, potem zdanie angielskie, na końcu polskie małym drugim fontem */
       const popE = main.querySelector('.hx-pop'), fbE = popE && popE.querySelector(':scope > .fb'), plE = main.querySelector('.pl-sent');
       if (popE && pops) { cc.classList.add('hx-trfb'); if (fbE) popE.insertBefore(fbE, popE.firstChild); if (plE) popE.appendChild(plE); }
+      /* upd429: zdanie angielskie tylko raz — z opisu oceny znika powtórzone poprawne zdanie (zostaje samo wyjaśnienie) */
+      if (fbE && pops) [...fbE.querySelectorAll('span > b')].slice(1).forEach(b => { if (norm(b.textContent) !== norm(pops.textContent)) return; const nx = b.nextSibling; if (nx && nx.nodeType === 3) { nx.nodeValue = nx.nodeValue.replace(/^\s*[—–-]\s*/, ''); if (nx.nodeValue) nx.nodeValue = nx.nodeValue.charAt(0).toUpperCase() + nx.nodeValue.slice(1); } b.remove(); });
       if (pty && pops && norm(pty.textContent) === norm(pops.textContent)) pty.classList.add('hx-hid');
       main.querySelectorAll('.ub-msg').forEach(m => { if (/: dobrze — \d+\/\d+ dni bez błędu\.$/.test(m.textContent.trim())) m.classList.add('hx-hid'); });
     }

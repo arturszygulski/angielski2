@@ -1963,3 +1963,7 @@ html[data-ui="new"] #app .sentence .gap,html[data-ui="new"] #app .ex-s .gap,html
 .xn .hx-act1 .hx-icw2 .hx-ic{position:static !important;top:auto !important;left:auto !important}
 .xn .hx-act1.hx-icos .hx-icw2 .hx-px{padding:0 !important;justify-content:center !important;align-items:center !important;flex-direction:row !important}
 .xn .hx-ytl h1{width:100% !important;max-width:100% !important;box-sizing:border-box}
+/* upd429: tytuł oceny tłumaczenia mniejszy (było 56px) — ten sam rozmiar dla dobrze / błędu */
+.xn .hx-trfb .hx-pop>.fb>span>b:first-child{display:block;font:900 30px/1.15 HnLit !important;margin-bottom:4px}
+.xn .hx-trfb .hx-pop>.fb.ok>span>b:first-child{color:#B9AB7F !important}
+.xn .hx-trfb .hx-pop>.fb{border:0 !important;box-shadow:none !important}
