@@ -2040,7 +2040,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.091'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.092'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -5380,7 +5380,7 @@
     if (mzTab !== 'pat' && $('.mz-top')) $('.mz-top').classList.add('hx-hid');
     const mzNote = mzTab === 'learn' ? $('.wrap.mz > .ml-box + p.small-note') : null; const mzTip = mzNote ? mzNote.textContent.trim() : ''; if (mzNote && /[?&]ui=new\b/.test(location.search)) mzNote.classList.add('hx-hid');
     const PLAY2 = '<path d="M8 5.5v13l10-6.5z"/>';
-    nmod({ title: 'Moje błędy', tip: mzTip, wrap: '.wrap.mz', cls: 'xmz', tabs: '.mz-tabs [data-mztab]', bodyRest: true,
+    nmod({ title: 'Moje błędy', tip: mzTip, wrap: '.wrap.mz', cls: 'xmz', tabs: '.mz-tabs [data-mztab]', bodyRest: true, sepActs: true, hlines: [2],
       actions: [['#mlAll', 'Ćwicz wszystkie', PLAY2, 'Enter'], ['#mzAll', 'Powtórz otwarte', PLAY2, 'Enter'], ['#hardGo', 'Ćwicz trudne', PLAY2, '']],
       info: mzTab === 'pat' ? ['.mz-top', '.mz-tabs .seg:not([role=tablist])'] : [] }, () => renderMistakes());
   }
@@ -5694,7 +5694,7 @@
   function uiNewOn() { return /[?&]ui=new\b/.test(location.search) && !EXN_OFF && !!window.ExNew; }
   function wordsNew() {
     const T = wTab, re = () => renderWords();
-    const base = { title: 'Moje słówka', wrap: '.wrap.bk-wrap', cls: 'xw xw-' + T, htabs: '.ex-head .seg [role=tab]', tabOrder: ['Mój słownik', 'Moje własne', 'Koszyki', 'Przegląd'], tabCount: ['Moje własne'] };
+    const base = { title: 'Moje słówka', wrap: '.wrap.bk-wrap', cls: 'xw xw-' + T, htabs: '.ex-head .seg [role=tab]', tabOrder: ['Mój słownik', 'Moje własne', 'Koszyki', 'Przegląd'], tabCount: ['Moje własne'], hlines: [2] };
     const cells = {
       dict: [['.bk-top', 1, 2, 1, 3, 'hx-wside'], ['#bkBox', 2, 2, 7, 3, 'hx-wbook hx-sep']],
       own: [['§Dodaj słowo', 1, 2, 3, 2, 'hx-wadd'], ['§Dodaj wiele', 1, 4, 2, 1, 'hx-wbulk hx-topl'], ['§Nowe słowa od AI', 3, 4, 1, 1, 'hx-wai hx-topl hx-sep'], ['§Twoje słowa', 4, 2, 5, 3, 'hx-wown hx-sep']],
@@ -8028,8 +8028,8 @@
       if (plainKey(e, 'KeyP') && $('#gSkip')) { e.preventDefault(); $('#gSkip').click(); }
     };
     /* nowy design (upd389): bieżący krok 8×2, oś kroków r4 c1–6, Pomiń c7, Dalej c8 */
-    nmod({ title: 'Krok po kroku', sub: mins + ' min · +' + g.xp + ' XP', wrap: '.wrap.gd-wrap', back: '#gEnd', cls: 'xg' + (done ? ' xg-done' : ''),
-      cells: [['.gd-frame', 1, 2, done ? 6 : 8, done ? 3 : 2, 'hx-gframe'], ['.gd-steps', 1, 4, 6, 1, 'hx-gsteps'], ['#gSkip', 7, 4, 1, 1, 'hx-gskip hx-sep hx-topl'], ['#gGo', 8, 4, 1, 1, 'hx-ggo'], ['#gHome', 7, 4, 2, 1, 'hx-ggo']],
+    nmod({ title: 'Krok po kroku', sub: mins + ' min · +' + g.xp + ' XP', wrap: '.wrap.gd-wrap', back: '#gEnd', cls: 'xg' + (done ? ' xg-done' : ''), hlines: done ? [2] : [2, 4],
+      cells: [['.gd-frame', 1, 2, done ? 6 : 8, done ? 3 : 2, 'hx-gframe'], ['.gd-steps', 1, 4, 6, 1, 'hx-gsteps'], ['#gSkip', 7, 4, 1, 1, 'hx-gskip hx-sep'], ['#gGo', 8, 4, 1, 1, 'hx-ggo'], ['#gHome', 7, 4, 2, 1, 'hx-ggo']],
       after: r => { const s = r.querySelector('.gd-steps'); if (s) s.style.setProperty('--n', g.steps.length); } }, () => renderGuide());
   }
 

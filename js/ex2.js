@@ -539,11 +539,12 @@
           pp.querySelectorAll('em').forEach(e => e.remove()); }
         if (mid) [...mid.children].forEach(e => { if (!/pl-sent|pl-word|pl-ipa|pd-chain|pd-how/.test(e.className)) cst.appendChild(e); });
         const bs = [...q('.pl-ctl').querySelectorAll('button')].reverse();
-        let c = 8;
-        bs.forEach(b => { if (c < 4) return; const prim = b.classList.contains('primary') || /^(ptStop)$/.test(b.id);
-          const cell = cellAt(g, 'PB' + c, c, 4, 1, 1, '', 'hx-act1 hx-plb' + (prim ? ' hx-plprim' : ' hx-sep'));
+        let c = 8; const nb = Math.min(bs.length, 5);
+        bs.forEach((b, k) => { if (c < 4) return; const prim = b.classList.contains('primary') || /^(ptStop)$/.test(b.id);
+          /* kreska tylko między przyciskami (upd392): skrajny lewy przycisk i puste pola bez kresek */
+          const cell = cellAt(g, 'PB' + c, c, 4, 1, 1, '', 'hx-act1 hx-plb' + (prim ? ' hx-plprim' : k < nb - 1 ? ' hx-sep' : ''));
           proxy(cell, b, big(IC_P[PICON[b.id]] || IC_P.play, btnLab(b), '', btnKey(b)), btnLab(b)); c--; });
-        for (; c >= 4; c--) cellAt(g, 'PE' + c, c, 4, 1, 1, '', 'hx-sep');
+        
       };
     }
     return module(o);

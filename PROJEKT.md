@@ -870,3 +870,7 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - ExNew.module: opcje `sepActs` (pionowe kreski między akcjami w r1) i `hlines` (ciągłe poziome linie nad wskazanymi rzędami). Wymowa: kreski między Ćwicz 3 min · Powtórz test · Pary dźwięków · info; ciągła linia pod r1 i pod r3 na wszystkich widokach Wymowy.
 - Kropki rundy płaskie (bez wklęsłości): kolory wyników, bieżąca ciemnozielona, przyszłe beżowe.
 - Test: zamiast jednej kreski pod nazwami części — 4 części, każda z własnym paskiem (zrobione pełne ciemnozielone, bieżąca żółta wg „słowo k z n”, przyszłe puste).
+
+### upd392 (v1.092, 15.12.2026) — kreski tylko z funkcją; zasada linii na wszystkich modułach
+- Wymowa (ćwiczenie/test): pionowa kreska tylko między przyciskami w r4; puste pola i skrajny lewy przycisk bez kresek.
+- Zasada linii rozszerzona: Moje błędy — kreski między akcjami r1 + ciągła linia pod r1; Moje słówka — ciągła linia pod r1 (pod r3 nie, bo słownik zajmuje r2–4); Krok po kroku — ciągła linia pod r1 i pod r3 (koniec planu tylko pod r1), oś kroków bez własnej górnej kreski.
