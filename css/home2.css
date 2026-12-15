@@ -1838,3 +1838,12 @@ html[data-ui="new"] #app .btn.pressed,html[data-ui="new"] #app .btn.pressed:focu
 .xt .hx-dane1 .hx-dlinks svg{width:12px !important;height:12px !important}
 /* upd422: Kopia — kolor paska z wewnętrznego stanu (#syncDot > .sn-st.ok/.bad), także po odświeżeniu stanu */
 .xt .hx-stbar:has(.sn-st.ok){background:#74B23F !important} .xt .hx-stbar:has(.sn-st.bad){background:#B5523B !important}
+/* ===== upd423: Wymowa — wykres 14 dni bez rozciągania, fonty nowego wyglądu; kółko wyniku nie ściska się ===== */
+.xpl .pm14 svg text{font-family:HnMon,sans-serif !important;font-weight:600}
+.xpl .pm14 .pm-h{font:600 11.5px HnMon !important;letter-spacing:.12em}
+.xpl .pm14 .pm-k{letter-spacing:0;text-transform:none;font:500 13px HnMon !important}
+.xpl .pm14 .pm-k b{font:800 22px HnLit !important;color:#0F3B2E}
+.xpl .pm14 .pm-k b.dn{color:#B5523B !important} .xpl .pm14 .pm-k b.up{color:#3E7D45 !important}
+.xpl .pm14 .pm-f{font:500 11.5px HnMon !important}
+.xpl .pl-ring{flex:0 0 auto !important}
+.xpl .pl-ring.sm{flex:0 0 70px !important;min-width:70px}

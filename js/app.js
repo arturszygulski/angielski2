@@ -2075,7 +2075,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.122'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.123'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4674,7 +4674,7 @@
     if (o.labels !== false) { const idx = n <= 1 ? [0] : [0, Math.round((n - 1) / 3), Math.round(2 * (n - 1) / 3), n - 1];
       g += [...new Set(idx)].map(i => '<text x="' + X(i).toFixed(1) + '" y="' + (H - 7) + '" font-size="11" text-anchor="middle" fill="#8A8178">' + new Date(days[i] + 'T12:00:00').toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' }) + '</text>').join(''); }
     if (o.ticks) g += days.map((k, i) => '<rect x="' + (X(i) - 1.5).toFixed(1) + '" y="' + (H - 6) + '" width="3" height="3" rx="1.5" fill="' + (o.ticks[i] ? '#5A84BC' : '#CFC9C1') + '"/>').join('');
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" preserveAspectRatio="none" style="display:block;max-height:' + H + 'px">' + g + '</svg>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" preserveAspectRatio="' + (o.fit ? 'xMidYMid meet' : 'none') + '" style="display:block;max-height:' + H + 'px">' + g + '</svg>';
   }
   function prDays(n) { const out = [], t0 = U.startOfDay(); for (let i = n - 1; i >= 0; i--) out.push(U.dayKey(U.addDays(t0, -i))); return out; }
   function pronMiniHtml() {
@@ -4683,7 +4683,7 @@
     const last7 = ptAvg(vals.slice(7)), prev7 = ptAvg(vals.slice(0, 7)), d = last7 != null && prev7 != null ? last7 - prev7 : null;
     const head = '<div class="pm-h"><span>OSTATNIE 14 DNI</span>' + (last7 != null ? '<span class="pm-k">7 dni: <b>' + last7 + '</b>' + (d ? ' <b class="' + (d > 0 ? 'up' : 'dn') + '">' + (d > 0 ? '+' : '') + d + '</b>' : '') + '</span>' : '') + '</div>';
     if (have < 3) return '<div class="pm14">' + head + '<div class="pm-empty">Wykres pojawi się po 3 dniach ćwiczeń (masz ' + have + ').</div></div>';
-    return '<div class="pm14">' + head + prLine(days, [{ v: vals, c: '#5A84BC', dots: 2.6 }], { w: 300, h: 100, min: 60, max: 100, grid: [80], dash80: true, L: 10, labels: false, tests, small: true, ticks: vals.map(v => v != null) }) + '<div class="pm-f">○ test · kropki = dni z ćwiczeniem</div></div>';
+    return '<div class="pm14">' + head + prLine(days, [{ v: vals, c: '#5A84BC', dots: 2.6 }], Object.assign({ w: 300, h: 100, min: 60, max: 100, grid: [80], dash80: true, L: 10, labels: false, tests, small: true, ticks: vals.map(v => v != null) }, uiNewOn() ? { w: 640, h: 84, fit: true } : {})) + '<div class="pm-f">○ test · kropki = dni z ćwiczeniem</div></div>';
   }
   function pronStatsHtml(mode) {
     const L0 = pronLab(), n = mode === 'all' ? Math.max(14, Math.min(365, daysBetween(L0.tests.length ? U.startOfDay(L0.tests[0].at) : U.startOfDay(), U.startOfDay()) + 1)) : mode === 'month' ? 30 : 14;

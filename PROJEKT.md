@@ -1021,3 +1021,7 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd422 (v1.122) — Poprawka: kontrolka Kopii w Ustawieniach
 - Błąd: pasek stanu Kopii był zawsze szary, bo kolor czytano z zewnętrznego `#syncDot`, a stan (ok/bad) jest na wewnętrznym `.sn-st`. Teraz `:has(.sn-st.ok/.bad)` — zielony po zapisie, czerwony przy błędzie/potrzebnej zgodzie, jak na stronie głównej.
+
+### upd423 (v1.123) — Wymowa: wykres 14 dni i kółko wyniku
+- Mały wykres „Ostatnie 14 dni” był rozciągany (preserveAspectRatio=none): cyfra „80” szeroka, kółko testu jako elipsa, obcy font. W nowym wyglądzie rysowany 640×84 z zachowaniem proporcji (opcja `fit` w prLine), napisy HnMon, „7 dni” liczby HnLit. Klasyczny bez zmian.
+- Kółko wyniku po nagraniu (pd-res) nie ściska się już w wierszu — stałe 70 px, liczba mieści się w środku.
