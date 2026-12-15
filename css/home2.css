@@ -1722,3 +1722,18 @@ html #app .xte .options .btn:last-child{border-bottom:0 !important}
 #app .xte .hint .k,#app .xte .hint{background:none !important}
 #app .xte .hint{display:flex;gap:8px;align-items:center}
 #app .xte .hx-terule>p{margin:auto 0 !important}
+/* upd414: raport — pasek rekordu jako płaska linia */
+#app .xrp .kpi .bar.thin{height:6px !important;border-radius:3px !important;background:#EAE4D0 !important;box-shadow:none !important;border:0 !important;overflow:hidden;margin:8px 0 4px}
+#app .xrp .kpi .bar.thin>div{height:100% !important;background:#0F3B2E !important;border-radius:3px !important;box-shadow:none !important;background-image:none !important}
+#app .xrp .kpi .bar.thin::before,#app .xrp .kpi .bar.thin::after,#app .xrp .kpi .bar.thin>div::after{display:none !important}
+/* upd414: wynik testu poziomu */
+.xpl .hx-plsk{display:flex !important;flex-direction:column;justify-content:space-between;padding:22px 24px !important;color:#0F3B2E}
+.xpl .hx-plsk .n{font:600 11.5px HnMon;letter-spacing:.12em;text-transform:uppercase}
+.xpl .hx-plsk .v{font:800 96px/1 HnLit}
+.xpl .hx-plsk .tr{height:8px;border-radius:4px;background:rgba(15,59,46,.12);overflow:hidden}
+.xpl .hx-plsk .tr>i{display:block;height:100%;background:#0F3B2E;border-radius:4px}
+.xpl .hx-plnote{display:flex !important;align-items:center;padding:0 28px !important}
+.xpl .hx-plnote p{font:500 13.5px/1.5 HnMon !important;margin:auto 0 !important;text-align:left !important;color:#0F3B2E}
+.xpl .hx-teinfo p{font:500 17px/1.45 HnLit !important;margin:0;color:#0F3B2E}
+#app .xrp .bar .seg-row{display:none !important}
+#app .xrp .kpi .bar.thin>div{display:block !important;opacity:1 !important;visibility:visible !important}

@@ -877,6 +877,9 @@
       '</div>';
     $('#go').onclick = () => go('home');
     $('#go').focus();
+    keyHandler = e => { if (e.key === 'Enter' && !onButton()) { e.preventDefault(); go('home'); } };
+    const html0 = app.innerHTML;
+    nmod({ fn: 'placement' }, () => { app.innerHTML = html0; $('#go').onclick = () => go('home'); $('#go').focus(); }); // upd414
   }
 
   /* ================= EKRAN GŁÓWNY ================= */
@@ -2064,7 +2067,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.113'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.114'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';

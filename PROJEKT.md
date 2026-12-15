@@ -981,3 +981,7 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - ExNew.test, tryb `q` (pytanie): tytuł 2 moduły (nazwa testu + część), r1 c4–7 licznik pytań + paski postępu (zrobione ciemne, bieżące żółte), r2–3 karta pytania (zdanie HnLit 34px, luka jako linia, pole odpowiedzi beżowe pełnej szerokości; gramatyka = 4 wersy odpowiedzi bez kafelków), r4: zasada testu c1–5, „Nie wiem” c7, „Dalej” c8 (zielony). Strzałka wstecz = Przerwij (Esc).
 - Tryb `res` (wynik testu miesiąca): r1 komunikat, r2 trzy umiejętności + notka, r3–4 „Poziom w czasie” c1–7, „Gotowe” c8 r4. Przyciski „Obniż do” zachowują działanie (przeniesione oryginały).
 - Klasyczny wygląd bez zmian.
+
+### upd414 (v1.114) — Wynik Testu poziomu + poprawka raportu
+- ExNew.placement: tytuł „Twój poziom” 2 moduły, r1 komunikat c4–7, r2–3 trzy umiejętności po 2×2 (szachownica zieleni, duża litera poziomu HnLit 96px, płaski pasek), notka c7–8 r2–3, „Zacznij naukę” c7–8 r4 (zielony). W nowym wyglądzie Enter = start nauki. Przy błędzie wraca klasyczny ekran.
+- Raport: pasek „na tle rekordu” w KPI Minuty jako płaska linia (bez kropek seg-row).
