@@ -864,3 +864,9 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - Ćwiczenie / test: r1 rodzaj zadania + kropki rundy (test: części + pasek); r2–3 zdanie/słowo duże (kolory oceny jako podkreślenia); r4 stan mikrofonu / wynik c1–3, przyciski od prawej (Dalej/Gotowe jasnozielony c8).
 - Pary dźwięków (gra) — jeszcze w starym wyglądzie.
 - Testy: klasyczny piksel w piksel jak 1.089 (start, ćwiczenie, test); nowy: U → start, Enter ćwiczenie, Esc, T test, Esc Esc → dom, bez błędów.
+
+### upd391 (v1.091, 15.12.2026) — Wymowa: linie, kropki, paski części testu; poprawka „Ćwiczenie zakończone”
+- Poprawka błędu (też w klasycznym): napis „Ćwiczenie zakończone: średnio X z N nagrań” (i „Awans na W…”) nie pokazywał się — szukana była zła nazwa elementu (`pl-res` zamiast `pl-res pl-res3`).
+- ExNew.module: opcje `sepActs` (pionowe kreski między akcjami w r1) i `hlines` (ciągłe poziome linie nad wskazanymi rzędami). Wymowa: kreski między Ćwicz 3 min · Powtórz test · Pary dźwięków · info; ciągła linia pod r1 i pod r3 na wszystkich widokach Wymowy.
+- Kropki rundy płaskie (bez wklęsłości): kolory wyników, bieżąca ciemnozielona, przyszłe beżowe.
+- Test: zamiast jednej kreski pod nazwami części — 4 części, każda z własnym paskiem (zrobione pełne ciemnozielone, bieżąca żółta wg „słowo k z n”, przyszłe puste).

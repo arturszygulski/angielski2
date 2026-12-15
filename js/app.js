@@ -2040,7 +2040,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.090'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.091'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4399,7 +4399,7 @@
         body = '<div class="pl-tag">' + (X.fresh ? 'WYNIK TESTU' : 'TWOJA WYMOWA') + ' · ' + new Date(last.at).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' }) + (last.dur ? ' · ' + Math.floor(last.dur / 60) + ' min ' + (last.dur % 60) + ' s' : '') + '</div>' + pronLevelHtml(last);
         const dn = X.done ? '<div class="pl-done">Ćwiczenie zakończone: <b>' + (X.done.avg ?? '—') + '</b> średnio z ' + X.done.n + ' nagrań.' + (X.done.up ? ' <b>Awans na W' + L0.level + '!</b>' : '') + '</div>' : '';
         const bad = Object.keys(L0.bad || {}).filter(w => L0.bad[w].n >= 2).sort((a, b) => L0.bad[b].n - L0.bad[a].n).slice(0, 6);
-        body = body.replace('<div class="pl-res">', dn + '<div class="pl-res">') + (bad.length ? '<div class="pl-info">Twoje trudne słowa: ' + bad.map(w => '<b lang="en">' + esc(w) + '</b>').join(', ') + ' — wracają w ćwiczeniach.</div>' : '');
+        body = body.replace('<div class="pl-res pl-res3">', dn + '<div class="pl-res pl-res3">') /* upd391: wcześniej zła nazwa — napis „Ćwiczenie zakończone” się nie pokazywał */ + (bad.length ? '<div class="pl-info">Twoje trudne słowa: ' + bad.map(w => '<b lang="en">' + esc(w) + '</b>').join(', ') + ' — wracają w ćwiczeniach.</div>' : '');
         ctl = '<button class="btn" id="plStart">' + (days >= 25 ? 'Test miesięczny ' : 'Powtórz test ') + K('T') + '</button><button class="btn" id="plPairs">Pary dźwięków ' + K('P') + '</button><span style="flex:1"></span><button class="btn primary" id="plDrill">Ćwicz 3 min ' + K('Enter') + '</button>';
       }
     } else if (X.mode === 'drill') {

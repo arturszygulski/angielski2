@@ -462,8 +462,11 @@
         b.className = 'hx-ht' + (on ? ' on' : ''); c.appendChild(b);
       });
     }
-    (ctx.actions || []).forEach(a2 => { const o = q(a2[0]); if (!o) return; const c = cellAt(g, 'A' + c0, c0, 1, 1, 1, '', 'hx-act1'); proxy(c, o, big(a2[2] || '<path d="M8 5.5v13l10-6.5z"/>', a2[1], '', a2[3] || ''), a2[1]); c0++; });
-    const ci = cellAt(g, 'I', c0, 1, 8 - c0, 1, '', 'hx-minfo' + (ctx.htabs ? ' hx-sep' : ''));
+    let na = 0;
+    (ctx.actions || []).forEach(a2 => { const o = q(a2[0]); if (!o) return; const c = cellAt(g, 'A' + c0, c0, 1, 1, 1, '', 'hx-act1' + (ctx.sepActs && na++ ? ' hx-sep' : '')); proxy(c, o, big(a2[2] || '<path d="M8 5.5v13l10-6.5z"/>', a2[1], '', a2[3] || ''), a2[1]); c0++; });
+    const ci = cellAt(g, 'I', c0, 1, 8 - c0, 1, '', 'hx-minfo' + (ctx.htabs || (ctx.sepActs && na) ? ' hx-sep' : ''));
+    /* upd391: ciągłe poziome linie nad wskazanymi rzędami (np. [2, 4] = pod 1. i pod 3. rzędem) */
+    (ctx.hlines || []).forEach(r => cellAt(g, 'HL' + r, 1, r, 8, 1, '', 'hx-hl'));
     (ctx.info || []).forEach(s2 => { const e = q(s2); if (e) ci.appendChild(e); });
     const cs = cellAt(g, 'SS', 8, 1, 1, 1, '', 'hx-sep hx-ss');
     cs.innerHTML = '<button class="hx-rbtn" data-hx="stats" title="Statystyki (T)">' + svg(I.chart, 22) + '</button><button class="hx-rbtn" data-hx="settings" title="Ustawienia (O)">' + svg(I.gear, 22) + '</button>' +
@@ -507,19 +510,19 @@
   function pron(ctx) {
     const mode = ctx.mode, app = document.getElementById('app'), wrap = app.querySelector('.wrap.pl-wrap');
     const q = s => wrap.querySelector(s);
-    const o = Object.assign({}, ctx, { title: 'Wymowa', wrap: '.wrap.pl-wrap', cls: 'xpl xpl-' + mode });
+    const o = Object.assign({}, ctx, { title: 'Wymowa', wrap: '.wrap.pl-wrap', cls: 'xpl xpl-' + mode, sepActs: true, hlines: [2, 4] });
     if (mode === 'hub') {
       o.actions = ['#plDrill', '#plStart', '#plPairs', '#plSet'].map(s => { const b = q(s); return b ? [s, btnLab(b), IC_P[PICON[s.slice(1)]], btnKey(b)] : null; }).filter(Boolean);
       o.info = ['.pl-tag', '.pl-done'];
       o.cells = q('.pl-intro') ? [['.pl-intro', 1, 2, 8, 3, 'hx-plintro']]
-        : [['.pm14', 5, 2, 4, 1, 'hx-plmini hx-sep'], ['.pl-res3', 1, 2, 4, 1, 'hx-plres'], ['.pl-snd', 1, 3, 4, 1, 'hx-plsnd hx-topl'], ['.pl-info', 5, 3, 4, 1, 'hx-plinfo hx-sep hx-topl'], ['.pl-info', 5, 4, 4, 1, 'hx-plbad hx-sep hx-topl']];
+        : [['.pm14', 5, 2, 4, 1, 'hx-plmini hx-sep'], ['.pl-res3', 1, 2, 4, 1, 'hx-plres'], ['.pl-snd', 1, 3, 4, 1, 'hx-plsnd hx-topl'], ['.pl-info', 5, 3, 4, 1, 'hx-plinfo hx-sep hx-topl'], ['.pl-info', 5, 4, 4, 1, 'hx-plbad hx-sep']];
       o.after = (root, g) => {
         const inf = root.querySelector('.hx-plinfo .pl-info'), sub = root.querySelector('.hx-plres .pl-sub');
-        const c4 = cellAt(g, 'PW', 1, 4, 4, 1, '', 'hx-mbody hx-plweak hx-topl');
+        const c4 = cellAt(g, 'PW', 1, 4, 4, 1, '', 'hx-mbody hx-plweak');
         if (inf && inf.innerHTML.indexOf('<br>') > 0) { const [a, b] = inf.innerHTML.split('<br>'); inf.innerHTML = a.replace(/ · /g, '<br>'); c4.appendChild(el('div', 'pl-weak', b)); }
         else if (inf) inf.innerHTML = inf.innerHTML.replace(/ · /g, '<br>');
         if (sub && sub.innerHTML.indexOf('<br>') > 0) { const [a, b] = sub.innerHTML.split('<br>'); sub.innerHTML = a; c4.appendChild(el('div', 'pl-fix', b)); }
-        if (!root.querySelector('.hx-plbad')) cellAt(g, 'PB', 5, 4, 4, 1, '', 'hx-mbody hx-sep hx-topl');
+        if (!root.querySelector('.hx-plbad')) cellAt(g, 'PB', 5, 4, 4, 1, '', 'hx-mbody hx-sep');
         root.querySelectorAll('.hx-plsnd .pl-gr b').forEach(b => { const v = parseFloat(b.style.width) || 0; b.style.setProperty('background', v >= 80 ? '#0F3B2E' : v >= 60 ? '#F9D56E' : '#B5523B', 'important'); }); // pasek ≥80 / ≥60 / <60
       };
     } else {
@@ -528,14 +531,19 @@
       o.after = (root, g) => {
         const mid = root.querySelector('.hx-plmid .pl-mid'), ch = q('.pd-chain');
         if (ch && mid) mid.insertBefore(ch, mid.firstChild);
-        const cst = cellAt(g, 'PS', 1, 4, 3, 1, '', 'hx-mbody hx-plst hx-topl');
+        const cst = cellAt(g, 'PS', 1, 4, 3, 1, '', 'hx-mbody hx-plst');
+        /* test: każda część z własnym paskiem (zamiast jednej kreski pod nazwami) */
+        const pp = root.querySelector('.hx-minfo .pl-parts'), cnt = root.querySelector('.hx-minfo .pl-cnt');
+        if (pp) { const m = cnt && /(\d+) z (\d+)/.exec(cnt.textContent), f = m ? (+m[1] - 1) / +m[2] : 0;
+          pp.querySelectorAll('span').forEach(s => { const v = s.classList.contains('done') ? 1 : s.classList.contains('cur') ? f : 0; s.insertAdjacentHTML('beforeend', '<u class="hx-pbar"><i style="width:' + Math.round(v * 100) + '%"></i></u>'); });
+          pp.querySelectorAll('em').forEach(e => e.remove()); }
         if (mid) [...mid.children].forEach(e => { if (!/pl-sent|pl-word|pl-ipa|pd-chain|pd-how/.test(e.className)) cst.appendChild(e); });
         const bs = [...q('.pl-ctl').querySelectorAll('button')].reverse();
         let c = 8;
         bs.forEach(b => { if (c < 4) return; const prim = b.classList.contains('primary') || /^(ptStop)$/.test(b.id);
-          const cell = cellAt(g, 'PB' + c, c, 4, 1, 1, '', 'hx-act1 hx-plb' + (prim ? ' hx-plprim' : ' hx-sep') + ' hx-topl');
+          const cell = cellAt(g, 'PB' + c, c, 4, 1, 1, '', 'hx-act1 hx-plb' + (prim ? ' hx-plprim' : ' hx-sep'));
           proxy(cell, b, big(IC_P[PICON[b.id]] || IC_P.play, btnLab(b), '', btnKey(b)), btnLab(b)); c--; });
-        for (; c >= 4; c--) cellAt(g, 'PE' + c, c, 4, 1, 1, '', 'hx-sep hx-topl');
+        for (; c >= 4; c--) cellAt(g, 'PE' + c, c, 4, 1, 1, '', 'hx-sep');
       };
     }
     return module(o);
