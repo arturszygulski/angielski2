@@ -459,7 +459,7 @@
       if (ctx.tabOrder) tabs.sort((a, b) => ctx.tabOrder.indexOf(lab(a)) - ctx.tabOrder.indexOf(lab(b)));
       tabs.forEach(b => {
         const m = /\(([\d\s\u00a0]+)\)\s*$/.exec(b.textContent.trim()), nm = lab(b), on = b.classList.contains('on') || b.getAttribute('aria-selected') === 'true';
-        const c = cellAt(g, 'T' + c0, c0, 1, 1, 1, '', 'hx-sep hx-htc'); c0++;
+        const c = cellAt(g, 'T' + c0, c0, 1, 1, 1, '', (c0 > 3 ? 'hx-sep ' : '') + 'hx-htc'); c0++;
         b.innerHTML = '<b>' + esc(nm) + '</b>' + (m && (ctx.tabCount || []).indexOf(nm) >= 0 ? '<small>' + esc(m[1].trim()) + '</small>' : '');
         b.className = 'hx-ht' + (on ? ' on' : ''); c.appendChild(b);
       });
@@ -468,7 +468,7 @@
     (ctx.actions || []).forEach(a2 => { const o = q(a2[0]); if (!o) return; const c = cellAt(g, 'A' + c0, c0, 1, 1, 1, '', 'hx-act1' + (ctx.sepActs && na++ ? ' hx-sep' : '')); proxy(c, o, big(a2[2] || '<path d="M8 5.5v13l10-6.5z"/>', a2[1], '', a2[3] || ''), a2[1]); c0++; });
     const ci = cellAt(g, 'I', c0, 1, 8 - c0, 1, '', 'hx-minfo' + (ctx.htabs || (ctx.sepActs && na) ? ' hx-sep' : ''));
     /* upd391: ciągłe poziome linie nad wskazanymi rzędami (np. [2, 4] = pod 1. i pod 3. rzędem) */
-    (ctx.hlines || []).forEach(r => cellAt(g, 'HL' + r, 1, r, 8, 1, '', 'hx-hl'));
+
     (ctx.info || []).forEach(s2 => { const e = q(s2); if (e) ci.appendChild(e); });
     const cs = cellAt(g, 'SS', 8, 1, 1, 1, '', 'hx-sep hx-ss');
     cs.innerHTML = '<button class="hx-rbtn" data-hx="stats" title="Statystyki (T)">' + svg(I.chart, 22) + '</button><button class="hx-rbtn" data-hx="settings" title="Ustawienia (O)">' + svg(I.gear, 22) + '</button>' +
@@ -488,6 +488,14 @@
     const cc = ctx.cells ? null : cellAt(g, 'C', cc0, 2, 9 - cc0, 3, '', 'hx-mbody' + (cc0 > 1 ? ' hx-sepl' : ''));
     if (cc) (ctx.body || []).forEach(s2 => wrap.querySelectorAll(s2).forEach(e => cc.appendChild(e)));
     if (cc && ctx.bodyRest) [...wrap.children].forEach(e => { if (e.tagName !== 'HEADER' && !e.classList.contains('hx-keep')) cc.appendChild(e); });
+    /* upd391/396: ciągłe poziome linie nad wskazanymi rzędami — z przerwami tam, gdzie dotykają kolorowego kafelka */
+    if (ctx.hlines) {
+      const span = s => { const m = /(\d+)\s*\/\s*span\s*(\d+)/.exec(s || ''); return m ? [+m[1], +m[2]] : [0, 0]; };
+      const col = [...g.children].filter(e => e.style.background).map(e => { const c = span(e.style.gridColumn), r = span(e.style.gridRow); return { c0: c[0], c1: c[0] + c[1] - 1, r0: r[0], r1: r[0] + r[1] - 1 }; });
+      ctx.hlines.forEach(r => { let s = 0;
+        for (let c = 1; c <= 9; c++) { const hit = c <= 8 && col.some(k => c >= k.c0 && c <= k.c1 && (k.r1 === r - 1 || k.r0 === r));
+          if (c <= 8 && !hit) { if (!s) s = c; } else if (s) { cellAt(g, 'HL' + r + '_' + s, s, r, c - s, 1, '', 'hx-hl'); s = 0; } } });
+    }
     wrap.classList.add('hx-hid'); root.appendChild(wrap);
     const v = root.querySelector('.hx-ver');
     const zoom = () => { if (!document.body.contains(g)) { removeEventListener('resize', zoom); return; } const z = Math.min(1, (innerWidth - 80) / 1360, (innerHeight - 70) / 680); g.style.zoom = z; v.style.zoom = z; };

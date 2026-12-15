@@ -2040,7 +2040,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.095'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.096'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -5694,7 +5694,7 @@
   function uiNewOn() { return /[?&]ui=new\b/.test(location.search) && !EXN_OFF && !!window.ExNew; }
   function wordsNew() {
     const T = wTab, re = () => renderWords();
-    const base = { title: 'Moje słówka', wrap: '.wrap.bk-wrap', cls: 'xw xw-' + T, htabs: '.ex-head .seg [role=tab]', tabOrder: ['Mój słownik', 'Moje własne', 'Koszyki', 'Przegląd'], tabCount: ['Moje własne'], hlines: [2] };
+    const base = { title: 'Moje słówka', wrap: '.wrap.bk-wrap', cls: 'xw xw-' + T, htabs: '.ex-head .seg [role=tab]', tabOrder: ['Mój słownik', 'Moje własne', 'Koszyki', 'Przegląd'], tabCount: ['Moje własne'], hlines: T === 'bk' ? [] : [2] };
     const cells = {
       dict: [['.bk-top', 1, 2, 1, 3, 'hx-wside'], ['#bkBox', 2, 2, 7, 3, 'hx-wbook hx-sep']],
       own: [['§Dodaj słowo', 1, 2, 3, 2, 'hx-wadd'], ['§Dodaj wiele', 1, 4, 2, 1, 'hx-wbulk hx-topl'], ['§Nowe słowa od AI', 3, 4, 1, 1, 'hx-wai hx-topl hx-sep'], ['§Twoje słowa', 4, 2, 5, 3, 'hx-wown hx-sep']],

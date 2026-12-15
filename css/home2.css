@@ -1136,3 +1136,10 @@ html[data-ui=new] .qa-fab{display:none !important}
 .xw .hx-wb .bk-box{box-shadow:none !important}
 .xn .hx-c.hx-sep[style*="background"]::before{display:none !important}
 .xn .hx-dep,.xn .hx-dtile{box-shadow:none !important;outline:0 !important;border:0 !important}
+/* upd396: zakładki Moich słówek wyrównane — tekst na środku pola, wszystkie na tej samej wysokości */
+.xm button.hx-ht{justify-content:center !important;align-items:center;text-align:center;padding:0 !important}
+.xm button.hx-ht b{font-size:20px}
+.xm button.hx-ht small{position:absolute;left:0;right:0;top:calc(50% + 16px);margin:0}
+.xm button.hx-ht.on::after{left:20%;right:20%;bottom:auto;top:calc(50% + 34px)}
+.xm .hx-htc{padding:0 12px !important}
+.xm button.hx-ht b br{display:none}
