@@ -1595,3 +1595,19 @@ html[data-ui=new] .qa-fab{display:none !important}
 .xls .ltext mark,.xls .ltext .ans{background:#FBE6A6 !important;color:#0F3B2E !important;border-radius:3px}
 .xls-done .hx-ytitle .hx-ysub{font-size:13px}
 .xls-done .hx-ytitle .hx-ysub b{font:800 16px HnLit}
+/* upd410: odpowiedzi w Audycji jako 4 wiersze pod pytaniem */
+.xls .hx-lsq{display:flex !important;flex-direction:column !important;align-items:stretch !important;justify-content:center;gap:18px;padding:24px 60px !important}
+.xls .hx-lsq .qtext{text-align:left !important}
+.xls .hx-lsq .lopts{display:flex !important;flex-direction:column;gap:0;margin:0 !important;max-width:900px}
+#app .xls .hx-lsq .lopts .btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;padding:12px 14px;border-bottom:1px solid rgba(15,59,46,.14);font:600 19px/1.35 HnLit;color:#0F3B2E;border-radius:10px}
+#app .xls .hx-lsq .lopts .btn:hover{background:rgba(15,59,46,.04)}
+#app .xls .hx-lsq .lopts .btn .k{flex:none;font:600 12px HnMon;border:1px solid rgba(15,59,46,.5);border-radius:6px;padding:1px 7px}
+#app .xls .hx-lsq .lopts .btn.ok{background:#CFEDE6;border-bottom-color:transparent}
+#app .xls .hx-lsq .lopts .btn.bad{background:#FFFFFF;box-shadow:inset 4px 0 0 #B5523B;border-bottom-color:transparent}
+#app .xls .hx-lsq .lopts .btn.dim{opacity:.5}
+#app .xls .hx-lsq .lopts .btn:focus-visible{outline:2px solid #0F3B2E;outline-offset:-2px}
+#app .xls .hx-lsq .lopts .btn{border:0 !important;border-bottom:1px solid rgba(15,59,46,.14) !important;border-radius:10px !important;box-shadow:none !important;outline:0 !important;background:transparent !important;min-height:0 !important;height:auto !important;width:100% !important;padding:12px 14px !important;font:600 19px/1.35 HnLit !important;color:#0F3B2E !important;justify-content:flex-start !important;text-align:left !important;margin:0 !important}
+#app .xls .hx-lsq .lopts .btn.ok{background:#CFEDE6 !important;border-bottom-color:transparent !important}
+#app .xls .hx-lsq .lopts .btn.bad{background:#FFFFFF !important;box-shadow:inset 4px 0 0 #B5523B !important;border-bottom-color:transparent !important}
+#app .xls .hx-lsq .lopts .btn.dim{opacity:.5 !important}
+#app .xls .hx-lsq .lopts .btn .k{background:none !important;box-shadow:none !important}

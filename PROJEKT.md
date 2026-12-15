@@ -965,3 +965,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - Pytanie: „Pytanie N z 4” + kropki w kolorach wyników · pytanie duże · 4 odpowiedzi 2×1 (1–4; szachownica; dobra mięta, zła biały + ceglasty pasek, reszta przygaszona) · r4 werdykt (Dobrze! zielone / Jeszcze nie. ceglaste + „W nagraniu: …”) · Odsłuchaj jeszcze raz Alt+S · Nie wiem Alt+W · Następne pytanie / Wynik Enter (jasnozielony).
 - Wynik: żółty tytuł zależny od wyniku 2×1 + „X z 4 · XP · odsłuchano” (poziom i słowa w podpowiedzi) · Nowa audycja Enter · tekst z zaznaczonymi odpowiedziami (jasnożółte) · Pytania (Ty / poprawnie) · r4 Odsłuchaj z tekstem S · Do Moich tekstów / Otwórz w tekstach T · Zakończ Esc (jasnozielony c8).
 - Testy (AI i lektor zastąpione w teście): wybór → słuchanie → pytania → wynik → Esc dom; klasyczny bez błędów.
+
+### upd410 (v1.110, 15.12.2026) — Audycja: odpowiedzi jako wiersze
+- Pytanie w Audycji: bez kafelków — pod pytaniem 4 wiersze z proponowanymi odpowiedziami (1–4, Literata 19 px, cienkie linie). Po odpowiedzi: dobra mięta, Twoja zła biała z ceglastym paskiem z lewej, reszta przygaszona.

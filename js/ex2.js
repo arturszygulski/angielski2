@@ -795,8 +795,8 @@
           tile(g, 'PR', 6, 4, 1, 1, q('#lPrev'), IC_P.how, 'Pokaż pytania', '', 'P', '', 'hx-sep hx-tg' + (q('#lPrev.pressed') ? ' hx-on' : ''));
           tile(g, 'QZ', 8, 4, 1, 1, q('#lQuiz'), IC_P.next, 'Przejdź do pytań', '', 'Enter', '#E3EED3');
         } else {
-          box(g, 'Q', 1, 2, 8, 1, [q('.qtext')], 'hx-lsq');
-          [...wrap.querySelectorAll('.lopts [data-opt]')].forEach((b, i) => { const ok = b.classList.contains('ok'), bad = b.classList.contains('bad'); const c = cellAt(g, 'O' + i, 1 + i * 2, 3, 2, 1, ok ? '#CFEDE6' : bad ? '#FFFFFF' : (i % 2 ? '#D9E6C6' : '#E3EED3'), 'hx-lsopt' + (bad ? ' bad' : '') + (b.classList.contains('dim') ? ' dim' : '')); c.appendChild(b); });
+          /* upd410: pytanie i pod nim 4 wiersze odpowiedzi (bez kafelków) */
+          box(g, 'Q', 1, 2, 8, 2, [q('.qtext'), q('.lopts')], 'hx-lsq');
           const fb = q('.fb'); box(g, 'FB', 1, 4, 5, 1, [fb], 'hx-lsfb');
           const pl = q('#lPlay'), idk = q('#lIdk'), nx = q('#lNext');
           tile(g, 'PL', 6, 4, 1, 1, pl, IC_P.ear, pl && /Zatrzymaj/.test(pl.textContent) ? 'Zatrzymaj' : 'Odsłuchaj jeszcze raz', '', 'Alt+S');
