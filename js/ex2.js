@@ -448,7 +448,7 @@
     wrap.parentNode.insertBefore(root, wrap);
     const HOME = '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/>';
     const ch = cellAt(g, 'H', 1, 1, 1, 1, '', 'hx-home'); const hb = proxy(ch, q(ctx.back || '#back'), svg(HOME, 30, 1.8), 'Strona główna (Esc)'); if (hb) hb.classList.add('hx-homeb');
-    const ct = cellAt(g, 'Y', 2, 1, 1, 1, '#F9D56E', 'hx-ytitle'); ct.innerHTML = '<b>' + esc(ctx.title) + '</b>'; if (ctx.tip) ct.title = ctx.tip;
+    const ct = cellAt(g, 'Y', 2, 1, 1, 1, '#F9D56E', 'hx-ytitle'); ct.innerHTML = '<b>' + esc(ctx.title) + '</b>' + (ctx.sub ? '<small class="hx-ysub">' + esc(ctx.sub) + '</small>' : ''); if (ctx.tip) ct.title = ctx.tip;
     let c0 = 3;
     /* upd386: zakładki poziomo w rzędzie 1 (Moje słówka) — przenoszone oryginalne przyciski */
     if (ctx.htabs) {

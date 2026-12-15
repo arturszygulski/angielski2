@@ -2040,7 +2040,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.088'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.089'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -8025,6 +8025,10 @@
       if (e.key === 'Enter' && !onButton()) { e.preventDefault(); ($('#gGo') || $('#gHome')).click(); return; }
       if (plainKey(e, 'KeyP') && $('#gSkip')) { e.preventDefault(); $('#gSkip').click(); }
     };
+    /* nowy design (upd389): bieżący krok 8×2, oś kroków r4 c1–6, Pomiń c7, Dalej c8 */
+    nmod({ title: 'Krok po kroku', sub: mins + ' min · +' + g.xp + ' XP', wrap: '.wrap.gd-wrap', back: '#gEnd', cls: 'xg' + (done ? ' xg-done' : ''),
+      cells: [['.gd-frame', 1, 2, done ? 6 : 8, done ? 3 : 2, 'hx-gframe'], ['.gd-steps', 1, 4, 6, 1, 'hx-gsteps'], ['#gSkip', 7, 4, 1, 1, 'hx-gskip hx-sep hx-topl'], ['#gGo', 8, 4, 1, 1, 'hx-ggo'], ['#gHome', 7, 4, 2, 1, 'hx-ggo']],
+      after: r => { const s = r.querySelector('.gd-steps'); if (s) s.style.setProperty('--n', g.steps.length); } }, () => renderGuide());
   }
 
   /* ---------- Historia poziomów i test miesiąca ---------- */

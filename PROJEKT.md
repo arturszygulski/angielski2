@@ -851,3 +851,9 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 ### upd388 (v1.088, 15.12.2026) — strona główna: 8 modułów jasnozielonych (szachownica)
 - 8 kafelków modułów: #E3EED3 i co drugi delikatnie ciemniejszy #D9E6C6 (szachownica), cienkie kreski między kafelkami (inset rgba .16).
 - Wszystkie ikony i napisy ciemnozielone (Wymowa bez wersji jasnej). Kolory modułów w nagłówkach ich ekranów bez zmian.
+
+### upd389 (v1.089, 15.12.2026) — Krok po kroku w nowym designie (?ui=new)
+- Decyzja Artura (15.12): kafelek Wymowa w Statystykach zostaje w wersji z oceną Azure.
+- `renderGuide` bez zmian + `nmod` (cells): r1 domek (Esc, plan zapisany) · żółty „Krok po kroku” + „N min · +X XP” (nowa opcja `sub`) · c8. r2–3 bieżący krok 8×2: ikona w jasnozielonym kole, „Teraz · krok N z M”, tytuł Literata 54 px, uzasadnienie, liczba kart, temat audycji / stan AI. r4: oś kroków c1–6 (✓ ciemnozielone + wynik, bieżący żółty, przyszłe przygaszone; klik zrobionego/pominiętego = ponownie), Pomiń P c7, Dalej/Zaczynamy Enter c8 jasnozielony.
+- Koniec planu: „Gotowe · N z M kroków · data”, liczby, lista kroków w 2 kolumnach, „Jutro czeka”; Wróć na stronę główną (Enter) c7–8 r4.
+- Testy: klasyczny bez zmian, nowy: L → plan, P pomija, koniec planu, Enter → strona główna, bez błędów.
