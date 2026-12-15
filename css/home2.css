@@ -2036,3 +2036,12 @@ html[data-ui="new"] #app .play-big:hover{background:#1C5342 !important}
 .xn .hx-cic,.xpl .hx-cic{z-index:50 !important}
 html[data-ui="new"] #app .fb[class*="lv-"]>span>b:first-child{display:inline-block !important}
 html[data-ui="new"] #app .fb[class*="lv-"]>span>.fb-chips{display:flex}
+/* ===== upd449: Filmy (YouGlish) — wyskakujące okienko na środku ekranu zamiast panelu w karcie (bez przewijania) ===== */
+html[data-ui="new"] #app .yg-panel{position:fixed !important;left:50% !important;top:50% !important;transform:translate(-50%,-50%) !important;width:min(860px,92vw) !important;max-height:92vh !important;overflow:auto !important;z-index:900 !important;margin:0 !important;background:#F7F3E3 !important;border-radius:22px !important;padding:22px 26px !important;box-shadow:0 0 0 100vmax rgba(15,59,46,.45),0 24px 60px rgba(0,0,0,.25) !important;display:flex !important;flex-direction:column;gap:12px}
+html[data-ui="new"] #app .yg-panel>.row:first-child{display:flex;align-items:center;gap:16px}
+html[data-ui="new"] #app .yg-panel>.row:first-child>b{font:800 22px HnLit;color:#0F3B2E;margin-right:auto}
+html[data-ui="new"] #app .yg-panel .yg-box{width:100% !important;min-height:300px;border-radius:14px;overflow:hidden}
+html[data-ui="new"] #app .yg-panel .yg-x{all:unset;cursor:pointer;width:42px;height:42px;border-radius:50%;background:#EAE4D0;display:grid;place-items:center;font:500 26px/1 HnMon;color:#0F3B2E}
+html[data-ui="new"] #app .yg-panel .yg-x:hover{background:#DDD5BC}
+html[data-ui="new"] #app .yg-panel .small-note{font:500 12.5px HnMon !important}
+.yg-x{margin-left:8px}

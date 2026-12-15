@@ -1124,3 +1124,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd448 (v1.148) — Filmy i Odsłuchaj w rogu działają po odpowiedzi
 - Przyczyna: słowo oceny (ŚWIETNIE! itd.) jako blok na całą szerokość przykrywało ikony w prawym górnym rogu — kliknięcie trafiało w napis. Teraz ikony leżą nad treścią (z-index 50), a słowo oceny ma szerokość tekstu. Przed odpowiedzią głośnik działał.
+
+### upd449 (v1.149) — Filmy w wyskakującym okienku
+- YouGlish w nowym wyglądzie: okienko na środku ekranu (do 860 px, przyciemnione tło) zamiast panelu w karcie — bez przewijania planszy. Zamykanie: ×, Esc albo V; ← → inny film, R powtórz. W klasycznym wyglądzie dochodzi tylko przycisk ×.

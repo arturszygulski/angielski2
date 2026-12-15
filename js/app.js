@@ -2081,7 +2081,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.148'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.149'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2268,6 +2268,7 @@
       if (S.rep) renderReportPanel(it);
       S.exToggle = exToggle;
       if (S.exOpen) renderExplainPanel(it);
+      if ($('#ygX')) $('#ygX').onclick = () => ygClose();
       if (S.ygOpen) { const q = ygQuery(it.w); ygMount(q, q === it.w.answers[0] ? {} : { onFetch: e => { if (!e.totalResult && S && S.ygOpen) ygMount(it.w.answers[0]); } }); }
     }
 
@@ -2275,6 +2276,7 @@
       if (e.repeat || !S) return;
       const p = S.phase;
       if (S.trashAsk) { e.preventDefault(); if (e.key === 'Enter') trashDo(it, c); else if (e.key === 'Escape') trashCancel(); return; } // upd341
+      if (e.key === 'Escape' && S.ygOpen) { e.preventDefault(); ygClose(); return; } // upd449: Esc zamyka okienko filmów
       if (e.key === 'Escape') { e.preventDefault(); if (S.listening) stopListening(); finishSession(false); return; }
       if (p === 'answer') {
         if (altKey(e, 'KeyU') || (e.key === 'Enter' && e.altKey && !e.ctrlKey && !e.metaKey)) { e.preventDefault(); markKnown(); return; }
@@ -4907,7 +4909,8 @@
   }
   function ygPanelHtml() {
     return '<section class="yg-panel inset" aria-label="Filmy z YouGlish"><div class="row between"><b>Prawdziwe nagrania</b>' +
-      '<span class="small-note">' + K('←') + ' ' + K('→') + ' inny film · ' + K('R') + ' powtórz · ' + K('V') + ' zamknij</span></div>' +
+      '<span class="small-note">' + K('←') + ' ' + K('→') + ' inny film · ' + K('R') + ' powtórz · ' + K('V') + ' zamknij</span>' +
+      '<button class="btn yg-x" id="ygX" title="Zamknij (Esc)" aria-label="Zamknij filmy">×</button></div>' +
       '<div id="ygw" class="yg-box"><div class="checking"><span class="spinner"></span>Wczytuję filmy…</div></div>' +
       '<div class="row between small-note"><span id="ygInfo"></span>' + ygCredits() + '</div></section>';
   }
