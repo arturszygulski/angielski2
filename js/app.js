@@ -2063,7 +2063,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.104'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.105'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -7284,6 +7284,7 @@
       setSel({ s, a: Math.min.apply(null, ks), b: Math.max.apply(null, ks) });
     });
     keyHandler = readerKeys;
+    nmod({ fn: 'reader', title: T.title, tip: readerSub(T) }, () => renderReader(id)); // upd405: nowy design
   }
   function readerSub(T) { const st = textStats(T); return st.words + ' słów · do nauki: ' + st.marked + ' · opanowane: ' + st.done; }
   function flatMove(dir) {

@@ -449,9 +449,14 @@
     root.appendChild(g); root.appendChild(el('div', 'hx-ver', 'v. ' + esc(ctx.ver)));
     wrap.parentNode.insertBefore(root, wrap);
     const HOME = '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/>';
-    const ch = cellAt(g, 'H', 1, 1, 1, 1, '', 'hx-home'); const hb = proxy(ch, q(ctx.back || '#back'), svg(HOME, 30, 1.8), 'Strona główna (Esc)'); if (hb) hb.classList.add('hx-homeb');
-    const ct = cellAt(g, 'Y', 2, 1, 1, 1, '#F9D56E', 'hx-ytitle'); ct.innerHTML = '<b>' + esc(ctx.title) + '</b>' + (ctx.sub ? '<small class="hx-ysub">' + esc(ctx.sub) + '</small>' : ''); if (ctx.tip) ct.title = ctx.tip;
-    let c0 = 3;
+    if (ctx.home2) { /* upd405: domek (strona główna) + strzałka (wstecz, Esc) jak w Statystykach */
+      const cn = cellAt(g, 'H', 1, 1, 1, 1, '', 'hx-snav');
+      const hb = el('button', 'hx-sn', svg(HOME, 28, 1.8)); hb.type = 'button'; hb.title = 'Strona główna'; hb.onclick = () => ctx.nav('home');
+      const ob = q(ctx.back || '#back'), bb = el('button', 'hx-sn', svg(I.back, 28, 2)); bb.type = 'button'; bb.title = (ctx.backTip || 'Wstecz') + ' (Esc)'; bb.onclick = () => ob && ob.click(); if (ob) ob.classList.add('hx-hid');
+      cn.appendChild(hb); cn.appendChild(el('i', 'hx-snl')); cn.appendChild(bb);
+    } else { const ch = cellAt(g, 'H', 1, 1, 1, 1, '', 'hx-home'); const hb = proxy(ch, q(ctx.back || '#back'), svg(HOME, 30, 1.8), 'Strona główna (Esc)'); if (hb) hb.classList.add('hx-homeb'); }
+    const ct = cellAt(g, 'Y', 2, 1, ctx.titleW || 1, 1, '#F9D56E', 'hx-ytitle'); ct.innerHTML = '<b>' + esc(ctx.title) + '</b>' + (ctx.sub ? '<small class="hx-ysub">' + esc(ctx.sub) + '</small>' : ''); if (ctx.tip) ct.title = ctx.tip;
+    let c0 = 2 + (ctx.titleW || 1);
     /* upd386: zakładki poziomo w rzędzie 1 (Moje słówka) — przenoszone oryginalne przyciski */
     if (ctx.htabs) {
       let tabs = [...wrap.querySelectorAll(ctx.htabs)];
@@ -636,5 +641,13 @@
     };
     return module(o);
   }
-  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts };
+  /* upd405: Czytnik — tekst c1–5 r2–4 (przewijany), panel c6–8 r2–4 (ten sam #rpanel, odświeżany przez program) */
+  function reader(ctx) {
+    const o = Object.assign({}, ctx, { wrap: '.wrap.reader-wrap', cls: 'xrd', titleW: 2, home2: true, backTip: 'Teksty', hlines: [2], cells: [['.rtext', 1, 2, 5, 3, 'hx-rdtext'], ['.rpanel', 6, 2, 3, 3, 'hx-rdpanel hx-sep']],
+      actions: [['#rPlay', 'Czytaj na głos', '<path d="M11 5l-5 4H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12"/>', 'Spacja']], sepActs: false, info: ['.reader-legend'] });
+    const r = module(o);
+    const hl = r.querySelector('.reader-legend .hint-line'); if (hl) { const c = hl.closest('.hx-minfo'); if (c) c.title = hl.textContent.trim(); hl.remove(); }
+    return r;
+  }
+  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader };
 })();

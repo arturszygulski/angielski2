@@ -929,3 +929,9 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd404 (v1.104, 15.12.2026) — ZASADA kafelka akcji na wszystkich ekranach
 - [ZASADA, Artur 15.12] Każdy kafelek akcji (ikona + nazwa): ikona w lewym górnym rogu, klawisz w prawym górnym, nazwa Literata 18 px do lewej i do dołu, najwyżej 2 wiersze, ta sama linia bazowa; dopiski (np. „5 min”, „zdanie”, „.txt · .srt · .vtt”) tylko po najechaniu kursorem / fokusie, bez przesuwania nazwy. Dotyczy ćwiczenia, podsumowania, Wymowy, Par dźwięków, Moich błędów, Kroku po kroku (gdzie użyty), Statystyk (działy), Moich tekstów.
+
+### upd405 (v1.105, 15.12.2026) — Czytnik w nowym designie (?ui=new)
+- `renderReader`/`renderPanel` bez zmian; `nmod({ fn: 'reader' })` → `ExNew.reader`. ExNew.module: nowe opcje `home2` (domek + strzałka wstecz jak w Statystykach) i `titleW` (żółty tytuł 2×1).
+- r1: domek + strzałka do Tekstów (Esc) · żółty tytuł tekstu 2×1 (statystyki tekstu w podpowiedzi) · Czytaj na głos (Spacja) · legenda: do nauki ciemna przerywana, w nauce żółta, opanowane ciemnozielona ciągła (wskazówka „kliknij słowo…” w podpowiedzi) · c8.
+- Tekst c1–5 r2–4, Literata 19 px, przewijany w polu; bieżące zdanie jasnozielone, wybrany zwrot żółty. Panel c6–8 r2–4 (ten sam #rpanel): zwrot Literata 30 px, zdanie, Odsłuchaj S / Całe zdanie / Tłumacz zdanie T płaskie, wyjaśnienie AI, Znaczenie po polsku + Dodaj do nauki D (jasnozielony), Zapytaj AI Q; części oddzielone liniami, panel przewijany.
+- Testy: K → teksty, C → czytnik, klik słowa → panel, Esc Esc → teksty; klasyczny bez błędów.
