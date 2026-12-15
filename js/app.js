@@ -1294,6 +1294,7 @@
     const gd = $('#guide'); if (gd) gd.addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); gd.click(); } });
     const sy = $('#wodSay'); if (sy) sy.addEventListener('click', () => { sy.classList.add('play'); setTimeout(() => sy.classList.remove('play'), 2200); });
     HomeNew.after(root);
+    if (window.ExNew && ExNew.orph) ExNew.orph(root); // upd425: krótkie słowa nie na końcu linii
   }
 
   function wodPick() {
@@ -2076,7 +2077,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.124'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.125'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';

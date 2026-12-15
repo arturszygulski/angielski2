@@ -1030,3 +1030,11 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - ExNew.race: r1 — strzałka = Pomiń/Zakończ (Esc), żółty tytuł 2×1 „Wyścig z czasem” (+ Graj / Rozgrzewka), Trafienia c4, zegar c5–6 (beżowe cyfry jak w ćwiczeniach, rekord pod spodem).
 - r2–3 biały panel na całą szerokość: słowo po polsku (HnLit 46px), zdanie z luką, kropki poziomu słowa w prawym górnym rogu, wynik (zielony/ceglasty, do lewej), pole odpowiedzi.
 - r4: podpowiedź klawiszy c1–5; „Umiem to” (Alt+U, ciemniejsza zieleń) albo po błędzie „Dalej” (Enter, jasna zieleń) c8. Okienko końca wyścigu — wspólny wygląd modali.
+
+### upd425 (v1.125) — Ekran ćwiczenia wg makiety + zasady ogólne (15.12)
+- **Ekran ćwiczenia:** tytuł żółty 2×1 (podtytuł nad nazwą), plakietka typu w osobnym module c4 (2 linie); biały panel c1–8 w rzędach 2–3 (także po odpowiedzi — kolor wyniku tylko w linijce wyniku); w prawym górnym rogu panelu duże ikony Filmy i Odsłuchaj bez opisu i skrótu (skrót w dymku). Rząd 4 — wszystko 1×1: skróty po lewej · Zgaduję · Podpowiedź · Nie wiem · Umiem to (bez koloru) · Sprawdź (jasna zieleń). Po odpowiedzi: Haczyk · Zdanie złe? · Usuń z nauki · Wyjaśnij · Uprość · Trudne · Umiem to · Dalej (jasna zieleń); brakujące kafelki — dosunięte do prawej, puste pola bez kresek.
+- **Skala słowa** (wg projektu): 5 kropek + tydzień (2× wysokość) + miesiąc (3×); zaliczone ciemnozielone, oczekujący koszyk żółty; „znam” — wszystko wypełnione.
+- **ZASADA kropek postępu** (Test miesiąca, Wymowa i podobne): jasnoszare, bieżąca żółta, zaliczona ciemnozielona, od lewej.
+- **ZASADA luki w zdaniu:** przerywana linia na wysokości podstawy pisma.
+- **ZASADA kafelków:** wszystko 1×1, napis do 2 wierszy; krótkie słowa (a, i, o, u, w, z, do, na, od, po, za, ze, we, ku, że) przechodzą do następnej linii razem z kolejnym słowem (twarda spacja, `ExNew.orph`) — na wszystkich ekranach nowego wyglądu.
+- **Wymowa (ćwiczenie i test) i Test miesiąca:** biały panel na całą szerokość; Wymowa: „Wolno” jako ikona w prawym górnym rogu panelu, treść od lewej; Test: pole odpowiedzi jasnokremowe.

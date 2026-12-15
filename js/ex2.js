@@ -59,10 +59,12 @@
     /* rząd 1: Przerwij · tytuł · postęp · słowo · moduł ikon */
     const cq = cellAt(g, 'Q', 1, 1, 1, 1, '', 'hx-quit');
     proxy(cq, $('#quit'), '<span class="hx-kc">Esc</span><span class="hx-ic soft">' + svg(I.back, 22, 2) + '</span><b class="hx-qt">Przerwij</b>', 'Przerwij (Esc)');
-    const ct = cellAt(g, 'T', 2, 1, 3, 1, '', 'hx-sep hx-title');
+    /* upd425: tytuł żółty 2×1, plakietka typu w osobnym module obok */
+    const ct = cellAt(g, 'T', 2, 1, 2, 1, '#F9D56E', 'hx-title hx-ytl');
     const tb = $('.ex-title b'), tsub = $('.ex-title > span'), tg = main.querySelector('.ex-top .tag');
     const sub = (tsub ? tsub.textContent : '') + (ctx.guideStep ? ' · ' + ctx.guideStep : '');
-    ct.innerHTML = (sub ? '<div class="hx-lbl">' + esc(sub) + '</div>' : '') + '<h1>' + esc(tb ? tb.textContent : '') + '</h1>' + (tg ? '<span class="hx-tag">' + tg.innerHTML + '</span>' : '');
+    ct.innerHTML = (sub ? '<div class="hx-lbl">' + esc(sub) + '</div>' : '') + '<h1>' + esc(tb ? tb.textContent : '') + '</h1>';
+    const ctg = cellAt(g, 'TG', 4, 1, 1, 1, '', 'hx-tgc'); if (tg) ctg.innerHTML = '<span class="hx-lbl hx-tg2">' + tg.innerHTML.split(' · ').join('<br>') + '</span>';
     const cp = cellAt(g, 'P', 5, 1, 2, 1, '', 'hx-sep hx-prog');
     cp.innerHTML = '<div class="hx-lbl">' + esc(ctx.timerLabel) + '</div>';
     const row = el('div', 'hx-prow'); cp.appendChild(row);
@@ -72,20 +74,25 @@
     if (bar) cp.appendChild(bar);
     const cw = cellAt(g, 'W', 7, 1, 1, 1, '', 'hx-sep hx-word');
     const ws = main.querySelector('.wscale');
-    if (ws) { cw.innerHTML = '<div class="hx-lbl">' + (ctx.stub ? 'Twój problem' : ctx.sen ? 'Zdanie' : 'Słowo') + '</div>'; cw.appendChild(ws); const sn = ws.querySelector('.small-note'); if (sn) { const m = /^(\d+\/\d+)(.*)$/.exec(sn.textContent.trim()); if (m) sn.innerHTML = '<b class="hx-wn">' + esc(m[1]) + '</b><span>' + esc(m[2].replace(/^\s*·\s*/, '')) + '</span>'; } }
+    if (ws) { cw.innerHTML = '<div class="hx-lbl">' + (ctx.stub ? 'Twój problem' : ctx.sen ? 'Zdanie' : 'Słowo') + '</div>'; cw.appendChild(ws); const sn = ws.querySelector('.small-note'); if (sn) { const m = /^(\d+\/\d+)(.*)$/.exec(sn.textContent.trim()); if (m) sn.innerHTML = '<b class="hx-wn">' + esc(m[1]) + '</b><span>' + esc(m[2].replace(/^\s*·\s*/, '')) + '</span>'; }
+      /* upd425: skala słowa wg projektu — 5 kropek + tydzień (2×) + miesiąc (3×) */
+      const wd = ws.querySelector('.wdots'), bk = ws.querySelector('.bk-path');
+      if (wd) { const st = bk ? [...bk.children].map(s => s.classList.contains('on') ? 'on' : s.classList.contains('cur') ? 'cur' : '') : [];
+        const wk = el('i', 'hx-wk ' + (st[1] || '')), mo = el('i', 'hx-mo ' + (st[2] || '')); wd.appendChild(wk); wd.appendChild(mo);
+        if (bk) { const kn = st[3] === 'on' || st[3] === 'cur'; const lab = kn ? 'znam' : st[2] === 'cur' ? 'miesiąc' : st[1] === 'cur' ? 'tydzień' : ''; bk.replaceWith(el('span', 'small-note', '<b class="hx-wn">' + (kn ? 'znam' : '5/5') + '</b><span>' + (kn ? '' : lab ? 'czeka: ' + lab : '') + '</span>')); if (kn) wd.classList.add('hx-known'); } } }
     const cs = cellAt(g, 'SS', 8, 1, 1, 1, '', 'hx-sep hx-ss');
     cs.innerHTML = '<button class="hx-rbtn" data-hx="stats" title="Statystyki">' + svg(I.chart, 22) + '</button><button class="hx-rbtn" data-hx="settings" title="Ustawienia">' + svg(I.gear, 22) + '</button>' +
       '<button class="hx-rbtn ai" data-hx="ai" title="Zapytaj AI (Alt+Q)">' + svg(I.ai, 22) + '</button><div class="hx-kon"><span id="syncChipBox">' + ctx.chips.sync + '</span><span id="aiChipBox">' + ctx.chips.ai + '</span><span id="gChipBox">' + ctx.chips.g + '</span><span id="pronChipBox">' + ctx.chips.pron + '</span></div>';
     cs.querySelectorAll('[data-hx]').forEach(b => { if (b.dataset.hx === 'ai') b.onclick = () => ctx.ai(); else { b.disabled = true; b.title += ' — po zakończeniu sesji'; } });
 
     /* rzędy 2–3: karta 6×2 */
-    const cc = cellAt(g, 'C', 1, 2, 6, 2, '#FFFFFF', 'hx-card');
+    const cc = cellAt(g, 'C', 1, 2, 8, 2, '#FFFFFF', 'hx-card'); // upd425: biały panel na całą szerokość
     const top = main.querySelector(':scope > .ex-top'); if (top) top.classList.add('hx-hid');
     main.style.minHeight = '';
     cc.appendChild(main);
     if (fb) {
       cc.classList.add('res-' + ctx.res);
-      cc.style.background = ctx.res === 'ok' ? '#CFEDE6' : ctx.res === 'uns' ? '#FBE6A6' : '#FFFFFF';
+      cc.style.background = '#FFFFFF'; // upd425: panel zostaje biały — kolor wyniku tylko w linijce wyniku
       const pop = main.querySelector(':scope > .fb-pop');
       if (pop) { pop.classList.add('hx-pop'); main.insertBefore(pop, main.firstChild); }
       else { const fbl = main.querySelector(':scope > .fb'); if (fbl) main.insertBefore(fbl, main.firstChild); }
@@ -94,51 +101,45 @@
 
     /* boki 2×2 i dolny rząd */
     const side = (b, c, r, bg, cls) => cellAt(g, b, c, r, 1, 1, bg, cls);
+    /* upd425: ikony w prawym górnym rogu białego panelu (Filmy, Odsłuchaj) — bez opisu i skrótu, większe */
+    const tri = el('div', 'hx-cic'); cc.appendChild(tri);
+    const icb = (o, ic, tip) => { if (!o) return null; const w = el('div', 'hx-cicw'); tri.appendChild(w); return proxy(w, o, '<span class="hx-ic">' + svg(ic, 26) + '</span>', tip); };
+    const ygA = $('#ygBtn'); icb(ygA, I.film, 'Filmy — słowo w filmach (' + (fb ? 'V' : 'Alt+V') + ')');
+    const spA = $('#speak'); const spb = icb(spA, I.speaker, 'Odsłuchaj (' + (fb ? 'S' : 'Alt+S') + ')' + (ctx.voice ? ' · ' + ctx.voice() + ' · kliknij znowu — inny lektor' : ''));
+    if (spA && spA.classList.contains('play-big')) spA.classList.remove('hx-hid'); // Dyktando: duży przycisk zostaje też w karcie
+    if (spb && ctx.voice) spb.addEventListener('click', () => setTimeout(() => { spb.title = 'Odsłuchaj (Alt+S) · ' + ctx.voice() + ' · kliknij znowu — inny lektor'; }, 80));
+    /* rząd 4: kafelki 1×1 dosunięte do prawej (puste pola bez kresek), główny przycisk w c8 */
+    const place = (items) => { const its = items.filter(x => x.o); let c = 8 - its.length; its.forEach((x, i) => { const e = cellAt(g, x.b, c + i, 4, 1, 1, '', 'hx-act1' + (x.cls ? ' ' + x.cls : '') + (i || x.sep ? ' hx-sep' : '')); x.fn ? x.fn(e) : proxy(e, x.o, big(x.ic, x.lab, '', x.key), x.tip); }); return 8 - its.length; };
     if (!fb) {
-      const s1 = side('S1', 7, 2, '#E3EED3'), s2 = side('S2', 8, 2, ''), s3 = side('S3', 7, 3, ''), s4 = side('S4', 8, 3, '#D9E6C6'); // upd371: kolor z Podpowiedzi na Umiem to (kolory na przekątnej)
-      const sp = $('#speak');
-      const spb = proxy(s1, sp, big(I.speaker, 'Odsłuchaj', esc(ctx.voice ? ctx.voice() + ' · kliknij znowu — inny lektor' : 'zdanie'), 'Alt+S'), 'Odsłuchaj (Alt+S)');
-      if (!sp) s1.style.background = '';
-      if (sp && sp.classList.contains('play-big')) sp.classList.remove('hx-hid'); // Dyktando: duży przycisk zostaje też w karcie
-      if (spb && ctx.voice) spb.addEventListener('click', () => setTimeout(() => { const s = spb.querySelector('small'); if (s) s.textContent = ctx.voice() + ' · kliknij znowu — inny lektor'; }, 80));
-      const h = $('#hint'); proxy(s2, h, big(I.hint, esc(h ? (h.dataset.tip || h.getAttribute('aria-label') || 'Podpowiedź').replace(/ ·.*$/, '').replace(/\s*\(.*$/, '') : ''), '', 'Alt+P'), 'Podpowiedź (Alt+P)');
-      proxy(s3, $('#idk'), big(I.idk, 'Nie wiem', '', 'Alt+W'), 'Nie wiem (Alt+W)');
-      proxy(s4, $('#known'), big(I.known, 'Umiem to', '', 'Alt+↵'), 'Umiem to (Alt+Enter)');
-      const z = cellAt(g, 'Z', 1, 4, 2, 1, '', 'hx-un');
-      const un = $('#unsure'), sk = $('#skip');
-      if (un) proxy(z, un, '<span class="hx-kc">Alt+N</span><span class="hx-sw"><i></i></span><span class="hx-bt"><b>Zgaduję</b><small>nie jestem pewien — wróci szybciej</small></span>', 'Zgaduję (Alt+N)');
-      else if (sk) proxy(z, sk, big('<path d="M5 6l7 6-7 6M13 6l7 6-7 6"/>', 'Pomiń', 'nie mogę teraz mówić', 'Alt+K'), 'Pomiń (Alt+K)');
-      const k = cellAt(g, 'K', 3, 4, 4, 1, '', 'hx-sep hx-keys');
+      const un = $('#unsure'), sk = $('#skip'), h = $('#hint');
+      const zg = un ? { b: 'Z', o: un, cls: 'hx-un hx-un1', fn: e => proxy(e, un, '<span class="hx-kc">Alt+N</span><span class="hx-sw"><i></i></span><span class="hx-bt"><b>Zgaduję</b></span>', 'Zgaduję — nie jestem pewien, wróci szybciej (Alt+N)') }
+        : { b: 'Z', o: sk, ic: '<path d="M5 6l7 6-7 6M13 6l7 6-7 6"/>', lab: 'Pomiń', key: 'Alt+K', tip: 'Pomiń — nie mogę teraz mówić (Alt+K)' };
+      const c0 = place([zg,
+        { b: 'S2', o: h, ic: I.hint, lab: esc(h ? (h.dataset.tip || h.getAttribute('aria-label') || 'Podpowiedź').replace(/ ·.*$/, '').replace(/\s*\(.*$/, '') : ''), key: 'Alt+P', tip: 'Podpowiedź (Alt+P)' },
+        { b: 'S3', o: $('#idk'), ic: I.idk, lab: 'Nie wiem', key: 'Alt+W', tip: 'Nie wiem (Alt+W)' },
+        { b: 'S4', o: $('#known'), ic: I.known, lab: 'Umiem to', key: 'Alt+↵', tip: 'Umiem to (Alt+Enter)' }].map((x, i) => Object.assign(x, { sep: true })));
+      /* skróty po lewej */
+      const k = cellAt(g, 'K', 1, 4, Math.max(1, c0 - 1), 1, '', 'hx-keys');
       const notes = [...main.querySelectorAll('.small-note')].filter(n => n.querySelector('.kbd') && !n.closest('.answer-box'));
       notes.forEach(n => k.appendChild(n));
-      const ch = cellAt(g, 'CH', 7, 4, 2, 1, '#E3EED3', 'hx-main');
+      const ch = cellAt(g, 'CH', 8, 4, 1, 1, '#E3EED3', 'hx-act1 hx-main1');
       const chk = $('#check');
-      if (chk) proxy(ch, chk, '<span class="hx-kc">Enter</span><b class="hx-mt">Sprawdź</b>', 'Sprawdź (Enter)');
-      else if (ctx.checking) ch.innerHTML = '<b class="hx-mt sm">AI sprawdza…</b>';
-      else if (ctx.choice) ch.innerHTML = '<b class="hx-mt dim">Sprawdź</b><small class="hx-ms">wybierz 1–4</small>';
+      if (chk) proxy(ch, chk, big('<path d="M5 12.5l4.5 4.5L19 7"/>', 'Sprawdź', '', 'Enter'), 'Sprawdź (Enter)');
+      else if (ctx.checking) ch.innerHTML = '<span class="hx-bt"><b>AI sprawdza…</b></span>';
+      else if (ctx.choice) ch.innerHTML = '<span class="hx-bt dim"><b>Sprawdź</b><small>wybierz 1–4</small></span>';
       else ch.style.background = ''; // brak działania (np. Powiedz to przed nagraniem) — pole bez koloru
     } else {
-      const s1 = side('S1', 7, 2, '#D6CDEB'), s2 = side('S2', 8, 2, ''), s3 = side('S3', 7, 3, ''), s4 = side('S4', 8, 3, '#FFFFFF'); // upd373: kolory na przekątnej (Uprość bez koloru)
-      const ex = $('#exBtn');
-      proxy(s1, ex, big(I.explain, ex && ex.textContent.indexOf('Zwi') === 0 ? 'Zwiń' : ctx.ask ? 'Dopytaj' : 'Wyjaśnij', 'AI wyjaśni, możesz dopytać', 'E'), 'Wyjaśnij (E)');
-      if (!ex) s1.style.background = '';
-      const smp = $('#simpBtn');
-      proxy(s2, smp, big(I.simp, 'Uprość', 'prostsza wersja zdania', 'Z') + (smp && smp.querySelector('.rec-dot') ? '<i class="hx-rec" title="To zdanie nie wychodzi kilka razy — spróbuj prostszej wersji"></i>' : ''), 'Uprość (Z)');
-      proxy(s3, $('#hardBtn'), big(I.hard, 'Trudne', 'niech wraca częściej', 'T'), 'Trudne (T)');
-      const yg = $('#ygBtn');
-      proxy(s4, yg, big(I.film, 'Filmy', 'słowo w filmach', 'V'), 'Filmy (V)');
-      if (!yg) s4.style.background = '';
-      const ic = cellAt(g, 'IC', 1, 4, 3, 1, '', 'hx-icons');
-      [['speak', I.speaker, 'S', 'Odsłuchaj zdanie'], ['hkBtn', I.bulb, 'H', 'Haczyk — jak zapamiętać'], ['repBtn', I.flag, 'X', 'Zdanie jest złe?'], ['trashBtn', I.trash, 'Del', 'Usuń z nauki']].forEach(x => {
-        const o = $('#' + x[0]); if (!o) return;
-        const w = el('div', 'hx-icw'); ic.appendChild(w);
-        if (x[0] === 'hkBtn') { o.className = 'hx-px hk-btn'; o.innerHTML = '<span class="hx-ic soft">' + svg(x[1]) + '</span><small>' + x[2] + '</small>'; w.appendChild(o); w.classList.add('hx-btn'); return; } // haczyk: okienko ustawia się przy przycisku — przenosimy oryginał
-        proxy(w, o, '<span class="hx-ic soft">' + svg(x[1]) + '</span><small>' + x[2] + '</small>', x[3] + ' (' + x[2] + ')');
-      });
-      const kn = cellAt(g, 'KN', 4, 4, 3, 1, '', 'hx-sep hx-kn');
-      proxy(kn, $('#known'), big(I.known, 'Umiem to', 'słowo do znanych — nie będzie wracać', 'Alt+↵'), 'Umiem to (Alt+Enter)');
-      const nx = cellAt(g, 'NX', 7, 4, 2, 1, '#E3EED3', 'hx-main');
-      proxy(nx, $('#next'), '<span class="hx-kc">Enter</span><b class="hx-mt">Dalej</b>', 'Dalej (Enter)');
+      const hk = $('#hkBtn'), ex = $('#exBtn'), smp = $('#simpBtn');
+      place([
+        { b: 'IC0', o: hk, fn: e => { hk.className = 'hx-px hk-btn'; hk.innerHTML = big(I.bulb, 'Haczyk', '', 'H'); hk.title = 'Haczyk — jak zapamiętać (H)'; e.appendChild(hk); e.classList.add('hx-btn'); } }, // haczyk: okienko przy przycisku — przenosimy oryginał
+        { b: 'IC1', o: $('#repBtn'), ic: I.flag, lab: 'Zdanie złe?', key: 'X', tip: 'Zdanie jest złe? (X)' },
+        { b: 'IC2', o: $('#trashBtn'), ic: I.trash, lab: 'Usuń z nauki', key: 'Del', tip: 'Usuń z nauki (Del)' },
+        { b: 'S1', o: ex, ic: I.explain, lab: ex && ex.textContent.indexOf('Zwi') === 0 ? 'Zwiń' : ctx.ask ? 'Dopytaj' : 'Wyjaśnij', key: 'E', tip: 'Wyjaśnij — AI wyjaśni, możesz dopytać (E)' },
+        { b: 'S2', o: smp, fn: e => { proxy(e, smp, big(I.simp, 'Uprość', '', 'Z') + (smp.querySelector('.rec-dot') ? '<i class="hx-rec" title="To zdanie nie wychodzi kilka razy — spróbuj prostszej wersji"></i>' : ''), 'Uprość — prostsza wersja zdania (Z)'); } },
+        { b: 'S3', o: $('#hardBtn'), ic: I.hard, lab: 'Trudne', key: 'T', tip: 'Trudne — niech wraca częściej (T)' },
+        { b: 'KN', o: $('#known'), ic: I.known, lab: 'Umiem to', key: 'Alt+↵', tip: 'Umiem to — słowo do znanych, nie będzie wracać (Alt+Enter)' }]);
+      const nx = cellAt(g, 'NX', 8, 4, 1, 1, '#E3EED3', 'hx-act1 hx-main1');
+      proxy(nx, $('#next'), big('<path d="M5 12h14M13 6l6 6-6 6"/>', 'Dalej', '', 'Enter'), 'Dalej (Enter)');
       main.querySelectorAll('.ctl-sep').forEach(x => x.classList.add('hx-hid'));
     }
     /* rząd przycisków w karcie: zostaje tylko, gdy są w nim przyciski bez miejsca w siatce (np. Cofnij, Spróbuj ponownie) */
@@ -146,7 +147,6 @@
       const vis = [...r.querySelectorAll('button')].filter(b => !b.classList.contains('hx-hid'));
       if (!vis.length && !r.querySelector('.small-note:not(.hx-hid)')) r.classList.add('hx-hid');
     });
-    const yg2 = $('#ygBtn'); if (yg2 && !fb) yg2.classList.add('hx-hid');
 
     wrap.remove();
     /* skalowanie jak na stronie głównej */
@@ -499,7 +499,7 @@
     /* upd386: własny układ pól — [selektor | '§tytuł sekcji', kolumna, rząd, szer., wys., klasy] */
     const pick = s => s[0] === '§' ? [...wrap.querySelectorAll('section')].find(x => { const h = x.querySelector('h2'); return h && h.textContent.trim().indexOf(s.slice(1)) === 0; }) : q(s);
     if (ctx.cells) { ctx.cells.forEach(a => { const e = pick(a[0]); if (!e) return; const c = cellAt(g, 'P' + a[1] + a[2], a[1], a[2], a[3], a[4], '', 'hx-mbody ' + (a[5] || '')); c.appendChild(e); }); if (ctx.after) ctx.after(root, g); }
-    const cc = ctx.cells ? null : cellAt(g, 'C', cc0, 2, 9 - cc0, 3, '', 'hx-mbody' + (cc0 > 1 ? ' hx-sepl' : ''));
+    const cc = ctx.cells ? null : cellAt(g, 'C', cc0, 2, 9 - cc0, 3, '', 'hx-mbody' + (cc0 > 1 ? ' hx-sep' : ''));
     if (cc) (ctx.body || []).forEach(s2 => wrap.querySelectorAll(s2).forEach(e => cc.appendChild(e)));
     if (cc && ctx.bodyRest) [...wrap.children].forEach(e => { if (e.tagName !== 'HEADER' && !e.classList.contains('hx-keep')) cc.appendChild(e); });
     /* upd391/396: ciągłe poziome linie nad wskazanymi rzędami — z przerwami tam, gdzie dotykają kolorowego kafelka */
@@ -557,7 +557,11 @@
           pp.querySelectorAll('em').forEach(e => e.remove()); }
         if (mid) [...mid.children].forEach(e => { if (!/pl-sent|pl-word|pl-ipa|pd-chain|pd-how/.test(e.className)) cst.appendChild(e); });
         const sb = q('#ptStop'); if (sb) sb.classList.add('primary');
-        btnRow(g, [...q('.pl-ctl').querySelectorAll('button')], 4);
+        /* upd425: biały panel; Wolno/Odsłuchaj jako ikona w prawym górnym rogu panelu */
+        const pm = root.querySelector('.hx-plmid'); if (pm) { pm.style.background = '#FFFFFF'; pm.classList.add('hx-card'); }
+        const lb = q('#ptListen');
+        if (lb && pm) { const tri = el('div', 'hx-cic'); pm.appendChild(tri); const w = el('div', 'hx-cicw'); tri.appendChild(w); proxy(w, lb, '<span class="hx-ic">' + svg(IC_P[PICON.ptListen] || I.speaker, 26) + '</span>', 'Odsłuchaj wolno (S)'); }
+        btnRow(g, [...q('.pl-ctl').querySelectorAll('button')].filter(b => b !== lb), 4);
         
       };
     }
@@ -871,7 +875,7 @@
         const ci = cellAt(g, 'IN', 4, 1, 4, 1, '', 'hx-mbody hx-teinfo'); if (ts) ci.appendChild(el('div', 'hx-tklh', esc(ts.textContent.split(' · ')[1] || ''))); const st = q('.steps'); if (st) ci.appendChild(st);
         const card = q('main.ex-card'); const tag = card && card.querySelector('.tag'); if (tag) tag.remove();
         const ok = q('#ok'), idk = q('#idk');
-        const cc = cellAt(g, 'C', 1, 2, 8, 2, '', 'hx-mbody hx-tecard'); if (card) cc.appendChild(card);
+        const cc = cellAt(g, 'C', 1, 2, 8, 2, '#FFFFFF', 'hx-mbody hx-tecard'); if (card) cc.appendChild(card); // upd425: biały panel
         const rule = [...wrap.querySelectorAll(':scope > p.small-note')][0]; const cr = cellAt(g, 'RU', 1, 4, 5, 1, '', 'hx-mbody hx-terule'); if (rule) cr.appendChild(rule);
         tile(g, 'ID', 7, 4, 1, 1, idk, IC_P.how, 'Nie wiem', '', 'Alt+W');
         if (ok) tile(g, 'OK', 8, 4, 1, 1, ok, IC_P.next, 'Dalej', '', 'Enter', '#E3EED3');
@@ -946,5 +950,14 @@
     };
     return module(o);
   }
+  /* upd425: ZASADA — krótkie słowa (a, i, o, u, w, z, do, na, od, po, za, ze, we, ku, że) nie zostają na końcu linii: twarda spacja po nich */
+  const ORPH = /(^|[\s(„"])(a|i|o|u|w|z|A|I|O|U|W|Z|do|na|od|po|za|ze|we|ku|że|Do|Na|Od|Po|Za|Ze|We|Ku|Że) /g;
+  function orph(root) {
+    if (!root) return; const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement && n.parentElement.closest('script,style,textarea,input,[lang="en"],.sentence,.ex-s,.race-ex,.pl-sent,[contenteditable]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    const ns = []; while (tw.nextNode()) ns.push(tw.currentNode);
+    ns.forEach(n => { const v = n.nodeValue; if (v.indexOf(' ') < 0) return; const w = v.replace(ORPH, (m, a, b) => a + b + '\u00A0').replace(ORPH, (m, a, b) => a + b + '\u00A0'); if (w !== v) n.nodeValue = w; });
+  }
   window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx, tenses, tense, talk, listen, play, report, test, placement, welcome, race };
+  Object.keys(window.ExNew).forEach(k => { const f = window.ExNew[k]; window.ExNew[k] = function () { const r = f.apply(this, arguments); try { orph(document.getElementById('app')); } catch (e) { } return r; }; });
+  window.ExNew.orph = orph;
 })();
