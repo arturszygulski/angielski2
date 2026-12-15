@@ -1038,3 +1038,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - **ZASADA luki w zdaniu:** przerywana linia na wysokości podstawy pisma.
 - **ZASADA kafelków:** wszystko 1×1, napis do 2 wierszy; krótkie słowa (a, i, o, u, w, z, do, na, od, po, za, ze, we, ku, że) przechodzą do następnej linii razem z kolejnym słowem (twarda spacja, `ExNew.orph`) — na wszystkich ekranach nowego wyglądu.
 - **Wymowa (ćwiczenie i test) i Test miesiąca:** biały panel na całą szerokość; Wymowa: „Wolno” jako ikona w prawym górnym rogu panelu, treść od lewej; Test: pole odpowiedzi jasnokremowe.
+
+### upd426 (v1.126) — Luka dokładnie na podstawie pisma
+- Przerywana linia luki stała za wysoko (pole miało w środku niewidoczny tekst, więc jego linia bazowa wypadała niżej niż dolna krawędź). Teraz `overflow:hidden` — dolna krawędź pola = linia bazowa zdania; kreska 2,5 px.

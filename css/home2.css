@@ -1929,3 +1929,5 @@ html[data-ui="new"] #app .pl-top{justify-content:flex-start !important;gap:18px}
 .xpl .hx-plmid .pl-sent{text-align:left !important;justify-content:flex-start !important}
 #app .xte input.answer{background:#F6F2E2 !important}
 .xte .hx-tecard .ex-card{padding:0 32px !important;max-width:none !important}
+/* upd426: luka — dolna krawędź dokładnie na podstawie pisma (overflow:hidden = linia bazowa na dole pola) */
+html[data-ui="new"] #app .sentence .gap,html[data-ui="new"] #app .ex-s .gap,html[data-ui="new"] #app .race-ex .gap,html[data-ui="new"] #app .gap.inset{overflow:hidden !important;line-height:1 !important;height:.6em !important;border-bottom-width:2.5px !important}
