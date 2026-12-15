@@ -2003,3 +2003,16 @@ html[data-ui="new"] #app .sentence,html[data-ui="new"] #app .pop-s,html[data-ui=
 html[data-ui="new"] #app .sentence>span{line-height:inherit !important}
 html[data-ui="new"] #app h1,html[data-ui="new"] #app h2,html[data-ui="new"] #app .hx-bt b,html[data-ui="new"] #app .fb>span>b:first-child{overflow:visible !important;padding-bottom:.06em}
 html[data-ui="new"] #app .gap.hx-fill{margin:0 !important}
+/* ===== upd439: animacje „Krok po kroku” na stronie głównej ===== */
+.hn-badge>svg{transform-origin:50% 50%;animation:hnSpin 24s linear infinite;animation-play-state:paused}
+.hn-kpk:hover .hn-badge>svg,.hn-kpk:focus-visible .hn-badge>svg{animation-play-state:running}
+@keyframes hnSpin{to{transform:rotate(360deg)}}
+.hn-dot{transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.hn-dot::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.hn-pulse .hn-dot{animation:hnBeat 2.6s ease-in-out infinite}
+.hn-pulse .hn-dot::after{animation:hnHalo 2.6s ease-out infinite}
+@keyframes hnBeat{0%,100%{transform:scale(1)}12%{transform:scale(1.045)}24%{transform:scale(1)}}
+@keyframes hnHalo{0%{box-shadow:0 0 0 0 rgba(15,59,46,.28)}40%,100%{box-shadow:0 0 0 16px rgba(15,59,46,0)}}
+.hn-kpk.hn-press .hn-dot{animation:none !important;transform:scale(1.12)}
+.hn-kpk.hn-press .hn-dot::after{animation:none !important}
+@media (prefers-reduced-motion:reduce){.hn-badge>svg,.hn-pulse .hn-dot,.hn-pulse .hn-dot::after{animation:none !important}}

@@ -1088,3 +1088,9 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd438 (v1.138) — Strona główna: „Krok po kroku” na białym
 - Kafelek 2×2 „Krok po kroku” biały zamiast fioletowego (#D6CDEB) — biały = wejście do zadania, jak ekran po „Start”. Fiolet zostaje tylko na przycisku AI.
+
+### upd439 (v1.139) — Animacje „Krok po kroku” (strona główna)
+- Najechanie kursorem: napis po okręgu obraca się powoli (24 s / obrót), po zjechaniu zatrzymuje się w miejscu.
+- Kliknięcie / L / Enter: kółko „Start” powiększa się o 12% (sprężyście) i zostaje powiększone — po 180 ms otwiera się Krok po kroku.
+- Przed dzisiejszą nauką (0 s nauki dziś) „Start” delikatnie pulsuje (co 2,6 s, lekka obwódka).
+- „Ogranicz ruch” w systemie wyłącza obrót i puls; przejście bez opóźnienia.
