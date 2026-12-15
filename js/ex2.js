@@ -766,5 +766,60 @@
     }
     return module(o);
   }
-  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx, tenses, tense, talk };
+  /* upd409: Audycja — wybór, słuchanie, pytanie, wynik */
+  function listen(ctx) {
+    const app = document.getElementById('app'), wrap = app.querySelector('.wrap'), q = s => wrap.querySelector(s), m = ctx.mode;
+    const tile = (g, b, c, r, w, h, btn, ic, lab, sub, key, bg, cls) => { if (!btn) return null; const e = cellAt(g, b, c, r, w, h, bg || '', 'hx-act1 ' + (cls || '')); proxy(e, btn, big(ic, lab, sub, key), lab); return e; };
+    const box = (g, b, c, r, w, h, nodes, cls) => { const e = cellAt(g, b, c, r, w, h, '', 'hx-mbody ' + (cls || '')); nodes.filter(Boolean).forEach(n => e.appendChild(n)); return e; };
+    let o;
+    if (m === 'pick') {
+      o = Object.assign({}, ctx, { cls: 'xls xls-pick', title: 'Audycja', hlines: [2], cells: [], noInfo: true });
+      o.after = (root, g) => {
+        const card = q('section.set-card'); const lv = card && card.querySelector('.lvl-pills'), ds = card && card.querySelector('p.small-note');
+        box(g, 'LV', 3, 1, 5, 1, [el('div', 'hx-tklh', 'Poziom'), lv, ds], 'hx-tklv');
+        [...wrap.querySelectorAll('[data-topic]')].forEach((b, i) => { const bb = b.querySelector('b'); const c = cellAt(g, 'T' + i, 1 + (i % 3), 2 + Math.floor(i / 3), 1, 1, '', 'hx-act1 hx-tksc' + (i % 3 ? ' hx-sep' : ''));
+          proxy(c, b, '<span class="hx-kc">' + (i + 1) + '</span><span class="hx-bt"><b>' + esc(bb ? bb.textContent : '') + '</b></span>', bb ? bb.textContent : ''); });
+        box(g, 'FR', 1, 4, 3, 1, [card && card.querySelector('.field'), card && card.querySelector('.status.bad'), q('section.note')], 'hx-tkfree');
+        const rc = [...wrap.querySelectorAll('section.set-card')][1];
+        box(g, 'RC', 4, 2, 5, 3, rc ? [rc] : [el('div', 'hx-tkempty', 'Tu pojawią się Twoje ostatnie audycje.')], 'hx-sep hx-tkrec hx-lsrec');
+      };
+    } else if (m === 'main') {
+      const quiz = !!q('.qtext'), tt = q('.ex-title span');
+      o = Object.assign({}, ctx, { cls: 'xls xls-' + (quiz ? 'quiz' : 'listen'), title: 'Audycja', sub: tt ? tt.textContent : '', titleW: 2, home2: true, backTip: 'Przerwij', hlines: [2, 4], cells: [], noInfo: true });
+      o.after = (root, g) => {
+        const lb = q('.prompt-lbl'), dots = q('.qdots'); box(g, 'IN', 4, 1, 4, 1, [lb, dots], 'hx-lsinfo');
+        if (!quiz) {
+          const pv = q('.qprev'); const mid = box(g, 'MID', 1, 2, pv ? 5 : 8, 2, [q('#lPlay'), q('#ldots'), q('.row.center .small-note')], 'hx-lsmid');
+          if (pv) box(g, 'PV', 6, 2, 3, 2, [el('div', 'hx-tklh', 'Pytania'), pv], 'hx-sep hx-lsprev');
+          tile(g, 'SL', 5, 4, 1, 1, q('#lSlow'), IC_P.again, 'Wolniej', '', 'W', '', 'hx-tg' + (q('#lSlow.pressed') ? ' hx-on' : ''));
+          tile(g, 'PR', 6, 4, 1, 1, q('#lPrev'), IC_P.how, 'Pokaż pytania', '', 'P', '', 'hx-sep hx-tg' + (q('#lPrev.pressed') ? ' hx-on' : ''));
+          tile(g, 'QZ', 8, 4, 1, 1, q('#lQuiz'), IC_P.next, 'Przejdź do pytań', '', 'Enter', '#E3EED3');
+        } else {
+          box(g, 'Q', 1, 2, 8, 1, [q('.qtext')], 'hx-lsq');
+          [...wrap.querySelectorAll('.lopts [data-opt]')].forEach((b, i) => { const ok = b.classList.contains('ok'), bad = b.classList.contains('bad'); const c = cellAt(g, 'O' + i, 1 + i * 2, 3, 2, 1, ok ? '#CFEDE6' : bad ? '#FFFFFF' : (i % 2 ? '#D9E6C6' : '#E3EED3'), 'hx-lsopt' + (bad ? ' bad' : '') + (b.classList.contains('dim') ? ' dim' : '')); c.appendChild(b); });
+          const fb = q('.fb'); box(g, 'FB', 1, 4, 5, 1, [fb], 'hx-lsfb');
+          const pl = q('#lPlay'), idk = q('#lIdk'), nx = q('#lNext');
+          tile(g, 'PL', 6, 4, 1, 1, pl, IC_P.ear, pl && /Zatrzymaj/.test(pl.textContent) ? 'Zatrzymaj' : 'Odsłuchaj jeszcze raz', '', 'Alt+S');
+          tile(g, 'ID', 7, 4, 1, 1, idk, IC_P.how, 'Nie wiem', '', 'Alt+W', '', 'hx-sep');
+          if (nx) tile(g, 'NX', 8, 4, 1, 1, nx, IC_P.next, /Wynik/.test(nx.textContent) ? 'Wynik' : 'Następne pytanie', '', 'Enter', '#E3EED3');
+        }
+      };
+    } else {
+      const hd = q('header'), h1 = hd && hd.querySelector('h1'), pp = hd && hd.querySelector('p');
+      o = Object.assign({}, ctx, { cls: 'xls xls-done', title: h1 ? h1.textContent : 'Audycja zakończona', titleW: 2, back: '#lHome', hlines: [2], cells: [], noInfo: true });
+      o.after = (root, g) => {
+        const ct = root.querySelector('.hx-ytitle'); if (ct && pp) { const pts = pp.innerHTML.split(/<br\s*\/?>/i); ct.appendChild(el('small', 'hx-ysub', pts[0])); if (pts[1]) ct.title = pts[1].replace(/<[^>]+>/g, ''); }
+        const qq = s => root.querySelector(s) || q(s);
+        tile(g, 'NW', 4, 1, 1, 1, q('#lNew'), IC_P.play, 'Nowa audycja', '', 'Enter');
+        const sc = [...wrap.querySelectorAll('section.set-card')];
+        box(g, 'TX', 1, 2, 5, 2, [q('section.note'), sc[0]], 'hx-lstext');
+        box(g, 'QS', 6, 2, 3, 2, [sc[1]], 'hx-sep hx-lsqs');
+        tile(g, 'AG', 1, 4, 1, 1, qq('#lAgain'), IC_P.ear, 'Odsłuchaj z tekstem', '', 'S');
+        const lt = qq('#lText'); tile(g, 'TT', 2, 4, 1, 1, lt, IC_T.read, lt && /Otwórz/.test(lt.textContent) ? 'Otwórz w tekstach' : 'Do Moich tekstów', '', 'T', '', 'hx-sep');
+        tile(g, 'EN', 8, 4, 1, 1, q('#lHome'), IC_P.next, 'Zakończ', '', 'Esc', '#E3EED3');
+      };
+    }
+    return module(o);
+  }
+  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx, tenses, tense, talk, listen };
 })();

@@ -2063,7 +2063,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.108'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.109'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -7667,6 +7667,7 @@
       if (/^[1-6]$/.test(e.key)) { e.preventDefault(); startListen(LISTEN_TOPICS[+e.key - 1]); }
       else if (e.key === 'Enter') { e.preventDefault(); $('#lTopic').focus(); }
     };
+    nmod({ fn: 'listen', mode: 'pick' }, () => renderListenPick()); // upd409
   }
   async function startListen(topic) {
     if (!AI.enabled()) return;
@@ -7699,6 +7700,7 @@
       '<main class="ex-card raised"><div class="tag inset">SŁUCHANIE · ' + L[LS.lvl] + '</div><div class="checking"><span class="spinner"></span>AI przygotowuje audycję: ' + esc(LS.topic) + '…</div><p class="small-note">To trwa zwykle kilka–kilkanaście sekund.</p></main></div>';
     $('#back').onclick = () => { LS = { phase: 'pick', lvl: LS.lvl }; renderListen(); };
     keyHandler = e => { if (e.key === 'Escape') { e.preventDefault(); $('#back').click(); } };
+    HN = false; document.documentElement.dataset.ui = ''; // upd409: ekran ładowania w klasycznym wyglądzie (chwilowy)
   }
   function playListen(fromIdx) {
     if (!LS || !LS.sents) return;
@@ -7777,6 +7779,7 @@
       if (!answered && e.code === 'KeyS') { e.preventDefault(); playListen(0); return; }
       if (answered && e.key === 'Enter') { e.preventDefault(); nextListenQ(); }
     };
+    nmod({ fn: 'listen', mode: 'main' }, () => renderListenMain()); // upd409
   }
   function answerListen(i) {
     const X = LS; if (!X || X.phase !== 'quiz' || X.picks[X.qi] != null) return;
@@ -7861,6 +7864,7 @@
       if (e.code === 'KeyT') { e.preventDefault(); addText(); return; }
       if (e.code === 'KeyS') { e.preventDefault(); $('#lAgain').click(); }
     };
+    nmod({ fn: 'listen', mode: 'done' }, () => renderListenDone()); // upd409
   }
 
   /* ================= KROK PO KROKU — program układa plan i prowadzi ================= */

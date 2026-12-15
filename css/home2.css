@@ -1544,3 +1544,54 @@ html[data-ui=new] .qa-fab{display:none !important}
 .xtk .hx-tksc .hx-bt b{font-size:15.5px !important;hyphens:manual}
 .xn.xtk .hx-btn.hx-tksc .hx-px>.hx-bt b{font-size:15.5px !important}
 #app .xtk .hx-tkfree .field>label{align-self:flex-start;margin:0 !important}
+/* ===== upd409: Audycja (nowy design) ===== */
+.xls .hx-mbody{padding:20px 24px !important;color:#0F3B2E;overflow:auto;scrollbar-width:thin}
+.xls .hx-tklv{display:flex !important;flex-direction:column;justify-content:flex-end;gap:8px}
+.xls .hx-tklv p{font:500 12.5px/1.4 HnMon !important;margin:0 !important;max-width:640px}
+.xls .lvl-pills{display:flex;gap:8px}
+#app .xls .lvl-pills .btn{width:40px !important;height:40px !important;border-radius:50% !important;padding:0 !important;background:#EAE4D0 !important;box-shadow:none !important;border:0 !important;color:#0F3B2E !important;font:700 13px HnMon !important}
+#app .xls .lvl-pills .btn.pressed{background:#0F3B2E !important;color:#F7F3E3 !important}
+.xls .hx-tklh{font:600 11.5px HnMon;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.xls .hx-tkfree{display:flex !important;flex-direction:column;gap:8px}
+#app .xls .hx-tkfree .field{margin:0 !important;display:flex;flex-direction:column;gap:6px}
+#app .xls .hx-tkfree .field>label{flex:none !important;width:auto !important;text-align:left;align-self:flex-start;font:600 11.5px HnMon;letter-spacing:.12em;text-transform:uppercase;opacity:.8;margin:0 !important}
+#app .xls .hx-tkfree .field .ctl{flex:none !important;width:100%;display:flex;gap:10px}
+#app .xls input.txt{flex:1;border:0 !important;border-radius:12px !important;background:#EAE4D0 !important;box-shadow:none !important;font:500 15px HnMon !important;color:#0F3B2E;height:44px;padding:0 14px !important}
+#app .xls #lGo{background:#E3EED3 !important;box-shadow:none !important;border:0 !important;border-radius:12px !important;font:800 17px HnLit !important;color:#0F3B2E !important;padding:0 16px !important}
+.xls .note{background:none !important;box-shadow:none !important;border:0 !important;padding:0 !important;margin:0 !important;display:flex;gap:10px;align-items:center;font:500 13px HnMon} .xls .note .ic{display:none}
+.xls .hx-tkrec .set-card{background:none !important;box-shadow:none !important;border:0 !important;padding:0 !important;margin:0 !important}
+.xls .hx-tkrec h2{font:600 11.5px HnMon !important;letter-spacing:.12em;text-transform:uppercase;opacity:.85;margin:0 !important}
+.xls .list-item{background:none !important;box-shadow:none !important;border:0 !important;border-bottom:1px solid rgba(15,59,46,.12) !important;border-radius:0 !important;padding:8px 0 !important}
+.xls .list-item .w{font:800 16px HnLit !important}
+.xls .qdots{display:flex;gap:6px} .xls .qdots i{width:14px;height:14px;border-radius:50%;background:#E3DCC6 !important;box-shadow:none !important;display:block}
+.xls .qdots i.ok{background:#3E7D52 !important} .xls .qdots i.bad{background:#B5523B !important} .xls .qdots i.now{background:#0F3B2E !important}
+.xls .hx-lsinfo{display:flex !important;flex-direction:column;justify-content:flex-end;gap:10px}
+.xls .hx-lsinfo .prompt-lbl{font:600 12px HnMon !important;letter-spacing:.1em;text-transform:uppercase;margin:0 !important;text-align:left !important}
+.xls .hx-lsmid{display:flex !important;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#app .xls .hx-lsmid #lPlay{width:150px !important;height:150px !important;border-radius:50% !important;background:#0F3B2E !important;color:#F7F3E3 !important;box-shadow:none !important;border:0 !important;display:grid;place-items:center}
+#app .xls .hx-lsmid #lPlay svg{width:60px;height:60px}
+.xls .ldots{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:700px} .xls .ldots i{width:16px;height:6px;border-radius:3px;background:#E3DCC6 !important;box-shadow:none !important}
+.xls .ldots i.on,.xls .ldots i.done,.xls .ldots i.cur{background:#0F3B2E !important}
+.xls .hx-lsmid .small-note{font:500 13px HnMon}
+.xls .hx-lsprev ol{margin:8px 0 0;padding-left:20px;font:500 14px/1.5 HnMon}
+.xls .hx-tg.hx-on .hx-px::after{content:"";position:absolute;left:20px;right:20px;bottom:10px;height:3px;border-radius:3px;background:#0F3B2E}
+.xls .hx-lsq{display:flex !important;align-items:center}
+.xls .qtext{font:800 30px/1.3 HnLit !important;color:#0F3B2E;text-align:left !important;margin:0 !important}
+.xls .hx-lsopt{padding:0 !important;display:flex !important}
+#app .xls .hx-lsopt .btn{all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:flex;align-items:flex-end;gap:12px;padding:22px 24px;font:600 17px/1.35 HnLit;color:#0F3B2E;position:relative}
+#app .xls .hx-lsopt .btn .k{position:absolute;top:16px;right:16px;font:600 12px HnMon;border:1px solid rgba(15,59,46,.5);border-radius:6px;padding:0 6px}
+.xls .hx-lsopt.bad{box-shadow:inset 0 -5px 0 #B5523B} .xls .hx-lsopt.dim{opacity:.55}
+.xls .hx-lsfb .fb{background:none !important;box-shadow:none !important;border:0 !important;padding:0 !important;display:flex;gap:10px;color:#0F3B2E;font:500 14px HnMon}
+.xls .hx-lsfb .fb b{font:800 22px HnLit;display:block} .xls .hx-lsfb .fb.ok b{color:#3E7D52} .xls .hx-lsfb .fb.bad b{color:#B5523B}
+.xls .hx-lsfb .fb small{display:block;margin-top:4px;font:500 14px/1.4 HnLit}
+/* wynik */
+.xls-done .hx-ytitle b{font-size:26px !important}
+.xls .hx-lstext .set-card,.xls .hx-lsqs .set-card{background:none !important;box-shadow:none !important;border:0 !important;padding:0 !important;margin:0 !important}
+.xls .hx-lstext h2{font:800 22px HnLit !important;margin:0 0 10px !important}
+.xls .ltext{font:500 17px/1.7 HnLit;color:#0F3B2E}
+.xls .hx-lstext .row{display:none !important}
+.xls .hx-lsqs h2{font:600 11.5px HnMon !important;letter-spacing:.12em;text-transform:uppercase;opacity:.85;margin:0 0 8px !important}
+.xls .lq .chip{background:#EAE4D0 !important;box-shadow:none !important} .xls .lq .chip.okchip{background:#CFEDE6 !important}
+.xls .ltext mark,.xls .ltext .ans{background:#FBE6A6 !important;color:#0F3B2E !important;border-radius:3px}
+.xls-done .hx-ytitle .hx-ysub{font-size:13px}
+.xls-done .hx-ytitle .hx-ysub b{font:800 16px HnLit}
