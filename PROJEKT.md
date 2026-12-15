@@ -1045,3 +1045,9 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 ### upd427 (v1.127) — Ocena tłumaczenia bez powtórzeń, plakietka mieści się
 - Po odpowiedzi (nowy wygląd): gdy w okienku oceny jest „Ty: …”, dolne pole z odpowiedzią znika (było drugie „Ty:”); „Ty:” znika całkiem, gdy odpowiedź = poprawne zdanie (bez wielkości liter i interpunkcji); zwykły licznik „Twój problem: dobrze — n/4 dni bez błędu” ukryty, bo ten sam stan pokazuje moduł Słowo/Twój problem w rzędzie 1 (komunikat „opanowany ✓” i dopiski zostają).
 - Plakietka typu (c4): bez pigułki, mniejsze odstępy liter, bez „Twój problem” (jest w module obok) — np. „TŁUMACZENIE / PAST SIMPLE: SAW”; nic się nie ucina.
+
+### upd428 (v1.128) — Tytuł ćwiczenia 1×1, ocena tłumaczenia, kafelek ikon
+- Żółty tytuł ćwiczenia 1×1 (do 2 wierszy, font zmniejsza się, aż najdłuższe słowo się zmieści — bez dzielenia słów); podtytuł (Krok po kroku · krok n z m / Słowo dnia) + typ ćwiczenia w module obok (c3–4).
+- Ocena tłumaczenia: „Dobrze!” na górze — duże (56px), beżowe (#CBBE97); potem zdanie angielskie; na końcu polskie zdanie drugim fontem (HnMon 17px).
+- Ikony Filmy/Odsłuchaj w rogu panelu wyśrodkowane w kółkach.
+- Po odpowiedzi: Zdanie złe? · Usuń z nauki · Wyjaśnij — same ikony (bez skrótów, skrót w dymku) w jednym kafelku 1×1 tuż przed „Dalej”.

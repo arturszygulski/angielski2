@@ -60,11 +60,12 @@
     const cq = cellAt(g, 'Q', 1, 1, 1, 1, '', 'hx-quit');
     proxy(cq, $('#quit'), '<span class="hx-kc">Esc</span><span class="hx-ic soft">' + svg(I.back, 22, 2) + '</span><b class="hx-qt">Przerwij</b>', 'Przerwij (Esc)');
     /* upd425: tytuł żółty 2×1, plakietka typu w osobnym module obok */
-    const ct = cellAt(g, 'T', 2, 1, 2, 1, '#F9D56E', 'hx-title hx-ytl');
+    const ct = cellAt(g, 'T', 2, 1, 1, 1, '#F9D56E', 'hx-title hx-ytl'); // upd428: tytuł 1×1
     const tb = $('.ex-title b'), tsub = $('.ex-title > span'), tg = main.querySelector('.ex-top .tag');
     const sub = (tsub ? tsub.textContent : '') + (ctx.guideStep ? ' · ' + ctx.guideStep : '');
-    ct.innerHTML = (sub ? '<div class="hx-lbl">' + esc(sub) + '</div>' : '') + '<h1>' + esc(tb ? tb.textContent : '') + '</h1>';
-    const ctg = cellAt(g, 'TG', 4, 1, 1, 1, '', 'hx-tgc'); if (tg) ctg.innerHTML = '<span class="hx-lbl hx-tg2">' + tg.innerHTML.split(' · ').filter(s => !(ctx.stub && /ub-tag/.test(s))).join('<br>') + '</span>'; // upd427: „Twój problem” już w module Słowo
+    ct.innerHTML = '<h1>' + esc(tb ? tb.textContent : '') + '</h1>';
+    const ctg = cellAt(g, 'TG', 3, 1, 2, 1, '', 'hx-tgc'); // upd428: podtytuł (Krok po kroku…) + typ ćwiczenia obok tytułu, 2 moduły
+    ctg.innerHTML = '<span class="hx-lbl hx-tg2">' + (sub ? esc(sub) + '<br>' : '') + (tg ? tg.innerHTML.split(' · ').filter(s => !(ctx.stub && /ub-tag/.test(s))).join(' · ') : '') + '</span>'; // upd427: „Twój problem” już w module Słowo
     const cp = cellAt(g, 'P', 5, 1, 2, 1, '', 'hx-sep hx-prog');
     cp.innerHTML = '<div class="hx-lbl">' + esc(ctx.timerLabel) + '</div>';
     const row = el('div', 'hx-prow'); cp.appendChild(row);
@@ -101,6 +102,9 @@
       const pty = main.querySelector('.pop-ty'), pops = main.querySelector('.pop-s'), abx = main.querySelector('.answer-box');
       const norm = s => (s || '').toLowerCase().replace(/^ty:\s*/, '').replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
       if (pty && abx) abx.classList.add('hx-hid');
+      /* upd428: ocena tłumaczenia — „Dobrze!” na górze, potem zdanie angielskie, na końcu polskie małym drugim fontem */
+      const popE = main.querySelector('.hx-pop'), fbE = popE && popE.querySelector(':scope > .fb'), plE = main.querySelector('.pl-sent');
+      if (popE && pops) { cc.classList.add('hx-trfb'); if (fbE) popE.insertBefore(fbE, popE.firstChild); if (plE) popE.appendChild(plE); }
       if (pty && pops && norm(pty.textContent) === norm(pops.textContent)) pty.classList.add('hx-hid');
       main.querySelectorAll('.ub-msg').forEach(m => { if (/: dobrze — \d+\/\d+ dni bez błędu\.$/.test(m.textContent.trim())) m.classList.add('hx-hid'); });
     }
@@ -136,14 +140,15 @@
       else ch.style.background = ''; // brak działania (np. Powiedz to przed nagraniem) — pole bez koloru
     } else {
       const hk = $('#hkBtn'), ex = $('#exBtn'), smp = $('#simpBtn');
-      place([
+      /* upd428: Zdanie złe? · Usuń z nauki · Wyjaśnij — same ikony w jednym kafelku 1×1 przed Dalej (skróty w dymkach) */
+      const ico = [['repBtn', I.flag, 'Zdanie jest złe? (X)'], ['trashBtn', I.trash, 'Usuń z nauki (Del)'], ['exBtn', I.explain, (ex && ex.textContent.indexOf('Zwi') === 0 ? 'Zwiń wyjaśnienie' : ctx.ask ? 'Dopytaj AI' : 'Wyjaśnij — AI wyjaśni, możesz dopytać') + ' (E)']].filter(x => $('#' + x[0]));
+      const nIc = ico.length ? 1 : 0;
+      const c0 = place([
         { b: 'IC0', o: hk, fn: e => { hk.className = 'hx-px hk-btn'; hk.innerHTML = big(I.bulb, 'Haczyk', '', 'H'); hk.title = 'Haczyk — jak zapamiętać (H)'; e.appendChild(hk); e.classList.add('hx-btn'); } }, // haczyk: okienko przy przycisku — przenosimy oryginał
-        { b: 'IC1', o: $('#repBtn'), ic: I.flag, lab: 'Zdanie złe?', key: 'X', tip: 'Zdanie jest złe? (X)' },
-        { b: 'IC2', o: $('#trashBtn'), ic: I.trash, lab: 'Usuń z nauki', key: 'Del', tip: 'Usuń z nauki (Del)' },
-        { b: 'S1', o: ex, ic: I.explain, lab: ex && ex.textContent.indexOf('Zwi') === 0 ? 'Zwiń' : ctx.ask ? 'Dopytaj' : 'Wyjaśnij', key: 'E', tip: 'Wyjaśnij — AI wyjaśni, możesz dopytać (E)' },
         { b: 'S2', o: smp, fn: e => { proxy(e, smp, big(I.simp, 'Uprość', '', 'Z') + (smp.querySelector('.rec-dot') ? '<i class="hx-rec" title="To zdanie nie wychodzi kilka razy — spróbuj prostszej wersji"></i>' : ''), 'Uprość — prostsza wersja zdania (Z)'); } },
         { b: 'S3', o: $('#hardBtn'), ic: I.hard, lab: 'Trudne', key: 'T', tip: 'Trudne — niech wraca częściej (T)' },
-        { b: 'KN', o: $('#known'), ic: I.known, lab: 'Umiem to', key: 'Alt+↵', tip: 'Umiem to — słowo do znanych, nie będzie wracać (Alt+Enter)' }]);
+        { b: 'KN', o: $('#known'), ic: I.known, lab: 'Umiem to', key: 'Alt+↵', tip: 'Umiem to — słowo do znanych, nie będzie wracać (Alt+Enter)' },
+        { b: 'ICS', o: nIc ? ico : null, sep: true, fn: e => { e.classList.add('hx-icos'); const w = el('div', 'hx-icg'); e.appendChild(w); ico.forEach(x => { const d = el('div', 'hx-icw2'); w.appendChild(d); proxy(d, $('#' + x[0]), '<span class="hx-ic">' + svg(x[1], 22) + '</span>', x[2]); }); } }]);
       const nx = cellAt(g, 'NX', 8, 4, 1, 1, '#E3EED3', 'hx-act1 hx-main1');
       proxy(nx, $('#next'), big('<path d="M5 12h14M13 6l6 6-6 6"/>', 'Dalej', '', 'Enter'), 'Dalej (Enter)');
       main.querySelectorAll('.ctl-sep').forEach(x => x.classList.add('hx-hid'));
@@ -159,7 +164,7 @@
     const v = root.querySelector('.hx-ver');
     const zoom = () => { if (!document.body.contains(g)) { removeEventListener('resize', zoom); return; } const z = Math.min(1, (innerWidth - 80) / 1360, (innerHeight - 70) / 680); g.style.zoom = z; v.style.zoom = z; };
     zoom(); addEventListener('resize', zoom);
-    const h1 = ct.querySelector('h1'); if (h1) { let f = 44; while (h1.scrollWidth > h1.clientWidth && f > 26) { f--; h1.style.fontSize = f + 'px'; } }
+    const h1 = ct.querySelector('h1'); if (h1) { let f = 30; const fs = () => h1.style.setProperty('font-size', f + 'px', 'important'); fs(); while ((h1.scrollWidth > h1.clientWidth || h1.scrollHeight > 76) && f > 16) { f--; fs(); } }
     main.scrollTop = 0;
     const inp = document.getElementById('ans'); if (inp && !inp.disabled && ph === 'answer') { try { inp.focus({ preventScroll: true }); } catch (e) { } }
     return root;
