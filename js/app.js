@@ -830,6 +830,7 @@
       if (sec.key === 'listening' && altKey(e, 'KeyS')) { e.preventDefault(); $('#play').click(); return; }
       if (sec.key === 'grammar' && !e.altKey && !e.ctrlKey && !e.metaKey) { const n = +e.key; if (n >= 1 && n <= btns.length) btns[n - 1].click(); }
     };
+    nmod({ fn: 'test', mode: 'q' }, () => renderTest()); // upd413
     if (sec.key === 'grammar') {
       btns.forEach(b => b.onclick = () => answerTest(cur.options[+b.dataset.i] === cur.g.correct));
       return;
@@ -2063,7 +2064,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.112'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.113'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -8146,7 +8147,7 @@
     const back = r.from || 'home';
     $('#go').onclick = () => go(back);
     const shownAt = Date.now();
-    keyHandler = e => { if (e.repeat || Date.now() - shownAt < 600) return; if ((e.key === 'Enter' && !onButton()) || e.key === 'Escape') { e.preventDefault(); go(back); } };
+    keyHandler = e => { if (e.repeat || Date.now() - shownAt < 600) return; if ((e.key === 'Enter' && !onButton()) || e.key === 'Escape') { e.preventDefault(); go(back); } };    nmod({ fn: 'test', mode: 'res' }, () => renderMonthlyResult(r)); // upd413
   }
   /* ponowne pokazanie wyniku ostatniego testu miesiąca (z historii poziomów) */
   function lastTestEntry() { const h = levelHist(); for (let i = h.length - 1; i >= 0; i--) if (h[i].kind === 'test' && h[i].test) return { e: h[i], last: i === h.length - 1 }; return null; }

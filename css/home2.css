@@ -1674,3 +1674,51 @@ html[data-ui=new] .qa-fab{display:none !important}
 .xrp .delta{background:none !important;padding:0 !important;box-shadow:none !important}
 .xrp .bcol{background:none !important}
 .xrp .hx-rphi{overflow:auto !important;scrollbar-width:thin}
+/* ===== upd412–413: Test miesiąca (nowy design) ===== */
+.xte .hx-mbody{padding:20px 24px !important;color:#0F3B2E;overflow:hidden}
+.xte .hx-teinfo{display:flex !important;flex-direction:column;justify-content:flex-end;gap:10px}
+.xte .hx-tklh{font:600 11.5px HnMon;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.xte .steps{display:grid !important;gap:4px;background:none !important;box-shadow:none !important;padding:0 !important;margin:0 !important;height:8px}
+.xte .steps>div{height:8px;border-radius:4px;background:#EAE4D0;box-shadow:none !important}
+.xte .steps>div.done{background:#0F3B2E} .xte .steps>div.now{background:#F9D56E;outline:1.5px solid #0F3B2E;outline-offset:1px}
+.xte .hx-tecard{display:flex !important;align-items:center;justify-content:center}
+.xte .hx-tecard .ex-card{background:none !important;box-shadow:none !important;border:0 !important;padding:0 40px !important;margin:0 !important;width:100%;max-width:1100px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.xte .prompt-lbl{font:600 12px HnMon !important;letter-spacing:.1em;text-transform:uppercase;text-align:left !important;margin:0 !important;color:#0F3B2E}
+.xte .prompt-lbl b{font:800 18px HnLit;text-transform:none;letter-spacing:0;background:#FBE6A6;padding:0 6px;border-radius:4px}
+.xte .sentence{font:700 34px/1.35 HnLit !important;color:#0F3B2E;text-align:left !important;justify-content:flex-start !important}
+.xte .sentence .gap{background:none !important;box-shadow:none !important;border-bottom:3px solid #0F3B2E !important;border-radius:0 !important;color:transparent !important;min-width:120px;display:inline-block}
+.xte .answer-box{width:100%;max-width:none !important;margin:0 !important}
+.xte .answer-box label{font:600 11.5px HnMon;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+#app .xte input.answer{width:100%;box-sizing:border-box;border:0 !important;border-radius:14px !important;background:#EAE4D0 !important;box-shadow:none !important;font:500 24px HnLit !important;color:#0F3B2E;height:64px;padding:0 20px !important;text-align:left !important}
+.xte .ex-card>.row,.xte .ex-card>#idk{display:none !important}
+.xte .options{display:flex !important;flex-direction:column;gap:0;width:100%;max-width:900px}
+#app .xte .options .btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;padding:12px 14px;border-bottom:1px solid rgba(15,59,46,.14) !important;font:600 20px/1.35 HnLit !important;color:#0F3B2E !important;background:transparent !important;box-shadow:none !important;border-radius:10px !important;outline:0 !important;width:100% !important;height:auto !important;min-height:0 !important}
+#app .xte .options .btn:hover{background:rgba(15,59,46,.04) !important}
+#app .xte .options .btn .k{flex:none;font:600 12px HnMon;border:1px solid rgba(15,59,46,.5);border-radius:6px;padding:1px 7px;background:none !important}
+#app .xte .play-big{width:120px !important;height:120px !important;border-radius:50% !important;background:#0F3B2E !important;color:#F7F3E3 !important;box-shadow:none !important;border:0 !important}
+.xte .hint{font:500 13px HnMon;margin:0 !important}
+.xte .hx-terule{display:flex !important;align-items:center}
+.xte .hx-terule p{font:500 13.5px/1.45 HnMon !important;margin:0 !important;text-align:left !important;opacity:.85}
+/* wynik */
+.xte-res .hx-ytitle b{font-size:28px !important}
+.xte .hx-temsg{font:500 17px/1.45 HnLit !important;margin:0}
+.xte .hx-tesk .list-item{background:none !important;box-shadow:none !important;border:0 !important;padding:0 !important;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.xte .hx-tesk .list-item .w{font:800 22px HnLit !important}
+.xte .hx-tesk .small-note{font:500 12.5px HnMon !important}
+.xte .chip{background:#EAE4D0 !important;box-shadow:none !important;border-radius:999px !important;padding:3px 10px !important;font:600 12.5px HnMon} .xte .chip.okchip{background:#CFEDE6 !important}
+#app .xte .hx-tesk .btn{background:none !important;box-shadow:none !important;border:0 !important;padding:0 !important;text-decoration:underline;font:600 13px HnMon !important;color:#B5523B !important}
+.xte .hx-tent p{font:500 13px/1.45 HnMon !important;margin:0}
+.xte .hx-tech .panel{background:none !important;box-shadow:none !important;border:0 !important;padding:0 !important;margin:0 !important}
+.xte .hx-tech h2{font:600 11.5px HnMon !important;letter-spacing:.12em;text-transform:uppercase;opacity:.85;margin:0 0 8px !important}
+.xte .hx-tech svg{max-height:290px;width:100%}
+#app .xte .sentence,#app .xte .sentence span{font-family:HnLit,serif !important;font-weight:700 !important;font-size:34px !important}
+.xte .hx-tecard .ex-card{justify-content:center;height:100%}
+#app .xte .hx-terule{display:flex !important;align-items:center !important;padding:0 28px !important}
+.xte .answer-box label{display:block !important;margin:0 0 8px}
+#app .xte .sentence .gap{display:inline-block !important;min-width:120px;height:.9em;vertical-align:baseline;margin:0 8px;border:0 !important;background:linear-gradient(#0F3B2E,#0F3B2E) left bottom/100% 3px no-repeat !important;box-shadow:none !important;color:transparent !important}
+html #app .xte .options .btn{border:0 !important;border-bottom:1px solid rgba(15,59,46,.14) !important;border-radius:0 !important}
+html #app .xte .options .btn:last-child{border-bottom:0 !important}
+#app .xte .hx-terule{align-self:stretch !important;height:100%}
+#app .xte .hint .k,#app .xte .hint{background:none !important}
+#app .xte .hint{display:flex;gap:8px;align-items:center}
+#app .xte .hx-terule>p{margin:auto 0 !important}

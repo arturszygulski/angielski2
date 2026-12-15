@@ -973,3 +973,11 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - `renderPlayMenu` bez zmian + `nmod({ fn: 'play' })` → `ExNew.play`.
 - r1 domek · żółty „Graj” · c8. r2–3 c1–5: 10 gier 1×1 (2×5, klawisze 1–0), tylko linie modułów; ikona z łukiem dni bez gry (ceglasty), nazwa Literata na dole, „N twoje pary” pod ikoną Wymowy; opis i „kiedy ostatnio” w podpowiedzi; wyłączone przygaszone. r2 c6–8 Runda (opis + stan limitu; „wybierz klawiszem 1–0” w podpowiedzi) · r3 c6–8 Przegląd A1 (P, gdy zostały słowa). r4: Limit rundy (L wł./wył.) · Czas · Pytania · Wyścig (płaskie pigułki, wybrana ciemna).
 - Testy: G → Graj, L przełącza limit, Wyścig 90 s zapisuje się, 1 → gra, Esc; klasyczny bez błędów.
+
+### upd412 (v1.112) — Raport tygodnia w nowym designie
+- ExNew.report: tytuł z nawigacją ‹ › (proxy #rPrev/#rNext), r1 wniosek c4–7, r2 4 KPI, r3–4 wykres c1–4, Umiejętności c5–8 r3, Wyróżnienia c5–6 r4 (przewijane), Szło najtrudniej c7–8 r4. CSS `.xrp`.
+
+### upd413 (v1.113) — Test miesiąca / poziomu w nowym designie
+- ExNew.test, tryb `q` (pytanie): tytuł 2 moduły (nazwa testu + część), r1 c4–7 licznik pytań + paski postępu (zrobione ciemne, bieżące żółte), r2–3 karta pytania (zdanie HnLit 34px, luka jako linia, pole odpowiedzi beżowe pełnej szerokości; gramatyka = 4 wersy odpowiedzi bez kafelków), r4: zasada testu c1–5, „Nie wiem” c7, „Dalej” c8 (zielony). Strzałka wstecz = Przerwij (Esc).
+- Tryb `res` (wynik testu miesiąca): r1 komunikat, r2 trzy umiejętności + notka, r3–4 „Poziom w czasie” c1–7, „Gotowe” c8 r4. Przyciski „Obniż do” zachowują działanie (przeniesione oryginały).
+- Klasyczny wygląd bez zmian.

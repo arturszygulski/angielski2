@@ -454,7 +454,7 @@
       const hb = el('button', 'hx-sn', svg(HOME, 28, 1.8)); hb.type = 'button'; hb.title = 'Strona główna'; hb.onclick = () => ctx.nav('home');
       const ob = q(ctx.back || '#back'), bb = el('button', 'hx-sn', svg(I.back, 28, 2)); bb.type = 'button'; bb.title = (ctx.backTip || 'Wstecz') + ' (Esc)'; bb.onclick = () => ob && ob.click(); if (ob) ob.classList.add('hx-hid');
       cn.appendChild(hb); cn.appendChild(el('i', 'hx-snl')); cn.appendChild(bb);
-    } else { const ch = cellAt(g, 'H', 1, 1, 1, 1, '', 'hx-home'); const hb = proxy(ch, q(ctx.back || '#back'), svg(HOME, 30, 1.8), 'Strona główna (Esc)'); if (hb) hb.classList.add('hx-homeb'); }
+    } else { const ch = cellAt(g, 'H', 1, 1, 1, 1, '', 'hx-home'); const hb = proxy(ch, q(ctx.back || '#back'), ctx.backIcon ? svg(I.back, 30, 2) : svg(HOME, 30, 1.8), ctx.backIcon ? (ctx.backTip || 'Wstecz') + ' (Esc)' : 'Strona główna (Esc)'); if (hb) hb.classList.add('hx-homeb'); }
     const ct = cellAt(g, 'Y', 2, 1, ctx.titleW || 1, 1, '#F9D56E', 'hx-ytitle'); ct.innerHTML = '<b>' + esc(ctx.title) + '</b>' + (ctx.sub ? '<small class="hx-ysub">' + esc(ctx.sub) + '</small>' : ''); if (ctx.tip) ct.title = ctx.tip;
     let c0 = 2 + (ctx.titleW || 1);
     /* upd386: zakładki poziomo w rzędzie 1 (Moje słówka) — przenoszone oryginalne przyciski */
@@ -856,5 +856,36 @@
     };
     return module(o);
   }
-  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx, tenses, tense, talk, listen, play, report };
+  /* upd413: Test miesiąca / poziomu — pytanie i wynik miesięczny */
+  function test(ctx) {
+    const app = document.getElementById('app'), wrap = app.querySelector('.wrap'), q = s => wrap.querySelector(s);
+    const tile = (g, b, c, r, w, h, btn, ic, lab, sub, key, bg, cls) => { if (!btn) return null; const e = cellAt(g, b, c, r, w, h, bg || '', 'hx-act1 ' + (cls || '')); proxy(e, btn, big(ic, lab, sub, key), lab); return e; };
+    let o;
+    if (ctx.mode === 'q') {
+      const tt = q('.ex-title b'), ts = q('.ex-title span'), parts = tt ? tt.textContent.split(' · ') : ['Test'];
+      o = Object.assign({}, ctx, { cls: 'xte', title: parts[0], sub: (parts[1] || '') + (ts ? ' · ' + ts.textContent.split(' · ')[0] : ''), titleW: 2, back: '#quit', backIcon: true, backTip: 'Przerwij', hlines: [2, 4], cells: [], noInfo: true });
+      o.after = (root, g) => {
+        const ci = cellAt(g, 'IN', 4, 1, 4, 1, '', 'hx-mbody hx-teinfo'); if (ts) ci.appendChild(el('div', 'hx-tklh', esc(ts.textContent.split(' · ')[1] || ''))); const st = q('.steps'); if (st) ci.appendChild(st);
+        const card = q('main.ex-card'); const tag = card && card.querySelector('.tag'); if (tag) tag.remove();
+        const ok = q('#ok'), idk = q('#idk');
+        const cc = cellAt(g, 'C', 1, 2, 8, 2, '', 'hx-mbody hx-tecard'); if (card) cc.appendChild(card);
+        const rule = [...wrap.querySelectorAll(':scope > p.small-note')][0]; const cr = cellAt(g, 'RU', 1, 4, 5, 1, '', 'hx-mbody hx-terule'); if (rule) cr.appendChild(rule);
+        tile(g, 'ID', 7, 4, 1, 1, idk, IC_P.how, 'Nie wiem', '', 'Alt+W');
+        if (ok) tile(g, 'OK', 8, 4, 1, 1, ok, IC_P.next, 'Dalej', '', 'Enter', '#E3EED3');
+      };
+    } else {
+      const h1 = q('header h1'), ps = q('header').querySelectorAll('p');
+      o = Object.assign({}, ctx, { cls: 'xte xte-res', title: h1 ? h1.textContent : 'Test miesiąca', titleW: 2, back: '#go', hlines: [2], cells: [], noInfo: true });
+      o.after = (root, g) => {
+        const ct = root.querySelector('.hx-ytitle'); const dt = [...ps].find(p => p.classList.contains('small-note')); if (ct && dt) ct.appendChild(el('small', 'hx-ysub', esc(dt.textContent)));
+        const mg = [...ps].find(p => p.classList.contains('muted')); const ci = cellAt(g, 'IN', 4, 1, 4, 1, '', 'hx-mbody hx-teinfo'); if (mg) ci.appendChild(el('p', 'hx-temsg', mg.innerHTML));
+        [...wrap.querySelectorAll('section.set-card .list-item')].forEach((it, i) => { const c = cellAt(g, 'S' + i, 1 + i * 2, 2, 2, 1, '', 'hx-mbody hx-tesk' + (i ? ' hx-sep' : '')); c.appendChild(it); });
+        const nt = q('section.set-card > p.small-note'); const cn = cellAt(g, 'NT', 7, 2, 2, 1, '', 'hx-mbody hx-sep hx-tent'); if (nt) cn.appendChild(nt);
+        const pn = q('section.panel'); const cp = cellAt(g, 'CH', 1, 3, 7, 2, '', 'hx-mbody hx-tech'); if (pn) cp.appendChild(pn);
+        tile(g, 'GO', 8, 4, 1, 1, q('#go'), IC_P.next, 'Gotowe', '', 'Enter', '#E3EED3');
+      };
+    }
+    return module(o);
+  }
+  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx, tenses, tense, talk, listen, play, report, test };
 })();
