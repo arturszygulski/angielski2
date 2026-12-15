@@ -2063,7 +2063,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.107'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.108'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -8746,7 +8746,7 @@
       if (e.key === 'Escape') { e.preventDefault(); if (typingInField()) document.activeElement.blur(); else { TK = null; go('home'); } return; }
       if (!ai || typingInField() || e.altKey || e.ctrlKey || e.metaKey) return;
       if (/^[1-9]$/.test(e.key)) { e.preventDefault(); const b = $('[data-scene="' + (+e.key - 1) + '"]'); if (b) b.click(); }
-    };
+    };    nmod({ fn: 'talk', mode: 'pick' }, () => renderTalkPick()); // upd408
   }
   function startTalk(scene, topic) {
     const sc = Object.assign({}, scene);
@@ -8875,6 +8875,7 @@
       if ((e.code === 'Space' && !typingInField()) || altKey(e, 'KeyM')) { if (Recog.supported()) { e.preventDefault(); talkMic(); } return; }
       if (!typingInField() && !e.altKey && !e.ctrlKey && !e.metaKey && e.key.length === 1 && inp) inp.focus();
     };
+    nmod({ fn: 'talk', mode: 'chat' }, () => renderTalkChat()); // upd408
   }
   async function endTalk() {
     const X = TK; if (!X) return;
@@ -8915,7 +8916,7 @@
     const X = TK;
     if (X.phase === 'sumload') {
       app.innerHTML = '<div class="wrap narrow"><main class="ex-card raised"><div class="tag inset">ROZMOWA</div><div class="checking"><span class="spinner"></span>AI przygotowuje podsumowanie rozmowy…</div></main></div>';
-      keyHandler = null; return;
+      keyHandler = null; HN = false; document.documentElement.dataset.ui = ''; return;
     }
     const Sm = X.sum, me = X.msgs.filter(m => m.role === 'me');
     const added = X.added = X.added || {};
@@ -8963,6 +8964,7 @@
       if (e.code === 'KeyT' && $('#tkTopic')) { e.preventDefault(); $('#tkTopic').click(); return; }
       if (e.code === 'KeyD' && $('#tkAddAll')) { e.preventDefault(); $('#tkAddAll').click(); }
     };
+    nmod({ fn: 'talk', mode: 'sum' }, () => renderTalkSummary()); // upd408
   }
 
 

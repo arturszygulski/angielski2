@@ -1489,3 +1489,58 @@ html[data-ui=new] .qa-fab{display:none !important}
 .xtzp .hx-tzcmp{padding-top:14px !important;padding-bottom:12px !important}
 .xtzl svg [stroke="#5E7898"]{stroke:#0F3B2E} .xtzl svg [fill="#5E7898"]{fill:#0F3B2E}
 .xtzl svg [stroke="#B9456B"]{stroke:#B5523B} .xtzl svg [fill="#B9456B"]{fill:#B5523B}
+/* ===== upd408: Rozmowa (nowy design) ===== */
+.xtk .hx-mbody{padding:20px 24px !important;color:#0F3B2E;overflow:auto;scrollbar-width:thin}
+.xtk .hx-tklv{display:flex !important;flex-direction:column;justify-content:flex-end;gap:10px}
+.xtk .hx-tklh{font:600 11.5px HnMon;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.xtk .lvl-pills{display:flex;gap:8px}
+#app .xtk .lvl-pills .btn{width:40px !important;height:40px !important;border-radius:50% !important;padding:0 !important;background:#EAE4D0 !important;box-shadow:none !important;border:0 !important;color:#0F3B2E !important;font:700 13px HnMon !important}
+#app .xtk .lvl-pills .btn.pressed{background:#0F3B2E !important;color:#F7F3E3 !important}
+.xtk .hx-tksc .hx-bt b{font-size:17px !important}
+.xtk .hx-tkfree{display:flex !important;flex-direction:column;gap:8px;justify-content:center}
+.xtk .hx-tkfree .field{margin:0 !important;display:flex;flex-direction:column;gap:6px}
+.xtk .hx-tkfree label:not(.check){font:600 11.5px HnMon;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.xtk .hx-tkfree .ctl{display:flex;gap:10px}
+#app .xtk input.txt{flex:1;border:0 !important;border-radius:12px !important;background:#EAE4D0 !important;box-shadow:none !important;font:500 15px HnMon !important;color:#0F3B2E;height:44px;padding:0 14px !important}
+#app .xtk .hx-tkfree #tkFree{background:#E3EED3 !important;box-shadow:none !important;border:0 !important;border-radius:12px !important;font:800 17px HnLit !important;color:#0F3B2E !important;padding:0 18px !important}
+.xtk .hx-tkfree .check{font:500 13px HnMon}
+.xtk .note{background:none !important;box-shadow:none !important;border:0 !important;padding:0 !important;margin:0 !important;display:flex;gap:10px;align-items:center;font:500 13px HnMon} .xtk .note .ic{display:none}
+.xtk .hx-tkrec .set-card{background:none !important;box-shadow:none !important;border:0 !important;padding:0 !important;margin:0 !important}
+.xtk .hx-tkrec h2{font:600 11.5px HnMon !important;letter-spacing:.12em;text-transform:uppercase;opacity:.85;margin:0 0 8px !important}
+.xtk .hx-tkrec svg rect[fill="#789E66"]{fill:#0F3B2E}
+.xtk .list-item{background:none !important;box-shadow:none !important;border:0 !important;border-bottom:1px solid rgba(15,59,46,.12) !important;border-radius:0 !important;padding:8px 0 !important}
+.xtk .list-item .w{font:800 16px HnLit !important}
+.xtk .hx-tkempty{font:500 15px HnLit;opacity:.7}
+/* czat */
+.xtk .hx-tkgoal{display:flex !important;align-items:flex-end}
+.xtk .goal-pill{background:none !important;box-shadow:none !important;border:0 !important;padding:0 !important;font:500 16px/1.4 HnLit;color:#0F3B2E}
+.xtk .goal-pill.done{color:#3E7D52;font-weight:800}
+.xtk .hx-tkchat{padding:0 !important}
+.xtk .chat{height:100%;box-sizing:border-box;overflow:auto;background:none !important;box-shadow:none !important;border:0 !important;border-radius:0 !important;margin:0 !important;padding:20px 30px !important;display:flex;flex-direction:column;gap:12px}
+.xtk .bub{max-width:78%;border-radius:16px !important;box-shadow:none !important;border:0 !important;padding:10px 14px !important;font:500 16px/1.45 HnLit;position:relative;color:#0F3B2E}
+.xtk .bub.ai{align-self:flex-start;background:#EFEBDD !important;border-bottom-left-radius:4px !important;padding-right:44px !important}
+.xtk .bub.me{align-self:flex-end;background:#E3EED3 !important;border-bottom-right-radius:4px !important}
+.xtk .bub.me.unclear{box-shadow:inset 3px 0 0 #B5523B !important}
+.xtk .bub .btr{font:500 12.5px HnMon;opacity:.75;margin-top:4px}
+#app .xtk .bub .bsay{position:absolute;top:6px;right:6px;background:none !important;box-shadow:none !important;border:0 !important;padding:4px !important;color:#0F3B2E !important}
+.xtk .hx-tkhints .hints{display:flex;flex-direction:column;gap:8px;background:none !important;margin:0 !important;padding:0 !important}
+#app .xtk .hint-opt{all:unset;cursor:pointer;display:flex;flex-direction:column;padding:8px 10px;border-radius:10px;background:#EFEBDD;font:600 14px HnLit;color:#0F3B2E} #app .xtk .hint-opt small{font:500 12px HnMon;opacity:.75}
+.xtk .hx-tkin{display:flex !important;align-items:center}
+.xtk .hx-tkin .tk-in{width:100%}
+.xtk .interim{background:#EAE4D0 !important;box-shadow:none !important;border-radius:12px !important;padding:12px 14px !important;font:500 15px HnLit;color:#0F3B2E}
+/* podsumowanie */
+.xtk-sum .hx-ytitle b{font-size:26px !important}
+.xtk .hx-tkkpi .kpi{background:none !important;box-shadow:none !important;border:0 !important;padding:0 !important;display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left}
+.xtk .kpi .kpi-val{font:800 34px/1 HnLit} .xtk .kpi .small-note{font:500 12.5px HnMon !important}
+.xtk .kpi .bar{height:7px !important;border-radius:4px;background:#EAE4D0 !important;box-shadow:none !important;width:100%} .xtk .kpi .bar>div{background:#0F3B2E !important;border-radius:4px;height:100%}
+.xtk .hx-tksec .set-card,.xtk .hx-tksec details{background:none !important;box-shadow:none !important;border:0 !important;padding:0 !important;margin:0 !important}
+.xtk .hx-tksec h2,.xtk .hx-tksec summary b{font:600 11.5px HnMon !important;letter-spacing:.12em;text-transform:uppercase;opacity:.85;margin:0 0 8px !important}
+.xtk .hx-tksec p{font:500 15px/1.5 HnLit !important}
+#app .xtk .hx-tksec .btn{background:#EAE4D0 !important;box-shadow:none !important;border:0 !important;border-radius:999px !important;color:#0F3B2E !important;font:600 12.5px HnMon !important}
+.xtk .hx-tksec .chat{padding:0 !important;height:auto}
+#app .xtk .hx-tkfree .field>label{flex:none !important;width:auto !important;text-align:left}
+#app .xtk .hx-tkfree .field .ctl{flex:none !important;width:100%}
+.xtk .hx-tkfree{justify-content:flex-start !important}
+.xtk .hx-tksc .hx-bt b{font-size:15.5px !important;hyphens:manual}
+.xn.xtk .hx-btn.hx-tksc .hx-px>.hx-bt b{font-size:15.5px !important}
+#app .xtk .hx-tkfree .field>label{align-self:flex-start;margin:0 !important}

@@ -950,3 +950,10 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - Lekcja: r1 domek + strzałka (Czasy / lekcja, z której przyszło porównanie) · żółty tytuł 2×1 z polską nazwą i poziomem · Ćwicz ten czas (Enter) bez koloru · r2 Oś czasu (TERAZ ceglaste, zdarzenia ciemnozielone) + opis · r3 Kiedy używamy, Budowa · r4 Słowa-sygnały, Uwaga dla Polaków (jasnozielone pole — zasada szachownicy) · prawo: Przykłady + opanowane/w nauce/nowe (+ Dobierz 10 z AI) · Porównaj z.
 - Porównanie: r1 jak lekcja + Ćwicz oba czasy · r2 Jak odróżnić? · Para przykładów · r3–4 dwa czasy obok siebie (oś, Kiedy + Sygnały | Budowa).
 - Testy: C → lista, lekcja, porównanie, Esc ×3 → dom; klasyczny bez błędów.
+
+### upd408 (v1.108, 15.12.2026) — Rozmowa w nowym designie (?ui=new)
+- `renderTalkPick` / `renderTalkChat` / `renderTalkSummary` bez zmian + `nmod({ fn: 'talk', mode })` → `ExNew.talk`.
+- Wybór: r1 domek · żółty „Rozmowa” · Poziom rozmówcy A1–C1 (kółka, wybrany ciemny) · c8 · r2–3 c1–4 8 scenek 1×1 (1–8; tytuł, cel w podpowiedzi/po najechaniu) · r4 c1–4 Dowolny temat (pole + Rozmawiaj jasnozielony) + „Wysyłaj od razu po wypowiedzi” · c5–8 r2–4 Ostatnie rozmowy (wykres śr. słów ciemnozielony + lista z zrozumiałością). Komunikaty bez klucza / mikrofonu w polu r4.
+- Czat: r1 żółty tytuł scenki 2×1 (poziom · Twoje wypowiedzi) · Cel (Cel osiągnięty ✓ zielony) · r2–3 czat c1–6 (rozmówca kremowy + głośnik + tłumaczenie, Ty jasnozielony, niezrozumiane z ceglastym paskiem) · Podpowiedź Alt+P c7–8 r2–3 (propozycje do wstawienia w tym polu) · r4 Mów (Spacja) · pole · Wyślij Enter (jasnozielony) · Powtórz wolniej Alt+S · Co powiedział? Alt+T · Zakończ Esc (jasnozielony c8).
+- Podsumowanie: r1 żółty „Rozmowa zakończona” 2×1 (scenka · cel · XP · awans) · Nowa rozmowa Enter · Ta sama scenka R (· Wróć do tematu T) · r2 4 liczby · r3 Ocena AI | Poprawki · r4 Zwroty do nauki | Zapis rozmowy | Zakończ Esc (jasnozielony c8). Ekran „AI przygotowuje podsumowanie…” w klasycznym wyglądzie (chwilowy).
+- Testy (bez internetu): R → wybór, 2 → czat (błąd AI z „Spróbuj ponownie”), Esc → wybór, Esc → dom; klasyczny bez błędów. Podsumowanie — do sprawdzenia z AI.

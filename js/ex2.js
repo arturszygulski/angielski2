@@ -714,5 +714,57 @@
     };
     return module(o);
   }
-  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx, tenses, tense };
+  /* upd408: Rozmowa — wybór scenki, czat, podsumowanie */
+  Object.assign(PICON, { tkSend: 'next', tkSlow: 'again', tkTr: 'how', tkHint: 'how', tkEnd: 'next', tkMic: 'ear', tkNew: 'play', tkAgain: 'again', tkHome: 'next', tkTopic: 'skip', tkAddAll: 'save' });
+  IC_P.mic = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'; IC_P.save = '<path d="M5 12l4 4 10-10"/>';
+  Object.assign(BLAB, { tkSlow: ['Powtórz wolniej', ''], tkTr: ['Co powiedział?', 'tłumaczenie ostatniej wypowiedzi'], tkHint: ['Podpowiedź', 'propozycje do wstawienia'] });
+  function talk(ctx) {
+    const app = document.getElementById('app'), wrap = app.querySelector('.wrap'), q = s => wrap.querySelector(s), m = ctx.mode;
+    const tile = (g, b, c, r, w, h, btn, ic, lab, sub, key, bg, cls) => { if (!btn) return null; const e = cellAt(g, b, c, r, w, h, bg || '', 'hx-act1 ' + (cls || '')); proxy(e, btn, big(ic, lab, sub, key), lab); return e; };
+    const box = (g, b, c, r, w, h, nodes, cls) => { const e = cellAt(g, b, c, r, w, h, '', 'hx-mbody ' + (cls || '')); nodes.filter(Boolean).forEach(n => e.appendChild(n)); return e; };
+    let o;
+    if (m === 'pick') {
+      o = Object.assign({}, ctx, { cls: 'xtk xtk-pick', title: 'Rozmowa', hlines: [2], cells: [], noInfo: true });
+      o.after = (root, g) => {
+        const lv = q('.lvl-pills'); if (lv) { const ci = box(g, 'LV', 3, 1, 5, 1, [el('div', 'hx-tklh', 'Poziom rozmówcy'), lv], 'hx-tklv'); }
+        const sc = [...wrap.querySelectorAll('[data-scene]')].filter(b => +b.dataset.scene < 8);
+        sc.forEach((b, i) => { const bb = b.querySelector('b'), sm = b.querySelector('small'); const c = cellAt(g, 'S' + i, 1 + (i % 4), 2 + Math.floor(i / 4), 1, 1, '', 'hx-act1 hx-tksc' + (i % 4 ? ' hx-sep' : ''));
+          proxy(c, b, '<span class="hx-kc">' + (i + 1) + '</span><span class="hx-bt"><b>' + esc(bb ? bb.textContent : '') + '</b><small>' + esc(sm ? sm.textContent : '') + '</small></span>', (bb ? bb.textContent : '') + (sm ? ' — ' + sm.textContent : '')); });
+        const f = q('.field'), ck = q('label.check'), nt = [...wrap.querySelectorAll('section.note, .status.bad')];
+        box(g, 'FR', 1, 4, 4, 1, [f, ck, ...nt], 'hx-tkfree');
+        const rc = [...wrap.querySelectorAll('section.set-card')][1];
+        box(g, 'RC', 5, 2, 4, 3, rc ? [rc] : [el('div', 'hx-tkempty', 'Tu pojawią się Twoje ostatnie rozmowy.')], 'hx-sep hx-tkrec');
+      };
+    } else if (m === 'chat') {
+      const tt = q('.ex-title');
+      o = Object.assign({}, ctx, { cls: 'xtk xtk-chat', title: tt ? tt.querySelector('b').textContent : 'Rozmowa', sub: tt ? tt.querySelector('span').textContent : '', titleW: 2, back: '#tkEnd', hlines: [2, 4], cells: [], noInfo: true });
+      o.after = (root, g) => {
+        const gp = q('.goal-pill'); box(g, 'GL', 4, 1, 4, 1, [gp], 'hx-sep hx-tkgoal');
+        const ch = q('#tkChat'); box(g, 'CH', 1, 2, 6, 2, [ch, q('.fb.bad')], 'hx-tkchat');
+        const hs = q('section.hints'); if (hs) box(g, 'HI', 7, 2, 2, 2, [hs], 'hx-sep hx-tkhints'); else tile(g, 'HI', 7, 2, 2, 2, q('#tkHint'), IC_P.how, 'Podpowiedź', 'propozycje do wstawienia', 'Alt+P', '', 'hx-sep');
+        tile(g, 'MI', 1, 4, 1, 1, q('#tkMic'), IC_P.mic, q('#tkMic.on') ? 'Zatrzymaj' : 'Mów', '', 'Spacja');
+        box(g, 'IN', 2, 4, 3, 1, [q('.tk-in')], 'hx-sep hx-tkin');
+        tile(g, 'SE', 5, 4, 1, 1, q('#tkSend'), IC_P.next, 'Wyślij', '', 'Enter', '#E3EED3');
+        tile(g, 'SL', 6, 4, 1, 1, q('#tkSlow'), IC_P.again, 'Powtórz wolniej', '', 'Alt+S');
+        tile(g, 'TR', 7, 4, 1, 1, q('#tkTr'), IC_P.how, 'Co powiedział?', '', 'Alt+T', '', 'hx-sep');
+        tile(g, 'EN', 8, 4, 1, 1, q('#tkEnd'), IC_P.next, 'Zakończ', '', 'Esc', '#E3EED3');
+        const c2 = root.querySelector('#tkChat'); if (c2) c2.scrollTop = c2.scrollHeight;
+      };
+    } else {
+      const hd = q('header'), h1 = hd && hd.querySelector('h1'), pp = hd && hd.querySelector('p');
+      o = Object.assign({}, ctx, { cls: 'xtk xtk-sum', title: h1 ? h1.textContent : 'Rozmowa zakończona', titleW: 2, back: '#tkHome', hlines: [2], cells: [], noInfo: true });
+      o.after = (root, g) => {
+        const ct = root.querySelector('.hx-ytitle'); if (ct && pp) ct.appendChild(el('small', 'hx-ysub', pp.innerHTML));
+        let c = 4; [['#tkNew', IC_P.play, 'Nowa rozmowa', 'Enter'], ['#tkAgain', IC_P.again, 'Ta sama scenka', 'R'], ['#tkTopic', IC_T.back, 'Wróć do tematu', 'T']].forEach(a => { const b = q(a[0]); if (b) { tile(g, 'A' + c, c, 1, 1, 1, b, a[1], a[2], '', a[3], '', c > 4 ? 'hx-sep' : ''); c++; } });
+        [...wrap.querySelectorAll('.talk-kpis .kpi')].forEach((k, i) => box(g, 'K' + i, 1 + i * 2, 2, 2, 1, [k], i ? 'hx-sep hx-tkkpi' : 'hx-tkkpi'));
+        const sc = [...wrap.querySelectorAll('section.set-card, section.note')];
+        const find = t2 => sc.find(s => { const h = s.querySelector('h2,b'); return h && h.textContent.trim().indexOf(t2) === 0; });
+        box(g, 'OC', 1, 3, 4, 1, [find('Ocena') || find('Nie udało')], 'hx-tksec'); box(g, 'PO', 5, 3, 4, 1, [find('Poprawki')], 'hx-sep hx-tksec');
+        box(g, 'ZW', 1, 4, 4, 1, [find('Zwroty')], 'hx-tksec'); box(g, 'ZR', 5, 4, 3, 1, [q('details.transcript')], 'hx-sep hx-tksec');
+        tile(g, 'EN', 8, 4, 1, 1, q('#tkHome'), IC_P.next, 'Zakończ', '', 'Esc', '#E3EED3');
+      };
+    }
+    return module(o);
+  }
+  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx, tenses, tense, talk };
 })();
