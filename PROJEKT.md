@@ -922,3 +922,7 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - Otwarty tekst c4–8: r2 tytuł + ołówek + kosz + pasek · r3 liczby: zdań, X z Y w Tłumaczu z AI, dobrze, zaznaczone do nauki, w nauce, opanowane · r4 Tłumacz z AI 2×1 jasnozielony (T, „dalej od zdania N”), Czytaj (C), Tłumaczenie wsteczne (gdy są zdania z wczoraj), Słowa z tekstu (N).
 - Tryb dodawania c4–8: duże pole, interpunkcja z AI (gdy potrzebna), licznik słów w prawym dolnym rogu; opis YouTube/plik w podpowiedzi. NOWE: niedokończony wklejony tekst zapamiętany do powrotu w tryb dodawania (w pamięci programu, do zamknięcia karty).
 - Testy: pusty stan, dodanie 3 tekstów, 2 → otwarcie, szkic wraca po Esc, Esc → dom; klasyczny bez błędów.
+
+### upd403 (v1.103, 15.12.2026) — Moje teksty: kafelki akcji jednakowe
+- Wszystkie kafelki akcji (Nowy tekst, Wczytaj plik…, Zapisz tekst, Tłumacz z AI, Czytaj, Tłumaczenie wsteczne, Słowa z tekstu): ikona w lewym górnym rogu, klawisz w prawym górnym, nazwa do lewej i do dołu (do 2 wierszy), ta sama wysokość linii bazowej. Nowy tekst wygląda tak samo w obu trybach (w dodawaniu tylko kreska pod nazwą).
+- Dopiski (.txt · .srt · .vtt, „dalej od zdania N”, „N zdania z wczoraj”, liczba słów) pojawiają się tylko po najechaniu kursorem (lub fokusie z klawiatury) — nie przesuwają nazwy.

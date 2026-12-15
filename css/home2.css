@@ -1297,3 +1297,13 @@ html[data-ui=new] .qa-fab{display:none !important}
 .xtx .hx-tcnt{position:absolute;right:30px;bottom:28px;font:600 12px HnMon !important;opacity:.7}
 .xtx .hx-on .hx-px{cursor:default}
 .xtx .hx-tnums{align-items:start !important;align-content:center}
+/* upd403: Moje teksty — kafelki akcji jednakowe: ikona w lewym górnym rogu, nazwa do lewej i do dołu (2 wiersze), dopiski tylko po najechaniu */
+.xtx .hx-act1 .hx-px{display:flex !important;flex-direction:column !important;justify-content:flex-end !important;align-items:flex-start !important;text-align:left !important;position:relative;height:100%;width:100%;box-sizing:border-box;padding:20px 22px 24px !important}
+.xtx .hx-act1 .hx-ic{position:absolute !important;top:16px !important;left:18px !important;margin:0 !important}
+.xtx .hx-act1 .hx-kc{position:absolute !important;top:16px !important;right:16px !important}
+.xtx .hx-act1 .hx-bt{display:block;position:static}
+.xtx .hx-act1 .hx-bt b{display:block;font:800 20px/1.15 HnLit !important;max-width:130px}
+.xtx .hx-act1 .hx-bt small{position:absolute;left:22px;right:16px;bottom:6px;font:500 11.5px HnMon;opacity:0;transition:opacity .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xtx .hx-act1:hover .hx-bt small,.xtx .hx-act1 .hx-px:focus-visible .hx-bt small{opacity:.8}
+.xtx .hx-on .hx-px::after{bottom:10px !important}
+.xtx .hx-on:hover .hx-bt small{opacity:0}
