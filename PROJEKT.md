@@ -1097,3 +1097,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd440 (v1.140) — „Start” po kliknięciu zmniejsza się (wciśnięcie)
 - Zamiast powiększenia: kółko zapada się do 90% i tak zostaje do przejścia na Krok po kroku.
+
+### upd441 (v1.141) — Wciśnięcie „Start”: szybki start, powolny koniec
+- Zmniejszanie 0,42 s z krzywą „ease-out expo” (cubic-bezier(.16,1,.3,1)) — prawie cały ruch na początku, długie wyhamowanie; przejście na Krok po kroku po 0,3 s.
