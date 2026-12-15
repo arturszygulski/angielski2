@@ -2077,7 +2077,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.130'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.131'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2887,6 +2887,7 @@
         const nE = fb.points.filter(x => x.kind !== 'style').length, nS = fb.points.length - nE;
         const pl = (n, a, b, c) => n === 1 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? b : c;
         title = (fb.kind === 'bad' ? 'Jeszcze nie' : fb.m === 'ai-ok' ? 'Dobrze' : 'Zrozumiałe') + ' — ' + [nE ? nE + ' ' + pl(nE, 'błąd', 'błędy', 'błędów') : '', nS ? nS + ' do poprawy' : ''].filter(Boolean).join(', ') + '.';
+        fb._nE = nE; fb._nS = nS; fb._plE = pl(nE, 'błąd', 'błędy', 'błędów'); // upd431: liczby do etykiet pod słowem oceny
         const cap = 6, more = pts.length - cap; // upd354: okienko mieści wszystkie (do 6) // upd336: w karcie 3 najważniejsze, reszta w „Dopytaj”
         main = pts.length ? '<ul class="fb-pts">' + pts.slice(0, cap).map(x => '<li' + (x.kind === 'style' ? ' class="st"' : '') + '><b lang="en">' + esc(x.right) + '</b>' + (x.why ? ' — ' + esc(x.why) : '') + (x.kind === 'style' ? ' <i>(nie liczy się)</i>' : '') + '</li>').join('') + '</ul>' : '';
         if (more > 0) title += '<span class="fb-more">+ ' + more + ' ' + pl(more, 'drobniejszy', 'drobniejsze', 'drobniejszych') + (AI.enabled() ? ' — Dopytaj ' + K('E') : ' — zaznaczone w „Ty”') + '</span>';
@@ -2922,7 +2923,18 @@
     if (fb.slow) smalls.push((fb.hinted ? 'Z podpowiedzią' : 'Długo to trwało') + ' — wróci trochę wcześniej.');
     if ((fb.wordOk || fb.wordKeep) && fb.side && fb.side.length) { /* informacja w polu z błędami */ }
     else if ((it.type === 'cloze' || it.type === 'translate' || it.type === 'tense_w' || it.type === 'tense_t') && fb.kind === 'typo' && !fb._pts) smalls.push('Liczę jako trafienie, ale wróci trochę wcześniej.');
-    return '<div class="fb ' + cls + '" role="status">' + icon + '<span><b>' + title + (main.indexOf('<ul') >= 0 ? tailNote : '') + '</b> ' + main + (main.indexOf('<ul') >= 0 ? '' : tailNote) + smalls.map(s => '<small>' + s + '</small>').join('') + '</span></div>';
+    /* upd431: ocena w 4 stopniach — Świetnie! · Dobrze · Prawie · Jeszcze nie; liczby i rodzaj uwag w małych etykietach pod słowem */
+    let lv = '', chips = [];
+    const more = (title.match(/<span class="fb-more">[\s\S]*<\/span>$/) || [''])[0];
+    if (fb.kind === 'bad') { lv = 'bad'; title = 'Jeszcze nie'; }
+    else if (fb.kind === 'uns') { lv = 'almost'; title = 'Prawie'; chips.push(['s', 'zgadywane']); }
+    else if (fb.kind === 'fits') { lv = 'almost'; title = 'Prawie'; chips.push(['s', 'pasuje, ale chodziło o inne słowo']); }
+    else if (fb.kind === 'typo') { lv = 'almost'; title = 'Prawie'; if (it.type === 'dictation') chips.push(['s', 'drobne błędy']); else if (it.type === 'translate' && !fb._pts) chips.push(['s', 'zrozumiałe — da się lepiej']); else if (it.type !== 'speak' && it.type !== 'translate') chips.push(['s', 'literówka']); }
+    else if (fb.kind !== 'idk') { if (fb._pts && fb._nS) { lv = 'good'; title = 'Dobrze'; } else { lv = 'great'; title = 'Świetnie!'; if (fb.m === 'ai-ok') chips.push(['s', it.type === 'translate' ? 'inna poprawna wersja' : 'inne poprawne słowo']); } }
+    if (fb._pts) { if (fb._nE) chips.push(['e', fb._nE + ' ' + fb._plE]); if (fb._nS) chips.push(['s', fb._nS + ' do poprawy · nie liczy się']); }
+    if (lv) { cls += ' lv-' + lv; title += more; }
+    const chipH = chips.length ? '<span class="fb-chips">' + chips.map(c => '<i class="fb-ch ' + c[0] + '">' + c[1] + '</i>').join('') + '</span>' : '';
+    return '<div class="fb ' + cls + '" role="status">' + icon + '<span><b>' + title + (main.indexOf('<ul') >= 0 ? tailNote : '') + '</b> ' + chipH + main + (main.indexOf('<ul') >= 0 ? '' : tailNote) + smalls.map(s => '<small>' + s + '</small>').join('') + '</span></div>';
   }
   function m(fb) { return fb.m; }
   /* upd335: w linii „Ty:” błąd przekreślony, „do poprawy” podkreślone */

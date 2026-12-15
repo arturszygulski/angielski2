@@ -1969,3 +1969,16 @@ html[data-ui="new"] #app .sentence .gap,html[data-ui="new"] #app .ex-s .gap,html
 .xn .hx-trfb .hx-pop>.fb{border:0 !important;box-shadow:none !important}
 /* upd430: nagłówek oceny 30px — silniejszy selektor niż upd428 (.fb.ok) */
 .xn .hx-trfb .hx-pop>.fb.ok>span>b:first-child,.xn .hx-trfb .hx-pop>.fb.uns>span>b:first-child,.xn .hx-trfb .hx-pop>.fb.bad>span>b:first-child,.xn .hx-trfb .hx-pop>.fb.info>span>b:first-child{font:900 30px/1.15 HnLit !important}
+/* ===== upd431: ocena w 4 stopniach — słowo Montserrat kapitalikami 32px, pogrubione; etykiety z liczbami ===== */
+html[data-ui="new"] #app .fb[class*="lv-"]>svg{display:none !important}
+html[data-ui="new"] #app .fb[class*="lv-"]>span>b:first-child{display:block !important;font:700 32px/1.1 HnMon !important;text-transform:uppercase;letter-spacing:.1em;-webkit-text-stroke:.9px currentColor;margin:0 0 8px !important}
+html[data-ui="new"] #app .fb.lv-great>span>b:first-child{color:#4A8CCB !important}
+html[data-ui="new"] #app .fb.lv-good>span>b:first-child{color:#5E9670 !important}
+html[data-ui="new"] #app .fb.lv-almost>span>b:first-child{color:#C98A12 !important}
+html[data-ui="new"] #app .fb.lv-bad>span>b:first-child{color:#B5523B !important}
+html[data-ui="new"] #app .fb[class*="lv-"]>span>b:first-child .fb-more{font:500 13px HnMon !important;text-transform:none;letter-spacing:0;-webkit-text-stroke:0;color:#B5523B;opacity:.85;margin-left:12px;vertical-align:middle}
+html[data-ui="new"] #app .fb-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+html[data-ui="new"] #app .fb-ch{font:500 13px HnMon;font-style:normal;border-radius:999px;padding:4px 12px;background:#F6F2E2;color:#6E6650}
+html[data-ui="new"] #app .fb-ch.e{background:#F6E1DA;color:#8E3B28;font-weight:600}
+/* klasyczny wygląd: etykiety skromnie */
+.fb-chips{display:inline-flex;gap:6px;margin:0 6px}.fb-ch{font-style:normal;font-size:12px;opacity:.8}

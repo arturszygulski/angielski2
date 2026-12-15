@@ -1055,3 +1055,13 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 ### upd429 (v1.129) — Ocena tłumaczenia: mniejszy nagłówek, zdanie raz
 - Nagłówek oceny („Dobrze — 1 do poprawy.”, „Jeszcze nie — 1 błąd.”) 30px zamiast 56px; dobrze = beż #B9AB7F, błąd = ceglasty.
 - Gdy opis oceny zaczyna się od poprawnego zdania (pogrubione „I always go … — odpowiedź to…”), zdanie znika z opisu — zostaje samo wyjaśnienie; poprawne zdanie jest raz, dużą czcionką pod spodem.
+
+### upd430–431 (v1.130–1.131) — Bez „Przerwij”, ocena w 4 stopniach (zatwierdzone 15.12)
+- Ekran ćwiczenia: strzałka powrotu bez napisu „Przerwij” (nazwa w dymku, Esc).
+- **ZASADA oceny odpowiedzi (wszystkie ćwiczenia):** słowo oceny — Montserrat kapitalikami, 32 px, pogrubione (obrys 0,9 px), bez ikony i bez skali:
+  - **ŚWIETNIE!** jasnoniebieski #4A8CCB — bezbłędnie; inne poprawne słowo / wersja → etykieta „inne poprawne słowo”.
+  - **DOBRZE** zielony #5E9670 — poprawnie, ale z uwagami, które się nie liczą (tłumaczenie: „n do poprawy · nie liczy się”).
+  - **PRAWIE** miodowy #C98A12 — literówka w słowie z lekcji („literówka”), „zrozumiałe — da się lepiej”, zgadywane („zgadywane”), „pasuje, ale chodziło o inne słowo”, dyktando z drobnymi błędami.
+  - **JESZCZE NIE** ceglasty #B5523B — błąd; liczba błędów w czerwonawej etykiecie, uwagi „nie liczy się” w szarej.
+  - „Nie wiem” — bez zmian (Rozwiązanie / Nowe dla Ciebie).
+- Liczby nie są już częścią nagłówka (było „Dobrze — 1 do poprawy.”) — są w etykietach pod słowem. Klasyczny wygląd dostaje te same słowa, bez nowego stylu.
