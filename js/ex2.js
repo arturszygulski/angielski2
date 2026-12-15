@@ -903,5 +903,26 @@
         const go = q('#go'); if (go) { const e = cellAt(g, 'GO', 7, 4, 2, 1, '#E3EED3', 'hx-act1'); proxy(e, go, big(IC_P.next, 'Zacznij naukę', '', 'Enter'), 'Zacznij naukę'); }
       } }));
   }
-  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx, tenses, tense, talk, listen, play, report, test, placement };
+  /* upd415: ekran powitalny */
+  function welcome(ctx) {
+    const app = document.getElementById('app'), wrap = app.querySelector('.welcome'), q = s => wrap.querySelector(s);
+    const desc = q('p.muted'), fd = q('#fromDrive');
+    return module(Object.assign({}, ctx, { wrap: '.welcome', cls: 'xte xwl', title: 'Angielski codziennie', titleW: 2, back: '#hxNone', hlines: [2, 4], cells: [], noInfo: true,
+      after: (root, g) => {
+        const rb = root.querySelector('[data-hx]'); if (rb) { const cs = rb.closest('.hx-c'); if (cs) cs.style.visibility = 'hidden'; }
+        const hc = root.querySelector('.hx-home'); if (hc) hc.innerHTML = '<div class="hx-wlogo">' + (ctx.spark || '') + '</div>';
+        const ci = cellAt(g, 'IN', 4, 1, 4, 1, '', 'hx-mbody hx-teinfo'); if (desc) ci.appendChild(el('p', '', desc.innerHTML));
+        const cn = cellAt(g, 'NM', 1, 2, 4, 1, '', 'hx-mbody hx-wlname'); const ab = q('.answer-box'); if (ab) cn.appendChild(ab);
+        const warn = [...wrap.querySelectorAll('p.small-note')].find(p => !p.closest('#pick')); if (warn) cellAt(g, 'WR', 5, 2, 4, 1, '', 'hx-mbody hx-sep hx-wlwarn').appendChild(warn);
+        const pk = q('#pick'); const cp = cellAt(g, 'PK', 1, 3, 8, 1, '', 'hx-mbody hx-wlpick'); if (pk) cp.appendChild(pk);
+        const pills = pk ? [...pk.querySelectorAll('[data-l]')] : [];
+        pills.forEach(b => b.addEventListener('click', () => pills.forEach(x => x.classList.toggle('pressed', x === b))));
+        const sk = q('#skip'); if (sk) sk.addEventListener('click', () => { cp.classList.add('on'); setTimeout(() => { const f = pk.querySelector('[data-l]'); if (f) f.focus(); }, 30); });
+        const tl = (id, c, w, btn, ic, lab, key, bg, sep) => { if (!btn) return; const e = cellAt(g, id, c, 4, w, 1, bg || '', 'hx-act1' + (sep ? ' hx-sep' : '')); proxy(e, btn, big(ic, lab, '', key), lab); };
+        if (fd) tl('FD', 3, 2, fd, ctx.cloud || IC_P.next, 'Wczytaj z Dysku Google', '', '', false);
+        tl('SK', 5, 2, sk, IC_P.how, 'Pomiń test — wybiorę poziom sam', '', '', !!fd);
+        tl('ST', 7, 2, q('#startTest'), IC_P.next, 'Zrób test poziomu', 'Enter', '#E3EED3');
+      } }));
+  }
+  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx, tenses, tense, talk, listen, play, report, test, placement, welcome };
 })();

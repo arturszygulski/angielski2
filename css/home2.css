@@ -1738,3 +1738,23 @@ html #app .xte .options .btn:last-child{border-bottom:0 !important}
 #app .xrp .bar .seg-row{display:none !important}
 #app .xrp .kpi .bar.thin>div{display:block !important;opacity:1 !important;visibility:visible !important}
 .xpl .hx-plsk .tr{background:#EAE4D0}
+/* ===== upd415: ekran powitalny ===== */
+.xwl .hx-wlogo{display:flex;align-items:center;justify-content:center;height:100%;color:#0F3B2E}
+.xwl .hx-wlogo svg{width:40px;height:40px}
+.xwl .hx-wlname{display:flex !important;flex-direction:column;justify-content:center}
+.xwl .hx-wlname .answer-box{width:100%;margin:0 !important;display:flex;flex-direction:column;gap:10px}
+.xwl .hx-wlname label{font:600 11.5px HnMon !important;letter-spacing:.12em;text-transform:uppercase;flex:none !important;color:#0F3B2E}
+#app .xwl .hx-wlname input.txt{height:64px !important;width:100%;box-sizing:border-box;border:0 !important;border-radius:14px !important;background:#EAE4D0 !important;box-shadow:none !important;font:600 24px HnLit !important;color:#0F3B2E;padding:0 20px !important}
+.xwl .hx-wlwarn{display:flex !important;align-items:center}
+.xwl .hx-wlwarn p{font:500 14px/1.5 HnMon !important;color:#B5523B !important;margin:0 !important}
+.xwl .hx-wlpick{display:flex !important;align-items:center}
+.xwl .hx-wlpick #pick{width:100%;flex-direction:row !important;align-items:center !important;gap:28px !important}
+.xwl .hx-wlpick #pick[hidden]{display:none !important}
+.xwl .hx-wlpick .lvl-pills{display:flex;gap:12px;flex:none}
+#app .xwl .lvl-pills .btn{width:64px !important;height:64px !important;border-radius:50% !important;padding:0 !important;justify-content:center;background:#EAE4D0 !important;border:0 !important;box-shadow:none !important;font:800 18px HnLit !important;color:#0F3B2E !important}
+#app .xwl .lvl-pills .btn:hover,#app .xwl .lvl-pills .btn:focus-visible{background:#0F3B2E !important;color:#F7F3E3 !important;outline:0}
+.xwl .hx-wlpick .small-note{font:500 13.5px/1.5 HnMon !important;color:#0F3B2E;text-align:left}
+#app .xwl .hx-wlname .answer-box label{display:block !important;visibility:visible !important;position:static !important;opacity:.85}
+#app .xwl .hx-wlname .answer-box input#name{height:64px !important;min-height:0 !important;flex:none !important}
+.xwl .hx-teinfo p{font:500 17px/1.45 HnLit !important;margin:0;color:#0F3B2E}
+.xwl .hx-wlogo svg,.xwl .hx-wlogo svg *{color:#0F3B2E;stroke:#0F3B2E}

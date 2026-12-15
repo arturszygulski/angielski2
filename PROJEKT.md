@@ -985,3 +985,9 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 ### upd414 (v1.114) — Wynik Testu poziomu + poprawka raportu
 - ExNew.placement: tytuł „Twój poziom” 2 moduły, r1 komunikat c4–7, r2–3 trzy umiejętności po 2×2 (bez koloru, kreski pionowe między nimi, duża litera poziomu HnLit 96px, płaski pasek), notka c7–8 r2–3, „Zacznij naukę” c7–8 r4 (zielony). W nowym wyglądzie Enter = start nauki. Przy błędzie wraca klasyczny ekran.
 - Raport: pasek „na tle rekordu” w KPI Minuty jako płaska linia (bez kropek seg-row).
+
+### upd415 (v1.115) — Ekran powitalny w nowym designie
+- ExNew.welcome (wrap `.welcome`): r1 logo (iskra) zamiast domku, tytuł „Angielski codziennie” 2 moduły, opis c4–7; przyciski statystyk/ustawień ukryte (przed testem nie ma dokąd iść).
+- r2 c1–4: „Jak masz na imię?” + pole 64px; ostrzeżenie o zapisie (jeśli jest) c5–8.
+- r3: po „Pomiń test” — 5 kółek A1–C1 + opis poziomów w jednym wierszu.
+- r4: „Wczytaj z Dysku Google” c3–4 (jeśli dostępne), „Pomiń test — wybiorę poziom sam” c5–6, „Zrób test poziomu” c7–8 (zielony). Enter w polu imienia = start testu.
