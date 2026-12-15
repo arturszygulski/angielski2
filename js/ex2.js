@@ -58,7 +58,7 @@
 
     /* rząd 1: Przerwij · tytuł · postęp · słowo · moduł ikon */
     const cq = cellAt(g, 'Q', 1, 1, 1, 1, '', 'hx-quit');
-    proxy(cq, $('#quit'), '<span class="hx-kc">Esc</span><span class="hx-ic soft">' + svg(I.back, 22, 2) + '</span><b class="hx-qt">Przerwij</b>', 'Przerwij (Esc)');
+    proxy(cq, $('#quit'), '<span class="hx-kc">Esc</span><span class="hx-ic soft">' + svg(I.back, 22, 2) + '</span>', 'Przerwij (Esc)'); // upd430: bez napisu „Przerwij” (dymek zostaje)
     /* upd425: tytuł żółty 2×1, plakietka typu w osobnym module obok */
     const ct = cellAt(g, 'T', 2, 1, 1, 1, '#F9D56E', 'hx-title hx-ytl'); // upd428: tytuł 1×1
     const tb = $('.ex-title b'), tsub = $('.ex-title > span'), tg = main.querySelector('.ex-top .tag');

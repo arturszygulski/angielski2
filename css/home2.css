@@ -1967,3 +1967,5 @@ html[data-ui="new"] #app .sentence .gap,html[data-ui="new"] #app .ex-s .gap,html
 .xn .hx-trfb .hx-pop>.fb>span>b:first-child{display:block;font:900 30px/1.15 HnLit !important;margin-bottom:4px}
 .xn .hx-trfb .hx-pop>.fb.ok>span>b:first-child{color:#B9AB7F !important}
 .xn .hx-trfb .hx-pop>.fb{border:0 !important;box-shadow:none !important}
+/* upd430: nagłówek oceny 30px — silniejszy selektor niż upd428 (.fb.ok) */
+.xn .hx-trfb .hx-pop>.fb.ok>span>b:first-child,.xn .hx-trfb .hx-pop>.fb.uns>span>b:first-child,.xn .hx-trfb .hx-pop>.fb.bad>span>b:first-child,.xn .hx-trfb .hx-pop>.fb.info>span>b:first-child{font:900 30px/1.15 HnLit !important}
