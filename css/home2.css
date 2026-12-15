@@ -1784,3 +1784,26 @@ html #app .xte .options .btn:last-child{border-bottom:0 !important}
 .xt .hx-dane1 .hx-dlinks{gap:4px !important}
 /* upd418: zaznaczone (ciemne) przyciski zawsze bez obrysu */
 html[data-ui="new"] #app .btn.pressed,html[data-ui="new"] #app .btn.pressed:focus,html[data-ui="new"] #app [aria-pressed="true"],html[data-ui="new"] #app .btn.on{outline:0 !important;box-shadow:none !important;border-color:transparent !important}
+/* ===== upd419: suwaki = kreska z kropką na dole kafelka, opis nad nią; przyciski wyboru = kółeczka ===== */
+.xt .hx-tile2 .hx-bot:has(.hx-rng2){display:flex !important;flex-direction:column;justify-content:flex-end;gap:16px}
+.xt .hx-rng2{display:grid !important;grid-template-columns:1fr auto;grid-template-areas:"l v" "r r";align-items:end;gap:10px 12px !important;width:100%;margin-top:auto}
+.xt .hx-rng2>label,.xt .hx-rng2.hx-nolbl>label{grid-area:l;display:block !important;font:600 11.5px HnMon !important;letter-spacing:.12em;text-transform:uppercase;color:#0F3B2E;opacity:.85;flex:none !important;margin:0 !important}
+.xt .hx-rng2 .s3-rng{display:contents !important}
+.xt .hx-rng2 .s3-rng .small-note{grid-area:v;font:700 15px HnLit !important;color:#0F3B2E !important;margin:0 !important;text-align:right}
+#app .xt .hx-rng2 input[type=range]{grid-area:r;-webkit-appearance:none;appearance:none;width:100% !important;height:20px;margin:0;background:linear-gradient(rgba(15,59,46,.35),rgba(15,59,46,.35)) center/100% 2px no-repeat !important;accent-color:#0F3B2E;cursor:pointer;outline:0}
+#app .xt .hx-rng2 input[type=range]::-webkit-slider-runnable-track{height:20px;background:transparent;border:0}
+#app .xt .hx-rng2 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#0F3B2E;border:0;box-shadow:none;margin-top:1px}
+#app .xt .hx-rng2 input[type=range]::-moz-range-track{height:2px;background:rgba(15,59,46,.35);border:0}
+#app .xt .hx-rng2 input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#0F3B2E;border:0}
+#app .xt .hx-rng2 input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(249,213,110,.8)}
+/* US / UK jako kółeczka */
+.xt .hx-accr{display:flex !important;align-items:center !important;justify-content:space-between;gap:10px !important;width:100%}
+.xt .hx-accr>label{font:600 11.5px HnMon !important;letter-spacing:.12em;text-transform:uppercase;flex:none !important;margin:0 !important;opacity:.85}
+.xt .hx-accr .s3-pills,.xt .hx-accr .lvl-pills{display:flex;gap:10px}
+#app .xt .hx-accr .btn{width:46px !important;height:46px !important;min-width:0 !important;padding:0 !important;border-radius:50% !important;justify-content:center;font:700 13px HnMon !important}
+.xt .hx-tile2:has(.hx-rng2){display:flex !important;flex-direction:column}
+.xt .hx-tile2:has(.hx-rng2)>.hx-bot{flex:1 1 auto;min-height:0;margin-bottom:0 !important;padding-bottom:0 !important}
+#app .xt .hx-tile2 .hx-bot>#voice{width:100%}
+#app .xt .hx-rng2{padding:0 !important;margin:auto 0 0 !important;min-height:0 !important;border:0 !important}
+.xt .hx-tile2 .hx-bot:has(.hx-rng2){gap:8px !important}
+#app .xt .hx-accr{padding:0 !important;margin:0 !important;border:0 !important}

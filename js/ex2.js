@@ -399,11 +399,11 @@
     const cv = cellAt(g, 'V', 1, 2, 2, 1, '', 'hx-tile2'); head(cv, 'Głos lektora', ltip);
     const bv = el('div', 'hx-bot'); cv.appendChild(bv);
     const vr = q('#voice'); if (vr) bv.appendChild(vr);
-    const rr = rowOf('rate'); if (rr) { rr.classList.add('hx-inl'); bv.appendChild(rr); }
+    const rr = rowOf('rate'); if (rr) { rr.classList.add('hx-inl', 'hx-rng2'); bv.appendChild(rr); } // upd419: suwak = kreska na dole, opis nad nią
     const cg2 = cellAt(g, 'GL', 3, 2, 2, 1, '', 'hx-sep hx-tile2'); head(cg2, 'Głośność', ltip);
     const bg2 = el('div', 'hx-bot'); cg2.appendChild(bg2);
-    const vo = rowOf('volume'); if (vo) { vo.classList.add('hx-inl', 'hx-nolbl'); bg2.appendChild(vo); }
-    const ac = q('[data-acc]'); if (ac) { const ar = ac.closest('.s3-r'); ar.classList.add('hx-inl'); bg2.appendChild(ar); }
+    const ac = q('[data-acc]'); if (ac) { const ar = ac.closest('.s3-r'); ar.classList.add('hx-inl', 'hx-accr'); bg2.appendChild(ar); }
+    const vo = rowOf('volume'); if (vo) { vo.classList.add('hx-inl', 'hx-rng2'); bg2.appendChild(vo); } // upd419: głośność na dole
     const cs2 = cellAt(g, 'SD', 5, 2, 2, 1, '', 'hx-sep hx-tile2'); head(cs2, 'Dźwięk i mówienie', ltip);
     const bs2 = el('div', 'hx-bot'); cs2.appendChild(bs2);
     const cbs = q('.sn-cbs'); if (cbs) bs2.appendChild(cbs);

@@ -1004,3 +1004,8 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 ### upd418 (v1.118) — Linia pod 1. rzędem w Ustawieniach, bez obrysów
 - `hlinesAt(g, rows)` — wspólna funkcja ciągłych linii (moduły i Ustawienia); Ustawienia mają linię pod 1. rzędem (z pominięciem żółtego kafelka).
 - Zasada: zaznaczone (ciemne) przyciski w nowym wyglądzie zawsze bez obrysu (A1–C1, US/UK, klasyczny/nowy itd.).
+
+### upd419 (v1.119) — Suwaki i kółeczka w Ustawieniach
+- Zasada: suwak = cienka kreska na dole kafelka z ciemną kropką (18px); nad nią opis (etykieta po lewej, wartość po prawej, HnLit). Tempo lektora i Głośność dźwięków na tej samej wysokości.
+- Głośność: na górze „Akcent w filmach” z US / UK, pod nim suwak głośności.
+- Zasada: przyciski wyboru = kółeczka (US / UK 46px, jak A1–C1).
