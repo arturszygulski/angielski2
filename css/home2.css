@@ -1122,3 +1122,8 @@ html[data-ui=new] .qa-fab{display:none !important}
 .xpl .hx-pbar i{display:block !important}
 .xpl .hx-minfo .pl-parts span{text-align:left;align-items:stretch}
 .xg .gd-st{box-shadow:inset -1px 0 0 rgba(15,59,46,.16) !important}
+/* upd393: bieżący krok bez żółtego tła — wystarczy żółte kółko */
+.xg .gd-st.cur{background-color:transparent !important}
+.xg .gd-st{box-shadow:none !important;background:linear-gradient(rgba(15,59,46,.16),rgba(15,59,46,.16)) no-repeat right center/1.5px calc(100% - 44px) !important}
+.xg .gd-st.cur{background:linear-gradient(rgba(15,59,46,.16),rgba(15,59,46,.16)) no-repeat right center/1.5px calc(100% - 44px) !important}
+.xg .gd-st:last-child{background:none !important}

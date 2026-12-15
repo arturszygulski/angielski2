@@ -874,3 +874,7 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 ### upd392 (v1.092, 15.12.2026) — kreski tylko z funkcją; zasada linii na wszystkich modułach
 - Wymowa (ćwiczenie/test): pionowa kreska tylko między przyciskami w r4; puste pola i skrajny lewy przycisk bez kresek.
 - Zasada linii rozszerzona: Moje błędy — kreski między akcjami r1 + ciągła linia pod r1; Moje słówka — ciągła linia pod r1 (pod r3 nie, bo słownik zajmuje r2–4); Krok po kroku — ciągła linia pod r1 i pod r3 (koniec planu tylko pod r1), oś kroków bez własnej górnej kreski.
+
+### upd393 (v1.093, 15.12.2026) — Krok po kroku: bieżący krok bez żółtego tła
+- Bieżący krok na osi oznaczony tylko żółtym kółkiem z numerem (bez żółtego kwadratu — za dużo kolorowych pól na planszy).
+- Kreski między krokami skrócone jak wszystkie inne (odstęp 22 px od góry i dołu), za ostatnim krokiem bez kreski.
