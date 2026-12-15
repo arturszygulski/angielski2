@@ -1807,3 +1807,18 @@ html[data-ui="new"] #app .btn.pressed,html[data-ui="new"] #app .btn.pressed:focu
 #app .xt .hx-rng2{padding:0 !important;margin:auto 0 0 !important;min-height:0 !important;border:0 !important}
 .xt .hx-tile2 .hx-bot:has(.hx-rng2){gap:8px !important}
 #app .xt .hx-accr{padding:0 !important;margin:0 !important;border:0 !important}
+/* ===== upd420: Google i Azure — ta sama kompozycja; pełna kreska między nimi ===== */
+.xt .hx-api3 .sn-api{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto !important;gap:8px 14px !important;align-items:end}
+.xt .hx-api3 .sn-f:has(.sn-kw){grid-column:1/3 !important;grid-row:1 !important}
+.xt .hx-api3 .sn-api-f{grid-column:3 !important;grid-row:1 !important;align-self:end !important;margin:0 !important;justify-content:flex-end !important}
+.xt .hx-api3 .sn-hint{grid-column:1/-1 !important;grid-row:2 !important}
+.xt .hx-api3 .sn-res:not(:empty){grid-column:1/-1 !important;grid-row:3 !important}
+.xt .hx-gapi .sn-f:has(.s3-vcs){grid-column:1/-1 !important;grid-row:2 !important;align-self:end}
+.xt .hx-gapi .s3-vcs{grid-template-columns:repeat(4,minmax(0,1fr)) !important;gap:6px 10px !important}
+.xt .hx-api3:not(.hx-gapi) .sn-f:not(:has(.sn-kw)):has(input){grid-column:1 !important;grid-row:2 !important}
+.xt .hx-api3:not(.hx-gapi) .sn-f:has(.sn-use){grid-column:2/-1 !important;grid-row:2 !important}
+#app .xt .hx-api3 .sn-test{height:28px !important}
+.xt .hx-azb::after{width:auto !important;right:22px;left:22px !important;height:1px !important;background:rgba(15,59,46,.14) !important}
+.xt .hx-gapi .s3-vcs label{display:flex !important;align-items:center;gap:4px !important;min-width:0;overflow:visible}
+.xt .hx-gapi .s3-vcs i.vtag{width:28px !important;height:22px !important;font-size:10.5px !important;flex:0 0 28px !important;margin:0 !important}
+#app .xt .hx-gapi .s3-vcs select.s3-vc{flex:1 1 auto;min-width:0;width:auto !important;padding:0 16px 0 6px !important;font-size:12px !important;background-position:right 4px center !important}

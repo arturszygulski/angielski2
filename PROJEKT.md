@@ -1009,3 +1009,7 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - Zasada: suwak = cienka kreska na dole kafelka z ciemną kropką (18px); nad nią opis (etykieta po lewej, wartość po prawej, HnLit). Tempo lektora i Głośność dźwięków na tej samej wysokości.
 - Głośność: na górze „Akcent w filmach” z US / UK, pod nim suwak głośności.
 - Zasada: przyciski wyboru = kółeczka (US / UK 46px, jak A1–C1).
+
+### upd420 (v1.120) — Google i Azure tą samą kompozycją
+- Oba kafelki 3×1: rząd 1 — „Klucz” (oczko) + pole na 2/3 szerokości, „Testuj” po prawej; rząd 2 — Google: 4 głosy w jednym wierszu (UK♂ UK♀ US♂ US♀), Azure: Region + Nagrania w tym miesiącu. Bez klucza — podpowiedź w rzędzie 2.
+- Między Google a Azure pełna kreska (zamiast krótkiej).
