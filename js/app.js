@@ -2063,7 +2063,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.111'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.112'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -8347,6 +8347,7 @@
       if (e.key === 'ArrowRight') { e.preventDefault(); $('#rNext').click(); return; }
       if (e.code === 'KeyD' && $('#toMist')) { e.preventDefault(); go('mistakes'); }
     };
+    nmod({ fn: 'report' }, () => renderReport(arg)); // upd412
   }
   function reportsArchiveHtml() {
     const thisMon = mondayOf(Date.now()), first = mondayOf(firstDay());

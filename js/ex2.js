@@ -839,5 +839,22 @@
     };
     return module(o);
   }
-  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx, tenses, tense, talk, listen, play };
+  /* upd412: Raport tygodnia */
+  function report(ctx) {
+    const app = document.getElementById('app'), wrap = app.querySelector('.wrap'), q = s => wrap.querySelector(s);
+    const sub = q('.ex-title span'), bk = q('#back');
+    const o = Object.assign({}, ctx, { cls: 'xrp', title: 'Raport tygodnia', sub: sub ? sub.textContent : '', titleW: 2, home2: true, backTip: bk && /Dalej/.test(bk.textContent) ? 'Dalej' : 'Wróć', hlines: [2], cells: [], noInfo: true });
+    o.after = (root, g) => {
+      const ct = root.querySelector('.hx-ytitle');
+      if (ct) { const ar = el('div', 'hx-arr hx-rparr'); [['#rPrev', I.back, 'Poprzedni tydzień (←)'], ['#rNext', '<path d="M9 6l6 6-6 6"/>', 'Następny tydzień (→)']].forEach((a, k) => { const ob = q(a[0]); const b = el('button', '', svg(a[1], 24, 2)); b.type = 'button'; b.title = a[2]; b.disabled = !ob || ob.disabled; b.onclick = () => ob && ob.click(); ar.appendChild(b); if (!k) ar.appendChild(el('i')); }); ct.insertBefore(ar, ct.firstChild); }
+      const tx = q('section.note .tx'); const ci = cellAt(g, 'IN', 4, 1, 4, 1, '', 'hx-mbody hx-rpins'); if (tx) ci.appendChild(el('p', '', tx.innerHTML));
+      [...wrap.querySelectorAll('.kpis .kpi')].forEach((k, i) => { const c = cellAt(g, 'K' + i, 1 + i * 2, 2, 2, 1, '', 'hx-mbody hx-rpkpi' + (i ? ' hx-sep' : '')); c.appendChild(k); });
+      const pg = [...wrap.querySelectorAll('section.lower .panel')];
+      const put = (b, c, r, w, h, pnl, cls) => { const e = cellAt(g, b, c, r, w, h, '', 'hx-mbody ' + (cls || '')); if (pnl) e.appendChild(pnl); return e; };
+      put('CH', 1, 3, 4, 2, pg[0], 'hx-rpch hx-topl'); put('SK', 5, 3, 4, 1, pg[1], 'hx-sep hx-rpsk hx-topl');
+      put('HI', 5, 4, 2, 1, pg[2], 'hx-sep hx-rphi'); put('HD', 7, 4, 2, 1, pg[3], 'hx-sep hx-rphd');
+    };
+    return module(o);
+  }
+  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx, tenses, tense, talk, listen, play, report };
 })();
