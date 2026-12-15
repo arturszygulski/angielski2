@@ -1094,3 +1094,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - Kliknięcie / L / Enter: kółko „Start” powiększa się o 12% (sprężyście) i zostaje powiększone — po 180 ms otwiera się Krok po kroku.
 - Przed dzisiejszą nauką (0 s nauki dziś) „Start” delikatnie pulsuje (co 2,6 s, lekka obwódka).
 - „Ogranicz ruch” w systemie wyłącza obrót i puls; przejście bez opóźnienia.
+
+### upd440 (v1.140) — „Start” po kliknięciu zmniejsza się (wciśnięcie)
+- Zamiast powiększenia: kółko zapada się do 90% i tak zostaje do przejścia na Krok po kroku.
