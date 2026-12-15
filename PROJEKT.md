@@ -1127,3 +1127,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd449 (v1.149) — Filmy w wyskakującym okienku
 - YouGlish w nowym wyglądzie: okienko na środku ekranu (do 860 px, przyciemnione tło) zamiast panelu w karcie — bez przewijania planszy. Zamykanie: ×, Esc albo V; ← → inny film, R powtórz. W klasycznym wyglądzie dochodzi tylko przycisk ×.
+
+### upd450 (v1.150) — Graj: środek biały
+- Kafelki gier, opis rundy i Przegląd A1 (rzędy 2–3) na białym; bez kresek nad i pod białym polem; kreski działowe między grami zostają. Obwódki ikon = dni od ostatniego użycia (łuk rośnie do 12 dni: zielony ≤3, żółty ≤6, pomarańczowy ≤9, czerwony ≥10 / nigdy) — bez zmian.
