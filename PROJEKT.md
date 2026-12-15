@@ -996,3 +996,7 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - `uiNew()` decyduje wszędzie (strona główna, nmod, ćwiczenie, podsumowanie, ustawienia, statystyki, mapa): `?ui=new` / `?ui=old` w adresie wygrywa; inaczej ustawienie `settings.ui` — domyślnie nowy.
 - Jednorazowa migracja: przy pierwszym uruchomieniu 1.116 `settings.ui = 'new'` i znacznik `settings.uiDef = 1`; potem wybór użytkownika jest zapamiętany (Ustawienia → Wygląd: klasyczny / nowy). Przełączenie działa od razu, bez dopisków w adresie (usuwa `?ui=` z adresu).
 - Statystyki i pozostałe ustawienia bez zmian (dochodzi tylko `uiDef`).
+
+### upd417 (v1.117) — Ustawienia: 4 głosy Google bez ucinania
+- Google · głos lektora HD i Azure · ocena wymowy: po 3×1 (c5–7, r3 i r4). W Google: klucz + Testuj po lewej, 4 głosy do przełączania (UK/US ♂♀) w siatce 2×2 po prawej.
+- Dane 1×2 (c8, r3–4): 4 liczby jedna pod drugą, podpis w jednej linii, linki na dole.

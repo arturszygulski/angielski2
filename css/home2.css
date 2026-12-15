@@ -1758,3 +1758,27 @@ html #app .xte .options .btn:last-child{border-bottom:0 !important}
 #app .xwl .hx-wlname .answer-box input#name{height:64px !important;min-height:0 !important;flex:none !important}
 .xwl .hx-teinfo p{font:500 17px/1.45 HnLit !important;margin:0;color:#0F3B2E}
 .xwl .hx-wlogo svg,.xwl .hx-wlogo svg *{color:#0F3B2E;stroke:#0F3B2E}
+/* ===== upd417: Ustawienia — Google/Azure 3×1 (4 głosy bez ucinania), Dane 1×2 ===== */
+.xt .hx-api3 .sn-api{grid-template-columns:minmax(0,1fr) auto minmax(0,1.9fr) !important;gap:6px 14px !important}
+.xt .hx-gapi .sn-f:has(.sn-kw){grid-column:1 !important;grid-row:1 !important}
+.xt .hx-gapi .sn-f:has(.s3-vcs){grid-column:3 !important;grid-row:1/3 !important;align-self:start}
+.xt .hx-gapi .sn-api-f{grid-column:2 !important;grid-row:1 !important;align-self:end}
+.xt .hx-gapi .sn-hint{grid-column:1/2 !important;grid-row:2 !important}
+.xt .hx-gapi .sn-res:not(:empty){grid-column:1/2 !important;grid-row:2 !important}
+.xt .hx-gapi .s3-vcs{grid-template-columns:1fr 1fr !important;gap:6px 8px !important}
+#app .xt .hx-gapi .s3-vcs .s3-vc{height:28px !important;font-size:12.5px !important;padding:0 6px !important;min-width:0}
+.xt .hx-gapi .s3-vcs label{gap:5px !important;min-width:0}
+.xt .hx-gapi .s3-vcs i.vtag{width:30px !important;height:22px !important;flex:none}
+/* Dane 1×2 */
+.xt .hx-dane.hx-dane2.hx-dane1 .sn-stats{grid-template-columns:1fr !important;gap:9px !important}
+.xt .hx-dane.hx-dane2.hx-dane1 .sn-stats b{font-size:24px !important}
+.xt .hx-dane.hx-dane2.hx-dane1 .sn-stats small{font-size:10.5px !important;white-space:nowrap}
+.xt .hx-dane1 .hx-drow{margin-top:8px !important;gap:10px !important}
+.xt .hx-dane1 .hx-dlinks{flex-direction:column !important;align-items:flex-start !important;gap:6px !important}
+.xt .hx-dane1 .hx-dlinks *{font-size:12px !important}
+.xt .hx-dane1 .hx-drow2{gap:8px !important;padding-top:8px !important}
+#app .xt .hx-gapi .s3-vcs select.s3-vc{padding:0 24px 0 8px !important;line-height:28px !important;height:28px !important;text-decoration:none !important;vertical-align:middle}
+.xt .hx-dane.hx-dane2.hx-dane1 .sn-stats>div{flex-direction:column-reverse !important;align-items:flex-start;gap:2px}
+.xt .hx-dane.hx-dane2.hx-dane1 .sn-stats{gap:7px !important}
+.xt .hx-dane.hx-dane2.hx-dane1 .sn-stats b{font-size:23px !important}
+.xt .hx-dane1 .hx-dlinks{gap:4px !important}

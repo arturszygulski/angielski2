@@ -418,7 +418,7 @@
     const apis = [...wrap.querySelectorAll('.sn-api')], klu = sec('Klucze i usługi'), ktip = tipOf(klu);
     apis.forEach((a2, i) => {
       // upd384: Claude 2×2; Google 2×1 nad Azure 2×1 (oddzielone kreseczką)
-      const pos = [[3, 3, 2, 2, ' hx-topl'], [5, 3, 2, 1, ' hx-topl hx-api1'], [5, 4, 2, 1, ' hx-azb hx-api1']][i] || [3 + i * 2, 3, 2, 2, ''];
+      const pos = [[3, 3, 2, 2, ' hx-topl'], [5, 3, 3, 1, ' hx-topl hx-api1 hx-api3 hx-gapi'], [5, 4, 3, 1, ' hx-azb hx-api1 hx-api3']][i] || [3 + i * 2, 3, 2, 2, ''];
       const c = cellAt(g, 'API' + i, pos[0], pos[1], pos[2], pos[3], '', 'hx-sep hx-tile2 hx-api' + pos[4]); c.title = ktip;
       const nmb = a2.querySelector('.sn-nm b'), us = a2.querySelector('.sn-nm small');
       head(c, (nmb ? nmb.textContent : '') + (us ? ' · ' + us.textContent : ''));
@@ -427,9 +427,9 @@
       const b3 = el('div', 'hx-bot'); b3.appendChild(a2); c.appendChild(b3);
     });
     /* rząd 4: Dane */
-    const cd = cellAt(g, 'DA', 7, 3, 2, 2, '', 'hx-sep hx-dane hx-dane2 hx-topl'); head(cd, 'Dane'); // upd384: Dane 2×2 w miejscu Azure
+    const cd = cellAt(g, 'DA', 8, 3, 1, 2, '', 'hx-sep hx-dane hx-dane2 hx-dane1 hx-topl'); // upd417: Dane 1×2, Google/Azure 3×1 head(cd, 'Dane'); // upd384: Dane 2×2 w miejscu Azure
     const sts = q('.sn-stats'), dr = el('div', 'hx-drow'); cd.appendChild(dr);
-    if (sts) dr.appendChild(sts);
+    if (sts) { dr.appendChild(sts); sts.querySelectorAll('small br').forEach(b => b.replaceWith(' ')); } // upd417: podpis w jednej linii
     const wy = q('[data-ui]'); if (wy) { const cw2 = cellAt(g, 'WY', 8, 1, 1, 1, '', 'hx-sep hx-wyc'); head(cw2, 'Wygląd'); const wr = wy.closest('.s3-r'); wr.classList.add('hx-wy'); cw2.appendChild(wr); } // upd385: Wygląd 1×1 obok poziomu
     const dft = q('#wipe') && q('#wipe').closest('.s3-foot'); if (dft) { dft.classList.add('hx-dlinks'); dr.appendChild(dft); }
     { const r2 = el('div', 'hx-drow2'); [...dr.querySelectorAll(':scope>.hx-wy,:scope>.hx-dlinks')].forEach(x => r2.appendChild(x)); dr.appendChild(r2); }
