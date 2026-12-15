@@ -943,3 +943,10 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - Krótsze nazwy kafelków (max 2 wiersze), reszta w dopisku: Tłumaczę w głowie (pokaż tłumaczenie), Przeczytaj z lektorem (całość), Streszczenie (po angielsku), Wróć (do podsumowania), Słowa z tekstu.
 - `.hx-plprim` (główny przycisk w r4) jasnozielony na wszystkich ekranach.
 - Testy (bez internetu): start z danymi wprowadzenia, tryb Wszystkie → zdanie, oznaczanie słów, Esc → Teksty; klasyczny bez błędów. Widoki wynik/podsumowanie/streszczenie/wsteczne — do sprawdzenia przez Artura z AI.
+
+### upd407 (v1.107, 15.12.2026) — Czasy w nowym designie (?ui=new)
+- `renderTenses` / `renderTenseLesson` bez zmian + `nmod({ fn: 'tenses' | 'tense' })`.
+- Lista: r1 domek · żółty „Czasy” · legenda (opanowane ciemnozielony, w nauce żółty, nowe jasny, % trafność) · c8. r2–4: 3 kolumny 2×3 wg grup A1–A2 / B1 / B2–C1 (wiersz: nazwa, ⇄ porównania, polska nazwa, pasek, trafność; klik = lekcja). Prawo: Ćwicz czasy z mojego poziomu (c7–8 r3) · Ćwicz otwarte czasy (Enter, jasnozielony, c7–8 r4).
+- Lekcja: r1 domek + strzałka (Czasy / lekcja, z której przyszło porównanie) · żółty tytuł 2×1 z polską nazwą i poziomem · Ćwicz ten czas (Enter) bez koloru · r2 Oś czasu (TERAZ ceglaste, zdarzenia ciemnozielone) + opis · r3 Kiedy używamy, Budowa · r4 Słowa-sygnały, Uwaga dla Polaków (jasnozielone pole — zasada szachownicy) · prawo: Przykłady + opanowane/w nauce/nowe (+ Dobierz 10 z AI) · Porównaj z.
+- Porównanie: r1 jak lekcja + Ćwicz oba czasy · r2 Jak odróżnić? · Para przykładów · r3–4 dwa czasy obok siebie (oś, Kiedy + Sygnały | Budowa).
+- Testy: C → lista, lekcja, porównanie, Esc ×3 → dom; klasyczny bez błędów.

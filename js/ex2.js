@@ -672,5 +672,47 @@
     };
     return module(o);
   }
-  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx };
+  /* upd407: Czasy — lista (3 kolumny wg poziomów), lekcja, porównanie */
+  function tenses(ctx) {
+    const app = document.getElementById('app'), wrap = app.querySelector('.wrap.tz-wrap'), q = s => wrap.querySelector(s);
+    const o = Object.assign({}, ctx, { wrap: '.wrap.tz-wrap', cls: 'xtz', title: 'Czasy', hlines: [2], info: ['.tz-list .legend'], cells: [] });
+    o.after = (root, g) => {
+      const grp = q('.tz-grp'); const cols = []; let cur = null;
+      if (grp) [...grp.children].forEach(e => { if (e.tagName === 'H3') { cur = cellAt(g, 'G' + cols.length, 1 + cols.length * 2, 2, 2, 3, '', 'hx-mbody hx-tzcol' + (cols.length ? ' hx-sep' : '')); cols.push(cur); } if (cur) cur.appendChild(e); });
+      const lv = q('#tLevel'), mx = q('#tMix');
+      const tx = b => { const f = b && b.closest('.tz-fr'); return f ? [f.querySelector('b') ? f.querySelector('b').textContent : '', f.querySelector('small') ? f.querySelector('small').textContent : ''] : ['', '']; };
+      if (lv) { const c = cellAt(g, 'TL', 7, 3, 2, 1, '', 'hx-act1 hx-sep'); const t2 = tx(lv); proxy(c, lv, big(IC_P.play, t2[0], t2[1], ''), t2[0]); }
+      if (mx) { const c = cellAt(g, 'TM', 7, 4, 2, 1, '#E3EED3', 'hx-act1'); const t2 = tx(mx); proxy(c, mx, big(IC_P.play, t2[0], t2[1], mx.disabled ? '' : 'Enter'), t2[0]); }
+    };
+    return module(o);
+  }
+  function tense(ctx) {
+    const app = document.getElementById('app'), wrap = app.querySelector('.wrap.tz-lesson'), q = s => wrap.querySelector(s);
+    const pair = !!q('.pz-top');
+    const go = q('#tGo'), gl = pair ? 'Ćwicz oba czasy' : 'Ćwicz ten czas';
+    const o = Object.assign({}, ctx, { wrap: '.wrap.tz-lesson', cls: 'xtz xtzl' + (pair ? ' xtzp' : ''), titleW: 2, home2: true, backTip: ctx.backTip, hlines: [2], cells: [], noInfo: true });
+    o.after = (root, g) => {
+      if (go) { const c = cellAt(g, 'GO', 4, 1, 1, 1, '', 'hx-act1'); proxy(c, go, big(IC_P.play, gl, '', 'Enter'), gl); }
+      const C = (b, c, r, w, h, cls, nodes) => { const e = cellAt(g, b, c, r, w, h, cls && cls.bg || '', 'hx-mbody ' + (cls && cls.c || '')); nodes.filter(Boolean).forEach(n => e.appendChild(n)); return e; };
+      if (pair) {
+        const bs = [...wrap.querySelectorAll('.pz-top .pz-b')], pl = [...wrap.querySelectorAll('.pz-low > .panel')];
+        C('A', 1, 2, 4, 1, { c: 'hx-tzhow' }, [bs[0]]); C('B', 5, 2, 4, 1, { c: 'hx-sep hx-tzpair' }, [bs[1]]);
+        C('P1', 1, 3, 4, 2, { c: 'hx-tzcmp' }, [pl[0]]); C('P2', 5, 3, 4, 2, { c: 'hx-sep hx-tzcmp' }, [pl[1]]);
+        return;
+      }
+      const pn = q('.lower .panel.grow'), side = q('.tz-scol .panel.side');
+      const hs = pn ? [...pn.querySelectorAll('h3')] : [], sec = txt => hs.find(h => h.textContent.trim().indexOf(txt) === 0);
+      const nx = h => h ? h.nextElementSibling : null;
+      const osH = sec('Oś czasu'), svgE = pn && pn.querySelector('svg'), note = svgE && svgE.nextElementSibling && svgE.nextElementSibling.tagName === 'P' ? svgE.nextElementSibling : null;
+      const kH = sec('Kiedy'), kB = nx(kH), bH = sec('Budowa'), bB = nx(bH), sH = sec('Słowa'), sB = nx(sH), tip = pn && pn.querySelector('.note.tip');
+      C('OS', 1, 2, 5, 1, { c: 'hx-tzos' }, [osH, svgE, note]);
+      C('KI', 1, 3, 3, 1, { c: 'hx-tzk' }, [kH, kB]); C('BU', 4, 3, 2, 1, { c: 'hx-sep hx-tzb' }, [bH, bB]);
+      C('SY', 1, 4, 3, 1, { c: 'hx-tzs' }, [sH, sB]); C('UW', 4, 4, 2, 1, { bg: '#E3EED3', c: 'hx-tzu' }, [tip]);
+      const cmp = side && side.querySelector('.tz-cmp');
+      C('PR', 6, 2, 3, cmp ? 2 : 3, { c: 'hx-sep hx-tzex' }, side ? [...side.children].filter(e => e !== cmp && e.id !== 'tGo') : []);
+      if (cmp) C('CM', 6, 4, 3, 1, { c: 'hx-sep hx-tzcm' }, [cmp]);
+    };
+    return module(o);
+  }
+  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx, tenses, tense };
 })();

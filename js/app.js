@@ -2063,7 +2063,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.106'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.107'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -8608,7 +8608,7 @@
     keyHandler = e => {
       if (e.key === 'Escape') { e.preventDefault(); go('home'); return; }
       if (e.key === 'Enter' && !onButton() && open.length) { e.preventDefault(); $('#tMix').click(); }
-    };
+    };    nmod({ fn: 'tenses' }, () => renderTenses(sub)); // upd407
   }
   let CMP_FROM = null;
   function renderTenseLesson(id) {
@@ -8675,6 +8675,7 @@
       if (e.key === 'Escape') { e.preventDefault(); backTo(); return; }
       if (e.key === 'Enter' && !onButton()) { e.preventDefault(); $('#tGo').click(); }
     };
+    nmod({ fn: 'tense', title: name, sub: T ? T.pl + ' · ' + L[T.lvl] : 'porównanie · ' + L[P.lvl], backTip: P && CMP_FROM && TS_BY[CMP_FROM] ? 'Lekcja' : 'Czasy' }, () => renderTenseLesson(id)); // upd407
   }
 
 
