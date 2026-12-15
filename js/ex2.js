@@ -466,7 +466,7 @@
     }
     let na = 0;
     (ctx.actions || []).forEach(a2 => { const o = q(a2[0]); if (!o) return; const c = cellAt(g, 'A' + c0, c0, 1, 1, 1, '', 'hx-act1' + (ctx.sepActs && na++ ? ' hx-sep' : '')); proxy(c, o, big(a2[2] || '<path d="M8 5.5v13l10-6.5z"/>', a2[1], '', a2[3] || ''), a2[1]); c0++; });
-    const ci = cellAt(g, 'I', c0, 1, 8 - c0, 1, '', 'hx-minfo' + (ctx.htabs || (ctx.sepActs && na) ? ' hx-sep' : ''));
+    const ci = ctx.noInfo ? el('div') : cellAt(g, 'I', c0, 1, 8 - c0, 1, '', 'hx-minfo' + (ctx.htabs || (ctx.sepActs && na) ? ' hx-sep' : ''));
     /* upd391: ciągłe poziome linie nad wskazanymi rzędami (np. [2, 4] = pod 1. i pod 3. rzędem) */
 
     (ctx.info || []).forEach(s2 => { const e = q(s2); if (e) ci.appendChild(e); });
@@ -582,5 +582,59 @@
     };
     return module(o);
   }
-  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs };
+  /* upd402: Moje teksty — lista 9 tekstów (1–9) po lewej, otwarty tekst albo tryb dodawania po prawej */
+  const IC_T = { plus: '<path d="M12 5v14M5 12h14"/>', file: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M12 11v6M9 14l3 3 3-3"/>', save: '<path d="M5 12l4 4 10-10"/>', tr: '<path d="M4 6h8M8 4v2M5 14c3-2 5-5 6-8M6 10c1 2 3 4 6 5"/><path d="M13 20l4-9 4 9M14.5 17h5"/>', read: '<path d="M3 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3z"/><path d="M21 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/>', back: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>', words: '<path d="M4 6h16M4 12h10M4 18h7"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', bin: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>' };
+  function texts(ctx) {
+    const app = document.getElementById('app'), wrap = app.querySelector('.wrap'), q = s => wrap.querySelector(s);
+    const o = Object.assign({}, ctx, { title: 'Moje teksty', cls: 'xtx' + (ctx.add ? ' xtx-add' : ''), noInfo: true, cells: [], hlines: [2] });
+    o.after = (root, g) => {
+      const tg = q('#tAddToggle');
+      const cn = cellAt(g, 'NT', 4, 1, 1, 1, '', 'hx-act1 hx-sep' + (ctx.add ? ' hx-on' : ''));
+      if (tg && tg.tagName === 'BUTTON') proxy(cn, tg, big(IC_T.plus, 'Nowy tekst', '', ctx.has ? 'N' : ''), 'Nowy tekst (N)');
+      else { const b = el('button', 'hx-px', big(IC_T.plus, 'Nowy tekst', '', '')); b.type = 'button'; b.tabIndex = -1; b.setAttribute('aria-disabled', 'true'); cn.appendChild(b); cn.classList.add('hx-btn'); }
+      if (ctx.add) {
+        const fl = q('label[for=tFile]'), cf = cellAt(g, 'NF', 5, 1, 1, 1, '', 'hx-act1 hx-sep');
+        if (fl) { const b = el('button', 'hx-px', big(IC_T.file, 'Wczytaj plik…', '.txt · .srt · .vtt', '')); b.type = 'button'; b.onclick = () => { const f = q('#tFile'); if (f) f.click(); }; cf.appendChild(b); cf.classList.add('hx-btn'); fl.classList.add('hx-hid'); }
+        const cs = cellAt(g, 'NS', 6, 1, 1, 1, '#E3EED3', 'hx-act1'); proxy(cs, q('#tAdd'), big(IC_T.save, 'Zapisz tekst', '', ''), 'Zapisz tekst');
+      }
+      /* lista */
+      const cl = cellAt(g, 'TL', 1, 2, 3, 3, '', 'hx-mbody hx-tlist');
+      cl.appendChild(el('div', 'hx-tlh', 'Twoje teksty · ' + ctx.list.length));
+      const per = 9, pages = Math.max(1, Math.ceil(ctx.list.length / per)); let pg = Math.min(ctx.page || 0, pages - 1);
+      const box = el('div', 'hx-tl'); cl.appendChild(box);
+      const draw = () => { box.innerHTML = '';
+        ctx.list.slice(pg * per, pg * per + per).forEach((x, i) => {
+          const b = el('button', 'hx-trow' + (x.open ? ' on' : ''), '<span class="hx-kc">' + (i + 1) + '</span><b>' + esc(x.title) + '</b><small>' + esc(x.meta) + '</small><u><i style="width:' + x.pct + '%"></i></u>');
+          b.type = 'button'; b.title = x.title; b.onclick = () => ctx.openText(x.id); box.appendChild(b); });
+        if (pages > 1) { const pp = el('div', 'hx-lpg hx-tpg', '<button type="button" class="hx-pgb" data-d="-1"' + (pg ? '' : ' disabled') + '>‹</button><span>strona ' + (pg + 1) + ' z ' + pages + '</span><button type="button" class="hx-pgb" data-d="1"' + (pg < pages - 1 ? '' : ' disabled') + '>›</button>');
+          pp.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { pg = Math.max(0, Math.min(pages - 1, pg + +b.dataset.d)); ctx.setPage(pg); draw(); }); box.appendChild(pp); } };
+      draw();
+      if (ctx.add) {
+        const ca = cellAt(g, 'TA', 4, 2, 5, 3, '', 'hx-mbody hx-tadd hx-sep');
+        const d = q('.tadd .desc'); if (d) ca.title = d.textContent.trim();
+        ca.appendChild(el('div', 'hx-tlh', 'Nowy tekst'));
+        ['#tBody', '#tPunct', '#tMsg'].forEach(s => { const e = q(s); if (e) ca.appendChild(e); });
+        const inf = q('#tInfo'); if (inf) { inf.classList.add('hx-tcnt'); ca.appendChild(inf); }
+        return;
+      }
+      const O = ctx.open; if (!O) { cellAt(g, 'TE', 4, 2, 5, 3, '', 'hx-mbody hx-sep hx-tempty').appendChild(el('div', '', 'Wybierz tekst z listy (1–9) albo dodaj nowy (N).')); return; }
+      const ct = cellAt(g, 'TT', 4, 2, 5, 1, '', 'hx-mbody hx-ttl hx-sep');
+      const ed = q('#tEdit');
+      if (ed) { ct.appendChild(ed); const ok = q('#tEditOk'); if (ok) ct.appendChild(ok); }
+      else { ct.appendChild(el('h2', '', esc(O.title)));
+        const pen = q('[data-tedit]'), bin = q('[data-tdel]'), ib = el('div', 'hx-tic');
+        [[pen, IC_T.pen, 'Zmień tytuł'], [bin, IC_T.bin, 'Usuń tekst']].forEach(a => { if (!a[0]) return; const b = el('button', 'hx-tib', svg(a[1], 20)); b.type = 'button'; b.title = a[2]; b.onclick = () => a[0].click(); ib.appendChild(b); });
+        ct.appendChild(ib); }
+      ct.appendChild(el('u', 'hx-tbar', '<i style="width:' + O.pct + '%"></i>'));
+      const cs = cellAt(g, 'TS', 4, 3, 5, 1, '', 'hx-mbody hx-tnums hx-sep');
+      O.nums.forEach(n => cs.appendChild(el('div', 'hx-tn', '<b>' + n[0] + '</b><small>' + esc(n[1]) + '</small>')));
+      let c = 4, pg2 = true; const add = (sel, w, ic, lab, sub, key, green) => { const b = q(sel); if (!b) return; const cc = cellAt(g, 'TB' + c, c, 4, w, 1, green ? '#E3EED3' : '', 'hx-act1' + (green || pg2 ? '' : ' hx-sep')); proxy(cc, b, big(ic, lab, sub, key), lab); c += w; pg2 = !!green; };
+      add('[data-ttr]', 2, IC_T.tr, 'Tłumacz z AI', O.trSub, 'T', true);
+      add('[data-tread]', 1, IC_T.read, 'Czytaj', '', 'C');
+      add('[data-tback]', 1, IC_T.back, 'Tłumaczenie wsteczne', O.backSub, '');
+      add('[data-twl]', 1, IC_T.words, 'Słowa z tekstu', O.wordsSub, '');
+    };
+    return module(o);
+  }
+  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts };
 })();

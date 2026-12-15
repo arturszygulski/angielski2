@@ -2063,7 +2063,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.101'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.102'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -7038,6 +7038,8 @@
     const ai = AI.enabled();
     if (!texts.length) TXO.add = true;
     if (TXO.open && !D().texts[TXO.open]) TXO.open = null;
+    const NEWUI = uiNewOn(); // upd402: w nowym wyglądzie zawsze jest otwarty tekst (pierwszy), Esc wraca na stronę główną
+    if (NEWUI && !TXO.add && !TXO.open && texts.length) TXO.open = texts[0].id;
     const trInfo = T => {
       const st = textStats(T), tr = T.tr;
       const trDone = tr ? Object.keys(tr.done || {}).length : 0, trOk = tr ? Object.values(tr.done || {}).filter(d => d.v === 'ok' || d.self).length : 0;
@@ -7105,6 +7107,23 @@
       if (plainKey(e, 'KeyT') && ai) { e.preventDefault(); startTrx(O.id); }
       else if (plainKey(e, 'KeyC')) { e.preventDefault(); go('reader', O.id); }
     };
+    if (NEWUI) {
+      const kh = keyHandler;
+      keyHandler = e => {
+        if (!typingInField() && e.key === 'Escape' && !(TXO.add && texts.length)) { e.preventDefault(); go('home'); return; }
+        if (!typingInField() && !e.altKey && !e.ctrlKey && !e.metaKey && /^[1-9]$/.test(e.key)) { const x = texts[(TXO.page || 0) * 9 + (+e.key - 1)]; if (x) { e.preventDefault(); TXO.add = false; TXO.open = x.id; TXO.edit = null; renderTexts(); } return; }
+        kh(e);
+      };
+      /* niedokończony wklejony tekst zostaje do powrotu w tryb dodawania */
+      const tb = $('#tBody'); if (tb) { if (TXO.draft && !tb.value) tb.value = TXO.draft; tb.addEventListener('input', () => { TXO.draft = tb.value; }); }
+      const ta = $('#tAdd'); if (ta) ta.addEventListener('click', () => { setTimeout(() => { if (!TXO.add) TXO.draft = ''; }, 0); });
+      const list = texts.map(T => { const { st, pct } = trInfo(T); return { id: T.id, title: T.title, meta: st.words + ' słów · ' + new Date(T.added).toLocaleDateString('pl-PL'), pct, open: !TXO.add && TXO.open === T.id }; });
+      let open = null; const OT = !TXO.add && TXO.open && D().texts[TXO.open];
+      if (OT) { const { st, tr, trDone, trOk, pct } = trInfo(OT), trIn = tr && tr.list && tr.pos < tr.list.length, back = trBackDue(OT).length, wl = textWordList(OT).length;
+        open = { title: OT.title, pct, trSub: trIn ? 'dalej od zdania ' + (tr.list[tr.pos] + 1) : '', backSub: back ? back + ' ' + (back === 1 ? 'zdanie' : back < 5 ? 'zdania' : 'zdań') + ' z wczoraj' : '', wordsSub: wl ? String(wl) : '',
+          nums: [[st.sents, 'zdań'], [trDone + ' z ' + st.sents, 'zdań w Tłumaczu z AI'], [trOk, 'dobrze'], [st.marked, 'zaznaczone do nauki'], [st.learn, 'w nauce'], [st.done, 'opanowane']] }; }
+      nmod({ fn: 'texts', add: !!TXO.add, has: texts.length > 0, list, open, page: TXO.page || 0, setPage: p => { TXO.page = p; }, openText: id => { TXO.add = false; TXO.open = id; TXO.edit = null; renderTexts(); } }, () => renderTexts());
+    }
   }
   function bindTextAdd(ai) {
     let fileTitle = '';
