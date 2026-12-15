@@ -127,7 +127,7 @@
     /* Boss / Test miesiąca 1×1 */
     const bs = c.boss;
     if (bs.test) o += cell('BO', 8, 4, 1, 1, '#F7F3E3', 'hn-sep hn-boss', '<span class="hn-bi">' + svg(I.test) + '</span><div><b>Test miesiąca</b><small>ok. 10 minut</small></div>' + K('P') + (bs.state === 'ready' ? '<span id="bossGo" hidden></span>' : ''),
-      { tag: 'button', a: ' id="mTest" title="Sprawdzisz, ile urosłeś — wynik trafi na wykres poziomu w Statystykach."' });
+      { tag: 'button', a: ' id="mTest" title="Sprawdzisz, ile urosłeś — wynik trafi na wykres poziomu w Statystykach. (P)"' });
     else if (bs.state === 'ready') o += cell('BO', 8, 4, 1, 1, '#F7F3E3', 'hn-sep hn-boss', '<span class="hn-bi">' + svg(I.trophy) + '</span><div><b>Boss tygodnia</b><small>' + bs.n + ' trudnych · ×2 XP' + (bs.last ? ' · ostatnio ' + bs.last : '') + '</small></div>' + K('B'),
       { tag: 'button', a: ' id="bossGo" title="Najtrudniejsze elementy z ostatnich tygodni · podwójne XP"' });
     else if (bs.state === 'won') o += cell('BO', 8, 4, 1, 1, '#F7F3E3', 'hn-sep hn-boss off', '<span class="hn-bi">' + svg(I.trophy) + '</span><div><b>Boss pokonany' + (bs.clean ? ' — bez błędu!' : '') + '</b><small>kolejny w poniedziałek</small></div>');
