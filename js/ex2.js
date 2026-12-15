@@ -984,6 +984,10 @@
     ns.forEach(n => { const v = n.nodeValue; if (v.indexOf(' ') < 0) return; const w = v.replace(ORPH, (m, a, b) => a + b + '\u00A0').replace(ORPH, (m, a, b) => a + b + '\u00A0'); if (w !== v) n.nodeValue = w; });
   }
   window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx, tenses, tense, talk, listen, play, report, test, placement, welcome, race };
+  /* upd442: Statystyki — po wybraniu działu treść (rzędy 2–4) na białym, kafelek z nazwą jak był; kreski działowe w środku zostają, kreska nad białym polem znika */
+  { const st0 = window.ExNew.stats; window.ExNew.stats = function (ctx) { const r = st0.apply(this, arguments);
+      if (!ctx.board) { const g = document.querySelector('#app .xs .hx-g'); if (g) [...g.children].forEach(c => { const row = parseInt(c.style.gridRow) || 0; if (c.classList.contains('hx-hl')) { if (row === 2) c.remove(); return; } if (row >= 2 && !c.style.background) { c.style.background = '#FFFFFF'; c.classList.add('hx-white'); } }); }
+      return r; }; }
   Object.keys(window.ExNew).forEach(k => { const f = window.ExNew[k]; window.ExNew[k] = function () { const r = f.apply(this, arguments); try { orph(document.getElementById('app')); } catch (e) { } return r; }; });
   window.ExNew.orph = orph;
 })();

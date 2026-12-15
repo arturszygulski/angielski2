@@ -1100,3 +1100,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd441 (v1.141) — Wciśnięcie „Start”: szybki start, powolny koniec
 - Zmniejszanie 0,42 s z krzywą „ease-out expo” (cubic-bezier(.16,1,.3,1)) — prawie cały ruch na początku, długie wyhamowanie; przejście na Krok po kroku po 0,3 s.
+
+### upd442 (v1.142) — Statystyki: otwarty dział na białym
+- Po wybraniu działu treść (rzędy 2–4) białe; kafelek z nazwą działu bez zmian (zielony); kreska nad białym polem znika, kreski działowe w środku zostają. Plansza wyboru działów — kremowa. Rozszerzona ZASADA: białe = to, czym się teraz zajmujesz (zadanie albo otwarta treść).
