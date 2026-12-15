@@ -1025,3 +1025,8 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 ### upd423 (v1.123) — Wymowa: wykres 14 dni i kółko wyniku
 - Mały wykres „Ostatnie 14 dni” był rozciągany (preserveAspectRatio=none): cyfra „80” szeroka, kółko testu jako elipsa, obcy font. W nowym wyglądzie rysowany 640×84 z zachowaniem proporcji (opcja `fit` w prLine), napisy HnMon, „7 dni” liczby HnLit. Klasyczny bez zmian.
 - Kółko wyniku po nagraniu (pd-res) nie ściska się już w wierszu — stałe 70 px, liczba mieści się w środku.
+
+### upd424 (v1.124) — Wyścig z czasem w nowym designie
+- ExNew.race: r1 — strzałka = Pomiń/Zakończ (Esc), żółty tytuł 2×1 „Wyścig z czasem” (+ Graj / Rozgrzewka), Trafienia c4, zegar c5–6 (beżowe cyfry jak w ćwiczeniach, rekord pod spodem).
+- r2–3 biały panel na całą szerokość: słowo po polsku (HnLit 46px), zdanie z luką, kropki poziomu słowa w prawym górnym rogu, wynik (zielony/ceglasty, do lewej), pole odpowiedzi.
+- r4: podpowiedź klawiszy c1–5; „Umiem to” (Alt+U, ciemniejsza zieleń) albo po błędzie „Dalej” (Enter, jasna zieleń) c8. Okienko końca wyścigu — wspólny wygląd modali.

@@ -927,5 +927,24 @@
         tl('ST', 7, 2, q('#startTest'), IC_P.next, 'Zrób test poziomu', 'Enter', '#E3EED3');
       } }));
   }
-  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx, tenses, tense, talk, listen, play, report, test, placement, welcome };
+  /* upd424: Wyścig z czasem (Na start / Graj) */
+  function race(ctx) {
+    const app = document.getElementById('app'), wrap = app.querySelector('.wrap'), q = s => wrap.querySelector(s);
+    const tt = q('.ex-title span'), lbl = q('.lcd .lbl'), cmb = q('.combo');
+    const o = Object.assign({}, ctx, { cls: 'xte xrc', title: 'Wyścig z czasem', sub: tt ? tt.textContent.split(' · ')[0] : '', titleW: 2, back: '#quit', backIcon: true, backTip: ctx.play ? 'Zakończ' : 'Pomiń', cells: [], noInfo: true, hlines: [] });
+    o.after = (root, g) => {
+      const ci = cellAt(g, 'IN', 4, 1, 1, 1, '', 'hx-mbody hx-rcinfo'); ci.innerHTML = '<span class="hx-tklh">Trafienia</span><b>' + esc(cmb ? cmb.textContent.replace(/\D+/g, '') : '0') + '</b>';
+      const ck = cellAt(g, 'CK', 5, 1, 2, 1, '', 'hx-mbody hx-sep hx-rcclk'); ck.appendChild(el('span', 'hx-tklh', 'Do końca')); const rc = q('#rclock'); if (rc) ck.appendChild(rc); if (lbl) ck.appendChild(el('small', '', esc(lbl.textContent)));
+      const card = q('main.ex-card'), cw = cellAt(g, 'W', 1, 2, 8, 2, '#fff', 'hx-mbody hx-rcw');
+      const ws = card.querySelector('.wscale'); if (ws) { ws.classList.add('hx-rcws'); cw.appendChild(ws); }
+      ['.prompt-word', '.race-ex', '.fb', '.answer-box'].forEach(s => { const e = card.querySelector(s); if (e) cw.appendChild(e); });
+      const note = [...card.querySelectorAll(':scope > .small-note')].pop(); const cn = cellAt(g, 'NT', 1, 4, 5, 1, '', 'hx-mbody hx-terule'); if (note) cn.appendChild(note);
+      const kn = q('#rKnown'), nx = q('#rNext');
+      const tl = (id, c, btn, ic, lab, key, bg) => { const e = cellAt(g, id, c, 4, 1, 1, bg, 'hx-act1'); proxy(e, btn, big(ic, lab, '', key), lab); };
+      if (kn) tl('KN', 8, kn, IC_T.save, 'Umiem to', 'Alt+U', '#D9E6C6');
+      if (nx) tl('NX', 8, nx, IC_P.next, 'Dalej', 'Enter', '#E3EED3');
+    };
+    return module(o);
+  }
+  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx, tenses, tense, talk, listen, play, report, test, placement, welcome, race };
 })();

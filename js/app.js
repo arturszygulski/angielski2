@@ -1471,7 +1471,8 @@
       if (altKey(e, 'KeyU') && R.phase === 'q') { e.preventDefault(); raceKnown(); return; }
       if (e.key === 'Enter' && R.phase === 'q') { e.preventDefault(); raceSubmit(inp.value); return; }
       if (e.key === 'Enter' && R.phase === 'show') { e.preventDefault(); raceNext(); }
-    };
+    };    nmod({ fn: 'race', play: !!S.play }, () => renderRace()); // upd424
+    if (R.phase === 'q' && $('#ans')) $('#ans').focus();
   }
   /* „Umiem to” w wyścigu: słowo (cała rodzina ćwiczeń) znane, znika z wyścigu i z nauki */
   function raceKnown() {
@@ -2075,7 +2076,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.123'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.124'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';

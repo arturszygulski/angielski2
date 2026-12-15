@@ -1847,3 +1847,28 @@ html[data-ui="new"] #app .btn.pressed,html[data-ui="new"] #app .btn.pressed:focu
 .xpl .pm14 .pm-f{font:500 11.5px HnMon !important}
 .xpl .pl-ring{flex:0 0 auto !important}
 .xpl .pl-ring.sm{flex:0 0 70px !important;min-width:70px}
+/* ===== upd424: Wyścig z czasem ===== */
+.xrc .hx-rcinfo{display:flex !important;flex-direction:column;justify-content:flex-end;gap:6px}
+.xrc .hx-rcinfo b{font:900 52px/1 HnLit;color:#0F3B2E}
+.xrc .hx-rcclk{display:flex !important;flex-direction:column;justify-content:flex-end;gap:8px}
+#app .xrc #rclock{all:unset;font:900 58px/1 HnLit !important;color:#DCD4BB !important;letter-spacing:-.02em}
+#app .xrc #rclock.paused{opacity:.55}
+.xrc .hx-rcclk small{font:500 11.5px/1.35 HnMon;opacity:.8}
+.xrc .hx-rcw{display:flex !important;flex-direction:column;justify-content:center;gap:14px;padding:30px 56px !important;position:relative}
+.xrc .prompt-word{font:900 46px/1.15 HnLit !important;color:#0F3B2E;text-align:left !important;margin:0 !important}
+.xrc .race-ex{font:500 18px/1.45 HnMon !important;text-align:left !important;margin:0 !important;color:#0F3B2E;opacity:.85}
+.xrc .race-ex .gap{background:none !important;box-shadow:none !important;border-bottom:2px solid #0F3B2E !important;border-radius:0 !important}
+.xrc .hx-rcws{position:absolute;top:24px;right:30px;display:flex;align-items:center;gap:8px}
+.xrc .hx-rcws .small-note{font:600 12px HnMon !important;margin:0}
+.xrc .fb{max-width:none !important;margin:0 !important;background:none !important;box-shadow:none !important;border:0 !important;padding:0 !important;font:500 17px HnMon !important;display:flex;gap:10px;align-items:center}
+.xrc .fb.ok{color:#3E7D45 !important} .xrc .fb.bad{color:#B5523B !important} .xrc .fb.uns{color:#9A6B12 !important}
+.xrc .fb b{font-family:HnLit;font-weight:800}
+.xrc .answer-box{width:100%;max-width:1110px !important;margin:0 !important}
+.xrc .answer-box label{display:none}
+#app .xrc input.answer{width:100%;box-sizing:border-box;height:72px;border:0 !important;border-radius:20px !important;background:#F6F2E2 !important;box-shadow:none !important;font:500 28px HnMon !important;color:#0F3B2E;padding:0 30px !important;text-align:left !important}
+.xrc .hx-terule .small-note{font:500 13.5px/1.6 HnMon !important;text-align:left !important;margin:auto 0 !important}
+#app .xrc .answer-box label{display:none !important}
+.xrc .fb{justify-content:flex-start !important;text-align:left !important;width:100%}
+#app .xrc .hx-terule{justify-content:flex-start !important}
+#app .xrc .hx-terule .small-note{width:100%;text-align:left !important}
+#app .xrc .hx-rcw .fb{align-self:flex-start !important;justify-content:flex-start !important;width:auto !important;max-width:none !important;margin:0 !important}
