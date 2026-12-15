@@ -2063,7 +2063,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.110'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.111'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4090,7 +4090,7 @@
       }
       if (plainKey(e, 'KeyP') && $('#sweepGo')) { e.preventDefault(); startSweep(0, 'play'); return; }
       if (!e.altKey && !e.ctrlKey && /^[0-9]$/.test(e.key)) { e.preventDefault(); const g = PLAY_GAMES[(+e.key + 9) % 10]; if (g) startPlay(g.id); }
-    };
+    };    nmod({ fn: 'play' }, () => renderPlayMenu()); // upd411
   }
   /* ================= WYMOWA: pary dźwięków (upd214) =================
      Krok 1 — ucho: lektor mówi jedno słowo z pary, wybierasz które. Krok 2 — usta: mówisz słowo, rozpoznawanie sprawdza, czy usłyszało je, a nie parę.

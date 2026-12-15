@@ -968,3 +968,8 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd410 (v1.110, 15.12.2026) — Audycja: odpowiedzi jako wiersze
 - Pytanie w Audycji: bez kafelków — pod pytaniem 4 wiersze z proponowanymi odpowiedziami (1–4, Literata 19 px, cienkie linie). Po odpowiedzi: dobra mięta, Twoja zła biała z ceglastym paskiem z lewej, reszta przygaszona.
+
+### upd411 (v1.111, 15.12.2026) — Graj w nowym designie (?ui=new)
+- `renderPlayMenu` bez zmian + `nmod({ fn: 'play' })` → `ExNew.play`.
+- r1 domek · żółty „Graj” · c8. r2–3 c1–5: 10 gier 1×1 (2×5, klawisze 1–0), tylko linie modułów; ikona z łukiem dni bez gry (ceglasty), nazwa Literata na dole, „N twoje pary” pod ikoną Wymowy; opis i „kiedy ostatnio” w podpowiedzi; wyłączone przygaszone. r2 c6–8 Runda (opis + stan limitu; „wybierz klawiszem 1–0” w podpowiedzi) · r3 c6–8 Przegląd A1 (P, gdy zostały słowa). r4: Limit rundy (L wł./wył.) · Czas · Pytania · Wyścig (płaskie pigułki, wybrana ciemna).
+- Testy: G → Graj, L przełącza limit, Wyścig 90 s zapisuje się, 1 → gra, Esc; klasyczny bez błędów.

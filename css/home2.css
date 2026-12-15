@@ -1611,3 +1611,32 @@ html[data-ui=new] .qa-fab{display:none !important}
 #app .xls .hx-lsq .lopts .btn.bad{background:#FFFFFF !important;box-shadow:inset 4px 0 0 #B5523B !important;border-bottom-color:transparent !important}
 #app .xls .hx-lsq .lopts .btn.dim{opacity:.5 !important}
 #app .xls .hx-lsq .lopts .btn .k{background:none !important;box-shadow:none !important}
+/* ===== upd411: Graj (nowy design) ===== */
+.xpm .hx-mbody{padding:20px 24px !important;color:#0F3B2E;overflow:hidden}
+.xpm .hx-pmg{padding:0 !important;display:flex !important}
+#app .xpm .hx-pmg .game{all:unset;box-sizing:border-box;cursor:pointer;position:relative;width:100%;height:100%;display:flex !important;flex-direction:column;justify-content:flex-end;padding:20px 22px 24px;color:#0F3B2E;background:none !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;min-height:0 !important}
+#app .xpm .hx-pmg .game:hover{background:rgba(15,59,46,.04) !important}
+#app .xpm .hx-pmg .game:focus-visible{outline:2px solid #0F3B2E;outline-offset:-4px}
+#app .xpm .hx-pmg .game .gi{position:absolute;top:14px;left:16px;width:48px;height:48px;display:grid;place-items:center;color:#0F3B2E}
+#app .xpm .hx-pmg .game .gi svg{position:absolute}
+#app .xpm .hx-pmg .game .gi>svg:first-child{width:24px;height:24px;position:static}
+#app .xpm .hx-pmg .game b{font:800 20px/1.15 HnLit !important;padding:0 !important;color:#0F3B2E}
+#app .xpm .hx-pmg .game .gk{position:absolute;top:16px;right:16px}
+#app .xpm .hx-pmg .game .rec-tag{position:absolute;top:66px;left:18px;font:600 11px HnMon;background:#E3EED3;border-radius:6px;padding:1px 6px;color:#0F3B2E;border:0;box-shadow:none}
+#app .xpm .hx-pmg .game.off{opacity:.4;cursor:default}
+.xpm .gi svg circle[stroke],.xpm .gi svg path[stroke="#C8473A"]{stroke-width:3}
+.xpm .hx-pmdesc{display:flex !important;flex-direction:column;justify-content:flex-end;gap:8px}
+.xpm .hx-pmdesc p{font:500 15px/1.45 HnLit;margin:0}
+.xpm .hx-pmdesc .small-note{font:500 12.5px/1.45 HnMon !important;opacity:.85}
+.xpm .hx-tklh{font:600 11.5px HnMon;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.xpm .hx-pmll{display:flex !important;flex-direction:column;justify-content:center;gap:8px}
+.xpm .hx-pmlt{font:800 22px HnLit} .xpm .hx-pmls{font:500 12.5px/1.45 HnMon;opacity:.85}
+.xpm .hx-pmls .hx-kc{position:static !important;display:inline-block}
+.xpm .hx-pmlim{display:flex !important;flex-direction:column;justify-content:center;gap:12px}
+.xpm .hx-pmpills{display:flex;gap:8px;flex-wrap:wrap}
+#app .xpm .hx-pmpills .btn{background:#EAE4D0 !important;box-shadow:none !important;border:0 !important;border-radius:999px !important;color:#0F3B2E !important;font:600 13px HnMon !important;padding:7px 12px !important;min-height:0 !important;height:auto !important}
+#app .xpm .hx-pmpills .btn.pressed{background:#0F3B2E !important;color:#F7F3E3 !important}
+#app .xpm .hx-pmg .game .gk{bottom:auto !important;height:auto !important;min-height:0 !important;width:auto !important;line-height:1.4 !important}
+#app .xpm .hx-pmg .game .gi>svg:not(:first-child) [stroke]:not([stroke="none"]){stroke:#B5523B !important}
+#app .xpm .hx-pmg .game .gi>svg:not(:first-child) circle:first-child{stroke:#EAE4D0 !important}
+#app .xpm .hx-pmg .game b{font-size:19px !important;padding-right:6px !important}
