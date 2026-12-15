@@ -1072,3 +1072,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 ### upd433 (v1.133) — Skróty tylko w dymkach; strona główna — mniejsze nazwy
 - **ZASADA:** w nowym wyglądzie żadnych plakietek ze skrótami na kafelkach i przyciskach (Esc, Enter, Alt+…, litery na stronie głównej) — skrót jest dopisany w dymku po najechaniu myszką. Opisowe podpowiedzi klawiszy (np. „Shift+Enter sprawdź jako…”) zostają.
 - Strona główna: nazwy kafelków (8 modułów, Test miesiąca) o 20% mniejsze — 23 → 18,4 px.
+
+### upd434 (v1.134) — Krok po kroku: biały pas
+- Główny pas (rzędy 2–3, po zakończeniu 6×3) biały; kółko z ikoną jasnozielone, plakietka „n kart” beżowa; bez kresek pod 1. i 3. rzędem (stykają się z kolorowym polem).

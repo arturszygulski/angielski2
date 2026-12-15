@@ -1993,3 +1993,7 @@ html[data-ui="new"] .hx-kc,html[data-ui="new"] .hn-kc,html[data-ui="new"] .hn-k,
 /* strona główna: nazwy 8 kafelków o 20% mniejsze (23 → 18,4 px) */
 .hn-tile b{font-size:18.4px !important}
 .hn-boss b{font-size:18.4px !important} .hn-boss.off b{font-size:15.2px !important}
+/* upd434: Krok po kroku — główny pas biały */
+.xg .hx-gframe{background:#FFFFFF !important}
+.xg .hx-gframe .gd-frame{background:transparent !important;box-shadow:none !important}
+.xg .hx-gframe .gd-ico,.xg .hx-gframe [class*="gd-ic"]{background-color:#E3EED3 !important}
