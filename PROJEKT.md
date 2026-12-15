@@ -1041,3 +1041,7 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd426 (v1.126) — Luka dokładnie na podstawie pisma
 - Przerywana linia luki stała za wysoko (pole miało w środku niewidoczny tekst, więc jego linia bazowa wypadała niżej niż dolna krawędź). Teraz `overflow:hidden` — dolna krawędź pola = linia bazowa zdania; kreska 2,5 px.
+
+### upd427 (v1.127) — Ocena tłumaczenia bez powtórzeń, plakietka mieści się
+- Po odpowiedzi (nowy wygląd): gdy w okienku oceny jest „Ty: …”, dolne pole z odpowiedzią znika (było drugie „Ty:”); „Ty:” znika całkiem, gdy odpowiedź = poprawne zdanie (bez wielkości liter i interpunkcji); zwykły licznik „Twój problem: dobrze — n/4 dni bez błędu” ukryty, bo ten sam stan pokazuje moduł Słowo/Twój problem w rzędzie 1 (komunikat „opanowany ✓” i dopiski zostają).
+- Plakietka typu (c4): bez pigułki, mniejsze odstępy liter, bez „Twój problem” (jest w module obok) — np. „TŁUMACZENIE / PAST SIMPLE: SAW”; nic się nie ucina.

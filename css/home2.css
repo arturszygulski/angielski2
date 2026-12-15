@@ -1931,3 +1931,7 @@ html[data-ui="new"] #app .pl-top{justify-content:flex-start !important;gap:18px}
 .xte .hx-tecard .ex-card{padding:0 32px !important;max-width:none !important}
 /* upd426: luka — dolna krawędź dokładnie na podstawie pisma (overflow:hidden = linia bazowa na dole pola) */
 html[data-ui="new"] #app .sentence .gap,html[data-ui="new"] #app .ex-s .gap,html[data-ui="new"] #app .race-ex .gap,html[data-ui="new"] #app .gap.inset{overflow:hidden !important;line-height:1 !important;height:.6em !important;border-bottom-width:2.5px !important}
+/* upd427: plakietka typu w module c4 — bez pigułki, mieści się w 1 module (do 4 linii) */
+.xn .hx-tgc{overflow:hidden}
+.xn .hx-tg2{letter-spacing:.06em !important;font-size:11px !important;line-height:1.55 !important;word-break:break-word;overflow-wrap:anywhere}
+.xn .hx-tg2 *{background:none !important;padding:0 !important;border:0 !important;box-shadow:none !important;color:inherit !important;font:inherit !important;letter-spacing:inherit !important;display:inline !important}

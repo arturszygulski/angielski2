@@ -64,7 +64,7 @@
     const tb = $('.ex-title b'), tsub = $('.ex-title > span'), tg = main.querySelector('.ex-top .tag');
     const sub = (tsub ? tsub.textContent : '') + (ctx.guideStep ? ' · ' + ctx.guideStep : '');
     ct.innerHTML = (sub ? '<div class="hx-lbl">' + esc(sub) + '</div>' : '') + '<h1>' + esc(tb ? tb.textContent : '') + '</h1>';
-    const ctg = cellAt(g, 'TG', 4, 1, 1, 1, '', 'hx-tgc'); if (tg) ctg.innerHTML = '<span class="hx-lbl hx-tg2">' + tg.innerHTML.split(' · ').join('<br>') + '</span>';
+    const ctg = cellAt(g, 'TG', 4, 1, 1, 1, '', 'hx-tgc'); if (tg) ctg.innerHTML = '<span class="hx-lbl hx-tg2">' + tg.innerHTML.split(' · ').filter(s => !(ctx.stub && /ub-tag/.test(s))).join('<br>') + '</span>'; // upd427: „Twój problem” już w module Słowo
     const cp = cellAt(g, 'P', 5, 1, 2, 1, '', 'hx-sep hx-prog');
     cp.innerHTML = '<div class="hx-lbl">' + esc(ctx.timerLabel) + '</div>';
     const row = el('div', 'hx-prow'); cp.appendChild(row);
@@ -97,6 +97,12 @@
       if (pop) { pop.classList.add('hx-pop'); main.insertBefore(pop, main.firstChild); }
       else { const fbl = main.querySelector(':scope > .fb'); if (fbl) main.insertBefore(fbl, main.firstChild); }
       const lab = main.querySelector('.answer-box > label'); if (lab) lab.textContent = 'Ty:';
+      /* upd427: bez powtórzeń — gdy w okienku oceny jest już „Ty:”, dolne pole z odpowiedzią znika; „Ty:” znika, gdy odpowiedź = poprawne zdanie; licznik „Twojego problemu” jest w module Słowo w rzędzie 1 */
+      const pty = main.querySelector('.pop-ty'), pops = main.querySelector('.pop-s'), abx = main.querySelector('.answer-box');
+      const norm = s => (s || '').toLowerCase().replace(/^ty:\s*/, '').replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (pty && abx) abx.classList.add('hx-hid');
+      if (pty && pops && norm(pty.textContent) === norm(pops.textContent)) pty.classList.add('hx-hid');
+      main.querySelectorAll('.ub-msg').forEach(m => { if (/: dobrze — \d+\/\d+ dni bez błędu\.$/.test(m.textContent.trim())) m.classList.add('hx-hid'); });
     }
 
     /* boki 2×2 i dolny rząd */
