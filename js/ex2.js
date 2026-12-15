@@ -891,15 +891,15 @@
   function placement(ctx) {
     const app = document.getElementById('app'), wrap = app.querySelector('.wrap'), q = s => wrap.querySelector(s);
     const h1 = q('header h1'), msg = q('header p.muted');
-    return module(Object.assign({}, ctx, { cls: 'xte xpl', title: h1 ? h1.textContent : 'Twój poziom', titleW: 2, back: '#go', hlines: [2], cells: [], noInfo: true,
+    return module(Object.assign({}, ctx, { cls: 'xte xpl', title: h1 ? h1.textContent : 'Twój poziom', titleW: 2, back: '#go', hlines: [2, 4], cells: [], noInfo: true,
       after: (root, g) => {
         const ci = cellAt(g, 'IN', 4, 1, 4, 1, '', 'hx-mbody hx-teinfo'); if (msg) ci.appendChild(el('p', '', msg.innerHTML));
         [...wrap.querySelectorAll('.skills .skill')].forEach((s, i) => {
           const nm = s.querySelector('.name'), v = s.querySelector('.val b'), f = s.querySelector('.fill');
-          const c = cellAt(g, 'S' + i, 1 + i * 2, 2, 2, 2, i % 2 ? '#D9E6C6' : '#E3EED3', 'hx-plsk');
+          const c = cellAt(g, 'S' + i, 1 + i * 2, 2, 2, 2, '', 'hx-plsk' + (i ? ' hx-sep' : ''));
           c.innerHTML = '<div class="n">' + esc(nm ? nm.textContent : '') + '</div><div class="v">' + esc(v ? v.textContent : '') + '</div><div class="tr"><i style="width:' + (f ? parseFloat(f.style.height) / 70 * 100 : 0) + '%"></i></div>';
         });
-        const nt = q(':scope > p.small-note'); const cn = cellAt(g, 'NT', 7, 2, 2, 2, '', 'hx-mbody hx-plnote'); if (nt) cn.appendChild(nt);
+        const nt = q(':scope > p.small-note'); const cn = cellAt(g, 'NT', 7, 2, 2, 2, '', 'hx-mbody hx-plnote hx-sep'); if (nt) cn.appendChild(nt);
         const go = q('#go'); if (go) { const e = cellAt(g, 'GO', 7, 4, 2, 1, '#E3EED3', 'hx-act1'); proxy(e, go, big(IC_P.next, 'Zacznij naukę', '', 'Enter'), 'Zacznij naukę'); }
       } }));
   }

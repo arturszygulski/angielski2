@@ -983,5 +983,5 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - Klasyczny wygląd bez zmian.
 
 ### upd414 (v1.114) — Wynik Testu poziomu + poprawka raportu
-- ExNew.placement: tytuł „Twój poziom” 2 moduły, r1 komunikat c4–7, r2–3 trzy umiejętności po 2×2 (szachownica zieleni, duża litera poziomu HnLit 96px, płaski pasek), notka c7–8 r2–3, „Zacznij naukę” c7–8 r4 (zielony). W nowym wyglądzie Enter = start nauki. Przy błędzie wraca klasyczny ekran.
+- ExNew.placement: tytuł „Twój poziom” 2 moduły, r1 komunikat c4–7, r2–3 trzy umiejętności po 2×2 (bez koloru, kreski pionowe między nimi, duża litera poziomu HnLit 96px, płaski pasek), notka c7–8 r2–3, „Zacznij naukę” c7–8 r4 (zielony). W nowym wyglądzie Enter = start nauki. Przy błędzie wraca klasyczny ekran.
 - Raport: pasek „na tle rekordu” w KPI Minuty jako płaska linia (bez kropek seg-row).
