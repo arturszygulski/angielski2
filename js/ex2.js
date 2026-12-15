@@ -565,8 +565,10 @@
     const bs = btns.slice().reverse(), nb = Math.min(bs.length, 9 - minC); let c = 8;
     bs.forEach((b, k) => { if (c < minC) return; const prim = b.classList.contains('primary');
       const cell = cellAt(g, 'PB' + c, c, 4, 1, 1, '', 'hx-act1 hx-plb' + (prim ? ' hx-plprim' : k < nb - 1 ? ' hx-sep' : ''));
-      proxy(cell, b, big(IC_P[PICON[b.id]] || IC_P.play, btnLab(b), '', btnKey(b)), btnLab(b)); c--; });
+      const lb = BLAB[b.id]; proxy(cell, b, big(IC_P[PICON[b.id]] || IC_P.play, lb ? lb[0] : btnLab(b), lb ? lb[1] : '', btnKey(b)), btnLab(b)); c--; });
   }
+  /* krótsze nazwy kafelków (max 2 wiersze); reszta oryginalnej nazwy jako dopisek po najechaniu */
+  const BLAB = { trHead: ['Tłumaczę w głowie', 'pokaż tłumaczenie'], trReadAll: ['Przeczytaj z lektorem', 'całość'], trRetell: ['Streszczenie', 'po angielsku'], trRetBack: ['Wróć', 'do podsumowania'], trNextPart: ['Następna część', ''] };
   Object.assign(PICON, { prSlow: 'again', prIdk: 'how', prHow: 'how', prBoth: 'ear', prNext: 'next', prMic2: 'again', prAgain: 'again', prHome: 'next' });
   /* Pary dźwięków (gra): ucho — 2 słowa jako duże pola; usta — słowo + mikrofon; koniec rundy */
   function pairs(ctx) {
@@ -649,5 +651,26 @@
     const hl = r.querySelector('.reader-legend .hint-line'); if (hl) { const c = hl.closest('.hx-minfo'); if (c) c.title = hl.textContent.trim(); hl.remove(); }
     return r;
   }
-  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader };
+  /* upd406: Tłumacz z AI — wspólny układ 6 widoków: r1 domek+strzałka · żółty tytuł · „zdanie N z M” + pasek zdań · Słowa z tekstu; r2–3 treść; r4 przyciski od prawej */
+  Object.assign(PICON, { trCheck: 'next', trNext: 'next', trDupNext: 'next', trHead: 'how', trReadAll: 'ear', trRetell: 'chain', trRetBack: 'skip', trRetCheck: 'next', trBNext: 'next', trBSkip: 'skip', trBCheck: 'next', trNextPart: 'next', trFinish: 'next', trRetry: 'again', trAskBtn: 'how' });
+  function trx(ctx) {
+    const app = document.getElementById('app'), wrap = app.querySelector('.wrap.tr-wrap'), q = s => wrap.querySelector(s);
+    const sub = q('.ex-title span'), right = q('.tr-right'), rb = right ? [...right.querySelectorAll('button')] : [];
+    const o = Object.assign({}, ctx, { wrap: '.wrap.tr-wrap', cls: 'xtr', title: 'Tłumacz z AI', home2: true, backTip: 'Teksty', hlines: [2, 4], noInfo: true, cells: [] });
+    o.after = (root, g) => {
+      const ci = cellAt(g, 'I', 3, 1, rb.length ? 4 : 5, 1, '', 'hx-minfo hx-trinfo');
+      if (sub) ci.appendChild(el('div', 'hx-trsub', sub.innerHTML));
+      const pr = q('.tr-prog'); if (pr) ci.appendChild(pr);
+      rb.slice(0, 1).forEach(b => { const c = cellAt(g, 'RW', 7, 1, 1, 1, '', 'hx-act1 hx-sep'); const lb = btnLab(b), mm = /\s*\(?(\d+)\)?\s*$/.exec(lb); proxy(c, b, big(IC_T.words, 'Słowa z tekstu', mm ? mm[1] : '', btnKey(b)), lb); });
+      const cc = cellAt(g, 'C', 1, 2, 8, 2, '', 'hx-mbody hx-trcard');
+      [...wrap.children].forEach(e => { if (e.tagName === 'HEADER' || e.matches('.tr-prog,.tr-under,.tr-modes,.tr-h2')) return; cc.appendChild(e); });
+      const md = [...wrap.querySelectorAll('.tr-modes [data-trmode]')];
+      if (md.length) { const h2 = q('.tr-h2'); if (h2) { const ch = cellAt(g, 'MH', 1, 4, 4, 1, '', 'hx-mbody hx-trmh'); ch.appendChild(h2); }
+        md.forEach((b, k) => { const hard = b.dataset.trmode === 'hard', c = cellAt(g, 'M' + k, hard ? 5 : 7, 4, 2, 1, hard ? '#E3EED3' : '', 'hx-act1');
+          const bb = b.querySelector('b'), sp = b.querySelector('span:not(.kbd)'); proxy(c, b, big(hard ? IC_P.play : IC_T.read, bb ? bb.textContent : btnLab(b), sp ? sp.textContent : '', btnKey(b)), bb ? bb.textContent : ''); }); }
+      const bt = [...wrap.querySelectorAll('.tr-under button')]; if (bt.length) btnRow(g, bt, 4);
+    };
+    return module(o);
+  }
+  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx };
 })();

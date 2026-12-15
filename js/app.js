@@ -2063,7 +2063,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.105'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.106'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -6770,6 +6770,7 @@
     }
     app.innerHTML = '<div class="wrap tr-wrap">' + html + '</div>';
     bindTrx(T);
+    nmod({ fn: 'trx' }, () => renderTrx()); // upd406: nowy design
   }
   async function trLoadIntro(T) {
     const tr = trData(T); if (tr.intro || TR.loading) return;

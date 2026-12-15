@@ -935,3 +935,11 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - r1: domek + strzałka do Tekstów (Esc) · żółty tytuł tekstu 2×1 (statystyki tekstu w podpowiedzi) · Czytaj na głos (Spacja) · legenda: do nauki ciemna przerywana, w nauce żółta, opanowane ciemnozielona ciągła (wskazówka „kliknij słowo…” w podpowiedzi) · c8.
 - Tekst c1–5 r2–4, Literata 19 px, przewijany w polu; bieżące zdanie jasnozielone, wybrany zwrot żółty. Panel c6–8 r2–4 (ten sam #rpanel): zwrot Literata 30 px, zdanie, Odsłuchaj S / Całe zdanie / Tłumacz zdanie T płaskie, wyjaśnienie AI, Znaczenie po polsku + Dodaj do nauki D (jasnozielony), Zapytaj AI Q; części oddzielone liniami, panel przewijany.
 - Testy: K → teksty, C → czytnik, klik słowa → panel, Esc Esc → teksty; klasyczny bez błędów.
+
+### upd406 (v1.106, 15.12.2026) — Tłumacz z AI w nowym designie (?ui=new)
+- `renderTrx` bez zmian + `nmod({ fn: 'trx' })` → `ExNew.trx` — jeden układ dla 6 widoków: r1 domek + strzałka (Teksty, Esc) · żółty „Tłumacz z AI” · tytuł / „zdanie N z M · trudne” + pasek zdań (zrobione ciemne, bieżące żółte z obwódką, trudne ceglaste, łatwe pominięte jasne; klik = przejście) · Słowa z tekstu (W, liczba po najechaniu) · c8. r2–3 treść widoku (płaska, Literata dla zdań, przewijana w polu gdy dłuższa). r4 przyciski od prawej (Sprawdź / Dalej / Zakończ jasnozielone c8).
+- Start: O czym jest tekst, liczby, Warto znać · r4 „Jak chcesz pracować?” + Tylko trudne (1) 2×1 jasnozielony + Wszystkie (2) 2×1 (opis trybu po najechaniu).
+- Zdanie: duże zdanie (nie znam — ceglaste podkreślenie, domyślam się — jasnożółte tło), Posłuchaj S, pola tłumaczenia + mikrofon płaskie.
+- Krótsze nazwy kafelków (max 2 wiersze), reszta w dopisku: Tłumaczę w głowie (pokaż tłumaczenie), Przeczytaj z lektorem (całość), Streszczenie (po angielsku), Wróć (do podsumowania), Słowa z tekstu.
+- `.hx-plprim` (główny przycisk w r4) jasnozielony na wszystkich ekranach.
+- Testy (bez internetu): start z danymi wprowadzenia, tryb Wszystkie → zdanie, oznaczanie słów, Esc → Teksty; klasyczny bez błędów. Widoki wynik/podsumowanie/streszczenie/wsteczne — do sprawdzenia przez Artura z AI.
