@@ -1085,3 +1085,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd437 (v1.137) — Litery nie są ucinane
 - Przyczyna: zdanie (.sentence) miało overflow:hidden przy wysokości linii 1,2 — ogonki liter (g, y, p, ę, ą) wychodziły poza linię i były obcinane. ZASADA: w nowym wyglądzie zdania, tytuły, nazwy kafelków i słowa oceny bez obcinania (overflow visible, wysokość linii 1,3, mały zapas u dołu). Usunięty podwójny odstęp wokół wypełnionej luki.
+
+### upd438 (v1.138) — Strona główna: „Krok po kroku” na białym
+- Kafelek 2×2 „Krok po kroku” biały zamiast fioletowego (#D6CDEB) — biały = wejście do zadania, jak ekran po „Start”. Fiolet zostaje tylko na przycisku AI.

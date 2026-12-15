@@ -89,7 +89,7 @@
     /* Cel na dziś 2×2 */
     o += cell('G', 1, 2, 2, 2, '#F9D56E', 'hn-goal', goalRing(c));
     /* Krok po kroku 2×2 */
-    o += cell('K', 3, 2, 2, 2, '#D6CDEB', 'hn-kpk', '<div class="hn-badge"><svg viewBox="0 0 236 236" aria-hidden="true"><defs><path id="hnCirc" d="M118,118 m-92,0 a92,92 0 1,1 184,0 a92,92 0 1,1 -184,0"/></defs><text font-family="HnMon, sans-serif" font-weight="700" font-size="15" fill="#0F3B2E"><textPath href="#hnCirc" textLength="574" lengthAdjust="spacing">KROK PO KROKU · KROK PO KROKU · KROK PO KROKU ·</textPath></text></svg>' +
+    o += cell('K', 3, 2, 2, 2, '#FFFFFF', 'hn-kpk', /* upd438: biały zamiast fioletu */ '<div class="hn-badge"><svg viewBox="0 0 236 236" aria-hidden="true"><defs><path id="hnCirc" d="M118,118 m-92,0 a92,92 0 1,1 184,0 a92,92 0 1,1 -184,0"/></defs><text font-family="HnMon, sans-serif" font-weight="700" font-size="15" fill="#0F3B2E"><textPath href="#hnCirc" textLength="574" lengthAdjust="spacing">KROK PO KROKU · KROK PO KROKU · KROK PO KROKU ·</textPath></text></svg>' +
       '<div class="hn-dot"><span>Start</span>' + svg(I.arrow, 16, 2.4) + '</div></div>' + K('L') +
       '<button class="hn-pill hn-quick" id="quick" title="Krótka sesja na szybko (S)">Szybka sesja · ' + c.blockMin + ' min <span class="hn-k">S</span></button>',
       { a: ' id="guide" role="button" tabindex="0" title="' + esc(c.guideTip) + '"' });
