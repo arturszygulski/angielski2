@@ -69,7 +69,7 @@
       '<div class="hn-sayc">' + (w.why ? '<span class="hn-why" title="' + esc(w.whyTip) + '">' + esc(w.why) + '</span>' : '') +
       '<button class="hn-say" id="wodSay" title="Odsłuchaj zdanie" aria-label="Odsłuchaj zdanie">' + svg(I.speaker) + '</button></div>' +
       '<div class="hn-wtx"><p class="hn-ex" lang="en">' + esc(w.a) + '<b>' + esc(w.word) + '</b>' + esc(w.b) + '</p><h1 lang="en">' + esc(w.word) + '</h1><div class="hn-pl"><mark>' + esc(w.pl) + '</mark></div></div>' +
-      '<div class="hn-act"><button class="hn-pill soft" id="wodGo" title="Krótka runda z tym słowem: zdanie, dyktando, mówienie, tłumaczenie">Ćwicz <span class="hn-k">W</span></button>' +
+      '<div class="hn-act"><button class="hn-pill soft" id="wodGo" title="Krótka runda z tym słowem: zdanie, dyktando, mówienie, tłumaczenie (W)">Ćwicz <span class="hn-k">W</span></button>' +
       '<button class="hn-pill" id="wodKnown" title="Znam to słowo — trafi do znanych, a słowo dnia zmieni się na inne">Umiem</button>' +
       (w.hook ? '<button class="hn-hook" id="wodHook" title="Haczyk — jak zapamiętać">' + svg(I.bulb, 16) + 'Skojarzenie</button>' : '') + '</div>');
     /* Plan · Tydzień · Od początku */
@@ -91,7 +91,7 @@
     /* Krok po kroku 2×2 */
     o += cell('K', 3, 2, 2, 2, '#D6CDEB', 'hn-kpk', '<div class="hn-badge"><svg viewBox="0 0 236 236" aria-hidden="true"><defs><path id="hnCirc" d="M118,118 m-92,0 a92,92 0 1,1 184,0 a92,92 0 1,1 -184,0"/></defs><text font-family="HnMon, sans-serif" font-weight="700" font-size="15" fill="#0F3B2E"><textPath href="#hnCirc" textLength="574" lengthAdjust="spacing">KROK PO KROKU · KROK PO KROKU · KROK PO KROKU ·</textPath></text></svg>' +
       '<div class="hn-dot"><span>Start</span>' + svg(I.arrow, 16, 2.4) + '</div></div>' + K('L') +
-      '<button class="hn-pill hn-quick" id="quick" title="Krótka sesja na szybko">Szybka sesja · ' + c.blockMin + ' min <span class="hn-k">S</span></button>',
+      '<button class="hn-pill hn-quick" id="quick" title="Krótka sesja na szybko (S)">Szybka sesja · ' + c.blockMin + ' min <span class="hn-k">S</span></button>',
       { a: ' id="guide" role="button" tabindex="0" title="' + esc(c.guideTip) + '"' });
     /* 8 modułów */
     NAV.forEach(n => {
@@ -100,7 +100,7 @@
       o += cell('T' + n[0], n[2], n[3], 1, 1, bg, 'hn-tile hn-gl', K(n[1]) +
         '<span class="hn-ti">' + idleRing(t.idle, dark) + '<span class="hn-tic">' + svg(I[n[0]]) + '</span></span>' +
         (t.count ? '<span class="hn-cnt">' + t.count + ' do nauki</span>' : '') + '<b>' + esc(t.title) + '</b>',
-        { tag: 'button', a: ' data-nav="' + n[0] + '" title="' + esc(t.tip) + '"' });
+        { tag: 'button', a: ' data-nav="' + n[0] + '" title="' + esc(t.tip) + ' (' + n[1] + ')"' }); // upd433: skrót w dymku
     });
     /* Poziomy 4×1 */
     o += cell('L', 1, 4, 4, 1, '#F7F3E3', 'hn-lvbox', '<div class="hn-lvs">' + c.skills.map(s => {

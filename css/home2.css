@@ -1988,3 +1988,8 @@ html[data-ui="new"] #app .gap.hx-fill.lv-great{color:#4A8CCB !important}
 html[data-ui="new"] #app .gap.hx-fill.lv-good{color:#5E9670 !important}
 html[data-ui="new"] #app .gap.hx-fill.lv-almost{color:#C98A12 !important}
 html[data-ui="new"] #app .gap.hx-fill.lv-bad{color:#0F3B2E !important;text-decoration:underline !important;text-decoration-color:#B5523B !important;text-decoration-thickness:3px !important;text-underline-offset:6px !important}
+/* ===== upd433: ZASADA — skróty klawiszowe tylko w dymku po najechaniu (bez plakietek na kafelkach i przyciskach) ===== */
+html[data-ui="new"] .hx-kc,html[data-ui="new"] .hn-kc,html[data-ui="new"] .hn-k,html[data-ui="new"] #app button .kbd,html[data-ui="new"] #app .btn .kbd,html[data-ui="new"] .modal button .kbd,html[data-ui="new"] .ov button .kbd{display:none !important}
+/* strona główna: nazwy 8 kafelków o 20% mniejsze (23 → 18,4 px) */
+.hn-tile b{font-size:18.4px !important}
+.hn-boss b{font-size:18.4px !important} .hn-boss.off b{font-size:15.2px !important}

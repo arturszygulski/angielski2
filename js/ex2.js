@@ -38,6 +38,7 @@
     if (!orig) return null;
     const b = el('button', 'hx-px', html); b.type = 'button';
     if (tip) b.title = tip;
+    { const kc = b.querySelector('.hx-kc'); if (kc) { const k = kc.textContent.trim(); if (k && (b.title || '').indexOf(k) < 0) b.title = (b.title || '') + ' (' + k + ')'; } } // upd433: skrót tylko w dymku
     const sync = () => { b.disabled = !!orig.disabled; b.classList.toggle('on', orig.classList.contains('pressed') || orig.getAttribute('aria-pressed') === 'true'); };
     sync();
     b.addEventListener('click', e => { e.preventDefault(); if (!orig.disabled) orig.click(); setTimeout(sync, 60); });
