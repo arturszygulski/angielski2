@@ -891,3 +891,7 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - Ciągłe poziome linie (`hlines`) rysowane odcinkami — z przerwą tam, gdzie dotykają kolorowego kafelka (żółty tytuł, koszyki, Dalej itp.). Koszyki bez linii pod r1.
 - Zakładka obok żółtego tytułu bez pionowej kreski.
 - Zakładki Moich słówek: nazwy na środku pola, w jednej linii i na tej samej wysokości; liczba (Moje własne) pod nazwą, kreska aktywnej zakładki pod spodem.
+
+### upd397 (v1.097, 15.12.2026) — szachownica w ćwiczeniu i podsumowaniu
+- Ćwiczenie: Odsłuchaj #E3EED3 (lewy górny), Umiem to #D9E6C6 (prawy dolny) zamiast mięty/żółtego; kolor karty po odpowiedzi (wynik) bez zmian.
+- Podsumowanie sesji: Nowa odznaka / wydarzenia #E3EED3 (było żółte), Z czym był kłopot #D9E6C6 (było białe), Dziś nowe #E3EED3 (była mięta).

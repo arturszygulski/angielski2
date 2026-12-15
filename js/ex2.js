@@ -95,7 +95,7 @@
     /* boki 2×2 i dolny rząd */
     const side = (b, c, r, bg, cls) => cellAt(g, b, c, r, 1, 1, bg, cls);
     if (!fb) {
-      const s1 = side('S1', 7, 2, '#CFEDE6'), s2 = side('S2', 8, 2, ''), s3 = side('S3', 7, 3, ''), s4 = side('S4', 8, 3, '#FBE6A6'); // upd371: kolor z Podpowiedzi na Umiem to (kolory na przekątnej)
+      const s1 = side('S1', 7, 2, '#E3EED3'), s2 = side('S2', 8, 2, ''), s3 = side('S3', 7, 3, ''), s4 = side('S4', 8, 3, '#D9E6C6'); // upd371: kolor z Podpowiedzi na Umiem to (kolory na przekątnej)
       const sp = $('#speak');
       const spb = proxy(s1, sp, big(I.speaker, 'Odsłuchaj', esc(ctx.voice ? ctx.voice() + ' · kliknij znowu — inny lektor' : 'zdanie'), 'Alt+S'), 'Odsłuchaj (Alt+S)');
       if (!sp) s1.style.background = '';
@@ -185,14 +185,14 @@
     const tr = q('.rs-trouble'), nw = q('#rsNew');
     let c0 = 1;
     if (ev.length || badges.length) {
-      const ce = cellAt(g, 'EV', 1, 2, 2, 2, '#F9D56E', 'hx-ev'); c0 = 3;
+      const ce = cellAt(g, 'EV', 1, 2, 2, 2, '#E3EED3', 'hx-ev'); c0 = 3;
       ev.forEach(e => { e.classList.add('hx-evi'); ce.appendChild(e); });
       badges.forEach(b => ce.appendChild(b));
     }
     const wT = c0 === 1 ? 4 : 3, wN = 8 - c0 + 1 - wT;
-    const ctr = cellAt(g, 'TR', c0, 2, wT, 2, '#FFFFFF', 'hx-list');
+    const ctr = cellAt(g, 'TR', c0, 2, wT, 2, '#D9E6C6', 'hx-list');
     if (tr) ctr.appendChild(tr); else ctr.innerHTML = '<section class="rs-sec"><h2>Z czym był kłopot</h2><p class="hx-empty">Nic — wszystko poszło gładko.</p></section>';
-    const cnw = cellAt(g, 'NW', c0 + wT, 2, wN, 2, '#CFEDE6', 'hx-list');
+    const cnw = cellAt(g, 'NW', c0 + wT, 2, wN, 2, '#E3EED3', 'hx-list');
     if (nw) cnw.appendChild(nw);
     /* rząd 4: zapis na Dysku 6×1 · Jeszcze jeden blok 1×1 · Zakończ 1×1 */
     const csy = cellAt(g, 'SY', 1, 4, 6, 1, '', 'hx-sync');
