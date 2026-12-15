@@ -602,11 +602,32 @@
     if (action) el.querySelector('button').onclick = () => { el.remove(); action.fn(); };
     toastTimer = setTimeout(() => el.remove(), ms || (action ? 7000 : 3200));
   }
+  /* upd399: okienko w nowym designie — górny panel (tytuł + treść), dolny: dopiski po lewej, przyciski jako pola od prawej (główny jasnozielony w rogu) */
+  function modalNew(ov) {
+    try {
+      const m = ov.querySelector('.modal'); if (!m) return;
+      const kids = [...m.children], last = kids.slice().reverse().find(e => e.querySelector && (e.matches('.btn') || e.querySelector('.btn')) && !/^H[1-3]$/.test(e.tagName));
+      if (!last || last === kids[0]) return;
+      ov.classList.add('xmod');
+      const top = document.createElement('div'), bot = document.createElement('div'); top.className = 'xm-top'; bot.className = 'xm-bot';
+      const btns = last.matches('.btn') ? [last] : [...last.querySelectorAll('.btn')].filter(b => !b.closest('.list-item'));
+      kids.forEach(e => { if (e !== last) top.appendChild(e); });
+      const notes = document.createElement('div'); notes.className = 'xm-notes';
+      if (!last.matches('.btn')) [...last.childNodes].forEach(n => { if (!(n.nodeType === 1 && n.matches('.btn'))) { if (n.nodeType === 1 && n.style && n.style.flex) return; notes.appendChild(n); } });
+      const n = Math.min(btns.length, 4); bot.style.setProperty('--n', n);
+      bot.appendChild(notes); notes.style.gridColumn = '1 / span ' + Math.max(1, 4 - n);
+      const ord = btns.slice().sort((a, b) => (a.classList.contains('primary') ? 1 : 0) - (b.classList.contains('primary') ? 1 : 0));
+      ord.forEach((b, i) => { b.style.gridColumn = String(4 - n + 1 + i); bot.appendChild(b); });
+      if (last.parentNode) last.remove();
+      m.innerHTML = ''; m.appendChild(top); m.appendChild(bot);
+    } catch (e) { }
+  }
   function modal(html, bind) {
     const ov = document.createElement('div');
     ov.className = 'overlay';
     ov.innerHTML = '<div class="modal raised" role="dialog" aria-modal="true">' + html + '</div>';
     document.body.appendChild(ov);
+    if (document.documentElement.dataset.ui === 'new') modalNew(ov); // upd399: okno = wycinek siatki (nowy design)
     const close = () => ov.remove();
     bind(ov, close);
     const f = ov.querySelector('.btn.primary'); if (f) f.focus();
@@ -2040,7 +2061,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.098'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.099'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';

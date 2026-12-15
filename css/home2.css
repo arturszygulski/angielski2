@@ -1189,3 +1189,40 @@ html[data-ui=new] .qa-fab{display:none !important}
 .xpr .hx-prhow b{font:800 24px HnLit}
 .xpr .hx-prq .pr-how{font:500 13px/1.4 HnMon;max-width:520px} .xpr .hx-prq .pr-how b{font:800 18px HnLit}
 .xpr .hx-prq{gap:16px !important}
+/* ===== upd399: okienka (nowy design) — wycinek siatki 4×2 ===== */
+.overlay.xmod{background:rgba(15,59,46,.42) !important;backdrop-filter:none !important}
+.overlay.xmod .modal{width:680px !important;max-width:calc(100vw - 40px) !important;padding:0 !important;border-radius:28px !important;background:#F7F3E3 !important;box-shadow:0 30px 80px rgba(15,59,46,.25) !important;border:0 !important;overflow:hidden;color:#0F3B2E;display:flex;flex-direction:column}
+.xmod .xm-top{min-height:170px;box-sizing:border-box;padding:26px 30px 22px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 260px);overflow:auto}
+.xmod .xm-top h2{font:800 28px/1.15 HnLit !important;margin:0 !important;color:#0F3B2E}
+.xmod .xm-top p,.xmod .xm-top .muted{font:500 19px/1.45 HnLit !important;color:#0F3B2E !important;opacity:1 !important;margin:0}
+.xmod .xm-top .small-note{font:500 13px/1.4 HnMon !important;opacity:.8}
+.xmod .xm-bot{display:grid;grid-template-columns:repeat(4,1fr);min-height:170px;border-top:1.5px solid rgba(15,59,46,.16)}
+.xmod .xm-notes{padding:20px 24px;font:500 13px/1.45 HnMon;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;grid-row:1}
+.xmod .xm-notes:empty{padding:0}
+#app ~ .overlay.xmod .xm-bot .btn,.overlay.xmod .xm-bot .btn{all:unset;box-sizing:border-box;cursor:pointer;grid-row:1;display:flex;flex-direction:column;justify-content:flex-end;padding:20px 22px;font:800 20px/1.15 HnLit;color:#0F3B2E;position:relative;background:transparent;min-height:170px}
+.overlay.xmod .xm-bot .btn+.btn:not(.primary){box-shadow:inset 1.5px 0 0 rgba(15,59,46,.16)}
+.overlay.xmod .xm-bot .btn:not(.primary):first-of-type{box-shadow:inset 1.5px 0 0 rgba(15,59,46,.16)}
+.overlay.xmod .xm-bot .btn.primary{background:#E3EED3;color:#0F3B2E;border-bottom-right-radius:28px}
+.overlay.xmod .xm-bot .btn:hover{background:rgba(15,59,46,.05)} .overlay.xmod .xm-bot .btn.primary:hover{background:#D9E6C6}
+.overlay.xmod .xm-bot .btn[style*="bad-ink"]{color:#B5523B !important}
+.overlay.xmod .xm-bot .btn .kbd{position:absolute;top:16px;right:16px}
+.overlay.xmod .xm-bot .btn:focus-visible{outline:2px solid #0F3B2E;outline-offset:-5px}
+.xmod .xm-top{text-align:left !important;align-items:flex-start}
+.xmod .xm-top *{text-align:left}
+.overlay.xmod .xm-bot .btn{background:transparent !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;height:auto !important;min-height:170px !important;width:auto !important;margin:0 !important;font:800 20px/1.15 HnLit !important;color:#0F3B2E !important;padding:20px 22px !important;justify-content:flex-end !important;align-items:flex-start !important;text-align:left !important}
+.overlay.xmod .xm-bot .btn:not(.primary){box-shadow:inset 1.5px 0 0 rgba(15,59,46,.16) !important}
+.overlay.xmod .xm-bot .btn:not(.primary):first-of-type{box-shadow:none !important}
+.overlay.xmod .xm-bot .btn.primary{background:#E3EED3 !important;border-bottom-right-radius:28px !important}
+.overlay.xmod .xm-bot .btn.primary:hover{background:#D9E6C6 !important}
+.overlay.xmod .xm-bot .btn:not(.primary):hover{background:rgba(15,59,46,.05) !important}
+.overlay.xmod .xm-bot .btn[style*="bad-ink"]{color:#B5523B !important}
+.overlay.xmod .xm-bot .btn svg{position:absolute;top:22px;left:22px}
+.overlay.xmod .modal>.xm-bot,.overlay.xmod .modal>.xm-top{margin:0 !important;width:100% !important;max-width:none !important;box-sizing:border-box}
+/* treść okien w stylu nowego designu: płaskie listy, bez wypukłych kart */
+.xmod .xm-top .list-item,.xmod .xm-top .card,.xmod .xm-top section{background:none !important;box-shadow:none !important;border:0 !important;border-bottom:1.5px solid rgba(15,59,46,.16) !important;border-radius:0 !important;padding:12px 0 !important;margin:0 !important;color:#0F3B2E}
+.xmod .xm-top .list-item:last-child{border-bottom:0 !important}
+.xmod .xm-top .st-why{max-height:none;overflow:visible;font:500 13.5px/1.45 HnMon}
+.xmod .xm-top .st-why b{font-weight:700}
+.xmod .xm-top .btn{background:#EAE4D0 !important;box-shadow:none !important;border:0 !important;color:#0F3B2E !important;border-radius:999px !important;font:600 13px HnMon !important;padding:6px 12px !important;min-height:0 !important;height:auto !important}
+.xmod .xm-top .btn.on,.xmod .xm-top .btn.primary,.xmod .xm-top .btn[aria-pressed="true"],.xmod .xm-top .btn.cur{background:#0F3B2E !important;color:#F7F3E3 !important}
+.xmod .xm-top .st-why .list-item>div:first-child,.xmod .xm-top .st-why h3{font:800 20px HnLit}

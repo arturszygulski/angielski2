@@ -903,3 +903,7 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - Usta: r2–3 „Powiedz słowo — nie »X«!”, słowo, dźwięk · tłumaczenie, mikrofon, Usłyszałem; po ocenie/„Jak wymówić?” wskazówka w c5–8 r2–3. r4: komunikat wyniku c1–3 + przyciski.
 - Koniec rundy wg makiety: duże „X / 12 · dobrze · +XP” + Wróć do gier / Jeszcze raz (Dalej w planie). Statystyki wymowy (pronStatsHtml) w nowym wyglądzie nie są tu powtarzane — są w Statystykach → Wymowa.
 - Testy: cała runda ucho+usta do końca, Esc → Graj; klasyczny bez błędów.
+
+### upd399 (v1.099, 15.12.2026) — okienka (potwierdzenia i komunikaty) w nowym designie
+- `modal()` bez zmian dla klasycznego; gdy ekran jest w nowym wyglądzie (`data-ui=new`), `modalNew` przebudowuje okno: górny panel (tytuł Literata 28 px, główny tekst Literata 19 px, treść płaska — bez wypukłych kart, poziomy jako płaskie pigułki), dolny panel 4 moduły: dopiski po lewej, przyciski jako pola 1×1 od prawej, główny (`primary`) jasnozielony w prawym dolnym rogu; ryzykowny (np. „Usuń wszystko”) ceglasty napis. Szerokość 680 px (4 moduły), tło pod spodem rgba(15,59,46,.42). Te same przyciski i skróty (Enter/Esc).
+- Dotyczy wszystkich okien z `modal()`: Usunąć wszystkie dane?, Wczytać kopię?, Postępy na Dysku Google, Nie zapisałem kopii, Ochrona uratowała serię, Koniec wyścigu, Rozgrzewka zakończona, Skąd ten poziom?, Słowa z tego tekstu, Znane zdania.
