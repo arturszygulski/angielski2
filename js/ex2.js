@@ -222,6 +222,8 @@
     pl: ['Poziom gracza', '#F5C49B', '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'], rep: ['Raporty', '#FFFFFF', '<path d="M7 3h7l4 4v14H7z"/><path d="M10 17v-3M13 17v-6M16 17v-4"/>'],
     bd: ['Odznaki', '#E3EED3', '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/>'] };
   const ST_POS = { min: [1, 2, 2], sk: [3, 2, 2], pr: [5, 2, 2], vm: [7, 2, 2], act: [1, 3, 2], mi: [3, 3, 2], pl: [5, 3, 2], rep: [7, 3, 1], bd: [8, 3, 1] };
+  /* upd395: szachownica jasnej zieleni zamiast kolorów działów (kolejne kafelki w rzędzie na przemian, rzędy przesunięte) */
+  function stCol(k) { const ps = ST_POS[k], row = Object.keys(ST_POS).filter(x => ST_POS[x][1] === ps[1]), i = row.indexOf(k); return (i + ps[1]) % 2 ? '#D9E6C6' : '#E3EED3'; }
   function stats(ctx) {
     const app = document.getElementById('app'), wrap = app.querySelector('.wrap.st3');
     if (!wrap) throw new Error('ExNew: brak statystyk');
@@ -259,7 +261,7 @@
       cellAt(g, 'T', 2, 1, 6, 1, '', 'hx-sep hx-stt').innerHTML = '<h1>Statystyki</h1>';
       Object.keys(ST_POS).forEach(k => {
         const t = ST_T[k], ps = ST_POS[k];
-        const c = cellAt(g, 'D' + k, ps[0], ps[1], ps[2], 1, t[1], 'hx-btn hx-dep' + (t[3] ? ' dark' : ''));
+        const c = cellAt(g, 'D' + k, ps[0], ps[1], ps[2], 1, stCol(k), 'hx-btn hx-dep');
         const b = el('button', 'hx-px', '<span class="hx-ic">' + svg(t[2]) + '</span><span class="hx-bt"><b>' + t[0] + '</b></span>'); b.type = 'button'; b.title = t[0];
         b.onclick = () => ctx.setTab(k); c.appendChild(b);
       });
@@ -270,7 +272,7 @@
       const hb = el('button', 'hx-sn', svg(HOME, 28, 1.8)); hb.type = 'button'; hb.title = 'Strona główna'; hb.onclick = ctx.home;
       const bb = el('button', 'hx-sn', svg(I.back, 28, 2)); bb.type = 'button'; bb.title = 'Statystyki (Esc)'; bb.onclick = ctx.toBoard;
       cn.appendChild(hb); cn.appendChild(el('i', 'hx-snl')); cn.appendChild(bb);
-      const cd = cellAt(g, 'DT', 2, 1, 1, 1, t[1], 'hx-dtile' + (t[3] ? ' dark' : ''));
+      const cd = cellAt(g, 'DT', 2, 1, 1, 1, stCol(ctx.tab in ST_POS ? ctx.tab : 'min'), 'hx-dtile');
       const ar = el('div', 'hx-arr');
       const pv = el('button', '', svg(I.back, 24, 2)); pv.type = 'button'; pv.title = 'Poprzedni dział (←)'; pv.onclick = () => ctx.step(-1);
       const nx = el('button', '', svg('<path d="M9 6l6 6-6 6"/>', 24, 2)); nx.type = 'button'; nx.title = 'Następny dział (→)'; nx.onclick = () => ctx.step(1);

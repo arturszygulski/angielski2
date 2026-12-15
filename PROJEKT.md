@@ -881,3 +881,8 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd394 (v1.094, 15.12.2026) — Moje słówka: koszyki jasnozielone na przemian
 - 4 kafelki koszyków zamiast lawendy/żółtego/mięty/szałwii: #E3EED3 i #D9E6C6 na przemian (jak moduły na stronie głównej), cienkie kreski między nimi.
+
+### upd395 (v1.095, 15.12.2026) — ZASADA: szachownica jasnej zieleni; kolorowy kafelek bez kresek
+- [ZASADA, Artur 15.12] Kafelki z kolorem: tam, gdzie się da, szachownica jasnej zieleni #E3EED3 / #D9E6C6 (na przemian). Kafelek z kolorem nie ma kresek ani obrysu — kolor sam oddziela. Kolor zostaje dla funkcji: żółty tytuł, zielone przyciski akcji, kolory wyników, zegar i Krok po kroku na stronie głównej.
+- Statystyki: 9 działów na planszy w szachownicy (kolejne w rzędzie na przemian, rzędy przesunięte), kafelek działu w widoku szczegółów w tym samym kolorze; bez wersji ciemnej Wymowy.
+- Strona główna (moduły) i Moje słówka (koszyki): kreski między kolorowymi kafelkami usunięte; ogólnie kolorowe pola nie dostają pionowej kreski `hx-sep`.

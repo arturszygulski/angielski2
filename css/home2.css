@@ -1131,3 +1131,8 @@ html[data-ui=new] .qa-fab{display:none !important}
 .xw .hx-wb0 .bk-box,.xw .hx-wb2 .bk-box{background:#E3EED3 !important}
 .xw .hx-wb1 .bk-box,.xw .hx-wb3 .bk-box{background:#D9E6C6 !important}
 .xw .hx-wb .bk-box{box-shadow:inset -1px -1px 0 rgba(15,59,46,.16) !important}
+/* upd395: kolorowy kafelek = bez kresek i obrysów */
+.hn .hn-gl{box-shadow:none !important}
+.xw .hx-wb .bk-box{box-shadow:none !important}
+.xn .hx-c.hx-sep[style*="background"]::before{display:none !important}
+.xn .hx-dep,.xn .hx-dtile{box-shadow:none !important;outline:0 !important;border:0 !important}
