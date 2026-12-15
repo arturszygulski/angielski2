@@ -1018,3 +1018,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - „Rozgrzewka (60 s)” w Ćwiczeniach w sesjach → „Na start (60 s)” (tylko ten napis).
 - Wszystkie przyciski testu jednakowe: jasnozielone, napis „Test”; w Dźwięk i mówienie z większą ikoną (głośnik = test głosu, nutka = dźwięki), podpowiedź w dymku. Klucze: „Testuj” → „Test”.
 - Bez kreski pod „Dźwięk i mówienie”. Dane 1×2 ciaśniej — 3 linki (Usuń dane, Znane zdania, Otwórz słownik) mieszczą się.
+
+### upd422 (v1.122) — Poprawka: kontrolka Kopii w Ustawieniach
+- Błąd: pasek stanu Kopii był zawsze szary, bo kolor czytano z zewnętrznego `#syncDot`, a stan (ok/bad) jest na wewnętrznym `.sn-st`. Teraz `:has(.sn-st.ok/.bad)` — zielony po zapisie, czerwony przy błędzie/potrzebnej zgodzie, jak na stronie głównej.

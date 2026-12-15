@@ -1836,3 +1836,5 @@ html[data-ui="new"] #app .btn.pressed,html[data-ui="new"] #app .btn.pressed:focu
 .xt .hx-dane1 .hx-dlinks{gap:3px !important}
 .xt .hx-dane1 .hx-dlinks *{font-size:11.5px !important;line-height:1.25 !important}
 .xt .hx-dane1 .hx-dlinks svg{width:12px !important;height:12px !important}
+/* upd422: Kopia — kolor paska z wewnętrznego stanu (#syncDot > .sn-st.ok/.bad), także po odświeżeniu stanu */
+.xt .hx-stbar:has(.sn-st.ok){background:#74B23F !important} .xt .hx-stbar:has(.sn-st.bad){background:#B5523B !important}
