@@ -95,8 +95,9 @@
       { a: ' id="guide" role="button" tabindex="0" title="' + esc(c.guideTip) + '"' });
     /* 8 modułów */
     NAV.forEach(n => {
-      const t = c.nav[n[0]], dark = !!n[5];
-      o += cell('T' + n[0], n[2], n[3], 1, 1, n[4], 'hn-tile' + (dark ? ' dark' : ''), K(n[1]) +
+      /* upd388: 8 kafelków jasnozielonych, co drugi delikatnie ciemniejszy (szachownica), cienkie kreski */
+      const t = c.nav[n[0]], dark = false, bg = (n[2] + n[3]) % 2 ? '#E3EED3' : '#D9E6C6';
+      o += cell('T' + n[0], n[2], n[3], 1, 1, bg, 'hn-tile hn-gl', K(n[1]) +
         '<span class="hn-ti">' + idleRing(t.idle, dark) + '<span class="hn-tic">' + svg(I[n[0]]) + '</span></span>' +
         (t.count ? '<span class="hn-cnt">' + t.count + ' do nauki</span>' : '') + '<b>' + esc(t.title) + '</b>',
         { tag: 'button', a: ' data-nav="' + n[0] + '" title="' + esc(t.tip) + '"' });

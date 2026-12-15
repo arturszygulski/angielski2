@@ -969,3 +969,5 @@ html[data-ui=new] .qa-fab{display:none !important}
 .hn-cg i{width:20px !important;height:20px !important}
 .hn-badge{width:226px !important;height:226px !important}
 .hn .hn-pill#wodKnown,.hn .hn-pill.hn-quick{border-color:rgba(15,59,46,.28) !important}
+/* upd388: kreski między kafelkami modułów */
+.hn .hn-gl{box-shadow:inset -1px -1px 0 rgba(15,59,46,.16)}

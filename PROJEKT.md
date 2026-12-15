@@ -847,3 +847,7 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - Kalendarz: dni jako kółka 20×20 (nie elipsy).
 - Okrąg z napisem „Krok po kroku” 226 px (było 236).
 - Obrys „Umiem” i „Szybka sesja” wyraźnie jaśniejszy (rgba .28).
+
+### upd388 (v1.088, 15.12.2026) — strona główna: 8 modułów jasnozielonych (szachownica)
+- 8 kafelków modułów: #E3EED3 i co drugi delikatnie ciemniejszy #D9E6C6 (szachownica), cienkie kreski między kafelkami (inset rgba .16).
+- Wszystkie ikony i napisy ciemnozielone (Wymowa bez wersji jasnej). Kolory modułów w nagłówkach ich ekranów bez zmian.
