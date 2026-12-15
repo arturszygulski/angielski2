@@ -1998,3 +1998,8 @@ html[data-ui="new"] .hx-kc,html[data-ui="new"] .hn-kc,html[data-ui="new"] .hn-k,
 .xg .hx-gframe .gd-frame{background:transparent !important;box-shadow:none !important}
 .xg .hx-gframe .gd-ico,.xg .hx-gframe [class*="gd-ic"]{background-color:#E3EED3 !important}
 .xrd .hx-rdpanel.hx-sep::before{display:none !important} /* upd436: kreska nie dotyka białego pola */
+/* ===== upd437: ZASADA — litery nigdy nie ucinane (ogonki g, y, p, ę, ą) ===== */
+html[data-ui="new"] #app .sentence,html[data-ui="new"] #app .pop-s,html[data-ui="new"] #app .pl-sent,html[data-ui="new"] #app .prompt-word,html[data-ui="new"] #app .ex-s,html[data-ui="new"] #app .qtext{overflow:visible !important;line-height:1.3 !important;padding-bottom:.12em !important}
+html[data-ui="new"] #app .sentence>span{line-height:inherit !important}
+html[data-ui="new"] #app h1,html[data-ui="new"] #app h2,html[data-ui="new"] #app .hx-bt b,html[data-ui="new"] #app .fb>span>b:first-child{overflow:visible !important;padding-bottom:.06em}
+html[data-ui="new"] #app .gap.hx-fill{margin:0 !important}

@@ -1082,3 +1082,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd436 (v1.136) — Czytnik: tekst na białym
 - Moje teksty → czytnik: pole tekstu (c1–5, r2–4) białe; panel „Jak czytać”/słowa obok kremowy, bez kreski przy białym polu.
+
+### upd437 (v1.137) — Litery nie są ucinane
+- Przyczyna: zdanie (.sentence) miało overflow:hidden przy wysokości linii 1,2 — ogonki liter (g, y, p, ę, ą) wychodziły poza linię i były obcinane. ZASADA: w nowym wyglądzie zdania, tytuły, nazwy kafelków i słowa oceny bez obcinania (overflow visible, wysokość linii 1,3, mały zapas u dołu). Usunięty podwójny odstęp wokół wypełnionej luki.
