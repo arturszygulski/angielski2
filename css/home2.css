@@ -2018,3 +2018,7 @@ html[data-ui="new"] #app .gap.hx-fill{margin:0 !important}
 @media (prefers-reduced-motion:reduce){.hn-badge>svg,.hn-pulse .hn-dot,.hn-pulse .hn-dot::after{animation:none !important}}
 .xs .hx-c.hx-white.hx-sep::before{display:block !important;content:"" !important} /* upd442: kreski działowe w białym polu Statystyk */
 .xn .hx-c.hx-white.hx-sep::before{display:block !important;content:"" !important}
+/* ===== upd444: zdanie bez niepotrzebnego zawijania; polskie zdanie po odpowiedzi mniejsze, drugim fontem ===== */
+html[data-ui="new"] #app main.ex-card .sentence,html[data-ui="new"] #app main.ex-card .sentence:not(.tsent){max-width:none !important;text-wrap:pretty}
+.xn .hx-card[class*="res-"] .pl-sent{font:500 18px/1.45 HnMon !important;color:#0F3B2E !important;opacity:.8}
+.xn .hx-keys .small-note{line-height:1.9 !important}

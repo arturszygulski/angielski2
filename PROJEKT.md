@@ -1107,3 +1107,8 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 ### upd443 (v1.143) — „Zrób test” 1×1, biała treść w Moich słówkach i Moich błędach
 - Statystyki: „Zrób test” jako kafelek 1×1 w prawym dolnym rogu (jasna zieleń, ikona testu, P w dymku).
 - Ta sama zasada co w Statystykach (whiteOpen): ekrany z wybraną zakładką — Moje słówka (Mój słownik, Moje własne, Koszyki, Przegląd) i Moje błędy — treść w rzędach 2–4 na białym; kolorowe panele (koszyki) zostają.
+
+### upd444 (v1.144) — Zdanie bez zawijania, podpowiedzi klawiszy w liniach, polskie zdanie mniejsze
+- Zdanie ćwiczenia bez limitu 900 px (klasyczny max-width) — zawija się dopiero na końcu białego panelu.
+- Podpowiedzi klawiszy w rzędzie 4 — każda od nowej linii (Shift+Enter… / Enter Enter…).
+- Po odpowiedzi polskie zdanie (.pl-sent) 40% mniejsze (30 → 18 px), Montserrat.

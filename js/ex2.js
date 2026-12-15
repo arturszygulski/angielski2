@@ -143,7 +143,7 @@
       /* skróty po lewej */
       const k = cellAt(g, 'K', 1, 4, Math.max(1, c0 - 1), 1, '', 'hx-keys');
       const notes = [...main.querySelectorAll('.small-note')].filter(n => n.querySelector('.kbd') && !n.closest('.answer-box'));
-      notes.forEach(n => k.appendChild(n));
+      notes.forEach(n => { n.innerHTML = n.innerHTML.replace(/\s+·\s+/g, '<br>'); k.appendChild(n); }); // upd444: każda podpowiedź klawiszy od nowej linii
       const ch = cellAt(g, 'CH', 8, 4, 1, 1, '#E3EED3', 'hx-act1 hx-main1');
       const chk = $('#check');
       if (chk) proxy(ch, chk, big('<path d="M5 12.5l4.5 4.5L19 7"/>', 'Sprawdź', '', 'Enter'), 'Sprawdź (Enter)');
