@@ -1130,3 +1130,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd450 (v1.150) — Graj: środek biały
 - Kafelki gier, opis rundy i Przegląd A1 (rzędy 2–3) na białym; bez kresek nad i pod białym polem; kreski działowe między grami zostają. Obwódki ikon = dni od ostatniego użycia (łuk rośnie do 12 dni: zielony ≤3, żółty ≤6, pomarańczowy ≤9, czerwony ≥10 / nigdy) — bez zmian.
+
+### upd451 (v1.151) — Graj: łuk „dni bez ćwiczenia” znowu widoczny
+- Błąd: reguła nowego wyglądu barwiła na ceglasto wszystkie kreski w ikonie, także tor łuku — każda gra miała pełne czerwone koło, niezależnie od liczby dni. Teraz tor beżowy, a łuk ma długość i kolor wg dni (zielony ≤3, żółty ≤6, pomarańczowy ≤9, różowo-czerwony ≥10 / nigdy); „dziś było” = sam tor.

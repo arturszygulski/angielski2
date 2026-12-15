@@ -1637,7 +1637,7 @@ html[data-ui=new] .qa-fab{display:none !important}
 #app .xpm .hx-pmpills .btn{background:#EAE4D0 !important;box-shadow:none !important;border:0 !important;border-radius:999px !important;color:#0F3B2E !important;font:600 13px HnMon !important;padding:7px 12px !important;min-height:0 !important;height:auto !important}
 #app .xpm .hx-pmpills .btn.pressed{background:#0F3B2E !important;color:#F7F3E3 !important}
 #app .xpm .hx-pmg .game .gk{bottom:auto !important;height:auto !important;min-height:0 !important;width:auto !important;line-height:1.4 !important}
-#app .xpm .hx-pmg .game .gi>svg:not(:first-child) [stroke]:not([stroke="none"]){stroke:#B5523B !important}
+#app .xpm .hx-pmg .game .gi>svg:not(:first-child):not(.idle-arc) [stroke]:not([stroke="none"]){stroke:#B5523B !important}
 #app .xpm .hx-pmg .game .gi>svg:not(:first-child) circle:first-child{stroke:#EAE4D0 !important}
 #app .xpm .hx-pmg .game b{font-size:19px !important;padding-right:6px !important}
 /* ===== upd412: Raport tygodnia (nowy design) ===== */
@@ -2045,3 +2045,6 @@ html[data-ui="new"] #app .yg-panel .yg-x{all:unset;cursor:pointer;width:42px;hei
 html[data-ui="new"] #app .yg-panel .yg-x:hover{background:#DDD5BC}
 html[data-ui="new"] #app .yg-panel .small-note{font:500 12.5px HnMon !important}
 .yg-x{margin-left:8px}
+
+/* upd451: łuk „dni bez ćwiczenia” w Graj — tor beżowy, łuk w kolorze dni (zielony ≤3, żółty ≤6, pomarańczowy ≤9, czerwony ≥10); wcześniej cały okrąg był ceglasty */
+#app .xpm .hx-pmg .game .gi>svg.idle-arc>circle:first-child{stroke:#EAE4D0 !important}
