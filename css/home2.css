@@ -1127,3 +1127,7 @@ html[data-ui=new] .qa-fab{display:none !important}
 .xg .gd-st{box-shadow:none !important;background:linear-gradient(rgba(15,59,46,.16),rgba(15,59,46,.16)) no-repeat right center/1.5px calc(100% - 44px) !important}
 .xg .gd-st.cur{background:linear-gradient(rgba(15,59,46,.16),rgba(15,59,46,.16)) no-repeat right center/1.5px calc(100% - 44px) !important}
 .xg .gd-st:last-child{background:none !important}
+/* upd394: Koszyki — jasnozielone na przemian z ciemniejszymi (jak moduły na stronie głównej) */
+.xw .hx-wb0 .bk-box,.xw .hx-wb2 .bk-box{background:#E3EED3 !important}
+.xw .hx-wb1 .bk-box,.xw .hx-wb3 .bk-box{background:#D9E6C6 !important}
+.xw .hx-wb .bk-box{box-shadow:inset -1px -1px 0 rgba(15,59,46,.16) !important}

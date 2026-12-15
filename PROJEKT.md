@@ -878,3 +878,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 ### upd393 (v1.093, 15.12.2026) — Krok po kroku: bieżący krok bez żółtego tła
 - Bieżący krok na osi oznaczony tylko żółtym kółkiem z numerem (bez żółtego kwadratu — za dużo kolorowych pól na planszy).
 - Kreski między krokami skrócone jak wszystkie inne (odstęp 22 px od góry i dołu), za ostatnim krokiem bez kreski.
+
+### upd394 (v1.094, 15.12.2026) — Moje słówka: koszyki jasnozielone na przemian
+- 4 kafelki koszyków zamiast lawendy/żółtego/mięty/szałwii: #E3EED3 i #D9E6C6 na przemian (jak moduły na stronie głównej), cienkie kreski między nimi.
