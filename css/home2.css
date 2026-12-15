@@ -1254,3 +1254,13 @@ html[data-ui=new] .qa-fab{display:none !important}
 .xqa .btn.primary,.xqa #qaSend{color:#0F3B2E !important}
 .xqa #qaSend:disabled{opacity:.5}
 .xqa .qa-a::before{display:none !important}
+/* upd401: szerokie okno (6 modułów) — Skąd ten poziom?: umiejętności 2×2 */
+.overlay.xmod.xm-w6 .modal{width:1020px !important}
+.xm-w6 .xm-top .st-why{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}
+.xm-w6 .xm-top .st-why>*{min-width:0}
+.xm-w6 .xm-top .st-why .list-item:nth-last-child(2){border-bottom:0 !important}
+.xm-w6 .xm-bot{min-height:130px} .overlay.xmod.xm-w6 .xm-bot .btn{min-height:130px !important}
+.xm-w6 .xm-top .st-why{display:block}
+.xm-w6 .xm-top .st-why .lwhy>.col{display:grid !important;grid-template-columns:1fr 1fr;gap:0 40px}
+.xm-w6 .xm-top .st-why .lwhy>.col>*{min-width:0}
+.xm-w6 .xm-top .st-why .lwhy>.col>.list-item:nth-last-child(-n+2){border-bottom:0 !important}

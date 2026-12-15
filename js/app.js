@@ -614,10 +614,12 @@
       kids.forEach(e => { if (e !== last) top.appendChild(e); });
       const notes = document.createElement('div'); notes.className = 'xm-notes';
       if (!last.matches('.btn')) [...last.childNodes].forEach(n => { if (!(n.nodeType === 1 && n.matches('.btn'))) { if (n.nodeType === 1 && n.style && n.style.flex) return; notes.appendChild(n); } });
-      const n = Math.min(btns.length, 4); bot.style.setProperty('--n', n);
-      bot.appendChild(notes); notes.style.gridColumn = '1 / span ' + Math.max(1, 4 - n);
+      const wide = !!top.querySelector('.st-why'), C = wide ? 6 : 4; // upd401: dużo treści (Skąd ten poziom?) — okno 6 modułów
+      if (wide) ov.classList.add('xm-w6');
+      const n = Math.min(btns.length, C); bot.style.gridTemplateColumns = 'repeat(' + C + ',1fr)';
+      bot.appendChild(notes); notes.style.gridColumn = '1 / span ' + Math.max(1, C - n);
       const ord = btns.slice().sort((a, b) => (a.classList.contains('primary') ? 1 : 0) - (b.classList.contains('primary') ? 1 : 0));
-      ord.forEach((b, i) => { b.style.gridColumn = String(4 - n + 1 + i); bot.appendChild(b); });
+      ord.forEach((b, i) => { b.style.gridColumn = String(C - n + 1 + i); bot.appendChild(b); });
       if (last.parentNode) last.remove();
       m.innerHTML = ''; m.appendChild(top); m.appendChild(bot);
     } catch (e) { }
@@ -2061,7 +2063,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.100'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.101'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';

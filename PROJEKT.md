@@ -911,3 +911,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 ### upd400 (v1.100, 15.12.2026) — Zapytaj AI w nowym designie
 - `renderQA` bez zmian; w nowym wyglądzie panel dostaje klasę `xqa`: kremowy panel z prawej (510 px ≈ 3 moduły, pełna wysokość), nagłówek „Zapytaj AI” Literata + Nowa rozmowa / Zamknij (Esc) płaskie; Ty — jasnozielone dymki z 📎 zdaniem, AI — kremowe z etykietą modelu; „Przenieś rozmowę do nauki” płaskie przyciski; pole beżowe, Mów (Alt+M), Wyślij (Enter) jasnozielony. Lista słów do zaznaczenia w tym samym panelu.
 - Testy: otwarcie zapisanej rozmowy z Moich błędów, Nowa rozmowa, Esc zamyka; klasyczny bez zmian, bez błędów.
+
+### upd401 (v1.101, 15.12.2026) — „Skąd ten poziom?” szersze
+- Okno z dużą treścią (Skąd ten poziom?) ma 6 modułów szerokości (1020 px); 4 umiejętności w siatce 2×2 — mieści się bez przewijania. Przyciski dolnego panelu liczone od prawej w 6 kolumnach.
