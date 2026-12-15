@@ -2081,7 +2081,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.146'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.147'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2751,6 +2751,8 @@
     else if (kind === 'ok' && !it.simple) (D().okAt = D().okAt || {})[c.id] = Date.now(); // zamyka wcześniejsze błędy tego elementu (z innych dni)
     if (S.boss && correct && !S.bossHit[c.id]) S.bossHit[c.id] = 1;
     if (S.boss && !correct) S.bossClean = false;
+    /* upd447: Krok po kroku — zapamiętaj, które zadania kroku są już zrobione (po odświeżeniu strony nie wracają) */
+    if (isFirst && S.guide && GUIDE && GUIDE.steps[GUIDE.i]) { const gs = GUIDE.steps[GUIDE.i]; gs.done = gs.done || []; if (gs.done.indexOf(c.id) < 0) { gs.done.push(c.id); guideSave(); } }
     if (isFirst && (S.play || it.simple)) {
       // granie: dobre odpowiedzi nie zmieniają planu powtórek, błędy wracają w najbliższej sesji
       S.first[c.id] = g;
@@ -8048,7 +8050,9 @@
       if (g.topic) startListen({ name: g.topicName, prompt: g.topic });
       return;
     }
-    newSession({ guide: true, guideMax: x.queue.length * 2, queue: x.queue.map(q => Object.assign({}, q)), play: x.mode === 'play' ? (x.type === 'mistakes' || x.type === 'hard' ? 'mix' : x.type) : null });
+    const left = x.queue.filter(q => !(x.done || []).includes(q.id)); // upd447: bez zadań zrobionych przed odświeżeniem
+    if (!left.length) return guideStepDone({ total: (x.done || []).length, correct: 0, xp: 0, resumed: true });
+    newSession({ guide: true, guideMax: left.length * 2, queue: left.map(q => Object.assign({}, q)), play: x.mode === 'play' ? (x.type === 'mistakes' || x.type === 'hard' ? 'mix' : x.type) : null });
     go('exercise');
   }
   function guideStepDone(r) {

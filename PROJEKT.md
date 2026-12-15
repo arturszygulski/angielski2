@@ -1118,3 +1118,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd446 (v1.146) — Dyktando: czysty przycisk odtwarzania
 - Duży przycisk w białym panelu: ciemne kółko 104 px z jasnym głośnikiem 36 px na środku; bez napisu lektora (UK/US — ciemny na ciemnym) i bez niebieskiej/różowej obwódki. Zmiana lektora jak dotąd: kliknij znowu (dymek).
+
+### upd447 (v1.147) — Krok po kroku nie wraca do zrobionych zadań po odświeżeniu
+- Przyczyna: kolejka kroku była zapisana w całości, a postęp w środku kroku tylko w pamięci — po odświeżeniu (np. nowa wersja) krok zaczynał się od początku i pytał o te same słowa. Teraz każde zadanie zrobione w kroku trafia od razu do zapisanego planu (steps[i].done); po odświeżeniu krok rusza tylko z pozostałymi. Same słowa i ich postęp (kropki, powtórki) zapisywały się już wcześniej po każdej odpowiedzi.
