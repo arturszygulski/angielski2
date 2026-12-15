@@ -907,3 +907,7 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 ### upd399 (v1.099, 15.12.2026) — okienka (potwierdzenia i komunikaty) w nowym designie
 - `modal()` bez zmian dla klasycznego; gdy ekran jest w nowym wyglądzie (`data-ui=new`), `modalNew` przebudowuje okno: górny panel (tytuł Literata 28 px, główny tekst Literata 19 px, treść płaska — bez wypukłych kart, poziomy jako płaskie pigułki), dolny panel 4 moduły: dopiski po lewej, przyciski jako pola 1×1 od prawej, główny (`primary`) jasnozielony w prawym dolnym rogu; ryzykowny (np. „Usuń wszystko”) ceglasty napis. Szerokość 680 px (4 moduły), tło pod spodem rgba(15,59,46,.42). Te same przyciski i skróty (Enter/Esc).
 - Dotyczy wszystkich okien z `modal()`: Usunąć wszystkie dane?, Wczytać kopię?, Postępy na Dysku Google, Nie zapisałem kopii, Ochrona uratowała serię, Koniec wyścigu, Rozgrzewka zakończona, Skąd ten poziom?, Słowa z tego tekstu, Znane zdania.
+
+### upd400 (v1.100, 15.12.2026) — Zapytaj AI w nowym designie
+- `renderQA` bez zmian; w nowym wyglądzie panel dostaje klasę `xqa`: kremowy panel z prawej (510 px ≈ 3 moduły, pełna wysokość), nagłówek „Zapytaj AI” Literata + Nowa rozmowa / Zamknij (Esc) płaskie; Ty — jasnozielone dymki z 📎 zdaniem, AI — kremowe z etykietą modelu; „Przenieś rozmowę do nauki” płaskie przyciski; pole beżowe, Mów (Alt+M), Wyślij (Enter) jasnozielony. Lista słów do zaznaczenia w tym samym panelu.
+- Testy: otwarcie zapisanej rozmowy z Moich błędów, Nowa rozmowa, Esc zamyka; klasyczny bez zmian, bez błędów.

@@ -1226,3 +1226,31 @@ html[data-ui=new] .qa-fab{display:none !important}
 .xmod .xm-top .btn{background:#EAE4D0 !important;box-shadow:none !important;border:0 !important;color:#0F3B2E !important;border-radius:999px !important;font:600 13px HnMon !important;padding:6px 12px !important;min-height:0 !important;height:auto !important}
 .xmod .xm-top .btn.on,.xmod .xm-top .btn.primary,.xmod .xm-top .btn[aria-pressed="true"],.xmod .xm-top .btn.cur{background:#0F3B2E !important;color:#F7F3E3 !important}
 .xmod .xm-top .st-why .list-item>div:first-child,.xmod .xm-top .st-why h3{font:800 20px HnLit}
+/* ===== upd400: Zapytaj AI — panel z prawej (nowy design) ===== */
+.qa-panel.xqa{width:min(510px,100vw) !important;background:#F7F3E3 !important;border-left:0 !important;box-shadow:-20px 0 60px rgba(15,59,46,.22) !important;padding:0 !important;gap:0 !important;color:#0F3B2E;font:500 14px/1.5 HnMon}
+.qa-panel.xqa>*{padding-left:26px;padding-right:26px}
+.xqa .qa-head{display:flex;justify-content:space-between;align-items:flex-end;min-height:120px;box-sizing:border-box;padding-top:22px;padding-bottom:20px;border-bottom:1.5px solid rgba(15,59,46,.16)}
+.xqa .qa-head>b{font:800 28px/1 HnLit}
+.xqa .btn{background:#EAE4D0 !important;box-shadow:none !important;border:0 !important;color:#0F3B2E !important;border-radius:999px !important;font:600 13px HnMon !important;min-height:0 !important}
+.xqa .btn.primary,.xqa #qaSend{background:#E3EED3 !important;font:800 17px HnLit !important;border-radius:12px !important;padding:10px 18px !important}
+.xqa .qa-msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-top:18px;padding-bottom:18px}
+.xqa .qa-q{align-self:flex-end;max-width:85%;background:#E3EED3 !important;border-radius:16px 16px 4px 16px !important;padding:10px 14px !important;box-shadow:none !important;border:0 !important;color:#0F3B2E}
+.xqa .qa-qctx{display:block;font:500 12px HnMon;opacity:.75;margin-bottom:4px}
+.xqa .qa-a{align-self:flex-start;max-width:92%;background:#EFEBDD !important;border-radius:16px 16px 16px 4px !important;padding:12px 14px !important;box-shadow:none !important;border:0 !important;color:#0F3B2E;position:relative}
+.xqa .qa-a::before{content:"AI";display:block;font:700 10.5px HnMon;letter-spacing:.12em;opacity:.6;margin-bottom:4px}
+.xqa .qa-m{opacity:.6;font-size:11px;margin-top:6px}
+.xqa .qa-hint{font:500 15px/1.5 HnLit !important;opacity:.85}
+.xqa .qa-to{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px}
+.xqa>.small-note{padding-top:12px;font:600 11px HnMon;letter-spacing:.12em;text-transform:uppercase;opacity:.75;border-top:1.5px solid rgba(15,59,46,.16)}
+.xqa .qa-words{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto;padding-top:12px;padding-bottom:12px;border-top:1.5px solid rgba(15,59,46,.16)}
+.xqa .qa-w{padding:6px 0;border-bottom:1px solid rgba(15,59,46,.12)}
+.xqa .qa-chip{display:flex;align-items:center;gap:8px;background:#EAE4D0;border-radius:10px;padding:6px 10px !important;margin:10px 26px 0;font:500 13px HnMon}
+.xqa .qa-chip span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xqa .qa-ctxbtn{margin:10px 26px 0;align-self:flex-start;padding:6px 12px !important}
+#qaPanel.xqa textarea.qa-input{margin:12px 26px 0;width:auto;box-sizing:border-box;border:0 !important;border-radius:12px !important;background:#EAE4D0 !important;box-shadow:none !important;font:500 15px/1.4 HnMon !important;color:#0F3B2E;padding:12px 14px !important;resize:none}
+.xqa .qa-in{display:flex;justify-content:flex-end;gap:10px;padding-top:12px;padding-bottom:22px}
+.xqa .qa-in .btn{padding:10px 16px !important}
+.xqa .status.bad{color:#B5523B !important;background:none !important;border:0 !important;padding-top:8px}
+.xqa .btn.primary,.xqa #qaSend{color:#0F3B2E !important}
+.xqa #qaSend:disabled{opacity:.5}
+.xqa .qa-a::before{display:none !important}

@@ -2061,7 +2061,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.099'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.100'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -5461,6 +5461,7 @@
     let el = document.getElementById('qaPanel');
     const draft = (document.getElementById('qaIn') || {}).value; if (draft != null) QA.draft = draft;
     if (!el) { el = document.createElement('aside'); el.id = 'qaPanel'; el.className = 'qa-panel'; el.setAttribute('aria-label', 'Zapytaj AI'); document.body.appendChild(el); }
+    el.classList.toggle('xqa', document.documentElement.dataset.ui === 'new'); // upd400: nowy design panelu
     const msgs = QA.chat ? QA.chat.msgs : [];
     const ctx = qaCtx();
     let move = '';
