@@ -1143,3 +1143,49 @@ html[data-ui=new] .qa-fab{display:none !important}
 .xm button.hx-ht.on::after{left:20%;right:20%;bottom:auto;top:calc(50% + 34px)}
 .xm .hx-htc{padding:0 12px !important}
 .xm button.hx-ht b br{display:none}
+/* ===== upd398: Pary dźwięków (nowy design) ===== */
+.xpr .hx-minfo .pr-top{display:flex;justify-content:space-between;align-items:center;gap:14px;font:600 11.5px HnMon;letter-spacing:.12em;text-transform:uppercase;color:#0F3B2E;margin:0 !important}
+.xpr .pr-dots{display:flex;align-items:center;gap:6px;letter-spacing:0;font:600 13px HnMon}
+.xpr .pr-dots i{width:14px;height:14px;border-radius:50%;background:#E3DCC6 !important;box-shadow:none !important;outline:0 !important;display:block}
+.xpr .pr-dots i.ok{background:#3E7D52 !important} .xpr .pr-dots i.near{background:#F9D56E !important} .xpr .pr-dots i.no{background:#B5523B !important} .xpr .pr-dots i.cur{background:#0F3B2E !important}
+.xpr .hx-prq{display:flex !important;flex-direction:column;justify-content:center;align-items:flex-start;gap:26px;padding:30px 40px !important}
+.xpr .hx-prq .pr-q,.xpr .pr-q{font:800 30px/1.25 HnLit !important;color:#0F3B2E;margin:0 !important;text-align:left}
+#app .xpr .pr-spk{all:unset;cursor:pointer;width:110px;height:110px;border-radius:50%;background:#0F3B2E !important;color:#F7F3E3 !important;display:grid;place-items:center;box-shadow:none !important}
+#app .xpr .pr-spk svg{width:48px;height:48px}
+.xpr .hx-propt{padding:0 !important;display:flex !important}
+#app .xpr .hx-propt .pr-opt{all:unset;box-sizing:border-box;cursor:pointer;width:100%;height:100%;display:flex !important;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:24px;position:relative;color:#0F3B2E;background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important}
+#app .xpr .hx-propt .pr-opt b{font:800 64px/1 HnLit !important}
+#app .xpr .hx-propt .pr-opt small{font:500 17px HnMon !important;opacity:.85}
+#app .xpr .hx-propt .pr-opt .kbd{position:absolute;top:18px;right:18px}
+#app .xpr .hx-propt .pr-opt.no b{color:#B5523B} #app .xpr .hx-propt .pr-opt.dim{opacity:.45}
+#app .xpr .hx-propt .pr-opt:hover:not(:disabled){background:rgba(15,59,46,.04) !important}
+.xpr .hx-prfb{display:flex;flex-direction:column;justify-content:center;gap:6px;font:500 14px/1.45 HnMon}
+.xpr .pr-fb{background:none !important;border:0 !important;padding:0 !important;margin:0 !important;font:500 14px/1.45 HnMon !important;color:#0F3B2E}
+.xpr .pr-fb.ok b{color:#3E7D52} .xpr .pr-fb.no b{color:#B5523B} .xpr .pr-fb.mid b{color:#9A6B00}
+/* usta */
+.xpr .hx-prmouth{display:flex !important;align-items:center;justify-content:center;padding:24px 40px !important}
+.xpr .hx-prmouth .pr-card{display:flex;flex-direction:column;align-items:center;gap:12px;background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;margin:0 !important;width:100%;text-align:center}
+.xpr .pr-word{font:800 72px/1.05 HnLit !important;color:#0F3B2E}
+.xpr .pr-sub{font:500 16px HnMon;opacity:.85}
+#app .xpr .pr-mic{all:unset;cursor:pointer;width:72px;height:72px;border-radius:50%;background:#EAE4D0 !important;color:#0F3B2E !important;display:grid;place-items:center;box-shadow:none !important}
+#app .xpr .pr-mic.on{background:#B5523B !important;color:#F7F3E3 !important}
+.xpr .pr-heard{background:none !important;box-shadow:none !important;font:500 15px HnMon;color:#0F3B2E;padding:0 !important}
+.xpr .pr-mini{display:flex;gap:10px} .xpr .pr-chip{cursor:pointer;padding:4px 14px;border-radius:999px;background:#EAE4D0;font:600 15px HnMon} .xpr .pr-chip.tgt{background:#E3EED3}
+/* koniec rundy */
+.xpr .hx-prsum{display:flex !important;flex-direction:column;justify-content:center;padding:30px !important}
+.xpr .pr-sum{display:flex;flex-direction:column;gap:6px;background:none !important;border:0 !important;padding:0 !important;margin:0 !important;color:#0F3B2E}
+.xpr .pr-sum b{font:800 60px/1 HnLit} .xpr .pr-sum span{font:500 15px HnMon}
+.xpr .hx-prstats .pr-card{background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;margin:0 !important}
+.xpr .hx-prmouth .pr-btns{display:none !important}
+.xpr .hx-prmouth .pr-card>.pr-top{display:none}
+.xpr .pr-word{font-size:64px !important}
+.xpr .hx-prmouth .pr-q{font-size:24px !important;text-align:center}
+.xpr .hx-prsum{align-items:center;text-align:center}
+.xpr .pr-sum{align-items:center} .xpr .pr-sum b{font-size:96px} .xpr .pr-sum span{font-size:18px}
+#app .xpr .pr-spk{border:0 !important;outline:0 !important}
+.xpr .pr-how{background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;margin:0 !important;color:#0F3B2E;text-align:left;width:100%}
+.xpr .pr-how-t{font:600 11.5px HnMon;letter-spacing:.12em;text-transform:uppercase;opacity:.8;margin-bottom:10px}
+.xpr .hx-prhow{display:flex !important;align-items:center;padding:24px 30px !important;font:500 14px/1.45 HnMon}
+.xpr .hx-prhow b{font:800 24px HnLit}
+.xpr .hx-prq .pr-how{font:500 13px/1.4 HnMon;max-width:520px} .xpr .hx-prq .pr-how b{font:800 18px HnLit}
+.xpr .hx-prq{gap:16px !important}

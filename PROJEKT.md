@@ -895,3 +895,11 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 ### upd397 (v1.097, 15.12.2026) — szachownica w ćwiczeniu i podsumowaniu
 - Ćwiczenie: Odsłuchaj #E3EED3 (lewy górny), Umiem to #D9E6C6 (prawy dolny) zamiast mięty/żółtego; kolor karty po odpowiedzi (wynik) bez zmian.
 - Podsumowanie sesji: Nowa odznaka / wydarzenia #E3EED3 (było żółte), Z czym był kłopot #D9E6C6 (było białe), Dziś nowe #E3EED3 (była mięta).
+
+### upd398 (v1.098, 15.12.2026) — Pary dźwięków w nowym designie (?ui=new)
+- `renderPron` bez zmian + `nmod({ fn: 'pairs' })` → `ExNew.pairs`; wspólna funkcja `btnRow` (przyciski w r4 od prawej, główny jasnozielony c8, kreski tylko między przyciskami) — używa jej też Wymowa.
+- r1: żółty „Pary dźwięków” + „ucho/usta · i/n” · rodzaj i para + kropki rundy (płaskie). Linie pod r1 i r3 (z przerwą przy kolorowych polach).
+- Ucho: r2–3 c1–4 „Posłuchaj i wybierz…” + głośnik (Spacja), c5–6 i c7–8 dwa słowa jako duże pola (1/2) w szachownicy; po odpowiedzi trafne pole miętowe (kolor wyniku jak w ćwiczeniu), błędne ceglaste słowo, reszta przygaszona; „Jak wymówić?” pod głośnikiem.
+- Usta: r2–3 „Powiedz słowo — nie »X«!”, słowo, dźwięk · tłumaczenie, mikrofon, Usłyszałem; po ocenie/„Jak wymówić?” wskazówka w c5–8 r2–3. r4: komunikat wyniku c1–3 + przyciski.
+- Koniec rundy wg makiety: duże „X / 12 · dobrze · +XP” + Wróć do gier / Jeszcze raz (Dalej w planie). Statystyki wymowy (pronStatsHtml) w nowym wyglądzie nie są tu powtarzane — są w Statystykach → Wymowa.
+- Testy: cała runda ucho+usta do końca, Esc → Graj; klasyczny bez błędów.

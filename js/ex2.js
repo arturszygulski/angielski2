@@ -548,16 +548,39 @@
           pp.querySelectorAll('span').forEach(s => { const v = s.classList.contains('done') ? 1 : s.classList.contains('cur') ? f : 0; s.insertAdjacentHTML('beforeend', '<u class="hx-pbar"><i style="width:' + Math.round(v * 100) + '%"></i></u>'); });
           pp.querySelectorAll('em').forEach(e => e.remove()); }
         if (mid) [...mid.children].forEach(e => { if (!/pl-sent|pl-word|pl-ipa|pd-chain|pd-how/.test(e.className)) cst.appendChild(e); });
-        const bs = [...q('.pl-ctl').querySelectorAll('button')].reverse();
-        let c = 8; const nb = Math.min(bs.length, 5);
-        bs.forEach((b, k) => { if (c < 4) return; const prim = b.classList.contains('primary') || /^(ptStop)$/.test(b.id);
-          /* kreska tylko między przyciskami (upd392): skrajny lewy przycisk i puste pola bez kresek */
-          const cell = cellAt(g, 'PB' + c, c, 4, 1, 1, '', 'hx-act1 hx-plb' + (prim ? ' hx-plprim' : k < nb - 1 ? ' hx-sep' : ''));
-          proxy(cell, b, big(IC_P[PICON[b.id]] || IC_P.play, btnLab(b), '', btnKey(b)), btnLab(b)); c--; });
+        const sb = q('#ptStop'); if (sb) sb.classList.add('primary');
+        btnRow(g, [...q('.pl-ctl').querySelectorAll('button')], 4);
         
       };
     }
     return module(o);
   }
-  window.ExNew = { layout, result, stats, settings, module, pageList, pron };
+  /* upd398: przyciski pod planszą w r4 od prawej (główny jasnozielony w c8), kreski tylko między przyciskami */
+  function btnRow(g, btns, minC) {
+    const bs = btns.slice().reverse(), nb = Math.min(bs.length, 9 - minC); let c = 8;
+    bs.forEach((b, k) => { if (c < minC) return; const prim = b.classList.contains('primary');
+      const cell = cellAt(g, 'PB' + c, c, 4, 1, 1, '', 'hx-act1 hx-plb' + (prim ? ' hx-plprim' : k < nb - 1 ? ' hx-sep' : ''));
+      proxy(cell, b, big(IC_P[PICON[b.id]] || IC_P.play, btnLab(b), '', btnKey(b)), btnLab(b)); c--; });
+  }
+  Object.assign(PICON, { prSlow: 'again', prIdk: 'how', prHow: 'how', prBoth: 'ear', prNext: 'next', prMic2: 'again', prAgain: 'again', prHome: 'next' });
+  /* Pary dźwięków (gra): ucho — 2 słowa jako duże pola; usta — słowo + mikrofon; koniec rundy */
+  function pairs(ctx) {
+    const app = document.getElementById('app'), wrap = app.querySelector('.wrap.pr-wrap'), q = s => wrap.querySelector(s);
+    const ear = !!q('.pr-opt'), done = !!q('.pr-sum');
+    const o = Object.assign({}, ctx, { title: 'Pary dźwięków', wrap: '.wrap.pr-wrap', cls: 'xpl xpr' + (ear ? ' xpr-ear' : done ? ' xpr-done' : ' xpr-mouth'), hlines: [2, 4], info: ['.pr-top'] });
+    o.cells = done ? [['.pr-sum', 1, 2, 8, 2, 'hx-prsum']]
+      : ear ? [['.pr-q', 1, 2, 4, 2, 'hx-prq']] : [['.pr-card', 1, 2, 8, 2, 'hx-prmouth']];
+    o.after = (root, g) => {
+      if (ear) { const cq = root.querySelector('.hx-prq'); const sp = q('#prPlay'); if (sp && cq) cq.appendChild(sp);
+        [...q('.pr-pair').querySelectorAll('.pr-opt')].forEach((b, k) => { const c = cellAt(g, 'PO' + k, 5 + k * 2, 2, 2, 2, b.classList.contains('ok') ? '#CFEDE6' : (k ? '#D9E6C6' : '#E3EED3'), 'hx-propt'); c.appendChild(b); }); }
+      const qq = s => root.querySelector(s) || q(s);
+      const cf = cellAt(g, 'PF', 1, 4, 3, 1, '', 'hx-mbody hx-prfb'), fb = qq('.pr-fb'); if (fb) cf.appendChild(fb);
+      const how = qq('.pr-how');
+      if (how && ear) { const cq = root.querySelector('.hx-prq'); if (cq) cq.appendChild(how); }
+      else if (how) { const cm = root.querySelector('.hx-prmouth'); if (cm) cm.style.gridColumn = '1/span 4'; cellAt(g, 'PH', 5, 2, 4, 2, '', 'hx-mbody hx-prhow hx-sep').appendChild(how); }
+      const bt = [...root.querySelectorAll('.pr-btns button'), ...wrap.querySelectorAll('.pr-btns button')]; btnRow(g, bt, 4);
+    };
+    return module(o);
+  }
+  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs };
 })();

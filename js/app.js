@@ -2040,7 +2040,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.097'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.098'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4278,6 +4278,8 @@
     if ($('#prNext')) $('#prNext').onclick = () => X.done ? finish() : pronNext();
     if ($('#prAgain')) $('#prAgain').onclick = () => startPron(false);
     if ($('#prHome')) $('#prHome').onclick = finish;
+    /* nowy design (upd398) */
+    nmod({ fn: 'pairs', sub: (X.guide ? 'Krok po kroku · ' : '') + (X.done ? 'koniec rundy' : (c.kind === 'ear' ? 'ucho' : 'usta') + ' · ' + (X.i + 1) + '/' + n) }, () => renderPron());
     keyHandler = e => {
       if (e.repeat) return;
       if (e.key === 'Escape') { e.preventDefault(); $('#back').click(); return; }
