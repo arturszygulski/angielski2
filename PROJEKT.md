@@ -1112,3 +1112,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - Zdanie ćwiczenia bez limitu 900 px (klasyczny max-width) — zawija się dopiero na końcu białego panelu.
 - Podpowiedzi klawiszy w rzędzie 4 — każda od nowej linii (Shift+Enter… / Enter Enter…).
 - Po odpowiedzi polskie zdanie (.pl-sent) 40% mniejsze (30 → 18 px), Montserrat.
+
+### upd445 (v1.145) — Definicja po angielsku w jednej kolumnie
+- „Uzupełnij zdanie — podpowiedź po angielsku”: polecenie, definicja (Montserrat 22 px) i „zaczyna się na…” jedno pod drugim, od lewej.
