@@ -857,3 +857,10 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - `renderGuide` bez zmian + `nmod` (cells): r1 domek (Esc, plan zapisany) · żółty „Krok po kroku” + „N min · +X XP” (nowa opcja `sub`) · c8. r2–3 bieżący krok 8×2: ikona w jasnozielonym kole, „Teraz · krok N z M”, tytuł Literata 54 px, uzasadnienie, liczba kart, temat audycji / stan AI. r4: oś kroków c1–6 (✓ ciemnozielone + wynik, bieżący żółty, przyszłe przygaszone; klik zrobionego/pominiętego = ponownie), Pomiń P c7, Dalej/Zaczynamy Enter c8 jasnozielony.
 - Koniec planu: „Gotowe · N z M kroków · data”, liczby, lista kroków w 2 kolumnach, „Jutro czeka”; Wróć na stronę główną (Enter) c7–8 r4.
 - Testy: klasyczny bez zmian, nowy: L → plan, P pomija, koniec planu, Enter → strona główna, bez błędów.
+
+### upd390 (v1.090, 15.12.2026) — Wymowa (moduł) w nowym designie (?ui=new)
+- `renderPronLab` bez zmian + `nmod({ fn: 'pron', mode })` → `ExNew.pron` (nmod przyjmuje `fn`).
+- Start: r1 akcje Ćwicz 3 min (Enter) · Powtórz test / Test miesięczny (T) · Pary dźwięków (P) [· Ustawienia bez klucza] · data testu; r2 pierścień + „Poziom W…” + czego brakuje + poprzedni test | Ostatnie 14 dni (linia ciemnozielona); r3 dźwięki (pasek ≥80 ciemnozielony / ≥60 żółty / <60 ceglasty) | dokładność, płynność, kompletność, intonacja; r4 najsłabszy dźwięk + wskazówka + Do utrwalenia | Twoje trudne słowa. Bez powtórzenia poziomu w żółtym kafelku.
+- Ćwiczenie / test: r1 rodzaj zadania + kropki rundy (test: części + pasek); r2–3 zdanie/słowo duże (kolory oceny jako podkreślenia); r4 stan mikrofonu / wynik c1–3, przyciski od prawej (Dalej/Gotowe jasnozielony c8).
+- Pary dźwięków (gra) — jeszcze w starym wyglądzie.
+- Testy: klasyczny piksel w piksel jak 1.089 (start, ćwiczenie, test); nowy: U → start, Enter ćwiczenie, Esc, T test, Esc Esc → dom, bez błędów.

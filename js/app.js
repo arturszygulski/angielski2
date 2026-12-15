@@ -1248,7 +1248,7 @@
     if (!/[?&]ui=new\b/.test(location.search) || EXN_OFF || !window.ExNew || !ExNew.module) return;
     try {
       HN = true;
-      ExNew.module(Object.assign({ ver: APP_VER, chips: { sync: syncChipHtml(), ai: aiChipHtml(), g: gChipHtml(), pron: pronChipHtml() }, nav: k => k === 'ai' ? qaOpen() : go(k) }, o));
+      ExNew[o.fn || 'module'](Object.assign({ ver: APP_VER, chips: { sync: syncChipHtml(), ai: aiChipHtml(), g: gChipHtml(), pron: pronChipHtml() }, nav: k => k === 'ai' ? qaOpen() : go(k) }, o));
       document.documentElement.dataset.ui = 'new';
     } catch (er) { HN = false; EXN_OFF = true; uiNewFail(er); if (retry) retry(); }
   }
@@ -2040,7 +2040,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.089'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.090'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4487,6 +4487,8 @@
       if (plainKey(e, 'KeyT') && $('#plStart')) { e.preventDefault(); startPronTest(); return; }
       if (plainKey(e, 'KeyP') && $('#plPairs')) { e.preventDefault(); $('#plPairs').click(); }
     };
+    /* nowy design (upd390) */
+    nmod({ fn: 'pron', mode: X.mode, sub: X.mode === 'test' ? 'test · ok. 5 min' : X.mode === 'drill' ? 'ćwiczenie · 3 min' : '' }, () => renderPronLab());
     if (X.mode === 'drill' && X.phase === 'idle' && !X.kick) { X.kick = true; setTimeout(() => { if (PT === X && X.phase === 'idle') pdRecord(); }, 700); }
     if (X.mode === 'test' && X.phase === 'idle' && !X.kick) { X.kick = true; setTimeout(() => { if (PT === X && X.phase === 'idle') ptRecord(); }, 700); }
   }
