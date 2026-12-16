@@ -1148,3 +1148,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd456 (v1.156) — Klik przy kafelkach
 - Bardzo krótki dźwięk (ok. 25 ms, trójkątna fala 1900→900 Hz, cichy) przy kliknięciu kafelka w nowym wyglądzie: kafelki akcji, strona główna, Krok po kroku, gry, ikony w rogu panelu. Respektuje przełącznik dźwięków i głośność z Ustawień; nieaktywne kafelki bez dźwięku.
+
+### upd457 (v1.157) — Klik drewniany (wariant A)
+- Zamiast ostrego kliku: drewniany stuk „pałeczka o klocek” — 950 Hz + alikwot 2,76×, szum w paśmie 2,2 kHz, wygaszenie ok. 0,02 s.
