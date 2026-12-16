@@ -2081,7 +2081,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.151'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.152'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2472,7 +2472,7 @@
     })[err] || ('Błąd rozpoznawania mowy: ' + err);
   }
   /* upd361: „Powiedz to” — nagranie i ocena wymowy w Azure względem zdania wzorcowego (rozpoznawanie Google poprawiało słowa z kontekstu) */
-  function azSpeakJudge(r, it) {
+  function azSpeakJudge(r, it, bl, full) {
     const ws = (r.words || []).filter(x => x.err !== 'Insertion');
     let tgt = null;
     for (const a of it.w.answers) {
@@ -2483,8 +2483,17 @@
     const tOk = tgt ? tgt.every(x => x.err !== 'Omission' && (x.score || 0) >= 60) : (r.completeness || 0) >= 80;
     const sc = r.score || 0, comp = r.completeness == null ? 100 : r.completeness;
     const m = tOk && sc >= 80 && comp >= 80 ? 'exact' : tOk && sc >= 60 ? 'typo' : 'wrong';
-    const heard = (r.words || []).filter(x => x.err !== 'Omission').map(x => x.w).join(' ');
-    return { m, heard, hasTarget: tOk, score: sc, words: (r.words || []).filter(x => x.err !== 'Insertion').map(x => ({ w: x.w, s: x.err === 'Omission' ? 0 : (x.score || 0), om: x.err === 'Omission' })) };
+    let heard = (r.words || []).filter(x => x.err !== 'Omission').map(x => x.w).join(' ');
+    /* upd452: ślepe rozpoznanie — jeśli słowa z lekcji w ogóle nie było, to „Jeszcze nie”, niezależnie od oceny wymowy */
+    let said = '', mm = m, tOk2 = tOk;
+    if (bl && bl.text) {
+      const toksOf = s => U.norm(s).split(/\s+/).filter(Boolean), has = (hay, nd) => { for (let i = 0; i + nd.length <= hay.length; i++) if (nd.every((x, j) => hay[i + j] === x)) return true; return false; };
+      const cands = [bl.text].concat(bl.alts || []).map(toksOf);
+      const found = it.w.answers.some(a => { const nd = toksOf(a); return nd.length && cands.some(h => has(h, nd)); });
+      if (!found) { const ref = toksOf(full || ''); said = toksOf(bl.text).filter(x => ref.indexOf(x) < 0).join(' '); mm = 'wrong'; tOk2 = false; }
+      heard = bl.text;
+    }
+    return { m: mm, heard, hasTarget: tOk2, said, score: sc, words: (r.words || []).filter(x => x.err !== 'Insertion').map(x => ({ w: x.w, s: x.err === 'Omission' ? 0 : (x.score || 0), om: x.err === 'Omission' })) };
   }
   /* słowa zdania pokolorowane według oceny Azure: zielone 80+, żółte 60–79, czerwone poniżej, przekreślone — pominięte */
   function azWordsHtml(ws) { return (ws || []).map(x => '<span class="azw ' + (x.om ? 'om' : x.s >= 80 ? 'g' : x.s >= 60 ? 'y' : 'r') + '" title="' + (x.om ? 'pominięte' : 'wymowa ' + x.s) + '">' + esc(x.w) + '</span>').join(' '); }
@@ -2523,10 +2532,11 @@
       S.azRec = null; S.azPh = 'busy'; renderExercise();
       try {
         keepWav(wav);
-        const r = await Pron.assess(wav, full, 'en-GB');
+        const [r, bl] = await Promise.all([Pron.assess(wav, full, 'en-GB'), Pron.recognize(wav, 'en-GB').catch(() => null)]); // upd452: + ślepe rozpoznanie
         if (S !== sess || cur() !== c) return;
-        S.listening = false; S.interim = ''; S.azPh = null; S.azHeard = r.heard || '';
-        onDone(azSpeakJudge(r, it), r);
+        const J0 = azSpeakJudge(r, it, bl, full);
+        S.listening = false; S.interim = ''; S.azPh = null; S.azHeard = bl && bl.text ? bl.text : (r.heard || '');
+        onDone(J0, r);
       } catch (e) {
         if (S !== sess || cur() !== c) return;
         S.listening = false; S.interim = ''; S.azPh = null; S.recogErr = 'Ocena wymowy (Azure) nie zadziałała: ' + e.message; renderExercise();
@@ -2543,7 +2553,7 @@
     const c = cur();
     azRecord(J => {
       const el = S.spPend ? S.spPend.el : (Date.now() - S.cardStart) / 1000;
-      S.spPend = { m: J.m, el, heard: J.heard, score: J.score, hasTarget: J.hasTarget, az: J.score, azw: J.words };
+      S.spPend = { m: J.m, el, heard: J.heard, score: J.score, hasTarget: J.hasTarget, az: J.score, azw: J.words, said: J.said };
       // dobra wymowa — oceniamy od razu; inaczej najpierw pokazujemy wynik (można powtórzyć, zanim program oceni)
       if (J.m === 'exact') return confirmSpeak();
       renderExercise();
@@ -2554,7 +2564,7 @@
     if (!S || S.phase !== 'answer' || !S.spPend) return;
     stopListening();
     const c = cur(), it = curView(c), P = S.spPend;
-    applyOutcome(c, it, P.m, P.el, { heard: P.heard, score: P.score, hasTarget: P.hasTarget, az: P.az, azw: P.azw });
+    applyOutcome(c, it, P.m, P.el, { heard: P.heard, score: P.score, hasTarget: P.hasTarget, az: P.az, azw: P.azw, said: P.said });
   }
   /* mówienie: pełna zgodność zdania (literówki rozpoznawania dopuszczalne) */
   function speakMatch(dfx) { return dfx.aOk.every(Boolean) && dfx.bOk.every(Boolean); }
@@ -2573,9 +2583,9 @@
       if (rec.cancelled || S !== sess || cur() !== c) return;
       S.azRec = null; S.azPh = 'busy'; renderExercise();
       keepWav(wav);
-      const r = await Pron.assess(wav, full, 'en-GB'); S.azHeard = r.heard || '';
+      const [r, bl] = await Promise.all([Pron.assess(wav, full, 'en-GB'), Pron.recognize(wav, 'en-GB').catch(() => null)]); S.azHeard = bl && bl.text ? bl.text : (r.heard || ''); // upd452
       if (S !== sess || cur() !== c) return;
-      const J = azSpeakJudge(r, it);
+      const J = azSpeakJudge(r, it, bl, full);
       S.reListening = false; S.interim = ''; S.azPh = null;
       if (S.fb.heard2 != null || S.fb.heard) S.fb.tries = (S.fb.tries || 0) + 1;
       S.fb.heard2 = J.heard; S.fb.az2 = J.score; S.fb.azw = J.words;
@@ -2939,6 +2949,7 @@
     else if (fb.kind === 'fits') { lv = 'almost'; title = 'Prawie'; chips.push(['s', 'pasuje, ale chodziło o inne słowo']); }
     else if (fb.kind === 'typo') { lv = 'almost'; title = 'Prawie'; if (it.type === 'dictation') chips.push(['s', 'drobne błędy']); else if (it.type === 'translate' && !fb._pts) chips.push(['s', 'zrozumiałe — da się lepiej']); else if (it.type !== 'speak' && it.type !== 'translate') chips.push(['s', 'literówka']); }
     else if (fb.kind !== 'idk') { if (fb._pts && fb._nS) { lv = 'good'; title = 'Dobrze'; } else { lv = 'great'; title = 'Świetnie!'; if (fb.m === 'ai-ok') chips.push(['s', it.type === 'translate' ? 'inna poprawna wersja' : 'inne poprawne słowo']); } }
+    if (it.type === 'speak' && fb.said) chips.push(['e', 'powiedziałeś: ' + esc(fb.said)]); // upd452
     if (fb._pts) { if (fb._nE) chips.push(['e', fb._nE + ' ' + fb._plE]); if (fb._nS) chips.push(['s', fb._nS + ' do poprawy · nie liczy się']); }
     if (lv) { cls += ' lv-' + lv; title += more; }
     const chipH = chips.length ? '<span class="fb-chips">' + chips.map(c => '<i class="fb-ch ' + c[0] + '">' + c[1] + '</i>').join('') + '</span>' : '';

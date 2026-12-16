@@ -1133,3 +1133,8 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd451 (v1.151) — Graj: łuk „dni bez ćwiczenia” znowu widoczny
 - Błąd: reguła nowego wyglądu barwiła na ceglasto wszystkie kreski w ikonie, także tor łuku — każda gra miała pełne czerwone koło, niezależnie od liczby dni. Teraz tor beżowy, a łuk ma długość i kolor wg dni (zielony ≤3, żółty ≤6, pomarańczowy ≤9, różowo-czerwony ≥10 / nigdy); „dziś było” = sam tor.
+
+### upd452 (v1.152) — „Powiedz to”: sprawdzenie, czy słowo z lekcji naprawdę padło
+- Problem: ocena wymowy Azure dostaje tekst wzorcowy i dopasowuje do niego to, co słyszy — powiedziane „garbage” zamiast „rubbish” dawało ŚWIETNIE! (Azure „usłyszał” rubbish).
+- Teraz to samo nagranie idzie równolegle do zwykłego rozpoznawania Azure bez wzorca (Pron.recognize). Jeśli słowa z lekcji (żadnej z dopuszczalnych odpowiedzi) nie ma w tym, co naprawdę rozpoznano (także w wersjach alternatywnych), ocena = JESZCZE NIE z etykietą „powiedziałeś: …”; „Azure usłyszał” pokazuje prawdziwe rozpoznanie. Wynik wymowy liczy się jak dotąd.
+- Koszt: każde nagranie w „Powiedz to” liczy się podwójnie do miesięcznego limitu (licznik w Ustawieniach). Gdy rozpoznanie zawiedzie (sieć), zostaje sama ocena wymowy.

@@ -1220,6 +1220,18 @@ window.Pron = (function () {
       words: (b.Words || []).map(x => { const q = x.PronunciationAssessment || x; return { w: x.Word, score: num(q.AccuracyScore), err: q.ErrorType || 'None', ph: (x.Phonemes || []).map(p => ({ p: p.Phoneme || p.phoneme || (((p.PronunciationAssessment || {}).NBestPhonemes || [])[0] || {}).Phoneme || '', score: num((p.PronunciationAssessment || p).AccuracyScore) })) }; })
     };
   }
+  /* upd452: „ślepe” rozpoznanie — to samo nagranie bez tekstu wzorcowego (ocena wymowy dopasowuje słowa do wzorca i potrafi „usłyszeć” słowo, którego nie było) */
+  async function recognize(wav, lang) {
+    if (!on()) throw new Error('brak klucza Azure albo regionu');
+    const res = await fetch('https://' + region() + '.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=' + (lang || 'en-GB') + '&format=detailed', {
+      method: 'POST', body: wav, headers: { 'Ocp-Apim-Subscription-Key': st().azKey.trim(), 'Content-Type': 'audio/wav; codecs=audio/pcm; samplerate=16000', 'Accept': 'application/json' } });
+    if (!res.ok) throw new Error('Azure: błąd ' + res.status);
+    const j = await res.json();
+    try { const ym = new Date().toISOString().slice(0, 7), u = Store.data.pronUsage = Store.data.pronUsage && Store.data.pronUsage.ym === ym ? Store.data.pronUsage : { ym, sec: 0 }; u.sec += Math.max(0, (wav.size - 44) / 32000); Store.save(); } catch (e) { }
+    if (j.RecognitionStatus && j.RecognitionStatus !== 'Success') return { text: '', alts: [] };
+    const nb = j.NBest || [];
+    return { text: (nb[0] && nb[0].Display) || j.DisplayText || '', alts: nb.map(x => x.Lexical || x.Display || '').filter(Boolean) };
+  }
   const usedMin = () => { const u = Store.data.pronUsage, ym = new Date().toISOString().slice(0, 7); return u && u.ym === ym ? Math.round(u.sec / 60) : 0; };
-  return { on, bad: () => bad, record, assess, usedMin, resetBad: () => setBad(null) };
+  return { on, bad: () => bad, record, assess, recognize, usedMin, resetBad: () => setBad(null) };
 })();
