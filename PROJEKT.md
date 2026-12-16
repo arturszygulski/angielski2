@@ -1151,3 +1151,11 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd457 (v1.157) — Klik drewniany (wariant A)
 - Zamiast ostrego kliku: drewniany stuk „pałeczka o klocek” — 950 Hz + alikwot 2,76×, szum w paśmie 2,2 kHz, wygaszenie ok. 0,02 s.
+
+### upd458 (v1.158) — Nowe dźwięki (1–5)
+1. Nagrywanie (Powiedz to, Wymowa, każdy Pron.record): wysokie „pip” na start (mów), niższe na koniec.
+2. Awans słowa na 5/5 (do koszyka „tydzień”): wznosząca melodyjka „level”.
+3. Wyścig z czasem: ostatnie 5 s cichy tik (2 ostatnie wyżej), na 0 — sygnał końca.
+4. Dzienny cel osiągnięty — „goal”; zdobyta tarcza ochrony serii — „shield” + komunikat (sprawdzane przy wejściu na stronę główną).
+5. Przełącznik „Zgaduję” (także Alt+N) — tik: włączenie wyżej, wyłączenie niżej.
+Wszystkie wg głośności i przełącznika dźwięków.

@@ -998,6 +998,13 @@ window.Sound = (function () {
     uns:   [[587.33, 0, .26], [698.46, .11, .3]],
     bad:   [[349.23, 0, .26], [293.66, .13, .36]],
     idk:   [[440, 0, .4]],
+    /* upd458 */
+    recStart: [[1318.5, 0, .07]],
+    recStop:  [[880, 0, .07]],
+    level:    [[783.99, 0, .14], [987.77, .07, .14], [1174.66, .14, .16], [1567.98, .22, .42]],
+    raceEnd:  [[659.25, 0, .16], [440, .14, .42]],
+    goal:     [[880, 0, .2], [1318.5, .1, .5]],
+    shield:   [[523.25, 0, .18], [783.99, .09, .18], [1046.5, .18, .45]],
     block: [[523.25, 0, .7], [659.25, .06, .7], [783.99, .12, .9]]
   };
   /* krótka fanfara trąbek: piłokształtny ton przez filtr, ta-da-daaa (upd234) */
@@ -1039,7 +1046,11 @@ window.Sound = (function () {
     const ns = c.createBufferSource(), bp = c.createBiquadFilter(), gn = c.createGain(); ns.buffer = clickBuf; bp.type = 'bandpass'; bp.frequency.value = 2200; bp.Q.value = .8; gn.gain.value = .12 * v;
     ns.connect(bp); bp.connect(gn); gn.connect(c.destination); ns.start(t);
   }
-  return { play, on, click };
+  /* upd458: tik — cichszy drewniany stuk (wyścig, przełącznik); hi=true wyższy */
+  function tick(hi) { if (!on()) return; const c = getCtx(); if (!c) return; const v = (st().volume == null ? 50 : st().volume) / 100, t = c.currentTime, f = hi ? 1250 : 820;
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, .14 * v), t + .0008); g.gain.exponentialRampToValueAtTime(0.0001, t + .07);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .09); }
+  return { play, on, click, tick };
 })();
 
 
@@ -1171,6 +1182,7 @@ window.Pron = (function () {
       let heard = false, quietSince = 0, done = false, floor = 0, nfl = 0, peak = 0; const t0 = Date.now();
       const finish = async () => {
         if (done) return; done = true;
+        try { window.Sound && Sound.play('recStop'); } catch (e) { } // upd458: koniec nagrania
         try { proc.disconnect(); src.disconnect(); } catch (e) { }
         stream.getTracks().forEach(t => t.stop());
         const sr = ctx.sampleRate; try { await ctx.close(); } catch (e) { }
@@ -1199,6 +1211,7 @@ window.Pron = (function () {
         if ((heard && quietSince && now - quietSince > (quietMs || 900)) || now - t0 > maxMs) finish();
       };
       src.connect(proc); proc.connect(ctx.destination);
+      try { window.Sound && Sound.play('recStart'); } catch (e) { } // upd458: pip — mów
       if (onStart) try { onStart(); } catch (e) { }
     });
     p.stop = () => stopFn && stopFn();

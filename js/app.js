@@ -204,7 +204,7 @@
     let d = 0;
     if (clean) { if (r.lv < 5) { r.lv++; d = 1; } }
     else if (!correct && r.lv >= 2) { r.lv--; d = -1; }
-    if (d > 0 && r.lv === 5) { r.at5 = Date.now(); r.b = 1; basketSchedule(wid, r); setTimeout(() => celebrate(wid), 350); return { lv: 5, d, b: 1, bm: '5/5 — przechodzi do koszyka „tydzień”: wróci za 7 dni na jedno sprawdzenie.' }; }
+    if (d > 0 && r.lv === 5) { r.at5 = Date.now(); r.b = 1; basketSchedule(wid, r); setTimeout(() => celebrate(wid), 350); setTimeout(() => { try { Sound.play('level'); } catch (e) { } }, 380); /* upd458: awans słowa */ return { lv: 5, d, b: 1, bm: '5/5 — przechodzi do koszyka „tydzień”: wróci za 7 dni na jedno sprawdzenie.' }; }
     return { lv: r.lv, d, b: 0 };
   }
   const BASKET_NAME = ['nauka', 'tydzień', 'miesiąc', 'znam'], BASKET_DAYS = [0, 7, 30, 180];
@@ -665,7 +665,7 @@
     if (recentInput(screen === 'yg' ? IDLE_SEC_VIDEO : IDLE_SEC) || busy) { S.activeSec++; addSec('ex'); }
     if (screen === 'race' && S.race) {
       const paused = typingNow() || S.race.phase === 'show' || S.race.phase === 'checking';
-      if (!paused) S.race.left--;
+      if (!paused) { S.race.left--; try { if (S.race.left > 0 && S.race.left <= 5) Sound.tick(S.race.left <= 2); else if (S.race.left === 0) Sound.play('raceEnd'); } catch (e) { } } // upd458: ostatnie 5 s tyka, koniec — sygnał
       const el = document.getElementById('rclock'); if (el) { el.textContent = U.mmss(Math.max(0, S.race.left)); el.classList.toggle('paused', paused); }
       if (S.race.left <= 0) endRace();
     } else updateClock();
@@ -964,7 +964,7 @@
   function goalShow() {
     const d = D(), t = Store.today(), dk = U.dayKey(Date.now()), goal = d.settings.goalMin;
     if (d.goalShown === dk || (t.sec || 0) < goal * 60 || document.querySelector('.mi-ov, .gd-ov, .overlay')) return;
-    d.goalShown = dk; Store.save();
+    d.goalShown = dk; Store.save(); try { Sound.play('goal'); } catch (e) { } // upd458
     const gd = goalDays(), ks = Object.keys(d.days).sort().reverse(); let run = 0;
     for (let i = 0; i < 400; i++) { const x = d.days[U.dayKey(U.addDays(U.startOfDay(), -i))]; if (x && (x.sec || 0) >= goal * 60) run++; else if (i > 0) break; else break; }
     const ov = document.createElement('div'); ov.className = 'gd-ov';
@@ -1065,6 +1065,7 @@
     }).join('');
 
     const SI = streakInfo();
+    { const dd = D(); if (dd.shLast != null && SI.shields > dd.shLast) { try { Sound.play('shield'); } catch (e) { } try { toast('Zdobyta tarcza ochrony serii — masz ' + SI.shields + '.'); } catch (e) { } } if (dd.shLast !== SI.shields) { dd.shLast = SI.shields; Store.save(); } } // upd458
     const y = now.getFullYear(), m = now.getMonth();
     const first = new Date(y, m, 1), daysIn = new Date(y, m + 1, 0).getDate();
     const offset = (first.getDay() + 6) % 7;
@@ -2081,7 +2082,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.157'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.158'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2232,7 +2233,7 @@
     $$('[data-slearn]').forEach(b => b.onclick = () => sideMark(+b.dataset.slearn, 'learn', it));
     $$('[data-styp]').forEach(b => b.onclick = () => sideMark(+b.dataset.styp, 'typo', it));
     const keepAnswer = () => { if (inp && !inp.disabled) S.answer = inp.value; };
-    const toggleUnsure = () => { keepAnswer(); S.unsure = !S.unsure; renderExercise(); };
+    const toggleUnsure = () => { keepAnswer(); S.unsure = !S.unsure; try { Sound.tick(S.unsure); } catch (e) { } renderExercise(); }; // upd458: tik przełącznika
     if (ph === 'answer') {
       if (inp) {
         inp.oninput = () => { S.answer = inp.value; if (S.emptyPrompt) { S.emptyPrompt = false; const h = app.querySelector('.hint[role=status]'); if (h) h.remove(); } autoCheck(it, c); };
