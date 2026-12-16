@@ -1142,3 +1142,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 ### upd453–454 (v1.153–1.154) — Sprawdzenie słowa: kolejno zamiast naraz
 - Diagnostyka (1.153) pokazała „Azure: błąd 429” — darmowy Azure (F0) nie przyjmuje dwóch zapytań jednocześnie. Teraz: najpierw ocena wymowy, potem ślepe rozpoznanie; przy 429 jedna ponowna próba po 1,2 s. Dopisek obok „Azure usłyszał” zostaje („✓ sprawdzone bez wzorca” / „sprawdzenie słowa: błąd …”).
 - Karta ćwiczenia: elementy nie ściskają się w pionie (zdanie nachodziło na ramkę „Próba · Wymowa”); przy dużej ilości treści karta się przewija.
+
+### upd455 (v1.155) — Kolejka zapytań do Azure
+- Wszystkie zapytania do Azure (ocena wymowy, sprawdzenie słowa, Wymowa, test klucza) idą po kolei przez jedną kolejkę; przy „za dużo zapytań” (429) program sam czeka 1,5 s, potem 3 s i ponawia.

@@ -1191,13 +1191,19 @@ window.Pron = (function () {
     p.stop = () => stopFn && stopFn();
     return p;
   }
+  /* upd455: wszystkie zapytania do Azure po kolei (darmowy plan F0: jedno naraz, ok. 20 na minutę); przy 429 czekamy 1,5 s, potem 3 s i próbujemy ponownie */
+  let azQ = Promise.resolve();
+  function azFetch(url, opt) {
+    const run = async () => { let res; for (let k = 0; k < 3; k++) { res = await fetch(url, opt); if (res.status !== 429 || k === 2) return res; await new Promise(r => setTimeout(r, k ? 3000 : 1500)); } return res; };
+    const p = azQ.then(run, run); azQ = p.catch(() => { }); return p;
+  }
   /* ocena nagrania względem tekstu; zwraca { score, accuracy, fluency, completeness, prosody, words:[{w, score, err, ph:[{p,score}]}] } */
   async function assess(wav, ref, lang) {
     if (!on()) throw new Error('brak klucza Azure albo regionu');
     const cfg = { ReferenceText: ref, GradingSystem: 'HundredMark', Granularity: 'Phoneme', Dimension: 'Comprehensive', EnableMiscue: true, EnableProsodyAssessment: (lang || 'en-GB') === 'en-US' };
     let res;
     try {
-      res = await fetch('https://' + region() + '.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=' + (lang || 'en-GB') + '&format=detailed', {
+      res = await azFetch('https://' + region() + '.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=' + (lang || 'en-GB') + '&format=detailed', {
         method: 'POST', body: wav,
         headers: { 'Ocp-Apim-Subscription-Key': st().azKey.trim(), 'Content-Type': 'audio/wav; codecs=audio/pcm; samplerate=16000', 'Accept': 'application/json', 'Pronunciation-Assessment': btoa(unescape(encodeURIComponent(JSON.stringify(cfg)))) }
       });
@@ -1223,7 +1229,7 @@ window.Pron = (function () {
   /* upd452: „ślepe” rozpoznanie — to samo nagranie bez tekstu wzorcowego (ocena wymowy dopasowuje słowa do wzorca i potrafi „usłyszeć” słowo, którego nie było) */
   async function recognize(wav, lang) {
     if (!on()) throw new Error('brak klucza Azure albo regionu');
-    const res = await fetch('https://' + region() + '.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=' + (lang || 'en-GB') + '&format=detailed', {
+    const res = await azFetch('https://' + region() + '.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=' + (lang || 'en-GB') + '&format=detailed', {
       method: 'POST', body: wav, headers: { 'Ocp-Apim-Subscription-Key': st().azKey.trim(), 'Content-Type': 'audio/wav; codecs=audio/pcm; samplerate=16000', 'Accept': 'application/json' } });
     if (!res.ok) throw new Error('Azure: błąd ' + res.status);
     const j = await res.json();
