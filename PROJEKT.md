@@ -1138,3 +1138,7 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 - Problem: ocena wymowy Azure dostaje tekst wzorcowy i dopasowuje do niego to, co słyszy — powiedziane „garbage” zamiast „rubbish” dawało ŚWIETNIE! (Azure „usłyszał” rubbish).
 - Teraz to samo nagranie idzie równolegle do zwykłego rozpoznawania Azure bez wzorca (Pron.recognize). Jeśli słowa z lekcji (żadnej z dopuszczalnych odpowiedzi) nie ma w tym, co naprawdę rozpoznano (także w wersjach alternatywnych), ocena = JESZCZE NIE z etykietą „powiedziałeś: …”; „Azure usłyszał” pokazuje prawdziwe rozpoznanie. Wynik wymowy liczy się jak dotąd.
 - Koszt: każde nagranie w „Powiedz to” liczy się podwójnie do miesięcznego limitu (licznik w Ustawieniach). Gdy rozpoznanie zawiedzie (sieć), zostaje sama ocena wymowy.
+
+### upd453–454 (v1.153–1.154) — Sprawdzenie słowa: kolejno zamiast naraz
+- Diagnostyka (1.153) pokazała „Azure: błąd 429” — darmowy Azure (F0) nie przyjmuje dwóch zapytań jednocześnie. Teraz: najpierw ocena wymowy, potem ślepe rozpoznanie; przy 429 jedna ponowna próba po 1,2 s. Dopisek obok „Azure usłyszał” zostaje („✓ sprawdzone bez wzorca” / „sprawdzenie słowa: błąd …”).
+- Karta ćwiczenia: elementy nie ściskają się w pionie (zdanie nachodziło na ramkę „Próba · Wymowa”); przy dużej ilości treści karta się przewija.

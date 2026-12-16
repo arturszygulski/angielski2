@@ -2049,3 +2049,6 @@ html[data-ui="new"] #app .yg-panel .small-note{font:500 12.5px HnMon !important}
 /* upd451: łuk „dni bez ćwiczenia” w Graj — tor beżowy, łuk w kolorze dni (zielony ≤3, żółty ≤6, pomarańczowy ≤9, czerwony ≥10); wcześniej cały okrąg był ceglasty */
 #app .xpm .hx-pmg .game .gi>svg.idle-arc>circle:first-child{stroke:#EAE4D0 !important}
 .az-bl{font-style:normal;font-size:11.5px;opacity:.7;margin-left:6px}
+/* upd454: elementy karty ćwiczenia nie ściskają się w pionie (zdanie nachodziło na ramkę „Próba / Wymowa”) */
+.xn main.ex-card>*,.xn .hx-pop>*{flex-shrink:0 !important}
+.xn .hx-card main.ex-card{overflow-y:auto !important;overflow-x:hidden}

@@ -2081,7 +2081,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.153'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.154'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2472,6 +2472,16 @@
     })[err] || ('Błąd rozpoznawania mowy: ' + err);
   }
   /* upd361: „Powiedz to” — nagranie i ocena wymowy w Azure względem zdania wzorcowego (rozpoznawanie Google poprawiało słowa z kontekstu) */
+  /* upd454: ocena wymowy, potem (po kolei — darmowy Azure F0 odrzuca dwa zapytania naraz: błąd 429) ślepe rozpoznanie; przy 429 jedna ponowna próba po 1,2 s */
+  async function azAssessAndCheck(wav, full) {
+    const r = await Pron.assess(wav, full, 'en-GB');
+    let bl = null;
+    for (let k = 0; k < 2 && !bl; k++) {
+      try { bl = await Pron.recognize(wav, 'en-GB'); S.azBlind = bl && bl.text ? 'ok' : 'pusto'; }
+      catch (e) { S.azBlind = 'błąd: ' + e.message; if (!/429/.test(e.message) || k) break; await new Promise(res => setTimeout(res, 1200)); }
+    }
+    return [r, bl];
+  }
   function azSpeakJudge(r, it, bl, full) {
     const ws = (r.words || []).filter(x => x.err !== 'Insertion');
     let tgt = null;
@@ -2532,7 +2542,7 @@
       S.azRec = null; S.azPh = 'busy'; renderExercise();
       try {
         keepWav(wav);
-        const [r, bl] = await Promise.all([Pron.assess(wav, full, 'en-GB'), Pron.recognize(wav, 'en-GB').then(x => { S.azBlind = x && x.text ? 'ok' : 'pusto'; return x; }, e => { S.azBlind = 'błąd: ' + e.message; return null; })]); // upd452: + ślepe rozpoznanie
+        const [r, bl] = await azAssessAndCheck(wav, full); // upd452: + ślepe rozpoznanie
         if (S !== sess || cur() !== c) return;
         const J0 = azSpeakJudge(r, it, bl, full);
         S.listening = false; S.interim = ''; S.azPh = null; S.azHeard = bl && bl.text ? bl.text : (r.heard || '');
@@ -2583,7 +2593,7 @@
       if (rec.cancelled || S !== sess || cur() !== c) return;
       S.azRec = null; S.azPh = 'busy'; renderExercise();
       keepWav(wav);
-      const [r, bl] = await Promise.all([Pron.assess(wav, full, 'en-GB'), Pron.recognize(wav, 'en-GB').then(x => { S.azBlind = x && x.text ? 'ok' : 'pusto'; return x; }, e => { S.azBlind = 'błąd: ' + e.message; return null; })]); S.azHeard = bl && bl.text ? bl.text : (r.heard || ''); // upd452
+      const [r, bl] = await azAssessAndCheck(wav, full); S.azHeard = bl && bl.text ? bl.text : (r.heard || ''); // upd452
       if (S !== sess || cur() !== c) return;
       const J = azSpeakJudge(r, it, bl, full);
       S.reListening = false; S.interim = ''; S.azPh = null;
