@@ -2081,7 +2081,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.152'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.153'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2503,7 +2503,7 @@
   function myWavHtml(heard) {
     if (!myWav) return '';
     const sec = Math.max(0, (myWav.size - 44) / 32000);
-    return '<div class="mywav"><button type="button" class="btn small" data-mywav>' + IC.speaker + 'Moje nagranie ' + K('O') + '</button><span>' + sec.toFixed(1).replace('.', ',') + ' s' + (heard != null ? ' · Azure usłyszał: „<b lang="en">' + esc(heard || '—') + '</b>”' : '') + '</span></div>';
+    return '<div class="mywav"><button type="button" class="btn small" data-mywav>' + IC.speaker + 'Moje nagranie ' + K('O') + '</button><span>' + sec.toFixed(1).replace('.', ',') + ' s' + (heard != null ? ' · Azure usłyszał: „<b lang="en">' + esc(heard || '—') + '</b>”' + (S && S.azBlind ? ' <i class="az-bl" title="Sprawdzenie słowa bez wzorca (upd453)">' + (S.azBlind === 'ok' ? '✓ sprawdzone bez wzorca' : 'sprawdzenie słowa: ' + esc(S.azBlind)) + '</i>' : '') : '') + '</span></div>';
   }
   function playMyWav() { if (!myWav) return; try { if (myWavAudio) { myWavAudio.pause(); URL.revokeObjectURL(myWavAudio.src); } myWavAudio = new Audio(URL.createObjectURL(myWav)); myWavAudio.play(); } catch (e) { } }
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-mywav]')) { e.preventDefault(); playMyWav(); } });
@@ -2532,7 +2532,7 @@
       S.azRec = null; S.azPh = 'busy'; renderExercise();
       try {
         keepWav(wav);
-        const [r, bl] = await Promise.all([Pron.assess(wav, full, 'en-GB'), Pron.recognize(wav, 'en-GB').catch(() => null)]); // upd452: + ślepe rozpoznanie
+        const [r, bl] = await Promise.all([Pron.assess(wav, full, 'en-GB'), Pron.recognize(wav, 'en-GB').then(x => { S.azBlind = x && x.text ? 'ok' : 'pusto'; return x; }, e => { S.azBlind = 'błąd: ' + e.message; return null; })]); // upd452: + ślepe rozpoznanie
         if (S !== sess || cur() !== c) return;
         const J0 = azSpeakJudge(r, it, bl, full);
         S.listening = false; S.interim = ''; S.azPh = null; S.azHeard = bl && bl.text ? bl.text : (r.heard || '');
@@ -2583,7 +2583,7 @@
       if (rec.cancelled || S !== sess || cur() !== c) return;
       S.azRec = null; S.azPh = 'busy'; renderExercise();
       keepWav(wav);
-      const [r, bl] = await Promise.all([Pron.assess(wav, full, 'en-GB'), Pron.recognize(wav, 'en-GB').catch(() => null)]); S.azHeard = bl && bl.text ? bl.text : (r.heard || ''); // upd452
+      const [r, bl] = await Promise.all([Pron.assess(wav, full, 'en-GB'), Pron.recognize(wav, 'en-GB').then(x => { S.azBlind = x && x.text ? 'ok' : 'pusto'; return x; }, e => { S.azBlind = 'błąd: ' + e.message; return null; })]); S.azHeard = bl && bl.text ? bl.text : (r.heard || ''); // upd452
       if (S !== sess || cur() !== c) return;
       const J = azSpeakJudge(r, it, bl, full);
       S.reListening = false; S.interim = ''; S.azPh = null;
