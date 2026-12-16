@@ -1145,3 +1145,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 
 ### upd455 (v1.155) — Kolejka zapytań do Azure
 - Wszystkie zapytania do Azure (ocena wymowy, sprawdzenie słowa, Wymowa, test klucza) idą po kolei przez jedną kolejkę; przy „za dużo zapytań” (429) program sam czeka 1,5 s, potem 3 s i ponawia.
+
+### upd456 (v1.156) — Klik przy kafelkach
+- Bardzo krótki dźwięk (ok. 25 ms, trójkątna fala 1900→900 Hz, cichy) przy kliknięciu kafelka w nowym wyglądzie: kafelki akcji, strona główna, Krok po kroku, gry, ikony w rogu panelu. Respektuje przełącznik dźwięków i głośność z Ustawień; nieaktywne kafelki bez dźwięku.

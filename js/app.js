@@ -2081,7 +2081,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.155'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.156'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -5773,6 +5773,13 @@
   }
   /* nowy design Moich słówek (upd386) — ten sam ekran, ułożony w siatce; klasyczny bez zmian */
   function renderWords(tab) { renderWords0(tab); wordsNew(); }
+  /* upd456: klik przy kliknięciu kafelka w nowym wyglądzie */
+  document.addEventListener('pointerdown', e => {
+    if (document.documentElement.dataset.ui !== 'new' || e.button !== 0) return;
+    const el = e.target.closest && e.target.closest('.hx-px, .hn-tile, .hn-kpk, .hn-boss, .hx-pmg .game, .hx-cicw, .hx-icw2, [data-nav]');
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || (el.closest('.game') && el.closest('.game').classList.contains('off'))) return;
+    try { Sound.click(); } catch (er) { }
+  }, true);
   function uiNewOn() { return uiNew() && !EXN_OFF && !!window.ExNew; }
   function wordsNew() {
     const T = wTab, re = () => renderWords();

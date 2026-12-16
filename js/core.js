@@ -1026,7 +1026,17 @@ window.Sound = (function () {
       tone(c, f * 2, s, d * 0.6, 'sine', base * 0.12);
     });
   }
-  return { play, on };
+  /* upd456: bardzo krótki „klik” przy kliknięciu kafelka (ok. 25 ms, cichy; wg głośności i przełącznika dźwięków) */
+  function click() {
+    if (!on()) return; const c = getCtx(); if (!c) return;
+    const v = (st().volume == null ? 50 : st().volume) / 100, t = c.currentTime;
+    const o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+    o.type = 'triangle'; o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(900, t + .022);
+    f.type = 'highpass'; f.frequency.value = 600;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, .16 * v), t + .002); g.gain.exponentialRampToValueAtTime(0.0001, t + .028);
+    o.connect(f); f.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .04);
+  }
+  return { play, on, click };
 })();
 
 
