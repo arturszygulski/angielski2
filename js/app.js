@@ -1232,7 +1232,7 @@
   }
   /* nowy design — dział Minuty (upd376): wykresy wg makiety, liczby z tych samych obliczeń co klasyczne (statsData, minSideHtml, lastPeriodsHtml, forecastBars) */
   function stMinNew(sd, mode) {
-    const G = '#0F3B2E', GR = '#D3D3C7', YE = '#E3B53A', CE = '#B5523B';
+    const G = '#164A39', GR = '#D3D3C7', YE = '#E3B53A', CE = '#B5523B';
     const W = 1000, H = 330, X0 = 46, X1 = W - 10, Y0 = 46, Y1 = H - 40;
     const vals = sd.curBars.concat(sd.prevBars, sd.avgBars || []).filter(v => v != null);
     const maxV = Math.max(sd.goal * 1.25, Math.max.apply(null, vals.concat([1])));
@@ -2082,7 +2082,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.158'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.159'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';

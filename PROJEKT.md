@@ -1159,3 +1159,6 @@ Makiety: `nowy_design_okno_zapytaj_ai.png`, `_okno_potwierdzenie.png`, `_okno_ko
 4. Dzienny cel osiągnięty — „goal”; zdobyta tarcza ochrony serii — „shield” + komunikat (sprawdzane przy wejściu na stronę główną).
 5. Przełącznik „Zgaduję” (także Alt+N) — tik: włączenie wyżej, wyłączenie niżej.
 Wszystkie wg głośności i przełącznika dźwięków.
+
+### upd459 (v1.159) — Najciemniejsza zieleń jaśniejsza (wariant A)
+- #0F3B2E → #164A39 (kontrast z kremem 9,1:1) w całym nowym wyglądzie: napisy, przyciski, kółka, kropki, obwódki; przezroczyste odcienie rgba(15,59,46,…) → rgba(22,74,57,…).

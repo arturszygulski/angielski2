@@ -36,30 +36,30 @@
 
   function goalRing(c) {
     const sec = c.goal.sec || 0, gm = c.goal.min || 15, p = Math.max(0, Math.min(1, sec / (gm * 60))), early = sec < c.goal.daySec;
-    const R = 88, C = 2 * Math.PI * R, col = early ? '#B5523B' : '#0F3B2E';
+    const R = 88, C = 2 * Math.PI * R, col = early ? '#B5523B' : '#164A39';
     let t = '';
     for (let i = 0; i < 60; i++) {
       const a = i * Math.PI / 30, big = i % 5 === 0, r1 = 97, r2 = big ? 104 : 100.5;
-      t += '<line x1="' + (100 + r1 * Math.sin(a)).toFixed(2) + '" y1="' + (100 - r1 * Math.cos(a)).toFixed(2) + '" x2="' + (100 + r2 * Math.sin(a)).toFixed(2) + '" y2="' + (100 - r2 * Math.cos(a)).toFixed(2) + '" stroke="#0F3B2E" stroke-opacity="' + (big ? .5 : .25) + '" stroke-width="' + (big ? 1.6 : 1) + '" stroke-linecap="round"/>';
+      t += '<line x1="' + (100 + r1 * Math.sin(a)).toFixed(2) + '" y1="' + (100 - r1 * Math.cos(a)).toFixed(2) + '" x2="' + (100 + r2 * Math.sin(a)).toFixed(2) + '" y2="' + (100 - r2 * Math.cos(a)).toFixed(2) + '" stroke="#164A39" stroke-opacity="' + (big ? .5 : .25) + '" stroke-width="' + (big ? 1.6 : 1) + '" stroke-linecap="round"/>';
     }
-    t += '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="rgba(15,59,46,.15)" stroke-width="10"/>';
+    t += '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="rgba(22,74,57,.15)" stroke-width="10"/>';
     if (p >= 1) t += '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="10"/>';
     else if (p > 0) t += '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + Math.max(0.5, C * p).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 100 100)"/>';
     const f = c.goal.daySec / 60 / gm;
-    if (f < 1) { const a = f * 2 * Math.PI; t += '<circle cx="' + (100 + R * Math.sin(a)).toFixed(1) + '" cy="' + (100 - R * Math.cos(a)).toFixed(1) + '" r="6" fill="#F7F3E3" stroke="#0F3B2E" stroke-width="2.5"/>'; }
+    if (f < 1) { const a = f * 2 * Math.PI; t += '<circle cx="' + (100 + R * Math.sin(a)).toFixed(1) + '" cy="' + (100 - R * Math.cos(a)).toFixed(1) + '" r="6" fill="#F7F3E3" stroke="#164A39" stroke-width="2.5"/>'; }
     return '<div class="hn-rb" title="' + esc(c.goal.tip) + '"><svg viewBox="0 0 200 200" width="100%" height="100%" style="overflow:visible" aria-hidden="true">' + t + '</svg>' +
       '<div class="hn-in"><span class="hn-clk" id="kClock">' + esc(c.goal.clock) + '</span><span class="hn-tm" id="kDay">' + esc(c.goal.day) + '</span>' +
       '<b style="color:' + col + '">' + Math.floor(sec / 60) + '</b><small>z ' + gm + ' minut</small></div></div>';
   }
 
   function idleRing(n, dark) {
-    const C = 2 * Math.PI * 20, k = dark ? '#F7F3E3' : '#0F3B2E';
+    const C = 2 * Math.PI * 20, k = dark ? '#F7F3E3' : '#164A39';
     if (n == null) return '<svg class="hn-ring" viewBox="-25 -25 50 50" aria-hidden="true"><circle r="20" fill="none" stroke="' + k + '" stroke-opacity=".2" stroke-width="4"/></svg>';
     return '<svg class="hn-ring" viewBox="-25 -25 50 50" aria-hidden="true"><circle r="20" fill="none" stroke="' + k + '" stroke-opacity=".2" stroke-width="4"/>' +
       (n ? '<circle r="20" fill="none" stroke="' + k + '" stroke-width="4.8" stroke-linecap="round" stroke-dasharray="' + (C * n / 12).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90)"/>' : '') + '</svg>';
   }
 
-  const SHIELD = f => '<svg viewBox="0 0 24 28" width="14" height="16" aria-hidden="true"><path d="M12 2 3 5.5v7.2c0 6 4 10 9 13 5-3 9-7 9-13V5.5z" fill="' + (f ? '#0F3B2E' : 'none') + '" stroke="#0F3B2E" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+  const SHIELD = f => '<svg viewBox="0 0 24 28" width="14" height="16" aria-hidden="true"><path d="M12 2 3 5.5v7.2c0 6 4 10 9 13 5-3 9-7 9-13V5.5z" fill="' + (f ? '#164A39' : 'none') + '" stroke="#164A39" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 
   function html(c) {
     let o = '';
@@ -89,7 +89,7 @@
     /* Cel na dziś 2×2 */
     o += cell('G', 1, 2, 2, 2, '#F9D56E', 'hn-goal', goalRing(c));
     /* Krok po kroku 2×2 */
-    o += cell('K', 3, 2, 2, 2, '#FFFFFF', 'hn-kpk' + ((c.goal && c.goal.sec) ? '' : ' hn-pulse'), /* upd439: pulsuje przed dzisiejszą nauką */ /* upd438: biały zamiast fioletu */ '<div class="hn-badge"><svg viewBox="0 0 236 236" aria-hidden="true"><defs><path id="hnCirc" d="M118,118 m-92,0 a92,92 0 1,1 184,0 a92,92 0 1,1 -184,0"/></defs><text font-family="HnMon, sans-serif" font-weight="700" font-size="15" fill="#0F3B2E"><textPath href="#hnCirc" textLength="574" lengthAdjust="spacing">KROK PO KROKU · KROK PO KROKU · KROK PO KROKU ·</textPath></text></svg>' +
+    o += cell('K', 3, 2, 2, 2, '#FFFFFF', 'hn-kpk' + ((c.goal && c.goal.sec) ? '' : ' hn-pulse'), /* upd439: pulsuje przed dzisiejszą nauką */ /* upd438: biały zamiast fioletu */ '<div class="hn-badge"><svg viewBox="0 0 236 236" aria-hidden="true"><defs><path id="hnCirc" d="M118,118 m-92,0 a92,92 0 1,1 184,0 a92,92 0 1,1 -184,0"/></defs><text font-family="HnMon, sans-serif" font-weight="700" font-size="15" fill="#164A39"><textPath href="#hnCirc" textLength="574" lengthAdjust="spacing">KROK PO KROKU · KROK PO KROKU · KROK PO KROKU ·</textPath></text></svg>' +
       '<div class="hn-dot"><span>Start</span>' + svg(I.arrow, 16, 2.4) + '</div></div>' + K('L') +
       '<button class="hn-pill hn-quick" id="quick" title="Krótka sesja na szybko (S)">Szybka sesja · ' + c.blockMin + ' min <span class="hn-k">S</span></button>',
       { a: ' id="guide" role="button" tabindex="0" title="' + esc(c.guideTip) + '"' });
@@ -117,7 +117,7 @@
     for (let i = 0; i < k.offset; i++) cg += '<i class="hn-pd"></i>';
     k.days.forEach(d => {
       const we = (k.offset + d.d - 1) % 7 > 4;
-      if (d.prot && !d.today) cg += '<i class="hn-pr" title="dzień chroniony — ochrona uratowała serię"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5l7.5 3.2v5.3c0 4.8-3.2 8.6-7.5 10.6-4.3-2-7.5-5.8-7.5-10.6V5.7z" fill="#0F3B2E"/></svg><b>' + d.d + '</b></i>';
+      if (d.prot && !d.today) cg += '<i class="hn-pr" title="dzień chroniony — ochrona uratowała serię"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5l7.5 3.2v5.3c0 4.8-3.2 8.6-7.5 10.6-4.3-2-7.5-5.8-7.5-10.6V5.7z" fill="#164A39"/></svg><b>' + d.d + '</b></i>';
       else cg += '<i class="' + (d.done ? 'hn-dn' : '') + (d.today ? ' hn-td' : '') + (we ? ' hn-we' : '') + '">' + d.d + '</i>';
     });
     o += cell('CA', 5, 4, 3, 1, '#F7F3E3', 'hn-sep hn-cal', '<div><h3>' + esc(k.month) + '</h3>' +

@@ -329,7 +329,7 @@
         return root;
       }
       if (ctx.tab === 'vm' && q('.vm-view')) { /* Mapa słownictwa (upd378): liczba + etap + prognoza 2×3 · poziomy 6×3 */
-        const vm = q('.vm-view'), COLv = { '#A2C0E2': '#F9D56E', '#5A84BC': '#9CCBB9', '#3F6597': '#4E8B6A', '#8CC79A': '#0F3B2E' };
+        const vm = q('.vm-view'), COLv = { '#A2C0E2': '#F9D56E', '#5A84BC': '#9CCBB9', '#3F6597': '#4E8B6A', '#8CC79A': '#164A39' };
         vm.querySelectorAll('[style]').forEach(x => { let s2 = x.getAttribute('style'); Object.keys(COLv).forEach(k => { s2 = s2.split(k).join(COLv[k]).split(k.toLowerCase()).join(COLv[k]); }); x.setAttribute('style', s2); });
         const cl = cellAt(g, 'VL', 1, 2, 2, 3, '', 'hx-stp hx-vml'), cr = cellAt(g, 'VR', 3, 2, 6, 3, '', 'hx-sep hx-stp hx-vmr');
         const head = vm.querySelector('.vm-head'), foot = [...vm.querySelectorAll(':scope > .small-note')].pop(), lg = vm.querySelector('.legend'), rows = vm.querySelector('.vm-rows');
@@ -342,7 +342,7 @@
         return root;
       }
       if (ctx.tab === 'pr' && q('.prs')) { /* Wymowa (upd378) — treść faktycznie wyświetlana (ocena Azure): wynik 4×2 · dźwięki 4×2 · dół: jakość 3×1, minuty 2×1, trudne słowa 3×1 */
-        const cards = [...q('.prs').querySelectorAll('.prs-card')], COLp = { '#5A84BC': '#0F3B2E', '#9DB7DA': '#8E9E6B', '#2F4F7F': '#E3A21A', '#5a84bc': '#0F3B2E', '#9db7da': '#8E9E6B', '#2f4f7f': '#E3A21A' };
+        const cards = [...q('.prs').querySelectorAll('.prs-card')], COLp = { '#5A84BC': '#164A39', '#9DB7DA': '#8E9E6B', '#2F4F7F': '#E3A21A', '#5a84bc': '#164A39', '#9db7da': '#8E9E6B', '#2f4f7f': '#E3A21A' };
         const rec = c => { c.querySelectorAll('svg *, i, b, span').forEach(x => { ['stroke', 'fill'].forEach(a2 => { const v = x.getAttribute(a2); if (v && COLp[v]) x.setAttribute(a2, COLp[v]); }); const st = x.getAttribute('style'); if (st) { let s2 = st; Object.keys(COLp).forEach(k => { s2 = s2.split(k).join(COLp[k]); }); if (s2 !== st) x.setAttribute('style', s2); } }); return c; };
         const pos = [[1, 2, 4, 2, 'hx-prm'], [5, 2, 4, 2, 'hx-sep hx-prsn'], [1, 4, 3, 1, 'hx-prq'], [4, 4, 2, 1, 'hx-sep hx-prq'], [6, 4, 3, 1, 'hx-sep hx-prw']];
         cards.forEach((c, i) => { const ps = pos[i]; if (!ps) return; cellAt(g, 'P' + i, ps[0], ps[1], ps[2], ps[3], '', 'hx-stp hx-prc ' + ps[4]).appendChild(rec(c)); });
@@ -566,7 +566,7 @@
         else if (inf) inf.innerHTML = inf.innerHTML.replace(/ · /g, '<br>');
         if (sub && sub.innerHTML.indexOf('<br>') > 0) { const [a, b] = sub.innerHTML.split('<br>'); sub.innerHTML = a; c4.appendChild(el('div', 'pl-fix', b)); }
         if (!root.querySelector('.hx-plbad')) cellAt(g, 'PB', 5, 4, 4, 1, '', 'hx-mbody hx-sep');
-        root.querySelectorAll('.hx-plsnd .pl-gr b').forEach(b => { const v = parseFloat(b.style.width) || 0; b.style.setProperty('background', v >= 80 ? '#0F3B2E' : v >= 60 ? '#F9D56E' : '#B5523B', 'important'); }); // pasek ≥80 / ≥60 / <60
+        root.querySelectorAll('.hx-plsnd .pl-gr b').forEach(b => { const v = parseFloat(b.style.width) || 0; b.style.setProperty('background', v >= 80 ? '#164A39' : v >= 60 ? '#F9D56E' : '#B5523B', 'important'); }); // pasek ≥80 / ≥60 / <60
       };
     } else {
       o.info = ['.pl-top', '.pl-parts', '.pl-prog'];
