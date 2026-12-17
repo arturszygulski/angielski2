@@ -13,7 +13,7 @@
     speaker: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',
     hint: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5V14M12 17h.01"/>',
     idk: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
-    known: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    known: '<path d="M2.5 12.5l4.5 4.5L16 7.5M11.5 16l1 1L21.5 7.5"/>', // upd463: Umiem to = podwójny ptaszek
     explain: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5V14M12 17h.01"/>',
     simp: '<path d="M4 7h16M7 12h10M10 17h4"/>',
     hard: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.8 2.5-5 .3 1.7 1 2.6 2 3 .4-3-.3-5.7.5-8z"/>',
@@ -66,7 +66,18 @@
     const sub = (tsub ? tsub.textContent : '') + (ctx.guideStep ? ' · ' + ctx.guideStep : '');
     ct.innerHTML = '<h1>' + esc(tb ? tb.textContent : '') + '</h1>';
     const ctg = cellAt(g, 'TG', 3, 1, 2, 1, '', 'hx-tgc'); // upd428: podtytuł (Krok po kroku…) + typ ćwiczenia obok tytułu, 2 moduły
-    ctg.innerHTML = '<span class="hx-lbl hx-tg2">' + (sub ? esc(sub) + '<br>' : '') + (tg ? tg.innerHTML.split(' · ').filter(s => !(ctx.stub && /ub-tag/.test(s))).join(' · ') : '') + '</span>'; // upd427: „Twój problem” już w module Słowo
+    { /* upd463: porządek — moduły „etykieta + wartość”, wyrównane do dołu; bez nazwy typu (jest w tytule) i bez trudności zdania */
+      const parts = tg ? tg.textContent.split(' · ').map(x => x.trim()).filter(Boolean) : [];
+      const lvl = parts.find(x => /^(PRE-)?[ABC][12]$/.test(x));
+      const flags = parts.slice(1).filter(x => x !== lvl && !/^ZDANIE (ŁATWE|ŚREDNIE|TRUDNE)$/.test(x) && x !== 'ZDANIE Z POLSKIEGO' && !(ctx.stub && (/^(TWÓJ PROBLEM|UPARTY BŁĄD)$/.test(x) || parts.indexOf(x) === 2)));
+      let l1 = '', v1 = '';
+      const gm = /^krok (\d+ z \d+)$/.exec(ctx.guideStep || '');
+      const sb = (tsub ? tsub.textContent : '').trim();
+      if (gm) { l1 = 'Krok po kroku'; v1 = gm[1]; }
+      else if (sb) { const i = sb.indexOf(' · '), m = /^(.*\S)\s+(\d+(\/\d+)?)$/.exec(sb); if (i > 0) { l1 = sb.slice(0, i); v1 = sb.slice(i + 3); } else if (m) { l1 = m[1]; v1 = m[2]; } else if (sb.indexOf(': ') > 0) { l1 = sb.slice(0, sb.indexOf(': ')); v1 = sb.slice(sb.indexOf(': ') + 2); } else l1 = sb; }
+      const blk = (l, v) => '<div class="hx-kv"><div class="hx-lbl">' + esc(l) + '</div>' + (v ? '<div class="hx-kvv' + (v.length > 10 ? ' sm' : '') + '">' + esc(v) + '</div>' : '') + '</div>';
+      ctg.innerHTML = (l1 ? blk(l1, v1) : '') + (lvl || flags.length ? blk('Poziom' + (flags.length ? ' · ' + flags.join(' · ').toLowerCase() : ''), lvl || '') : '');
+      ctg.classList.add('hx-kvs'); }
     const cp = cellAt(g, 'P', 5, 1, 2, 1, '', 'hx-sep hx-prog');
     if (ctx.gDots) { cp.innerHTML = ctx.gDots; cp.classList.add('hx-gprog'); } else { // upd461: w planie kropki wszystkich słów zamiast czasu bloku
       cp.innerHTML = '<div class="hx-lbl">' + esc(ctx.timerLabel) + '</div>';
@@ -77,12 +88,12 @@
       if (bar) cp.appendChild(bar); }
     const cw = cellAt(g, 'W', 7, 1, 1, 1, '', 'hx-sep hx-word');
     const ws = main.querySelector('.wscale');
-    if (ws) { cw.innerHTML = '<div class="hx-lbl">' + (ctx.stub ? 'Twój problem' : ctx.sen ? 'Zdanie' : 'Słowo') + '</div>'; cw.appendChild(ws); const sn = ws.querySelector('.small-note'); if (sn) { const m = /^(\d+\/\d+)(.*)$/.exec(sn.textContent.trim()); if (m) sn.innerHTML = '<b class="hx-wn">' + esc(m[1]) + '</b><span>' + esc(m[2].replace(/^\s*·\s*/, '')) + '</span>'; }
+    if (ws) { cw.innerHTML = '<div class="hx-lbl">' + (ctx.stub ? 'Twój problem' : ctx.sen ? 'Zdanie' : 'Słowo') + '</div>'; cw.appendChild(ws); const sn = ws.querySelector('.small-note'); if (sn) { cw.title = sn.textContent.trim().replace(/^(\d+)\/(\d+)/, 'etap $1 z $2'); sn.classList.add('hx-hidn'); } // upd463: bez „1/5” — kropki wystarczą, liczba w dymku
       /* upd425: skala słowa wg projektu — 5 kropek + tydzień (2×) + miesiąc (3×) */
       const wd = ws.querySelector('.wdots'), bk = ws.querySelector('.bk-path');
       if (wd) { const st = bk ? [...bk.children].map(s => s.classList.contains('on') ? 'on' : s.classList.contains('cur') ? 'cur' : '') : [];
         const wk = el('i', 'hx-wk ' + (st[1] || '')), mo = el('i', 'hx-mo ' + (st[2] || '')); wd.appendChild(wk); wd.appendChild(mo);
-        if (bk) { const kn = st[3] === 'on' || st[3] === 'cur'; const lab = kn ? 'znam' : st[2] === 'cur' ? 'miesiąc' : st[1] === 'cur' ? 'tydzień' : ''; bk.replaceWith(el('span', 'small-note', '<b class="hx-wn">' + (kn ? 'znam' : '5/5') + '</b><span>' + (kn ? '' : lab ? 'czeka: ' + lab : '') + '</span>')); if (kn) wd.classList.add('hx-known'); } } }
+        if (bk) { const kn = st[3] === 'on' || st[3] === 'cur'; const lab = kn ? 'znam' : st[2] === 'cur' ? 'miesiąc' : st[1] === 'cur' ? 'tydzień' : ''; cw.title = kn ? 'Znasz to słowo' : 'etap 5 z 5' + (lab ? ' · czeka: ' + lab : ''); bk.replaceWith(el('span', 'small-note hx-hidn', '<b class="hx-wn">' + (kn ? 'znam' : '5/5') + '</b><span>' + (kn ? '' : lab ? 'czeka: ' + lab : '') + '</span>')); if (kn) wd.classList.add('hx-known'); } } }
     const cs = cellAt(g, 'SS', 8, 1, 1, 1, '', 'hx-sep hx-ss');
     cs.innerHTML = '<button class="hx-rbtn" data-hx="stats" title="Statystyki">' + svg(I.chart, 22) + '</button><button class="hx-rbtn" data-hx="settings" title="Ustawienia">' + svg(I.gear, 22) + '</button>' +
       '<button class="hx-rbtn ai" data-hx="ai" title="Zapytaj AI (Alt+Q)">' + svg(I.ai, 22) + '</button><div class="hx-kon"><span id="syncChipBox">' + ctx.chips.sync + '</span><span id="aiChipBox">' + ctx.chips.ai + '</span><span id="gChipBox">' + ctx.chips.g + '</span><span id="pronChipBox">' + ctx.chips.pron + '</span></div>';
@@ -136,10 +147,12 @@
     const place = (items) => { const its = items.filter(x => x.o); let c = 8 - its.length; its.forEach((x, i) => { const e = cellAt(g, x.b, c + i, 4, 1, 1, '', 'hx-act1' + (x.cls ? ' ' + x.cls : '') + (i || x.sep ? ' hx-sep' : '')); x.fn ? x.fn(e) : proxy(e, x.o, big(x.ic, x.lab, '', x.key), x.tip); }); return 8 - its.length; };
     if (!fb) {
       const un = $('#unsure'), sk = $('#skip'), h = $('#hint');
+      const hn = [...main.querySelectorAll('.small-note')].find(n => /^Najpierw z pamięci/.test(n.textContent.trim())); // upd463: opis podpowiedzi tylko w dymku
+      const hTip = hn ? 'Podpowiedź — ' + hn.textContent.trim().replace(/^Najpierw z pamięci · podpowiedź:\s*/, '') + ' (Alt+P)' : 'Podpowiedź (Alt+P)'; if (hn) hn.classList.add('hx-hidn');
       const zg = un ? { b: 'Z', o: un, cls: 'hx-un hx-un1', fn: e => proxy(e, un, '<span class="hx-kc">Alt+N</span><span class="hx-sw"><i></i></span><span class="hx-bt"><b>Zgaduję</b></span>', 'Zgaduję — nie jestem pewien, wróci szybciej (Alt+N)') }
         : { b: 'Z', o: sk, ic: '<path d="M5 6l7 6-7 6M13 6l7 6-7 6"/>', lab: 'Pomiń', key: 'Alt+K', tip: 'Pomiń — nie mogę teraz mówić (Alt+K)' };
       const c0 = place([zg,
-        { b: 'S2', o: h, ic: I.hint, lab: esc(h ? (h.dataset.tip || h.getAttribute('aria-label') || 'Podpowiedź').replace(/ ·.*$/, '').replace(/\s*\(.*$/, '') : ''), key: 'Alt+P', tip: 'Podpowiedź (Alt+P)' },
+        { b: 'S2', o: h, ic: I.hint, lab: esc(h ? (h.dataset.tip || h.getAttribute('aria-label') || 'Podpowiedź').replace(/ ·.*$/, '').replace(/\s*\(.*$/, '') : ''), key: 'Alt+P', tip: hTip },
         { b: 'S3', o: $('#idk'), ic: I.idk, lab: 'Nie wiem', key: 'Alt+W', tip: 'Nie wiem (Alt+W)' },
         { b: 'S4', o: $('#known'), ic: I.known, lab: 'Umiem to', key: 'Alt+↵', tip: 'Umiem to (Alt+Enter)' }].map((x, i) => Object.assign(x, { sep: true })));
       /* skróty po lewej */

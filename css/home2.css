@@ -2060,3 +2060,16 @@ html[data-ui="new"] #app .yg-panel .small-note{font:500 12.5px HnMon !important}
 .xn .hx-gprog .gdots.sm{gap:5px 9px}.xn .hx-gprog .gdots.sm .gdg{gap:3px}.xn .hx-gprog .gdots.sm i{width:8px;height:8px}
 .xn .hx-gprog .gdots i.d{background:#164A39}
 .xn .hx-gprog .gdots i.c{background:#F9D56E}
+/* upd463: górny pas — moduły „etykieta + wartość” wyrównane do dołu (wariant B), ikony na beżu w kolorze suwaka */
+.xn .hx-hidn{display:none !important}
+.xn .hx-tgc.hx-kvs{display:flex !important;align-items:flex-end !important;gap:34px;padding:20px 22px !important}
+.xn .hx-kv{display:flex;flex-direction:column;gap:6px;min-width:0}
+.xn .hx-kv .hx-lbl{margin:0 !important;white-space:nowrap}
+.xn .hx-kvv{font:700 34px/1 HnLit;color:#164A39;white-space:nowrap}
+.xn .hx-kvv.sm{font-size:20px;line-height:1.15;white-space:normal}
+.xn .hx-prog,.xn .hx-word{justify-content:flex-end !important}
+.xn .hx-word{display:flex;flex-direction:column}
+.xn .hx-word .hx-lbl{margin-bottom:10px}
+.xn .hx-gprog .gdots{margin-top:2px}
+.hx-ic{background:#EAE4D0}
+.xn .go .hx-ic,.xn .hx-main1 .hx-ic,.xn .hx-ggo .hx-ic{background:rgba(22,74,57,.08)}

@@ -1170,3 +1170,10 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Klik w zrobiony krok na pasku planu uruchamia go jeszcze raz **bez przestawiania kolejności** (`GUIDE.redo`, `gIdx()`); czyści zapisane `done` tego kroku (wcześniej przez upd447 krok od razu „się kończył” i kroki tylko zamieniały się miejscami). Po skończeniu wraca do planu na ten sam bieżący krok.
 - W ćwiczeniu planu moduł c5–6 pokazuje „Plan · X z N” i kropki wszystkich słów ze wszystkich kroków, grupami wg kroków (zrobione ciemnozielone, bieżące żółte, reszta jasnoszare; >36 — mniejsze kropki). Zastępuje czas bloku, który w planie nie obowiązuje.
 - upd462 (1.162): kropki tylko bieżącego ćwiczenia (nie całego planu), napis „Postęp · X z N”.
+
+## upd463 (1.163) — porządek górnego pasa ćwiczenia (wariant B)
+- c3–4: moduły „etykieta + wartość” wyrównane do dołu: „Krok po kroku / 1 z 6” (poza planem: tryb z podtytułu, np. „Słowo dnia / dog”, „Blok / 3”) i „Poziom / A2” (+ flagi: nowe, jeszcze raz…). Wyrzucone: nazwa typu ćwiczenia (jest w tytule), „ZDANIE ŁATWE/ŚREDNIE/TRUDNE”, „ZDANIE Z POLSKIEGO”.
+- Postęp i Słowo wyrównane do dołu. W module Słowo bez „1/5” — same kropki, liczba w dymku.
+- „Najpierw z pamięci · podpowiedź: …” tylko w dymku kafelka Podpowiedź.
+- Kółka ikon na beżu: #EAE4D0 (kolor suwaka Zgaduję); na zielonym kafelku głównym zostaje zielony odcień.
+- „Umiem to”: podwójny ptaszek.
