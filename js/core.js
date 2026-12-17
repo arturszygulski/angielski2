@@ -1033,18 +1033,14 @@ window.Sound = (function () {
       tone(c, f * 2, s, d * 0.6, 'sine', base * 0.12);
     });
   }
-  /* upd456–457: bardzo krótki drewniany stuk przy kliknięciu kafelka (jak pałeczka o klocek: 950 Hz + alikwot, szybkie wygaszenie; wg głośności i przełącznika dźwięków) */
-  let clickBuf = null;
+  /* upd464: kliknięcie kafelka — niskie „tok” jak klawisz (240 Hz + 410 Hz, ok. 80 ms); zamiast drewnianego stuku, który brzmiał jak zegar */
   function click() {
     if (!on()) return; const c = getCtx(); if (!c) return;
     const v = (st().volume == null ? 50 : st().volume) / 100, t = c.currentTime;
-    const part = (f, dec, amp) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, amp * v), t + .0008); g.gain.exponentialRampToValueAtTime(0.0001, t + dec * 5);
-      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dec * 5 + .02); };
-    part(950, .018, .22); part(950 * 2.76, .008, .1);
-    if (!clickBuf) { const n = Math.round(c.sampleRate * .02); clickBuf = c.createBuffer(1, n, c.sampleRate); const d = clickBuf.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * .004)); }
-    const ns = c.createBufferSource(), bp = c.createBiquadFilter(), gn = c.createGain(); ns.buffer = clickBuf; bp.type = 'bandpass'; bp.frequency.value = 2200; bp.Q.value = .8; gn.gain.value = .12 * v;
-    ns.connect(bp); bp.connect(gn); gn.connect(c.destination); ns.start(t);
+    const part = (f, dur, amp) => { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, amp * v), t + .002); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + .02); };
+    part(240, .085, .32); part(410, .05, .16);
   }
   /* upd458: tik — cichszy drewniany stuk (wyścig, przełącznik); hi=true wyższy */
   function tick(hi) { if (!on()) return; const c = getCtx(); if (!c) return; const v = (st().volume == null ? 50 : st().volume) / 100, t = c.currentTime, f = hi ? 1250 : 820;

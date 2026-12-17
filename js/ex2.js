@@ -296,10 +296,12 @@
     if (ctx.board) {
       const ch = cellAt(g, 'H', 1, 1, 1, 1, '', 'hx-home');
       const hb = el('button', 'hx-px hx-homeb', svg(HOME, 30, 1.8)); hb.type = 'button'; hb.title = 'Strona główna (Esc)'; hb.onclick = ctx.home; ch.appendChild(hb);
-      cellAt(g, 'T', 2, 1, 6, 1, '', 'hx-sep hx-stt').innerHTML = '<h1>Statystyki</h1>';
+      cellAt(g, 'T', 2, 1, 1, 1, '#F9D56E', 'hx-title hx-ytl hx-stty').innerHTML = '<h1>Statystyki</h1>'; // upd464: nazwa na żółtym kafelku 1×1
+      cellAt(g, 'TE', 3, 1, 5, 1, '', '');
+      setTimeout(() => { const h1 = g.querySelector('.hx-stty h1'); if (!h1) return; let f = 30; const fs = () => h1.style.setProperty('font-size', f + 'px', 'important'); fs(); while (h1.scrollWidth > h1.clientWidth && f > 16) { f--; fs(); } }, 0);
       Object.keys(ST_POS).forEach(k => {
         const t = ST_T[k], ps = ST_POS[k];
-        const c = cellAt(g, 'D' + k, ps[0], ps[1], ps[2], 1, stCol(k), 'hx-btn hx-dep');
+        const c = cellAt(g, 'D' + k, ps[0], ps[1], ps[2], 1, '#FFFFFF', 'hx-btn hx-dep hx-depw' + (ps[0] > 1 ? ' hx-sep' : '')); // upd464: środek biały, kafelki oddzielone kreskami
         const b = el('button', 'hx-px', '<span class="hx-ic">' + svg(t[2]) + '</span><span class="hx-bt"><b>' + t[0] + '</b></span>'); b.type = 'button'; b.title = t[0];
         b.onclick = () => ctx.setTab(k); c.appendChild(b);
       });

@@ -1177,3 +1177,9 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - „Najpierw z pamięci · podpowiedź: …” tylko w dymku kafelka Podpowiedź.
 - Kółka ikon na beżu: #EAE4D0 (kolor suwaka Zgaduję); na zielonym kafelku głównym zostaje zielony odcień.
 - „Umiem to”: podwójny ptaszek.
+
+
+## upd464 (1.164)
+- Statystyki (tablica): nazwa na żółtym kafelku 1×1 (c2), środek (rzędy 2–3) biały, kafelki działów oddzielone pionowymi kreskami, kółka ikon beżowe #EAE4D0.
+- Moduł Słowo w ćwiczeniu: kropki i słupki tydzień/miesiąc bez obrysów — pełne jasnoszare pola.
+- Dźwięk kliknięcia kafelka: niskie „tok” jak klawisz (240 Hz + 410 Hz, ok. 80 ms) zamiast drewnianego stuku.
