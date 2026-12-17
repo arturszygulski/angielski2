@@ -1169,3 +1169,4 @@ Wszystkie wg głośności i przełącznika dźwięków.
 ## upd461 (1.161) — Krok po kroku: powrót do zrobionego kroku + kropki całego planu
 - Klik w zrobiony krok na pasku planu uruchamia go jeszcze raz **bez przestawiania kolejności** (`GUIDE.redo`, `gIdx()`); czyści zapisane `done` tego kroku (wcześniej przez upd447 krok od razu „się kończył” i kroki tylko zamieniały się miejscami). Po skończeniu wraca do planu na ten sam bieżący krok.
 - W ćwiczeniu planu moduł c5–6 pokazuje „Plan · X z N” i kropki wszystkich słów ze wszystkich kroków, grupami wg kroków (zrobione ciemnozielone, bieżące żółte, reszta jasnoszare; >36 — mniejsze kropki). Zastępuje czas bloku, który w planie nie obowiązuje.
+- upd462 (1.162): kropki tylko bieżącego ćwiczenia (nie całego planu), napis „Postęp · X z N”.

@@ -2082,7 +2082,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.161'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.162'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -8000,14 +8000,14 @@
     const g = GUIDE; if (!g || !S || !S.guide) return '';
     const ci = gIdx(g); let tot = 0, dn = 0, h = '';
     g.steps.forEach((x, k) => {
-      const n = x.queue ? x.queue.length : 0; if (!n) return;
+      const n = x.queue ? x.queue.length : 0; if (!n || k !== ci) return; // upd462: tylko bieżące ćwiczenie
       let d = k === ci ? Math.min(n, (x.done || []).length) : k < g.i && x.res && !x.res.skip ? n : 0;
       let grp = ''; for (let j = 0; j < n; j++) grp += '<i class="' + (j < d ? 'd' : k === ci && j === d ? 'c' : '') + '"></i>';
       h += '<span class="gdg' + (k === ci ? ' cur' : '') + '" title="' + esc(x.title) + ': ' + d + ' z ' + n + '">' + grp + '</span>';
       tot += n; dn += d;
     });
     if (!tot) return '';
-    return '<div class="hx-lbl">Plan · ' + dn + ' z ' + tot + '</div><div class="gdots' + (tot > 36 ? ' sm' : '') + '">' + h + '</div>';
+    return '<div class="hx-lbl">Postęp · ' + dn + ' z ' + tot + '</div><div class="gdots' + (tot > 36 ? ' sm' : '') + '">' + h + '</div>';
   }
   function gIdx(g) { return g && g.redo != null && g.steps[g.redo] ? g.redo : g ? g.i : -1; } // upd461: powrót do zrobionego kroku bez przestawiania kolejności
   function guideIn(mode) { const s = GUIDE && GUIDE.steps[gIdx(GUIDE)]; return !!s && s.mode === mode; }
