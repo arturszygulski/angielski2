@@ -2052,3 +2052,11 @@ html[data-ui="new"] #app .yg-panel .small-note{font:500 12.5px HnMon !important}
 /* upd454: elementy karty ćwiczenia nie ściskają się w pionie (zdanie nachodziło na ramkę „Próba / Wymowa”) */
 .xn main.ex-card>*,.xn .hx-pop>*{flex-shrink:0 !important}
 .xn .hx-card main.ex-card{overflow-y:auto !important;overflow-x:hidden}
+/* upd461: kropki całego planu Krok po kroku (grupy = kroki) */
+.xn .hx-gprog{display:flex;flex-direction:column;justify-content:center;gap:10px}
+.xn .hx-gprog .gdots{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.xn .hx-gprog .gdg{display:flex;flex-wrap:wrap;gap:5px}
+.xn .hx-gprog .gdots i{width:11px;height:11px;border-radius:50%;background:#E2DDCD;display:block}
+.xn .hx-gprog .gdots.sm{gap:5px 9px}.xn .hx-gprog .gdots.sm .gdg{gap:3px}.xn .hx-gprog .gdots.sm i{width:8px;height:8px}
+.xn .hx-gprog .gdots i.d{background:#164A39}
+.xn .hx-gprog .gdots i.c{background:#F9D56E}

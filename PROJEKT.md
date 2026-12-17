@@ -1165,3 +1165,7 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ### upd460 (v1.160) — Luka po odpowiedzi: pełne wyrażenie
 - Gdy w luce jest kilka słów (phrasal verb „requires of”), a wpisana była tylko część (sama partykuła), zdanie pokazywało tylko „of”. Teraz wpisane słowo trafia do luki tylko, gdy ma tyle słów co luka; inaczej zostaje pełna poprawna wersja (w kolorze oceny).
+
+## upd461 (1.161) — Krok po kroku: powrót do zrobionego kroku + kropki całego planu
+- Klik w zrobiony krok na pasku planu uruchamia go jeszcze raz **bez przestawiania kolejności** (`GUIDE.redo`, `gIdx()`); czyści zapisane `done` tego kroku (wcześniej przez upd447 krok od razu „się kończył” i kroki tylko zamieniały się miejscami). Po skończeniu wraca do planu na ten sam bieżący krok.
+- W ćwiczeniu planu moduł c5–6 pokazuje „Plan · X z N” i kropki wszystkich słów ze wszystkich kroków, grupami wg kroków (zrobione ciemnozielone, bieżące żółte, reszta jasnoszare; >36 — mniejsze kropki). Zastępuje czas bloku, który w planie nie obowiązuje.

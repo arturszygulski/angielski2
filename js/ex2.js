@@ -68,12 +68,13 @@
     const ctg = cellAt(g, 'TG', 3, 1, 2, 1, '', 'hx-tgc'); // upd428: podtytuł (Krok po kroku…) + typ ćwiczenia obok tytułu, 2 moduły
     ctg.innerHTML = '<span class="hx-lbl hx-tg2">' + (sub ? esc(sub) + '<br>' : '') + (tg ? tg.innerHTML.split(' · ').filter(s => !(ctx.stub && /ub-tag/.test(s))).join(' · ') : '') + '</span>'; // upd427: „Twój problem” już w module Słowo
     const cp = cellAt(g, 'P', 5, 1, 2, 1, '', 'hx-sep hx-prog');
-    cp.innerHTML = '<div class="hx-lbl">' + esc(ctx.timerLabel) + '</div>';
-    const row = el('div', 'hx-prow'); cp.appendChild(row);
-    const tm = $('#timer'); if (tm) row.appendChild(tm);
-    const cb = $('#combo'); if (cb) row.appendChild(cb);
-    const bb = $('#blockbar'); const bar = bb ? bb.parentElement : $('.boss-bar');
-    if (bar) cp.appendChild(bar);
+    if (ctx.gDots) { cp.innerHTML = ctx.gDots; cp.classList.add('hx-gprog'); } else { // upd461: w planie kropki wszystkich słów zamiast czasu bloku
+      cp.innerHTML = '<div class="hx-lbl">' + esc(ctx.timerLabel) + '</div>';
+      const row = el('div', 'hx-prow'); cp.appendChild(row);
+      const tm = $('#timer'); if (tm) row.appendChild(tm);
+      const cb = $('#combo'); if (cb) row.appendChild(cb);
+      const bb = $('#blockbar'); const bar = bb ? bb.parentElement : $('.boss-bar');
+      if (bar) cp.appendChild(bar); }
     const cw = cellAt(g, 'W', 7, 1, 1, 1, '', 'hx-sep hx-word');
     const ws = main.querySelector('.wscale');
     if (ws) { cw.innerHTML = '<div class="hx-lbl">' + (ctx.stub ? 'Twój problem' : ctx.sen ? 'Zdanie' : 'Słowo') + '</div>'; cw.appendChild(ws); const sn = ws.querySelector('.small-note'); if (sn) { const m = /^(\d+\/\d+)(.*)$/.exec(sn.textContent.trim()); if (m) sn.innerHTML = '<b class="hx-wn">' + esc(m[1]) + '</b><span>' + esc(m[2].replace(/^\s*·\s*/, '')) + '</span>'; }

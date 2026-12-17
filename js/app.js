@@ -1896,8 +1896,8 @@
     if (uiNew() && !EXN_OFF && window.ExNew) {
       try {
         HN = true;
-        const g = GUIDE, gs = S.guide && g && g.steps.length ? 'krok ' + Math.min(g.steps.length, g.i + 1) + ' z ' + g.steps.length : '';
-        ExNew.layout({ phase: ph, ver: APP_VER, timerLabel: S.play || S.boss ? 'Czas gry' : 'Do końca bloku', stub: !!it.stub, sen: !!it.sen, guideStep: gs,
+        const g = GUIDE, gs = S.guide && g && g.steps.length ? 'krok ' + Math.min(g.steps.length, gIdx(g) + 1) + ' z ' + g.steps.length : '';
+        ExNew.layout({ phase: ph, ver: APP_VER, timerLabel: S.play || S.boss ? 'Czas gry' : 'Do końca bloku', stub: !!it.stub, sen: !!it.sen, guideStep: gs, gDots: S.guide ? guideDotsHtml() : '',
           chips: { sync: syncChipHtml(), ai: aiChipHtml(), g: gChipHtml(), pron: pronChipHtml() }, ai: () => qaOpen(),
           fbKind: ph === 'feedback' && S.fb ? S.fb.kind : '', fbAns: ph === 'feedback' && S.fb ? (S.fb.ans || '') : '', // upd432: luka po odpowiedzi — wpisane słowo
           res: ph === 'feedback' && S.fb ? popCls(it) : '', checking: ph === 'checking', choice: it.type === 'choice' || it.type === 'particle', ask: askMode(),
@@ -2082,7 +2082,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.160'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.161'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2775,7 +2775,7 @@
     if (S.boss && correct && !S.bossHit[c.id]) S.bossHit[c.id] = 1;
     if (S.boss && !correct) S.bossClean = false;
     /* upd447: Krok po kroku — zapamiętaj, które zadania kroku są już zrobione (po odświeżeniu strony nie wracają) */
-    if (isFirst && S.guide && GUIDE && GUIDE.steps[GUIDE.i]) { const gs = GUIDE.steps[GUIDE.i]; gs.done = gs.done || []; if (gs.done.indexOf(c.id) < 0) { gs.done.push(c.id); guideSave(); } }
+    if (isFirst && S.guide && GUIDE && GUIDE.steps[gIdx(GUIDE)]) { const gs = GUIDE.steps[gIdx(GUIDE)]; gs.done = gs.done || []; if (gs.done.indexOf(c.id) < 0) { gs.done.push(c.id); guideSave(); } }
     if (isFirst && (S.play || it.simple)) {
       // granie: dobre odpowiedzi nie zmieniają planu powtórek, błędy wracają w najbliższej sesji
       S.first[c.id] = g;
@@ -7995,7 +7995,22 @@
   }
   const GUIDE_TYPES = { grammar: ['error', 'order', 'translate'], listening: ['dictation'], speaking: ['speak'], vocab: ['cloze', 'particle'] };
   const GUIDE_BLOCK = ['order', 'dictation', 'speak', 'error', 'translate', 'particle', 'cloze'];
-  function guideIn(mode) { const s = GUIDE && GUIDE.steps[GUIDE.i]; return !!s && s.mode === mode; }
+  /* upd461: kropki całego planu Krok po kroku — wszystkie słowa ze wszystkich ćwiczeń, grupami wg kroków */
+  function guideDotsHtml() {
+    const g = GUIDE; if (!g || !S || !S.guide) return '';
+    const ci = gIdx(g); let tot = 0, dn = 0, h = '';
+    g.steps.forEach((x, k) => {
+      const n = x.queue ? x.queue.length : 0; if (!n) return;
+      let d = k === ci ? Math.min(n, (x.done || []).length) : k < g.i && x.res && !x.res.skip ? n : 0;
+      let grp = ''; for (let j = 0; j < n; j++) grp += '<i class="' + (j < d ? 'd' : k === ci && j === d ? 'c' : '') + '"></i>';
+      h += '<span class="gdg' + (k === ci ? ' cur' : '') + '" title="' + esc(x.title) + ': ' + d + ' z ' + n + '">' + grp + '</span>';
+      tot += n; dn += d;
+    });
+    if (!tot) return '';
+    return '<div class="hx-lbl">Plan · ' + dn + ' z ' + tot + '</div><div class="gdots' + (tot > 36 ? ' sm' : '') + '">' + h + '</div>';
+  }
+  function gIdx(g) { return g && g.redo != null && g.steps[g.redo] ? g.redo : g ? g.i : -1; } // upd461: powrót do zrobionego kroku bez przestawiania kolejności
+  function guideIn(mode) { const s = GUIDE && GUIDE.steps[gIdx(GUIDE)]; return !!s && s.mode === mode; }
   function guideBlock(type, n) {
     if (!typeEnabled(type) || gameNote(type)) return null;
     const q = buildPlayQueue(type, n, []);
@@ -8073,7 +8088,7 @@
     if (GUIDE === g && screen === 'guide') renderGuide();
   }
   function runGuideStep() {
-    const g = GUIDE, x = g && g.steps[g.i]; if (!x) return;
+    const g = GUIDE, x = g && g.steps[gIdx(g)]; if (!x) return;
     if (x.mode === 'pron') return startPron(true);
     if (x.mode === 'pronaz') return startPronDrill(true);
     if (x.mode === 'listen') {
@@ -8089,6 +8104,7 @@
   }
   function guideStepDone(r) {
     const g = GUIDE; if (!g) return go('home');
+    if (g.redo != null) { const y = g.steps[g.redo]; delete g.redo; if (y) { if (!r.resumed) y.res = r; g.xp += r.xp || 0; } guideSave(); if (r.promos && r.promos.length) setTimeout(() => toast('Awans! ' + r.promos.join(' ')), 300); return go('guide'); }
     const x = g.steps[g.i]; if (x) x.res = r;
     g.xp += r.xp || 0; g.i++; guideSave();
     if (r.promos && r.promos.length) setTimeout(() => toast('Awans! ' + r.promos.join(' ')), 300);
@@ -8112,6 +8128,7 @@
   function renderGuide() {
     screen = 'guide';
     const g = GUIDE; if (!g) return go('home');
+    if (g.redo != null) { delete g.redo; guideSave(); }
     const n = g.steps.length, done = g.i >= n, cur = g.steps[g.i];
     const mins = Math.max(0, Math.round((Store.today().sec - g.sec0) / 60));
     const res = x => x.res ? (x.res.total ? x.res.correct + '/' + x.res.total + ' dobrze' : 'pominięte') + (x.res.xp ? ' · +' + x.res.xp + ' XP' : '') : '';
@@ -8137,7 +8154,7 @@
     if ($('#gSkip')) $('#gSkip').onclick = () => { cur.res = { total: 0, correct: 0, xp: 0, skip: true }; g.i++; guideSave(); renderGuide(); };
     /* pominięty przez pomyłkę krok: wraca jako następny (upd236) */
     /* kliknięcie zrobionego albo pominiętego kroku na osi: od razu go uruchamia (wraca jako bieżący) (upd237) */
-    $$('[data-gback]').forEach(b => { const go2 = () => { const k = +b.dataset.gback, x = g.steps.splice(k, 1)[0]; if (x.res && !x.res.skip) g.xp -= 0; delete x.res; g.i--; g.steps.splice(g.i, 0, x); guideSave(); runGuideStep(); }; b.onclick = go2; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go2(); } }; });
+    $$('[data-gback]').forEach(b => { const go2 = () => { const k = +b.dataset.gback; g.redo = k; delete g.steps[k].done; guideSave(); runGuideStep(); }; b.onclick = go2; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go2(); } }; });
     keyHandler = e => {
       if (e.repeat) return;
       if (e.key === 'Escape') { e.preventDefault(); $('#gEnd').click(); return; }
