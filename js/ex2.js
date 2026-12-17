@@ -105,7 +105,8 @@
         if (!gp.textContent.replace(/[_\s]/g, '')) return;
         gp.classList.add('hx-fill'); if (lvc) gp.classList.add('lv-' + lvc);
         const a = (ctx.fbAns || '').trim();
-        if (ctx.fbKind === 'ok' && a && a.split(/\s+/).length <= 4 && a.length < 40) gp.textContent = a;
+        const nW = s => s.trim().split(/\s+/).filter(Boolean).length; // upd460: wpisane słowo wstawiamy tylko, gdy ma tyle słów co luka (np. phrasal verb: wpisana sama partykuła — zostaje pełne „requires of”)
+        if (ctx.fbKind === 'ok' && a && nW(a) === nW(gp.textContent) && a.length < 40) gp.textContent = a;
       });
       if (ctx.fbKind === 'ok' && main.querySelector('.gap.hx-fill')) { const ab2 = main.querySelector('.answer-box'); if (ab2) ab2.classList.add('hx-hid'); } // „Ty:” = to samo słowo, które już jest w zdaniu
       /* upd427: bez powtórzeń — gdy w okienku oceny jest już „Ty:”, dolne pole z odpowiedzią znika; „Ty:” znika, gdy odpowiedź = poprawne zdanie; licznik „Twojego problemu” jest w module Słowo w rzędzie 1 */

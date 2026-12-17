@@ -1162,3 +1162,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ### upd459 (v1.159) — Najciemniejsza zieleń jaśniejsza (wariant A)
 - #0F3B2E → #164A39 (kontrast z kremem 9,1:1) w całym nowym wyglądzie: napisy, przyciski, kółka, kropki, obwódki; przezroczyste odcienie rgba(15,59,46,…) → rgba(22,74,57,…).
+
+### upd460 (v1.160) — Luka po odpowiedzi: pełne wyrażenie
+- Gdy w luce jest kilka słów (phrasal verb „requires of”), a wpisana była tylko część (sama partykuła), zdanie pokazywało tylko „of”. Teraz wpisane słowo trafia do luki tylko, gdy ma tyle słów co luka; inaczej zostaje pełna poprawna wersja (w kolorze oceny).
