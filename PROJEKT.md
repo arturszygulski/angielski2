@@ -1192,3 +1192,8 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd466 (1.166)
 - Statystyki → Umiejętności: lista „Twoje testy” (data, poziomy części ze strzałką awansu, średnia trafność, znacznik „sprawozdanie”); klik otwiera pełny wynik testu. Usunięty przycisk „Ostatni wynik”.
+
+## upd467 (1.167) — Archiwum testów + powtórka testu
+- Statystyki → Umiejętności: kafelek „Archiwum testów” (c3, biały gdy otwarty; Esc wraca). Biały środek: 5 testów na stronę (data, poziomy części z ↑, wynik %, najlepsza powtórka: wynik · data · różnica pkt · ile razy), „Zobacz wynik”, „↻ Powtórz”. Dół: opis, „Nowsze” / „Starsze” z licznikiem, „Zrób test”. Zastępuje listę z upd466.
+- Powtórka: te same pytania co w teście (z `rep`), bez zmiany poziomu; zapisuje `best` {pct, at, acc} i `tries` we wpisie testu. Ekran wyniku „Powtórka testu” z porównaniem do testu i najlepszej powtórki. Z wyniku wracamy do archiwum.
+- Wynik testu = średnia trafności trzech części (`testPct`).

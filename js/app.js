@@ -697,7 +697,7 @@
     if (screen === 'talk' && name !== 'talk') stopTalkAudio();
     if (screen === 'trx' && name !== 'trx' && TR && TR.mic) { Recog.stop(); TR.mic = null; }
     registerCustom();
-    if (name === 'stats' && screen !== 'stats') ST_BOARD = true; // nowy design: wejście do Statystyk = plansza działów
+    if (name === 'stats' && screen !== 'stats') { const fromArch = screen === 'testResult' && ST_ARCH; ST_BOARD = !fromArch; ST_ARCH = fromArch; } // upd467: z wyniku testu wracamy do archiwum // nowy design: wejście do Statystyk = plansza działów
     screen = name; document.documentElement.dataset.scr = name;
     window.scrollTo(0, 0);
     ({ welcome: renderWelcome, home: renderHome, exercise: renderExercise, race: renderRace, result: renderResult, settings: renderSettings,
@@ -748,6 +748,7 @@
     nextTestQ();
   }
   function pickTestItem(key, lvl) {
+    if (T.retake) return T.retake.items[key][T.q];
     if (key === 'grammar') {
       let pool = GRAMMAR.filter(g => g.lvl === lvl && !T.used.has(g.s));
       if (!pool.length) pool = GRAMMAR.filter(g => !T.used.has(g.s));
@@ -820,7 +821,7 @@
     app.innerHTML =
       '<div class="wrap narrow">' +
       '<div class="ex-head"><button class="btn" id="quit">' + IC.back + ' Przerwij ' + K('Esc') + '</button>' +
-      '<div class="ex-title"><b>' + (T.monthly ? 'Test miesiąca' : 'Test poziomu') + ' · ' + sec.name + '</b><span>Część ' + (T.section + 1) + ' z 3 · pytanie ' + (T.q + 1) + ' z ' + sec.n + '</span></div>' +
+      '<div class="ex-title"><b>' + (T.retake ? 'Powtórka testu' : T.monthly ? 'Test miesiąca' : 'Test poziomu') + ' · ' + sec.name + '</b><span>Część ' + (T.section + 1) + ' z 3 · pytanie ' + (T.q + 1) + ' z ' + sec.n + '</span></div>' +
       '<div style="width:130px"></div></div>' +
       '<div class="steps inset" style="grid-template-columns:repeat(' + sec.n + ',minmax(0,1fr))">' + steps + '</div>' +
       '<main class="ex-card raised"><div class="tag inset">' + esc(sec.name.toUpperCase()) + '</div>' + body + '</main>' +
@@ -1189,7 +1190,7 @@
     const s = D().settings; if (!s.uiDef) { s.ui = 'new'; s.uiDef = 1; Store.save(); }
     return s.ui !== 'classic';
   };
-  let HN = false, EXN_OFF = false, ST_BOARD = true;
+  let HN = false, EXN_OFF = false, ST_BOARD = true, ST_ARCH = false, ST_ARCH_PG = 0;
   function uiNewFail(er) {
     HN = false; console.error('Nowy wygląd:', er);
     try { localStorage.setItem('angielski-ui-err', JSON.stringify({ at: Date.now(), ver: APP_VER, msg: String(er && er.stack || er).slice(0, 2000) })); } catch (e) { }
@@ -2086,7 +2087,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.166'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.167'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -6469,11 +6470,13 @@
         return ph(mode === 'all' ? 'Minuty w kolejnych miesiącach' : mode === 'week' ? 'Minuty dzień po dniu' : 'Minuty tydzień po tygodniu', legendHtml) +
           '<div class="st-21 st-min"><div class="st-minchart">' + barsHtml(Object.assign({}, sd, { h: 300 })) + '</div><div class="st-side"><div class="st-fbox st-kvbox">' + minSideHtml(sd) + '</div>' + lastPeriodsHtml(mode) + '<div class="st-fbox"><div class="st-lbl">Powtórki w najbliższych dniach</div>' + forecastBars() + '</div></div></div>';
       }
+      if (tab === 'sk' && ST_ARCH) return ph('Archiwum testów', '<button class="btn small" id="sArch">Wróć do umiejętności</button>') + testArchHtml() +
+        '<div class="row" style="gap:8px;margin-top:12px"><button class="btn small" id="sTest">Zrób test</button></div>';
       if (tab === 'sk') {
         const due = monthTestDue();
         return ph('Umiejętności', skLegend) +
           '<div class="st-11"><div class="st-skl"><div class="st-lbl">Trafność ' + (mode === 'week' ? 'w tym tygodniu' : mode === 'month' ? 'w tym miesiącu' : 'od początku') + '</div>' + skillAccHtml(sd).replace(/^<h3>.*?<\/h3>/, '') +
-          '<div class="small-note">poziom rośnie przy trafności ≥ 85% — <button class="lnk2" id="sWhy">skąd ten poziom?</button></div>' + testListHtml() + '</div>' +
+          '<div class="small-note">poziom rośnie przy trafności ≥ 85% — <button class="lnk2" id="sWhy">skąd ten poziom?</button></div>' + (levelHist().some(e => e.kind === 'test' && e.test) ? '<button class="btn small" id="sArch">Archiwum testów</button>' : '') + '</div>' +
           '<div class="st-side"><div class="st-lbl">Poziom w czasie</div>' + levelsChartHtml() + kv('Poziom zdań', sentLevel() + ' / 5') +
           '<div class="st-kv"><span>' + (due ? 'Test miesiąca czeka na Ciebie' : 'Następny test miesiąca · ' + new Date(nextTestAt()).toLocaleDateString('pl-PL')) + '</span><span class="row" style="gap:8px">' + '<button class="btn small' + (due ? ' primary' : '') + '" id="sTest">Zrób test</button></span></div></div></div>';
       }
@@ -6520,6 +6523,10 @@
     $$('[data-stt]').forEach(b => b.onclick = () => setTab(b.dataset.stt));
     if ($('#sTest')) $('#sTest').onclick = () => startTest(true);
     $$('[data-tst]').forEach(b => b.onclick = () => showTestAt(+b.dataset.tst)); // upd466
+    $$('[data-trt]').forEach(b => b.onclick = () => startRetake(+b.dataset.trt)); // upd467
+    if ($('#sArch')) $('#sArch').onclick = () => { ST_ARCH = !ST_ARCH; ST_ARCH_PG = 0; renderStats(mode); };
+    if ($('#arNew')) $('#arNew').onclick = () => { ST_ARCH_PG = Math.max(0, ST_ARCH_PG - 1); renderStats(mode); };
+    if ($('#arOld')) $('#arOld').onclick = () => { ST_ARCH_PG++; renderStats(mode); };
     if ($('#sWhy')) $('#sWhy').onclick = () => {
       lwhyOpen = true;
       modal('<h2 style="margin:0 0 6px">Skąd ten poziom?</h2><div class="st-why">' + levelWhyHtml() + '</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn primary" id="whyX" data-esc>Zamknij ' + K('Esc') + '</button></div>', (ov, close) => {
@@ -6549,12 +6556,13 @@
       try {
         HN = true;
         const step = d => { const k = TL.findIndex(t => t[0] === tab); setTab(TL[(k + d + TL.length) % TL.length][0]); };
-        ExNew.stats({ ver: APP_VER, board: ST_BOARD, tab, mode, min: tab === 'min' && !ST_BOARD ? stMinNew(sd, mode) : null, chips: { sync: syncChipHtml(), ai: aiChipHtml(), g: gChipHtml(), pron: pronChipHtml() },
+        ExNew.stats({ ver: APP_VER, board: ST_BOARD, tab, mode, arch: tab === 'sk' && ST_ARCH, min: tab === 'min' && !ST_BOARD ? stMinNew(sd, mode) : null, chips: { sync: syncChipHtml(), ai: aiChipHtml(), g: gChipHtml(), pron: pronChipHtml() },
           nav: k => k === 'ai' ? qaOpen() : go(k), home: () => go('home'), toBoard: () => { ST_BOARD = true; renderStats(mode); },
           setTab: t => { ST_BOARD = false; setTab(t); }, setMode: m => renderStats(m), step });
         document.documentElement.dataset.ui = 'new';
         const kh = keyHandler;
         keyHandler = e => {
+          if (e.key === 'Escape' && !ST_BOARD && ST_ARCH) { e.preventDefault(); ST_ARCH = false; renderStats(mode); return; }
           if (e.key === 'Escape' && !ST_BOARD) { e.preventDefault(); ST_BOARD = true; renderStats(mode); return; }
           if (ST_BOARD && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) return;
           kh(e);
@@ -8196,6 +8204,7 @@
       '<button class="btn primary" id="mTest">Zrób test ' + K('P') + '</button></section>';
   }
   function finishMonthly() {
+    if (T.retake) return finishRetake();
     const keys = ['vocab', 'grammar', 'listening'];
     const res = {}, acc = {};
     keys.forEach(k => { res[k] = estimate(T.log[k]); const a = T.log[k]; acc[k] = a.length ? Math.round(a.filter(x => x.correct).length / a.length * 100) : 0; });
@@ -8210,18 +8219,21 @@
   function renderMonthlyResult(r) {
     screen = 'testResult';
     const lv = levels();
+    const rt = r.retake;
     const row = k => {
+      if (rt) return '<div class="list-item inset"><div><span class="w" style="font-size:18px">' + SKILL_NAME[k] + '</span><div class="small-note">' + (r.acc && r.acc[k] != null ? r.acc[k] + '% poprawnych' : 'brak pytań') + '</div></div></div>';
       const st = r.up.includes(k) ? '<span class="chip okchip">podniesiono do ' + L[lv[k]] + '</span>'
         : r.lowered.includes(k) ? '<span class="chip inset">obniżono do ' + L[lv[k]] + '</span>'
         : r.down.includes(k) ? '<button class="btn small" data-down="' + k + '">Obniż do ' + L[r.res[k]] + '</button>'
         : '<span class="chip inset">bez zmian</span>';
       return '<div class="list-item inset"><div><span class="w" style="font-size:18px">' + SKILL_NAME[k] + '</span><div class="small-note">było ' + L[r.before[k]] + ' · w teście ' + L[r.res[k]] + (r.acc && r.acc[k] != null ? ' · ' + r.acc[k] + '% poprawnych' : '') + '</div></div>' + st + '</div>';
     };
-    const msg = r.up.length ? 'Brawo — poziom poszedł w górę: ' + r.up.map(k => SKILL_NAME[k].toLowerCase()).join(', ') + '.'
+    const msg = rt ? 'Powtórka testu z ' + new Date(rt.date).toLocaleDateString('pl-PL') + ': ' + rt.pct + '%' + (rt.was != null ? ' (w teście ' + rt.was + '%, ' + (rt.pct - rt.was >= 0 ? '+' : '') + (rt.pct - rt.was) + ' pkt)' : '') + (rt.best != null && rt.pct > rt.best ? ' — nowy najlepszy wynik!' : rt.best != null ? ' · najlepsza powtórka ' + rt.best + '%' : '') + '. Poziom bez zmian — to ćwiczenie.'
+      : r.up.length ? 'Brawo — poziom poszedł w górę: ' + r.up.map(k => SKILL_NAME[k].toLowerCase()).join(', ') + '.'
       : r.down.length ? 'Test wypadł niżej niż obecny poziom. To może być gorszy dzień — możesz zostawić poziom bez zmian.' : 'Poziom się potwierdził.';
     app.innerHTML =
       '<div class="wrap narrow">' +
-      '<header style="text-align:center"><h1 style="font-size:38px">Test miesiąca</h1>' + (r.at ? '<p class="small-note" style="margin:4px 0 0">z dnia ' + new Date(r.at).toLocaleDateString('pl-PL') + '</p>' : '') + '<p class="muted" style="font-size:18px;margin:6px 0 0">' + esc(msg) + '</p></header>' +
+      '<header style="text-align:center"><h1 style="font-size:38px">' + (rt ? 'Powtórka testu' : 'Test miesiąca') + '</h1>' + (r.at ? '<p class="small-note" style="margin:4px 0 0">z dnia ' + new Date(r.at).toLocaleDateString('pl-PL') + '</p>' : '') + '<p class="muted" style="font-size:18px;margin:6px 0 0">' + esc(msg) + '</p></header>' +
       '<section class="set-card raised"><h2>Wynik</h2><div class="col" style="gap:12px">' + ['vocab', 'grammar', 'listening'].map(row).join('') + '</div>' +
       '<p class="small-note" style="margin:0">Test niczego nie kasuje — Twoje powtórki zostają. Mówienie zmienia się samo po dobrych sesjach.</p></section>' +
       testRepHtml(r) +
@@ -8276,6 +8288,47 @@
       Store.save(); toast('Dodano do nauki: ' + ids.length + ' ' + (ids.length === 1 ? 'słowo' : ids.length < 5 ? 'słowa' : 'słów') + ' — pojawią się jako najbliższe nowe słowa.');
       renderMonthlyResult(r);
     };
+  }
+  /* upd467: archiwum testów — 5 na stronę, powtórka bez zmiany poziomu (zapisuje najlepszy wynik) */
+  function testPct(acc) { const sk = ['vocab', 'grammar', 'listening'].filter(k => acc && acc[k] != null); return sk.length ? Math.round(sk.reduce((a, k) => a + acc[k], 0) / sk.length) : null; }
+  function testArchHtml() {
+    const h = levelHist(), all = []; h.forEach((e, i) => { if (e.kind === 'test' && e.test) all.push(i); }); all.reverse();
+    const pgN = Math.max(1, Math.ceil(all.length / 5)); if (ST_ARCH_PG > pgN - 1) ST_ARCH_PG = pgN - 1;
+    const rows = all.slice(ST_ARCH_PG * 5, ST_ARCH_PG * 5 + 5), sk = ['vocab', 'grammar', 'listening'], SH = { vocab: 'Sł', grammar: 'Gr', listening: 'Słu' };
+    const dt = t => new Date(t).toLocaleDateString('pl-PL'), dd = t => { const d = new Date(t); return d.getDate() + '.' + (d.getMonth() + 1); };
+    return '<div class="tst-arch"><div class="ta-hd"><span>Data</span><span>Poziom w teście</span><span>Wynik</span><span>Najlepsza powtórka</span><span></span><span></span></div>' + rows.map(i => {
+      const e = h[i], bf = e.before || e.levels, p = testPct(e.acc), b = e.best;
+      return '<div class="ta-row"><span class="ta-d">' + dt(e.at) + '</span><span class="ta-l">' + sk.map(k => { const up = (e.levels[k] || 0) > (bf[k] || 0); return '<i>' + SH[k] + ' <b' + (up ? ' class="up"' : '') + '>' + L[e.test[k]] + (up ? ' ↑' : '') + '</b></i>'; }).join('') + '</span>' +
+        '<span class="ta-p">' + (p != null ? p + '%' : '—') + '</span>' +
+        '<span class="ta-b">' + (b ? '<b>' + b.pct + '%</b> · ' + dd(b.at) + (p != null ? ' · ' + (b.pct - p >= 0 ? '+' : '') + (b.pct - p) + ' pkt' : '') + (e.tries > 1 ? ' · ' + e.tries + '× powtarzany' : '') : e.rep ? '— jeszcze nie powtarzany' : '<span class="ta-no">bez zapisanych pytań</span>') + '</span>' +
+        '<button type="button" class="ta-btn" data-tst="' + i + '">Zobacz wynik</button>' + (e.rep ? '<button type="button" class="ta-btn g" data-trt="' + i + '">↻ Powtórz</button>' : '<span></span>') + '</div>';
+    }).join('') + '</div><div class="ta-ft"><span class="ta-note">Powtórka to ćwiczenie na tych samych pytaniach — nie zmienia poziomu, zapisuje najlepszy wynik.</span>' +
+      '<span class="ta-pg">' + (all.length ? (ST_ARCH_PG * 5 + 1) + '–' + Math.min(all.length, ST_ARCH_PG * 5 + 5) + ' z ' + all.length : '') + '</span>' +
+      '<button class="btn small" id="arNew"' + (ST_ARCH_PG ? '' : ' disabled') + '>Nowsze</button><button class="btn small" id="arOld"' + (ST_ARCH_PG < pgN - 1 ? '' : ' disabled') + '>Starsze</button></div>';
+  }
+  function startRetake(i) {
+    const e = levelHist()[i]; if (!e || !e.rep || !e.rep.length) return;
+    const items = { vocab: [], grammar: [], listening: [] };
+    e.rep.forEach(x => {
+      if (x.k === 'grammar') { const g = GRAMMAR.find(y => y.s === x.s); if (g) items.grammar.push({ g, options: U.shuffle(g.options) }); }
+      else { const w = WORDS.byId[x.id]; if (w && items[x.k]) items[x.k].push({ w }); }
+    });
+    const NM = { vocab: 'Słownictwo', grammar: 'Gramatyka', listening: 'Słuchanie' };
+    const sections = ['vocab', 'grammar', 'listening'].filter(k => items[k].length).map(k => ({ key: k, name: NM[k], n: items[k].length }));
+    if (!sections.length) return toast('Nie da się odtworzyć pytań tego testu.');
+    T = { monthly: true, retake: { hi: i, items }, section: 0, q: 0, lvl: 0, used: new Set(), sections, log: { vocab: [], grammar: [], listening: [] }, current: null };
+    nextTestQ();
+  }
+  function finishRetake() {
+    const keys = ['vocab', 'grammar', 'listening'], acc = {}, rep = [], hi = T.retake.hi;
+    keys.forEach(k => { const a = T.log[k]; if (a.length) acc[k] = Math.round(a.filter(x => x.correct).length / a.length * 100); a.forEach(x => { if (x.r) rep.push(x.r); }); });
+    T = null;
+    const e = levelHist()[hi], pct = testPct(acc), was = e ? testPct(e.acc) : null, prevBest = e && e.best ? e.best.pct : null;
+    if (e) { e.tries = (e.tries || 0) + 1; if (pct != null && (prevBest == null || pct > prevBest)) e.best = { pct, at: Date.now(), acc }; }
+    Store.save(); syncAfterSession();
+    const lv = levels();
+    renderMonthlyResult({ at: Date.now(), from: 'stats', res: lv, before: lv, acc, up: [], down: [], lowered: [], rep, hi,
+      retake: { pct, was, best: prevBest, date: e ? e.at : null } });
   }
   /* upd466: lista zrobionych testów miesiąca — klik otwiera pełny wynik (ze sprawozdaniem, jeśli zapisane) */
   function testListHtml() {

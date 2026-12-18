@@ -318,7 +318,25 @@
       const nx = el('button', '', svg('<path d="M9 6l6 6-6 6"/>', 24, 2)); nx.type = 'button'; nx.title = 'Następny dział (→)'; nx.onclick = () => ctx.step(1);
       ar.appendChild(pv); ar.appendChild(el('i')); ar.appendChild(nx); cd.appendChild(ar); cd.appendChild(el('b', 'hx-dn', esc(t[0])));
       setTimeout(() => { const dn = cd.querySelector('.hx-dn'); if (!dn) return; let f = 26; dn.style.whiteSpace = t[0].indexOf(' ') > 0 && t[0].length > 12 ? 'normal' : 'nowrap'; while ((dn.scrollWidth > cd.clientWidth - 40 || dn.offsetHeight > 64) && f > 15) { f--; dn.style.fontSize = f + 'px'; } }, 0);
-      cellAt(g, 'E', 3, 1, 5, 1, '', '');
+      const sAr = ctx.tab === 'sk' ? q('#sArch') : null; // upd467: kafelek Archiwum testów
+      if (sAr) { const ca = cellAt(g, 'AR', 3, 1, 1, 1, ctx.arch ? '#FFFFFF' : '', 'hx-act1'); const b = proxy(ca, sAr, big('<path d="M4 7h16v13H4zM3 4h18v3H3zM10 11h4"/>', 'Archiwum testów'), ctx.arch ? 'Wróć do umiejętności (Esc)' : 'Archiwum testów'); if (ctx.arch && b) b.classList.add('on'); cellAt(g, 'E', 4, 1, 4, 1, '', ''); }
+      else cellAt(g, 'E', 3, 1, 5, 1, '', '');
+      if (ctx.arch && q('.tst-arch')) { /* archiwum: lista 5 testów na białym · dół: opis, strony, Zrób test */
+        const ta = q('.tst-arch'), ft = q('.ta-ft');
+        cellAt(g, 'TA', 1, 2, 8, 2, '#FFFFFF', 'hx-mbody hx-tarch').appendChild(ta);
+        const nt = ft && ft.querySelector('.ta-note'); if (nt) cellAt(g, 'TN', 1, 4, 5, 1, '', 'hx-mbody hx-tanote').appendChild(nt);
+        const pg = ft && ft.querySelector('.ta-pg');
+        const tl = (id, c, btn, ic, lab, sub, bg) => { if (!btn) return; const e = cellAt(g, id, c, 4, 1, 1, bg || '', 'hx-act1 hx-sep'); proxy(e, btn, big(ic, lab, sub), lab); };
+        tl('AN', 6, q('#arNew'), '<path d="M15 5l-7 7 7 7"/>', 'Nowsze');
+        tl('AO', 7, q('#arOld'), '<path d="M9 5l7 7-7 7"/>', 'Starsze', pg ? esc(pg.textContent) : '');
+        const st = q('#sTest'); if (st) { const e = cellAt(g, 'ZT', 8, 4, 1, 1, '#E3EED3', 'hx-act1'); proxy(e, st, big('<path d="M9 5h6M9 3h6v4H9z"/><path d="M7 5H5v16h14V5h-2"/>', 'Zrób test'), 'Zrób test'); }
+        if (pg) { const o = g.querySelector('[data-b=AO] small'); if (o) o.classList.add('hx-pgs'); }
+        wrap.classList.add('hx-hid'); root.appendChild(wrap);
+        const v2 = root.querySelector('.hx-ver');
+        const zoom2 = () => { if (!document.body.contains(g)) { removeEventListener('resize', zoom2); return; } const z = Math.min(1, (innerWidth - 80) / 1360, (innerHeight - 70) / 680); g.style.zoom = z; v2.style.zoom = z; };
+        zoom2(); addEventListener('resize', zoom2);
+        return root;
+      }
       if (ctx.min) { /* Minuty wg makiety: wykres 6×2 · liczby 2×1 · ostatnie 4 tygodnie 2×1 · dół: zakres, powtórki 2×1 */
         const m = ctx.min, page = q('.st-page');
         cellAt(g, 'CH', 1, 2, 6, 2, '', 'hx-stch').innerHTML = m.chart;
