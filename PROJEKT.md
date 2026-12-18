@@ -1183,3 +1183,9 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Statystyki (tablica): nazwa na żółtym kafelku 1×1 (c2), środek (rzędy 2–3) biały, kafelki działów oddzielone pionowymi kreskami, kółka ikon beżowe #EAE4D0.
 - Moduł Słowo w ćwiczeniu: kropki i słupki tydzień/miesiąc bez obrysów — pełne jasnoszare pola.
 - Dźwięk kliknięcia kafelka: niskie „tok” jak klawisz (240 Hz + 410 Hz, ok. 80 ms) zamiast drewnianego stuku.
+
+## upd465 (1.165) — sprawozdanie po teście miesiąca
+- Test zapisuje szczegóły każdej odpowiedzi (`rep` w wpisie historii poziomów: część, zdanie, Twoja odpowiedź, poprawna, tłumaczenie, dobrze/literówka/źle, id słowa).
+- Ekran wyniku: po lewej wynik części, po prawej „Twoje odpowiedzi” — zakładki części z liczbą błędów, najpierw błędy (Ty: przekreślone · poprawnie · tłumaczenie), dobre zwinięte („✓ N dobrze — pokaż”).
+- Przy błędnych słowach (nie w nauce) checkbox „do nauki”; kafelek „Dodaj do nauki (n)” dopisuje zaznaczone do `D().prioNew` — `newPool()` daje je jako pierwsze nowe słowa. Dodane mają „w nauce”, zapis w `addIds` wpisu testu.
+- Kafelek „Poziom w czasie” przełącza prawy panel na wykres. Działa od następnego testu (starsze nie mają szczegółów).

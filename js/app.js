@@ -402,11 +402,12 @@
   function newPool() {
     const lv = levels().vocab, c = D().cards;
     const byLvl = l => WORDS.list.filter(w => w.lvl === l && (!w.custom || w.ai) && !c[w.id]).map(w => w.id);
-    const out = WORDS.list.filter(w => w.custom && !w.ai && !c[w.id]).sort((a, b) => (a.added || 0) - (b.added || 0)).map(w => w.id);
+    const pr = (D().prioNew || []).filter(id => WORDS.byId[id] && !c[id]); // upd465: słowa wybrane do nauki po teście miesiąca — najpierw
+    const out = pr.concat(WORDS.list.filter(w => w.custom && !w.ai && !c[w.id] && pr.indexOf(w.id) < 0).sort((a, b) => (a.added || 0) - (b.added || 0)).map(w => w.id));
     // niższe poziomy (np. A1) przeplatane po jednym z bieżącym — znane słowa wystarczy oznaczyć „Umiem to”
     let lower = []; for (let i = 0; i < lv; i++) lower = lower.concat(byLvl(i));
-    roundRobin([byLvl(lv), lower]).forEach(id => out.push(id));
-    for (let i = lv + 1; i < L.length; i++) byLvl(i).forEach(id => out.push(id));
+    roundRobin([byLvl(lv), lower]).forEach(id => { if (pr.indexOf(id) < 0) out.push(id); });
+    for (let i = lv + 1; i < L.length; i++) byLvl(i).forEach(id => { if (pr.indexOf(id) < 0) out.push(id); });
     return out;
   }
   function roundRobin(lists) {
@@ -770,9 +771,12 @@
     T.current = pickTestItem(T.sections[T.section].key, T.lvl);
     renderTest();
   }
-  function answerTest(correct) {
-    const sec = T.sections[T.section];
-    T.log[sec.key].push({ lvl: T.lvl, correct, id: T.current.w ? T.current.w.id : null });
+  function answerTest(correct, det) {
+    const sec = T.sections[T.section], cw = T.current.w, cg = T.current.g;
+    /* upd465: szczegóły odpowiedzi do sprawozdania po teście miesiąca */
+    const rp = { k: sec.key, y: det && det.y || '', c: correct ? (det && det.m === 'typo' ? 0.5 : 1) : 0 };
+    if (cg) Object.assign(rp, { s: cg.s, a: cg.correct, pl: cg.expl || '' }); else if (cw) Object.assign(rp, { s: cw.s, a: cw.answers[0], pl: cw.pl || '', id: cw.id });
+    T.log[sec.key].push({ lvl: T.lvl, correct, id: cw ? cw.id : null, r: rp });
     T.lvl = correct ? Math.min(4, T.lvl + 1) : Math.max(0, T.lvl - 1);
     T.q++;
     nextTestQ();
@@ -823,30 +827,30 @@
       '<p class="small-note" style="text-align:center">W teście nie ma podpowiedzi ani ocen po każdym pytaniu. Jeśli nie wiesz — kliknij „Nie wiem” zamiast zgadywać.</p>' +
       '</div>';
     $('#quit').onclick = () => { T = null; if (D().profile.placementDone) go('home'); else renderWelcome(); };
-    $('#idk').onclick = () => answerTest(false);
+    $('#idk').onclick = () => answerTest(false, { y: '' });
     const btns = $$('[data-i]');
     keyHandler = e => {
       if (e.repeat) return;
       if (e.key === 'Escape') { e.preventDefault(); $('#quit').click(); return; }
-      if (altKey(e, 'KeyW')) { e.preventDefault(); answerTest(false); return; }
+      if (altKey(e, 'KeyW')) { e.preventDefault(); answerTest(false, { y: '' }); return; }
       if (sec.key === 'listening' && altKey(e, 'KeyS')) { e.preventDefault(); $('#play').click(); return; }
       if (sec.key === 'grammar' && !e.altKey && !e.ctrlKey && !e.metaKey) { const n = +e.key; if (n >= 1 && n <= btns.length) btns[n - 1].click(); }
     };
     nmod({ fn: 'test', mode: 'q' }, () => renderTest()); // upd413
     if (sec.key === 'grammar') {
-      btns.forEach(b => b.onclick = () => answerTest(cur.options[+b.dataset.i] === cur.g.correct));
+      btns.forEach(b => b.onclick = () => answerTest(cur.options[+b.dataset.i] === cur.g.correct, { y: cur.options[+b.dataset.i] }));
       return;
     }
     const inp = $('#ans');
     let submitT;
     if (sec.key === 'vocab') {
-      submitT = () => { if (!inp.value.trim()) return shake(inp); answerTest(matchAnswer(cur.w.answers, inp.value) !== 'wrong'); };
+      submitT = () => { if (!inp.value.trim()) return shake(inp); const m = matchAnswer(cur.w.answers, inp.value); answerTest(m !== 'wrong', { y: inp.value.trim(), m }); };
     } else {
       const full = cur.w.s.replace('_', cur.w.answers[0]);
       const play = () => { Speech.speak(full, (D().settings.rate || 0.95) * 0.95); inp.focus(); };
       $('#play').onclick = play;
       setTimeout(play, 350);
-      submitT = () => { if (!inp.value.trim()) return shake(inp); answerTest(listenScore(full, inp.value) >= 0.85); };
+      submitT = () => { if (!inp.value.trim()) return shake(inp); answerTest(listenScore(full, inp.value) >= 0.85, { y: inp.value.trim() }); };
     }
     $('#ok').onclick = submitT;
     inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); submitT(); } }; // stop: ten sam Enter nie może zamknąć ekranu wyniku
@@ -2082,7 +2086,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.164'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.165'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -8195,12 +8199,13 @@
     const keys = ['vocab', 'grammar', 'listening'];
     const res = {}, acc = {};
     keys.forEach(k => { res[k] = estimate(T.log[k]); const a = T.log[k]; acc[k] = a.length ? Math.round(a.filter(x => x.correct).length / a.length * 100) : 0; });
+    const rep = []; keys.forEach(k => T.log[k].forEach(x => { if (x.r) rep.push(x.r); }));
     T = null;
     const lv = levels(), before = Object.assign({}, lv), up = [], down = [];
     keys.forEach(k => { if (res[k] > lv[k]) { lv[k] = res[k]; hist()[k] = []; up.push(k); } else if (res[k] < lv[k]) down.push(k); });
-    recordLevels('test', { test: res, before, acc });
+    recordLevels('test', { test: res, before, acc, rep });
     progress(); Store.save(); syncAfterSession();
-    renderMonthlyResult({ res, before, up, down, acc, lowered: [] });
+    renderMonthlyResult({ res, before, up, down, acc, lowered: [], rep, hi: levelHist().length - 1 });
   }
   function renderMonthlyResult(r) {
     screen = 'testResult';
@@ -8219,6 +8224,7 @@
       '<header style="text-align:center"><h1 style="font-size:38px">Test miesiąca</h1>' + (r.at ? '<p class="small-note" style="margin:4px 0 0">z dnia ' + new Date(r.at).toLocaleDateString('pl-PL') + '</p>' : '') + '<p class="muted" style="font-size:18px;margin:6px 0 0">' + esc(msg) + '</p></header>' +
       '<section class="set-card raised"><h2>Wynik</h2><div class="col" style="gap:12px">' + ['vocab', 'grammar', 'listening'].map(row).join('') + '</div>' +
       '<p class="small-note" style="margin:0">Test niczego nie kasuje — Twoje powtórki zostają. Mówienie zmienia się samo po dobrych sesjach.</p></section>' +
+      testRepHtml(r) +
       '<section class="panel raised"><h2>Poziom w czasie</h2>' + levelsChartHtml() + '</section>' +
       '<div class="row center"><button class="btn big primary" id="go">Gotowe ' + K('Enter') + '</button></div></div>';
     $$('[data-down]').forEach(b => b.onclick = () => {
@@ -8227,17 +8233,56 @@
       r.down = r.down.filter(x => x !== k); r.lowered.push(k);
       progress(); Store.save(); renderMonthlyResult(r);
     });
+    testRepWire(r);
     const back = r.from || 'home';
     $('#go').onclick = () => go(back);
     const shownAt = Date.now();
     keyHandler = e => { if (e.repeat || Date.now() - shownAt < 600) return; if ((e.key === 'Enter' && !onButton()) || e.key === 'Escape') { e.preventDefault(); go(back); } };    nmod({ fn: 'test', mode: 'res' }, () => renderMonthlyResult(r)); // upd413
+  }
+  /* upd465: sprawozdanie z testu miesiąca — co dobrze, co źle; propozycje słów do nauki (zaznaczam sam) */
+  function testRepHtml(r) {
+    const rep = r.rep; if (!rep || !rep.length) return '';
+    const hEnt = r.hi >= 0 ? levelHist()[r.hi] : null, added = (hEnt && hEnt.addIds) || [];
+    const NM = { vocab: 'Słownictwo', grammar: 'Gramatyka', listening: 'Słuchanie' };
+    const sent = x => { const i = x.s.indexOf('_'); return i < 0 ? esc(x.s) : esc(x.s.slice(0, i)) + '<u>' + esc(x.a) + '</u>' + esc(x.s.slice(i + 1)); };
+    const canLearn = x => x.id && WORDS.byId[x.id] && !D().cards[x.id];
+    const item = x => '<div class="mt-q' + (x.c === 1 ? ' ok' : x.c ? ' pr' : '') + '"><span class="mt-x">' + (x.c === 1 ? '✓' : x.c ? '~' : '✕') + '</span><div class="mt-b"><div class="mt-s">' + sent(x) + '</div>' +
+      (x.c === 1 ? '' : '<div class="mt-y">Ty: ' + (x.y ? '<s>' + esc(x.y) + '</s>' : '<i>nie wiem</i>') + ' · poprawnie: <b>' + esc(x.a) + '</b>' + (x.pl ? ' — ' + esc(x.pl) : '') + (x.c ? ' · literówka, zaliczone' : '') + '</div>') + '</div>' +
+      (x.c < 1 && x.id && WORDS.byId[x.id] ? (added.indexOf(x.id) >= 0 || D().cards[x.id] ? '<span class="mt-in">w nauce</span>' : canLearn(x) ? '<label class="mt-ck" title="Dodaj to słowo do nauki"><input type="checkbox" data-mtid="' + esc(x.id) + '"><span>do nauki</span></label>' : '') : '') + '</div>';
+    let tabs = '', lists = '';
+    ['vocab', 'grammar', 'listening'].forEach((k, i) => {
+      const a = rep.filter(x => x.k === k); if (!a.length) return;
+      const bad = a.filter(x => x.c < 1), good = a.filter(x => x.c === 1);
+      tabs += '<button type="button" class="mt-tab' + (tabs ? '' : ' on') + '" data-mtk="' + k + '">' + NM[k] + (bad.length ? '<em>' + bad.length + '</em>' : '<em class="z">✓</em>') + '</button>';
+      lists += '<div class="mt-list' + (lists ? ' hid' : '') + '" data-mtl="' + k + '">' + (bad.length ? bad.map(item).join('') : '<p class="small-note">Wszystko dobrze w tej części.</p>') +
+        (good.length ? '<button type="button" class="mt-okl" data-mtg="' + k + '">✓ ' + good.length + ' dobrze <span>— pokaż</span></button><div class="mt-good hid">' + good.map(item).join('') + '</div>' : '') + '</div>';
+    });
+    const nLearn = rep.filter(x => x.c < 1 && canLearn(x) && added.indexOf(x.id) < 0).length;
+    return '<section class="panel raised mt-rep"><h2>Twoje odpowiedzi</h2><div class="mt-tabs">' + tabs + '</div>' + lists +
+      (nLearn ? '<div class="row mt-addrow"><span class="small-note">Zaznacz słowa, które chcesz dodać do nauki — wejdą jako najbliższe nowe słowa.</span><button class="btn" id="mtAdd" disabled>Dodaj do nauki</button></div>' : '') + '</section>';
+  }
+  function testRepWire(r) {
+    const box = $('.mt-rep'); if (!box) return;
+    box.querySelectorAll('[data-mtk]').forEach(b => b.onclick = () => { box.querySelectorAll('[data-mtk]').forEach(x => x.classList.toggle('on', x === b)); box.querySelectorAll('[data-mtl]').forEach(l => l.classList.toggle('hid', l.dataset.mtl !== b.dataset.mtk)); });
+    box.querySelectorAll('[data-mtg]').forEach(b => b.onclick = () => { const g = b.nextElementSibling, h = g.classList.toggle('hid'); b.querySelector('span').textContent = h ? '— pokaż' : '— schowaj'; });
+    const add = $('#mtAdd'); if (!add) return;
+    const sel = () => [...document.querySelectorAll('[data-mtid]')].filter(c => c.checked).map(c => c.dataset.mtid);
+    const upd = () => { const n = sel().length; add.disabled = !n; add.textContent = n ? 'Dodaj do nauki (' + n + ')' : 'Dodaj do nauki'; document.dispatchEvent(new CustomEvent('mtsel', { detail: n })); };
+    document.querySelectorAll('[data-mtid]').forEach(c => c.onchange = upd);
+    add.onclick = () => {
+      const ids = sel(); if (!ids.length) return;
+      const pq = D().prioNew = (D().prioNew || []).filter(id => !D().cards[id]); ids.forEach(id => { if (pq.indexOf(id) < 0) pq.push(id); });
+      const h = r.hi >= 0 ? levelHist()[r.hi] : null; if (h) h.addIds = (h.addIds || []).concat(ids);
+      Store.save(); toast('Dodano do nauki: ' + ids.length + ' ' + (ids.length === 1 ? 'słowo' : ids.length < 5 ? 'słowa' : 'słów') + ' — pojawią się jako najbliższe nowe słowa.');
+      renderMonthlyResult(r);
+    };
   }
   /* ponowne pokazanie wyniku ostatniego testu miesiąca (z historii poziomów) */
   function lastTestEntry() { const h = levelHist(); for (let i = h.length - 1; i >= 0; i--) if (h[i].kind === 'test' && h[i].test) return { e: h[i], last: i === h.length - 1 }; return null; }
   function showLastTest() {
     const t = lastTestEntry(); if (!t) return;
     const e = t.e, before = e.before || e.levels, keys = ['vocab', 'grammar', 'listening'], lv = levels();
-    renderMonthlyResult({ at: e.at, from: 'stats', res: e.test, before, acc: e.acc || null, lowered: [],
+    renderMonthlyResult({ at: e.at, from: 'stats', res: e.test, before, acc: e.acc || null, lowered: [], rep: e.rep || null, hi: levelHist().indexOf(e),
       up: keys.filter(k => (e.levels[k] || 0) > (before[k] || 0)),
       down: t.last ? keys.filter(k => e.test[k] < lv[k]) : [] });
   }

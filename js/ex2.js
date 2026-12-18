@@ -929,6 +929,23 @@
       o.after = (root, g) => {
         const ct = root.querySelector('.hx-ytitle'); const dt = [...ps].find(p => p.classList.contains('small-note')); if (ct && dt) ct.appendChild(el('small', 'hx-ysub', esc(dt.textContent)));
         const mg = [...ps].find(p => p.classList.contains('muted')); const ci = cellAt(g, 'IN', 4, 1, 4, 1, '', 'hx-mbody hx-teinfo'); if (mg) ci.appendChild(el('p', 'hx-temsg', mg.innerHTML));
+        const rp = q('section.mt-rep');
+        if (rp) { /* upd465: sprawozdanie — po lewej wynik części, po prawej odpowiedzi (biały środek); dół: do nauki · poziom w czasie · gotowe */
+          const cl = cellAt(g, 'SK', 1, 2, 3, 2, '#FFFFFF', 'hx-mbody hx-tesks'); cl.appendChild(el('div', 'hx-lbl', 'Wynik części'));
+          [...wrap.querySelectorAll('section.set-card .list-item')].forEach(it => cl.appendChild(it));
+          const cr = cellAt(g, 'RP', 4, 2, 5, 2, '#FFFFFF', 'hx-mbody hx-terep'); cr.appendChild(rp);
+          const pn = q('section.panel:not(.mt-rep)'); if (pn) { pn.classList.add('hx-hid'); cr.appendChild(pn); }
+          const nt = q('section.set-card > p.small-note'); const cn = cellAt(g, 'NT', 1, 4, 5, 1, '', 'hx-mbody hx-tent hx-tent4'); if (nt) cn.appendChild(nt);
+          const ar = rp.querySelector('.mt-addrow'), ad = rp.querySelector('#mtAdd');
+          if (ad) { const t = cellAt(g, 'AD', 6, 4, 1, 1, '', 'hx-act1 hx-sep'); const b = proxy(t, ad, big(IC_T.plus, 'Dodaj do nauki'), 'Dodaj zaznaczone słowa do nauki');
+            if (ar) { const hn = ar.querySelector('.small-note'); if (hn) { hn.classList.add('mt-hint'); rp.insertBefore(hn, rp.querySelector('.mt-tabs').nextSibling); } ar.classList.add('hx-hid'); }
+            const up = n => { if (!document.body.contains(b)) return document.removeEventListener('mtsel', h); b.disabled = !n; const bt = b.querySelector('.hx-bt b'); if (bt) bt.textContent = n ? 'Dodaj do nauki (' + n + ')' : 'Dodaj do nauki'; };
+            const h = e => up(e.detail); document.addEventListener('mtsel', h); up(0); }
+          const ch = cellAt(g, 'LC', 7, 4, 1, 1, '', 'hx-act1 hx-sep'); const cb = el('button', 'hx-px', big('<path d="M5 20V10M12 20V4M19 20v-7"/>', 'Poziom w czasie')); cb.type = 'button'; cb.title = 'Pokaż / schowaj wykres poziomu';
+          cb.onclick = () => { if (!pn) return; const on = pn.classList.toggle('hx-hid'); rp.classList.toggle('hx-hid', !on); cb.classList.toggle('on', !on); }; ch.appendChild(cb); ch.classList.add('hx-btn');
+          tile(g, 'GO', 8, 4, 1, 1, q('#go'), IC_P.next, 'Gotowe', '', 'Enter', '#E3EED3');
+          return;
+        }
         [...wrap.querySelectorAll('section.set-card .list-item')].forEach((it, i) => { const c = cellAt(g, 'S' + i, 1 + i * 2, 2, 2, 1, '', 'hx-mbody hx-tesk' + (i ? ' hx-sep' : '')); c.appendChild(it); });
         const nt = q('section.set-card > p.small-note'); const cn = cellAt(g, 'NT', 7, 2, 2, 1, '', 'hx-mbody hx-sep hx-tent'); if (nt) cn.appendChild(nt);
         const pn = q('section.panel'); const cp = cellAt(g, 'CH', 1, 3, 7, 2, '', 'hx-mbody hx-tech'); if (pn) cp.appendChild(pn);
