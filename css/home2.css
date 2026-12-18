@@ -2110,3 +2110,12 @@ html[data-ui="new"] #app .yg-panel .small-note{font:500 12.5px HnMon !important}
 .xn .hx-tesks .list-item{padding:10px 0 !important}
 .xn .hx-tent4{align-items:flex-end !important;padding-bottom:30px !important}.xn .hx-tent4 p{margin:0 !important;text-align:left !important}
 .xn .hx-c.hx-tent4{display:flex !important;align-items:flex-end !important}
+/* upd466: lista testów w Statystykach → Umiejętności */
+.tst-lbl{margin-top:22px !important}
+.tst-list{display:flex;flex-direction:column;margin-top:6px}
+.tst-row{display:grid;grid-template-columns:96px 1fr 52px 96px;align-items:center;gap:12px;background:none;border:0;border-bottom:1px solid rgba(22,74,57,.1);padding:10px 4px;cursor:pointer;text-align:left;font:14px HnMon,sans-serif;color:#164A39;border-radius:0}
+.tst-row:hover{background:#F5F2E3}
+.tst-d{font-weight:600}
+.tst-l{display:flex;gap:16px}.tst-l i{font-style:normal;color:#5b6b60}.tst-l b{color:#164A39}.tst-l b.up{color:#4A8CCB}
+.tst-p{font:800 18px HnLit,serif;text-align:right}
+.tst-r{font-size:12px;color:#5E9670;text-align:right}

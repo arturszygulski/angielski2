@@ -1189,3 +1189,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Ekran wyniku: po lewej wynik części, po prawej „Twoje odpowiedzi” — zakładki części z liczbą błędów, najpierw błędy (Ty: przekreślone · poprawnie · tłumaczenie), dobre zwinięte („✓ N dobrze — pokaż”).
 - Przy błędnych słowach (nie w nauce) checkbox „do nauki”; kafelek „Dodaj do nauki (n)” dopisuje zaznaczone do `D().prioNew` — `newPool()` daje je jako pierwsze nowe słowa. Dodane mają „w nauce”, zapis w `addIds` wpisu testu.
 - Kafelek „Poziom w czasie” przełącza prawy panel na wykres. Działa od następnego testu (starsze nie mają szczegółów).
+
+## upd466 (1.166)
+- Statystyki → Umiejętności: lista „Twoje testy” (data, poziomy części ze strzałką awansu, średnia trafność, znacznik „sprawozdanie”); klik otwiera pełny wynik testu. Usunięty przycisk „Ostatni wynik”.
