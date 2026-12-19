@@ -607,6 +607,7 @@
   function modalNew(ov) {
     try {
       const m = ov.querySelector('.modal'); if (!m) return;
+      if (m.children.length === 1 && m.children[0].tagName === 'DIV' && m.children[0].querySelector('.btn')) { const w = m.children[0]; w.classList.forEach(c => m.classList.add(c)); while (w.firstChild) m.insertBefore(w.firstChild, w); w.remove(); } // upd468: okno z jednym opakowaniem (np. ochrona serii) też w nowym wyglądzie
       const kids = [...m.children], last = kids.slice().reverse().find(e => e.querySelector && (e.matches('.btn') || e.querySelector('.btn')) && !/^H[1-3]$/.test(e.tagName));
       if (!last || last === kids[0]) return;
       ov.classList.add('xmod');
@@ -630,7 +631,7 @@
     ov.className = 'overlay';
     ov.innerHTML = '<div class="modal raised" role="dialog" aria-modal="true">' + html + '</div>';
     document.body.appendChild(ov);
-    if (document.documentElement.dataset.ui === 'new') modalNew(ov); // upd399: okno = wycinek siatki (nowy design)
+    if (document.documentElement.dataset.ui === 'new' || (!document.documentElement.dataset.ui && uiNewOn())) modalNew(ov); // upd399: okno = wycinek siatki (nowy design)
     const close = () => ov.remove();
     bind(ov, close);
     const f = ov.querySelector('.btn.primary'); if (f) f.focus();
@@ -2087,7 +2088,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.167'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.168'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';

@@ -1197,3 +1197,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Statystyki → Umiejętności: kafelek „Archiwum testów” (c3, biały gdy otwarty; Esc wraca). Biały środek: 5 testów na stronę (data, poziomy części z ↑, wynik %, najlepsza powtórka: wynik · data · różnica pkt · ile razy), „Zobacz wynik”, „↻ Powtórz”. Dół: opis, „Nowsze” / „Starsze” z licznikiem, „Zrób test”. Zastępuje listę z upd466.
 - Powtórka: te same pytania co w teście (z `rep`), bez zmiany poziomu; zapisuje `best` {pct, at, acc} i `tries` we wpisie testu. Ekran wyniku „Powtórka testu” z porównaniem do testu i najlepszej powtórki. Z wyniku wracamy do archiwum.
 - Wynik testu = średnia trafności trzech części (`testPct`).
+
+## upd468 (1.168)
+- Okna (modal) w nowym wyglądzie także wtedy, gdy cała treść jest w jednym opakowaniu (np. „Ochrona uratowała Twoją serię”) i gdy okno pojawia się zaraz po starcie, zanim ekran ustawi nowy wygląd.
