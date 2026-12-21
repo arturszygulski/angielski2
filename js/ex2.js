@@ -111,6 +111,7 @@
       if (pop) { pop.classList.add('hx-pop'); main.insertBefore(pop, main.firstChild); }
       else { const fbl = main.querySelector(':scope > .fb'); if (fbl) main.insertBefore(fbl, main.firstChild); }
       const lab = main.querySelector('.answer-box > label'); if (lab) lab.textContent = 'Ty:';
+      { const fo = main.querySelector('.fb-own'), ab = main.querySelector('.answer-box'); if (fo && ab) ab.insertAdjacentElement('afterend', fo); } // upd469: „Twoje: …” pod „Ty:”
       /* upd432: po odpowiedzi zdanie całe — luka wypełniona; przy dobrej odpowiedzi Twoje słowo w kolorze oceny */
       const fv = main.querySelector('.fb[class*="lv-"]'), lvc = fv ? (fv.className.match(/lv-(\w+)/) || [])[1] : '';
       main.querySelectorAll('.sentence .gap:not(.dots), .ex-s .gap:not(.dots)').forEach(gp => {

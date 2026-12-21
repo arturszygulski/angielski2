@@ -2088,7 +2088,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.168'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.169'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2710,11 +2710,11 @@
     }
 
     // cloze
-    let m = matchAnswer(it.w.answers, ans), expl = '', aiErr = '';
+    let m = matchAnswer(it.w.answers, ans), expl = '', aiErr = '', own = null;
     if (m === 'wrong' && AI.enabled()) {
       checking();
       try {
-        const r = await AI.checkAnswer(it.w, ans); expl = r.explanation;
+        const r = await AI.checkAnswer(it.w, ans); expl = r.explanation; own = r.own || null;
         if (r.acceptable) m = 'ai-ok';
         else if (r.fits && !(S.retry && S.retry.id === c.id)) { // druga szansa: pasuje do zdania, ale to nie szukane słowo (upd321)
           if (!guard()) return;
@@ -2732,7 +2732,7 @@
       catch (e) { /* bez AI zostaje literówka */ }
       if (!guard()) return;
     }
-    applyOutcome(c, it, m, elapsed, { ans, expl, aiErr });
+    applyOutcome(c, it, m, elapsed, { ans, expl, aiErr, own });
   }
 
   // dłuższe zdania = więcej czasu: +3 s za każde słowo powyżej 5
@@ -2949,6 +2949,8 @@
       else main = esc(it.w.answers[0]) + ' — ' + esc(it.w.pl);
     }
     if (fb.kind === 'bad' && fb.expl && fb.m !== 'ai-ok' && !fb._diff && !fb._noAi) smalls.push(ai(fb.expl));
+    if (fb.own && fb.ans && (fb.kind === 'bad' || fb.kind === 'fits')) // upd469: co znaczy to, co wpisałeś, i jak tego używać
+      smalls.push('<div class="fb-own"><div class="fo-h">Twoje: <b>' + esc(fb.ans) + '</b> — ' + esc(fb.own.pl) + '</div>' + (fb.own.use ? '<div class="fo-u">' + esc(fb.own.use) + '</div>' : '') + '<div class="fo-ex">' + esc(fb.own.ex) + '</div></div>');
     if (fb.kind === 'bad' && !fb.expl && fb.aiErr) smalls.push(esc(fb.aiErr));
     if ((fb.kind === 'bad' || fb.kind === 'idk') && !(fb._pts && fb.stepMsg && !it.stub)) tailNote = '<span class="fb-more">· wróci w tej sesji</span>'; // upd337: bez osobnej linii
     if (fb.wsc && fb.wsc.bm) smalls.push('<span class="bk-msg">' + fb.wsc.bm + '</span>');

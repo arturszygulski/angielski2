@@ -1200,3 +1200,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd468 (1.168)
 - Okna (modal) w nowym wyglądzie także wtedy, gdy cała treść jest w jednym opakowaniu (np. „Ochrona uratowała Twoją serię”) i gdy okno pojawia się zaraz po starcie, zanim ekran ustawi nowy wygląd.
+
+## upd469 (1.169)
+- Błędna odpowiedź w „Słowo do zdania”, która jest prawdziwym angielskim słowem/wyrażeniem: AI (ta sama prośba co ocena, pole `own`) podaje co znaczy, kiedy się tego używa i przykład. Pokazane pod „Ty:” jako „Twoje: … — znaczenie / użycie / przykład”.

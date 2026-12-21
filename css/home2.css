@@ -2134,3 +2134,8 @@ html[data-ui="new"] #app .yg-panel .small-note{font:500 12.5px HnMon !important}
 .xn .hx-tarch{padding:24px 40px !important;overflow:hidden}
 .xn .hx-tanote{display:flex !important;align-items:flex-end;padding-bottom:30px !important}.xn .hx-tanote .ta-note{font-size:13px;line-height:1.5}
 .xn .hx-px:disabled{opacity:.4;cursor:default}
+/* upd469: co znaczy wpisane słowo i jak go używać */
+.fb-own{margin-top:6px;padding:10px 0 2px 16px;border-left:3px solid #E2DDCD;text-align:left}
+.fb-own .fo-h{font-size:15px}.fb-own .fo-h b{color:#164A39}
+.fb-own .fo-u{font-size:14px;color:#5b6b60;margin-top:3px}
+.fb-own .fo-ex{font:italic 600 17px HnLit,serif;color:#164A39;margin-top:5px}

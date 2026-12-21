@@ -281,9 +281,11 @@ window.AI = (function () {
       'Jeśli uznajesz, w explanation krótko napisz, czym się różnią oba słowa (np. proof = rozstrzygający dowód, evidence = dowody, przesłanki). ' +
       'Napisz po polsku 1–2 krótkie zdania: jeśli źle — dlaczego i czym różni się od oczekiwanej odpowiedzi; jeśli dobrze — krótko potwierdź.\n' +
       'Dodatkowo pole fits: true, jeśli odpowiedź Artura (nawet gdy znaczy co innego niż podpowiedź) tworzy poprawne, naturalne i sensowne zdanie; inaczej false. Gdy acceptable=false i fits=true, w explanation napisz krótko, co znaczy jego słowo i że chodziło o inne.\n' +
-      'Zwróć dokładnie: {"acceptable": true albo false, "fits": true albo false, "explanation": "..."}';
-    const j = await callJSON(system, user + SHORT1 + fmtJ('explanation'), 500, 25000, { type: 'object', required: ['acceptable', 'fits', 'explanation'], properties: { acceptable: { type: 'boolean' }, fits: { type: 'boolean' }, explanation: STR } });
-    return { acceptable: !!j.acceptable && !!j.fits, fits: !!j.fits, explanation: String(j.explanation || '') }; // upd355: zdanie musi być poprawne jako całość
+      'Dodatkowo (upd469), gdy acceptable=false, a odpowiedź Artura to prawdziwe angielskie słowo lub wyrażenie (nie literówka, nie bełkot), wypełnij own: pl — co znaczy po polsku (2–6 słów), use — po polsku jedno krótkie zdanie, kiedy i jak się tego używa (np. pozycja w zdaniu, z jakim czasem), ex — jedno krótkie, naturalne angielskie zdanie z poprawnym użyciem DOKŁADNIE tego wyrażenia. Gdy odpowiedź nie jest prawdziwym słowem albo acceptable=true — own: {} (pusty).\n' +
+      'Zwróć dokładnie: {"acceptable": true albo false, "fits": true albo false, "explanation": "...", "own": {"pl": "...", "use": "...", "ex": "..."} albo {}}';
+    const j = await callJSON(system, user + SHORT1 + fmtJ('explanation'), 700, 25000, { type: 'object', required: ['acceptable', 'fits', 'explanation'], properties: { acceptable: { type: 'boolean' }, fits: { type: 'boolean' }, explanation: STR, own: { type: 'object', properties: { pl: STR, use: STR, ex: STR } } } });
+    const o = j.own && j.own.pl && j.own.ex ? { pl: String(j.own.pl), use: String(j.own.use || ''), ex: String(j.own.ex) } : null;
+    return { acceptable: !!j.acceptable && !!j.fits, fits: !!j.fits, explanation: String(j.explanation || ''), own: j.acceptable && j.fits ? null : o }; // upd355: zdanie musi być poprawne jako całość
   }
 
   /* proste, pełne zdania dla słów z Twoich tekstów (upd302) */
