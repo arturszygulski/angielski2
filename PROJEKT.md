@@ -1212,3 +1212,12 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Statystyki osobno: `D().pairsH` (ostatnie 100: ruchy, czas, data), `D().pairsAll` (suma). Wykres na dole: słupki ruchów, linia czasu, średnia (przerywana), ideał 12; puste miejsca do 100.
 - Czas: do nauki dnia (`secBy.pairs`) najwyżej 10 min dziennie; pełny czas tylko w statystykach Par.
 - Plansza Par to własny układ `.pr-*` (position:fixed na pełne okno, zoom jak inne ekrany).
+
+## upd471 — v1.171: gra Flight w programie
+- Silnik w `js/flight.js` — generowany z makiety `mk/samolot.html` skryptem `t/mkflight.py` (CSS zawężony do `.flg`, logika w `Flight.mount(root, opts)` → `{stop, running, dbg}`); poprawki gry robimy w makiecie i przebudowujemy plik.
+- Słowa: `flightPairs()` — do 20 par ze słów w nauce (najpierw najdłużej czekające) + każde dostaje „bliźniaka” o podobnej pisowni (odległość edycyjna ≤ ⅓ długości, inne znaczenie). Gdy par < 8 — zapasowy zestaw z makiety.
+- Statystyki osobno: `D().flightH` (ostatnie 100 lotów: s = czas lotu, p = pary), `D().flightAll`; lot liczy się od 10 s. Wykres ostatnich lotów na ekranie końca (żółty = bieżący, niebieska przerywana = średnia).
+- Czas do nauki dnia `secBy.flight` najwyżej 10 min dziennie. TIME_NAME: dodane Pary i Flight.
+- Pomyłki tylko z quizu na lotnisku → `D().mistakes` („Słowa, których nie pamiętasz”); złe pary w locie nie są błędami.
+- Dźwięki: silnik „śmigło” (szum pulsujący, niski zakres), kalimba z pogłosem, kropelka paliwa, 3 dzwoneczki przy małym paliwie, miękki gwizd bomby; bez wiatru.
+- Graj: 12 gier (6 w rzędzie), opis rundy 2×1, Przegląd A1 pod nim.

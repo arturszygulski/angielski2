@@ -662,6 +662,7 @@
       if (recentInput(IDLE_SEC) || audioOn() || (LS && LS.playing) || (TK && (TK.listening || TK.busy))) addSec(TIME_MOD[screen]);
       return;
     }
+    if (screen === 'flight') { if (FL && FL.running() && recentInput(IDLE_SEC)) { const t = Store.today(); if (((t.secBy || {}).flight || 0) < 600) addSec('flight'); } return; } // upd471: Flight — do nauki najwyżej 10 min dziennie
     if (screen === 'pairs') { if (PRG && PRG.t0 && !PRG.end && recentInput(IDLE_SEC)) { const t = Store.today(); if (((t.secBy || {}).pairs || 0) < 600) addSec('pairs'); } return; } // upd470: Pary — do nauki najwyżej 10 min dziennie
     if ((screen !== 'exercise' && screen !== 'race' && screen !== 'yg') || !S || S.paused) return;
     const busy = S.listening || S.phase === 'checking' || audioOn() || S.simpBusy;
@@ -694,6 +695,7 @@
     hookClose();
     const tst = document.querySelector('.toast'); if (tst) tst.remove();
     if (screen === 'yg' && name !== 'yg') ygTeardown();
+    if (FL) { try { FL.stop(); } catch (e) { } FL = null; } // upd471: Flight — zatrzymaj grę (dźwięk, pętla, klawisze)
     if (screen === 'reader' && name !== 'reader') stopReading();
     if (screen === 'listen' && name !== 'listen') stopListen();
     if (screen === 'talk' && name !== 'talk') stopTalkAudio();
@@ -703,7 +705,7 @@
     screen = name; document.documentElement.dataset.scr = name;
     window.scrollTo(0, 0);
     ({ welcome: renderWelcome, home: renderHome, exercise: renderExercise, race: renderRace, result: renderResult, settings: renderSettings,
-       play: renderPlayMenu, pairs: renderPairs, yg: renderYG, words: renderWords, trx: renderTrx, mistakes: renderMistakes, stats: renderStats, texts: renderTexts, reader: renderReader, listen: renderListen, report: renderReport, tenses: renderTenses, tense: renderTenseLesson, talk: renderTalk, guide: renderGuide, pron: renderPron, pronlab: renderPronLab, sweep: renderSweep, topic: renderTopic })[name](arg);
+       play: renderPlayMenu, pairs: renderPairs, flight: renderFlight, yg: renderYG, words: renderWords, trx: renderTrx, mistakes: renderMistakes, stats: renderStats, texts: renderTexts, reader: renderReader, listen: renderListen, report: renderReport, tenses: renderTenses, tense: renderTenseLesson, talk: renderTalk, guide: renderGuide, pron: renderPron, pronlab: renderPronLab, sweep: renderSweep, topic: renderTopic })[name](arg);
     qaFabSync();
   }
 
@@ -2089,7 +2091,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.170'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.171'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4095,7 +4097,8 @@
     { id: 'particle', title: 'Dobierz partykułę', desc: 'phrasal verbs: up, out, off…' },
     { id: 'yg', title: 'Co on powiedział?', desc: 'prawdziwe nagrania — wybierz, co usłyszałeś' },
     { id: 'pron', title: 'Wymowa', desc: 'pary dźwięków: tram – Trump, ship – sheep' },
-    { id: 'pairs', title: 'Pary', desc: 'gra pamięciowa: odkryj angielskie słowo i jego polskie znaczenie' }
+    { id: 'pairs', title: 'Pary', desc: 'gra pamięciowa: odkryj angielskie słowo i jego polskie znaczenie' },
+    { id: 'flight', title: 'Flight', desc: 'samolot: zestrzel słowo i jego tłumaczenie, nie daj się zmylić podobnym' }
   ];
   function gameNote(id) {
     if (id === 'speak' && !Pron.on()) return 'wymaga klucza Azure (Ustawienia → Klucze i usługi)';
@@ -4111,6 +4114,7 @@
   }
   const GAME_IC = (function () { const sv = d => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; return {
     race: sv('<path d="M12 8v5l3 2"/><circle cx="12" cy="13" r="8"/><path d="M9 2h6"/>'), cloze: sv('<rect x="3" y="9" width="18" height="6" rx="2"/><path d="M8 12h3"/>'),
+    flight: sv('<path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>'),
     pairs: sv('<rect x="3" y="4" width="8" height="10" rx="1.5"/><rect x="13" y="10" width="8" height="10" rx="1.5"/>'),
     order: sv('<rect x="3" y="4" width="8" height="6" rx="1.5"/><rect x="13" y="4" width="8" height="6" rx="1.5"/><rect x="7" y="14" width="10" height="6" rx="1.5"/>'), error: sv('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'),
     dictation: sv('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'), speak: sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
@@ -4158,6 +4162,53 @@
       if (plainKey(e, 'KeyP') && $('#sweepGo')) { e.preventDefault(); startSweep(0, 'play'); return; }
       if (!e.altKey && !e.ctrlKey && /^[0-9]$/.test(e.key)) { e.preventDefault(); const g = PLAY_GAMES[(+e.key + 9) % 10]; if (g) startPlay(g.id); }
     };    nmod({ fn: 'play' }, () => renderPlayMenu()); // upd411
+  }
+
+  /* ================= FLIGHT — gra samolotem (upd471) =================
+     Silnik w js/flight.js (budowany z makiety). Pary słów ze słówek w nauce; „bliźniak” każdej pary to podobnie pisane słowo (przynęta).
+     Statystyki osobno: D().flightH (ostatnie 100 lotów: s = czas lotu, p = pary), D().flightAll. Pomyłki z quizu na lotnisku → Moje błędy. */
+  let FL = null;
+  function flLev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const v = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = v[0]; v[0] = i; for (let j = 1; j <= b.length; j++) { const t = v[j]; v[j] = Math.min(v[j] + 1, v[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return v[b.length]; }
+  function flightPairs() {
+    const c = D().cards, out = [], used = {};
+    const ent = w => { const en = w.answers && w.answers[0], pl = w.pl && String(w.pl).split(' / ')[0].trim(); return en && pl && en.length <= 16 && pl.length <= 22 && !/[()]/.test(en + pl) ? [en, pl, w.id] : null; };
+    const pool = WORDS.list.map(w => ({ w, e: ent(w) })).filter(x => x.e);
+    const learn = Object.keys(c).filter(id => id.indexOf(':') < 0 && WORDS.byId[id] && c[id].state && c[id].state !== 'new').sort((a, b) => (c[a].due || 0) - (c[b].due || 0));
+    const base = U.shuffle(learn.slice(0, 60)).concat(learn.slice(60)).map(id => WORDS.byId[id]).concat(learnedWords());
+    for (const w of base) {
+      if (out.length >= 40) break;
+      const a = ent(w); if (!a || used[a[0].toLowerCase()] || used['pl:' + a[1].toLowerCase()]) continue;
+      const A = a[0].toLowerCase(); let bestX = null, bd = 9;
+      for (const x of pool) { const B = x.e[0].toLowerCase(); if (B === A || used[B] || used['pl:' + x.e[1].toLowerCase()] || x.e[1].toLowerCase() === a[1].toLowerCase() || B.length < 3) continue;
+        const d = flLev(A, B) + (A[0] !== B[0] ? 1 : 0); if (d < bd && d <= Math.max(1, Math.floor(A.length / 3))) { bd = d; bestX = x; if (d <= 1) break; } }
+      if (!bestX) continue;
+      [a, bestX.e].forEach(e => { used[e[0].toLowerCase()] = used['pl:' + e[1].toLowerCase()] = 1; out.push(e); });
+    }
+    return out;
+  }
+  function renderFlight() {
+    screen = 'flight';
+    if (!window.Flight) { app.innerHTML = '<div class="wrap narrow">' + backHeader('Flight', 'Nie udało się wczytać gry.') + '</div>'; $('#back') && ($('#back').onclick = () => go('play')); return; }
+    const H = D().flightH = D().flightH || [];
+    const best = H.reduce((a, g) => Math.max(a, g.s || 0), 0);
+    app.innerHTML = '';
+    FL = Flight.mount(app, {
+      pairs: flightPairs(), best, hist: H, ver: APP_VER,
+      onBack: () => go('play'),
+      onEnd: r => {
+        H.push({ s: r.s, p: r.p, at: Date.now() }); if (H.length > 100) H.splice(0, H.length - 100);
+        const A = D().flightAll = D().flightAll || { n: 0, s: 0, p: 0 }; A.n++; A.s += r.s; A.p += r.p;
+        const t = Store.today(); t.ty = t.ty || {}; t.ty.flight = (t.ty.flight || 0) + 1; Store.save();
+      },
+      onMiss: e => {
+        if (!e || !e[2] || !WORDS.byId[e[2]]) return;
+        const list = D().mistakes = D().mistakes || [];
+        list.push({ at: Date.now(), id: e[2], cat: 'Słowa, których nie pamiętasz', d: e[0] + ' (' + e[1] + ')' });
+        if (list.length > 600) list.splice(0, list.length - 600); Store.save();
+      }
+    });
+    window._FL = FL; // do testów
+    document.documentElement.dataset.ui = 'new';
   }
   /* ================= PARY — gra pamięciowa (upd470) =================
      12 par: 10 ze słów w nauce (najpierw te, które najdłużej czekają / najsłabsze) + 2 nowe (po grze wchodzą do nauki).
@@ -4991,6 +5042,7 @@
     if (type === 'race') return startRacePlay();
     if (type === 'pron') return startPron(false);
     if (type === 'pairs') return go('pairs');
+    if (type === 'flight') return go('flight');
     const lm = playLimits(), lim = lm.min || lm.q ? lm : null;
     if (type === 'yg') { newSession({ play: 'yg', lim }); return go('yg'); }
     newSession({ play: type, lim, queue: buildPlayQueue(type, 15, []) });
@@ -6206,7 +6258,7 @@
     const h = Math.floor(m / 60), r = m % 60;
     return h >= 100 ? fmtNum(h) + ' h' : h + ' h' + (r ? ' ' + r + ' min' : '');
   }
-  const TIME_NAME = { ex: 'Ćwiczenia i gry', pron: 'Wymowa', talk: 'Rozmowa', listen: 'Audycja', texts: 'Moje teksty', tenses: 'Lekcje czasów', test: 'Testy', old: 'Wcześniej (bez podziału)' };
+  const TIME_NAME = { ex: 'Ćwiczenia i gry', pairs: 'Pary', flight: 'Flight', pron: 'Wymowa', talk: 'Rozmowa', listen: 'Audycja', texts: 'Moje teksty', tenses: 'Lekcje czasów', test: 'Testy', old: 'Wcześniej (bez podziału)' };
   function timeHtml() {
     const days = D().days, ks = Object.keys(days);
     let all = 0, nDays = 0; ks.forEach(k => { all += days[k].sec || 0; if (isStudyDay(days[k])) nDays++; });
