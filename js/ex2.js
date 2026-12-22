@@ -895,13 +895,13 @@
     const app = document.getElementById('app'), wrap = app.querySelector('.wrap'), q = s => wrap.querySelector(s);
     const o = Object.assign({}, ctx, { cls: 'xpm', title: 'Graj', hlines: [], white: ['.hx-pmg', '.hx-pmdesc', '.hx-pmsw'], cells: [], noInfo: true }); // upd450: środek biały
     o.after = (root, g) => {
-      [...wrap.querySelectorAll('.games [data-game-go]')].forEach((b, i) => { const c = cellAt(g, 'G' + i, 1 + (i % 5), 2 + Math.floor(i / 5), 1, 1, '', 'hx-pmg' + (i % 5 ? ' hx-sep' : '')); c.appendChild(b); });
+      [...wrap.querySelectorAll('.games [data-game-go]')].forEach((b, i) => { const c = cellAt(g, 'G' + i, 1 + (i % 6), 2 + Math.floor(i / 6), 1, 1, '', 'hx-pmg' + (i % 6 ? ' hx-sep' : '')); c.appendChild(b); }); // upd470: 6 gier w rzędzie
       const sub = q('.ex-title span'), lim = q('.limits'), nt = lim && lim.querySelector(':scope > .small-note'), hint = [...wrap.querySelectorAll(':scope > p.small-note')][0];
-      const cd = cellAt(g, 'DS', 6, 2, 3, 1, '', 'hx-mbody hx-sep hx-pmdesc');
+      const cd = cellAt(g, 'DS', 7, 2, 2, 2, '', 'hx-mbody hx-sep hx-pmdesc');
       cd.appendChild(el('div', 'hx-tklh', 'Runda')); if (sub) cd.appendChild(el('p', '', esc(sub.textContent))); if (nt) cd.appendChild(nt); if (hint) cd.title = hint.textContent.trim();
       const sw = q('#sweepGo'), swn = sw && sw.closest('.note');
-      if (sw) { const c = cellAt(g, 'SW', 6, 3, 3, 1, '', 'hx-act1 hx-sep hx-pmsw'); const sp = swn && swn.querySelector('.tx span'); proxy(c, sw, big(IC_P.play, 'Przegląd A1', sp ? sp.textContent : '', 'P'), 'Przegląd A1'); }
-      else cellAt(g, 'SW', 6, 3, 3, 1, '', 'hx-sep hx-pmsw');
+      if (sw) { const c = cellAt(g, 'SW', 6, 3, 1, 1, '', 'hx-act1 hx-sep hx-pmsw'); const sp = swn && swn.querySelector('.tx span'); proxy(c, sw, big(IC_P.play, 'Przegląd A1', sp ? sp.textContent : '', 'P'), 'Przegląd A1'); }
+      else cellAt(g, 'SW', 6, 3, 1, 1, '', 'hx-sep hx-pmsw');
       const cl = cellAt(g, 'LL', 1, 4, 2, 1, '', 'hx-mbody hx-pmll'); cl.appendChild(el('div', 'hx-pmlt', 'Limit rundy')); cl.appendChild(el('div', 'hx-pmls', 'kończy się to, co nastąpi pierwsze · <span class="hx-kc">L</span> wł./wył.'));
       if (lim) { const rows = [...lim.querySelectorAll('.row > .row')];
         rows.forEach((r, k) => { const lb = r.querySelector('.small-note'); const c = cellAt(g, 'L' + k, 3 + k * 2, 4, 2, 1, '', 'hx-mbody hx-sep hx-pmlim'); c.appendChild(el('div', 'hx-tklh', lb ? lb.textContent.replace(':', '') : '')); const pw = el('div', 'hx-pmpills'); [...r.querySelectorAll('.btn')].forEach(b => pw.appendChild(b)); c.appendChild(pw); }); }

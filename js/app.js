@@ -662,6 +662,7 @@
       if (recentInput(IDLE_SEC) || audioOn() || (LS && LS.playing) || (TK && (TK.listening || TK.busy))) addSec(TIME_MOD[screen]);
       return;
     }
+    if (screen === 'pairs') { if (PRG && PRG.t0 && !PRG.end && recentInput(IDLE_SEC)) { const t = Store.today(); if (((t.secBy || {}).pairs || 0) < 600) addSec('pairs'); } return; } // upd470: Pary — do nauki najwyżej 10 min dziennie
     if ((screen !== 'exercise' && screen !== 'race' && screen !== 'yg') || !S || S.paused) return;
     const busy = S.listening || S.phase === 'checking' || audioOn() || S.simpBusy;
     if (recentInput(screen === 'yg' ? IDLE_SEC_VIDEO : IDLE_SEC) || busy) { S.activeSec++; addSec('ex'); }
@@ -702,7 +703,7 @@
     screen = name; document.documentElement.dataset.scr = name;
     window.scrollTo(0, 0);
     ({ welcome: renderWelcome, home: renderHome, exercise: renderExercise, race: renderRace, result: renderResult, settings: renderSettings,
-       play: renderPlayMenu, yg: renderYG, words: renderWords, trx: renderTrx, mistakes: renderMistakes, stats: renderStats, texts: renderTexts, reader: renderReader, listen: renderListen, report: renderReport, tenses: renderTenses, tense: renderTenseLesson, talk: renderTalk, guide: renderGuide, pron: renderPron, pronlab: renderPronLab, sweep: renderSweep, topic: renderTopic })[name](arg);
+       play: renderPlayMenu, pairs: renderPairs, yg: renderYG, words: renderWords, trx: renderTrx, mistakes: renderMistakes, stats: renderStats, texts: renderTexts, reader: renderReader, listen: renderListen, report: renderReport, tenses: renderTenses, tense: renderTenseLesson, talk: renderTalk, guide: renderGuide, pron: renderPron, pronlab: renderPronLab, sweep: renderSweep, topic: renderTopic })[name](arg);
     qaFabSync();
   }
 
@@ -2088,7 +2089,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.169'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.170'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4093,7 +4094,8 @@
     { id: 'translate', title: 'Przetłumacz', desc: 'z polskiego na angielski' },
     { id: 'particle', title: 'Dobierz partykułę', desc: 'phrasal verbs: up, out, off…' },
     { id: 'yg', title: 'Co on powiedział?', desc: 'prawdziwe nagrania — wybierz, co usłyszałeś' },
-    { id: 'pron', title: 'Wymowa', desc: 'pary dźwięków: tram – Trump, ship – sheep' }
+    { id: 'pron', title: 'Wymowa', desc: 'pary dźwięków: tram – Trump, ship – sheep' },
+    { id: 'pairs', title: 'Pary', desc: 'gra pamięciowa: odkryj angielskie słowo i jego polskie znaczenie' }
   ];
   function gameNote(id) {
     if (id === 'speak' && !Pron.on()) return 'wymaga klucza Azure (Ustawienia → Klucze i usługi)';
@@ -4109,6 +4111,7 @@
   }
   const GAME_IC = (function () { const sv = d => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; return {
     race: sv('<path d="M12 8v5l3 2"/><circle cx="12" cy="13" r="8"/><path d="M9 2h6"/>'), cloze: sv('<rect x="3" y="9" width="18" height="6" rx="2"/><path d="M8 12h3"/>'),
+    pairs: sv('<rect x="3" y="4" width="8" height="10" rx="1.5"/><rect x="13" y="10" width="8" height="10" rx="1.5"/>'),
     order: sv('<rect x="3" y="4" width="8" height="6" rx="1.5"/><rect x="13" y="4" width="8" height="6" rx="1.5"/><rect x="7" y="14" width="10" height="6" rx="1.5"/>'), error: sv('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>'),
     dictation: sv('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'), speak: sv('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
     translate: sv('<path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 3-2 6-6 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/>'), particle: sv('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
@@ -4155,6 +4158,127 @@
       if (plainKey(e, 'KeyP') && $('#sweepGo')) { e.preventDefault(); startSweep(0, 'play'); return; }
       if (!e.altKey && !e.ctrlKey && /^[0-9]$/.test(e.key)) { e.preventDefault(); const g = PLAY_GAMES[(+e.key + 9) % 10]; if (g) startPlay(g.id); }
     };    nmod({ fn: 'play' }, () => renderPlayMenu()); // upd411
+  }
+  /* ================= PARY — gra pamięciowa (upd470) =================
+     12 par: 10 ze słów w nauce (najpierw te, które najdłużej czekają / najsłabsze) + 2 nowe (po grze wchodzą do nauki).
+     Statystyki osobno: ruchy i czas każdej gry (D().pairsH, ostatnie 100) + suma (D().pairsAll). Do czasu nauki najwyżej 10 min dziennie. */
+  let PRG = null; const pmss = x => { x = Math.max(0, Math.round(x)); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
+  function pairsWords() {
+    const c = D().cards, pick = [], seenEn = {}, seenPl = {};
+    const add = (id, nw) => { const w = WORDS.byId[id]; if (!w || !w.answers || !w.pl) return false; const en = w.answers[0], pl = String(w.pl).split(' / ')[0].trim();
+      if (en.length > 22 || pl.length > 26 || seenEn[en.toLowerCase()] || seenPl[pl.toLowerCase()]) return false; seenEn[en.toLowerCase()] = seenPl[pl.toLowerCase()] = 1; pick.push({ id, en, pl, nw }); return true; };
+    const learn = Object.keys(c).filter(id => id.indexOf(':') < 0 && WORDS.byId[id] && c[id].state && c[id].state !== 'new').sort((a, b) => (c[a].due || 0) - (c[b].due || 0));
+    const top = U.shuffle(learn.slice(0, 30)); for (const id of top) { if (pick.length >= 10) break; add(id, false); }
+    for (const id of learn.slice(30)) { if (pick.length >= 10) break; add(id, false); }
+    let nNew = 0; for (const id of newPool()) { if (pick.length >= 12 || (nNew >= 2 && pick.length >= 10)) break; if (add(id, true)) nNew++; }
+    return pick.slice(0, 12);
+  }
+  function renderPairs() {
+    screen = 'pairs';
+    const words = pairsWords();
+    PRG = { words, cards: U.shuffle(words.flatMap((w, i) => [{ p: i, en: w.en, nw: w.nw }, { p: i, pl: w.pl, nw: w.nw }])), open: [], moves: 0, found: 0, t0: 0, lock: false, end: false, peek: 0 };
+    const H = D().pairsH || [], best = H.reduce((a, g) => !a || g.m < a.m || (g.m === a.m && g.s < a.s) ? g : a, null);
+    const all = D().pairsAll, avg = all && all.n ? { m: Math.round(all.m / all.n), s: Math.round(all.s / all.n) } : null;
+    const ic = d => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+    app.innerHTML = '<div class="pr-wrap"><div class="pr-b" id="prB">' +
+      '<div class="pr-c"><button class="pr-ic" id="prBack" title="Wróć (Esc)">' + ic('<path d="M15 5l-7 7 7 7"/>') + '</button></div>' +
+      '<div class="pr-c pr-ttl"><h1>Pary</h1></div>' +
+      '<div class="pr-c pr-kv"><div class="pr-lbl">Ruchy</div><div class="pr-val" id="prMv">0</div></div>' +
+      '<div class="pr-c pr-kv"><div class="pr-lbl">Czas</div><div class="pr-val" id="prTm">0:00</div></div>' +
+      '<div class="pr-c pr-kv pr-sep" style="grid-column:span 2"><div class="pr-lbl" id="prPl">Pary · 0 z ' + words.length + '</div><div class="pr-dots" id="prDots"></div></div>' +
+      '<div class="pr-c pr-kv pr-sep"><div class="pr-lbl">Rekord</div><div class="pr-val sm" id="prRec">' + (best ? best.m + ' · ' + pmss(best.s) : '—') + '</div></div>' +
+      '<div class="pr-c pr-kv pr-sep"><div class="pr-lbl">Średnio</div><div class="pr-val sm" id="prAvg">' + (avg ? avg.m + ' · ' + pmss(avg.s) : '—') + '</div></div>' +
+      '<div class="pr-board"><div class="pr-white" id="prGrid">' + PRG.cards.map((c, i) => '<button type="button" class="pr-card" data-pi="' + i + '"><div class="in"><div class="f bk"><span>?</span></div><div class="f fr">' +
+        (c.en ? '<small>English</small><div class="en">' + esc(c.en) + '</div>' : '<small>Polski</small><div class="pl">' + esc(c.pl) + '</div>') + (c.nw ? '<em>nowe</em>' : '') + '</div></div></button>').join('') + '</div>' +
+        '<div class="pr-win" id="prWin"></div></div>' +
+      '<div class="pr-chart" id="prChart">' + pairsChartHtml() + '</div>' +
+      '<button type="button" class="pr-c pr-tile pr-sep" id="prPeek" title="Podejrzyj wszystkie kafelki na 1 s (+3 ruchy) · P"><span class="pr-ic">' + ic('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>') + '</span><b>Podejrzyj<small>1 s · +3 ruchy</small></b></button>' +
+      '<button type="button" class="pr-c pr-tile pr-sep" id="prVoice" title="Lektor czyta angielskie słowo przy odkryciu · V"><span class="pr-ic">' + ic('<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6"/>') + '</span><b id="prVb">' + (D().settings.pairsMute ? 'Lektor wył.' : 'Lektor') + '</b></button>' +
+      '<button type="button" class="pr-c pr-tile pr-go" id="prNew" title="Nowa gra · Enter"><span class="pr-ic">' + ic('<path d="M20 12a8 8 0 11-2.3-5.6M20 4v5h-5"/>') + '</span><b>Nowa gra</b></button>' +
+      '</div><div class="pr-ver">v. ' + APP_VER + '</div></div>';
+    document.documentElement.dataset.ui = 'new';
+    const zoom = () => { const b = $('#prB'); if (!b) { removeEventListener('resize', zoom); return; } const z = Math.min(1, (innerWidth - 80) / 1360, (innerHeight - 70) / 760); b.style.zoom = z; const v = document.querySelector('.pr-ver'); if (v) v.style.zoom = z; };
+    zoom(); addEventListener('resize', zoom);
+    pairsHud();
+    $$('.pr-card').forEach(b => b.onclick = () => pairsFlip(+b.dataset.pi, b));
+    $('#prBack').onclick = () => go('play');
+    $('#prNew').onclick = () => renderPairs();
+    $('#prPeek').onclick = pairsPeek;
+    $('#prVoice').onclick = () => { const st = D().settings; st.pairsMute = !st.pairsMute; Store.save(); $('#prVb').textContent = st.pairsMute ? 'Lektor wył.' : 'Lektor'; };
+    keyHandler = e => {
+      if (e.key === 'Escape') { e.preventDefault(); go('play'); return; }
+      if (e.key === 'Enter' && PRG && PRG.end) { e.preventDefault(); renderPairs(); return; }
+      if (plainKey(e, 'KeyP')) { e.preventDefault(); pairsPeek(); return; }
+      if (plainKey(e, 'KeyV')) { e.preventDefault(); $('#prVoice').click(); }
+    };
+    if (words.length < 6) $('#prWin').innerHTML = '<div class="pr-msg">Za mało słów do gry — poucz się chwilę, a Pary będą gotowe.</div>', $('#prWin').classList.add('on');
+  }
+  function pairsHud() {
+    if (!PRG) return; const n = PRG.words.length;
+    $('#prMv').textContent = PRG.moves; $('#prPl').textContent = 'Pary · ' + PRG.found + ' z ' + n;
+    $('#prDots').innerHTML = Array.from({ length: n }, (_, i) => '<i class="' + (i < PRG.found ? 'd' : '') + '"></i>').join('');
+  }
+  function pairsTick() { if (!PRG || PRG.end || screen !== 'pairs') return; const el = $('#prTm'); if (el) el.textContent = pmss(Math.round((Date.now() - PRG.t0) / 1000)); }
+  function pairsFlip(i, b) {
+    if (!PRG || PRG.lock || PRG.end || b.classList.contains('up')) return;
+    if (!PRG.t0) { PRG.t0 = Date.now(); PRG.iv = setInterval(pairsTick, 500); }
+    b.classList.add('up'); PRG.open.push({ i, b });
+    const c = PRG.cards[i]; if (c.en && !D().settings.pairsMute) { try { Speech.speak(c.en); } catch (e) { } }
+    if (PRG.open.length < 2) return;
+    PRG.moves++; pairsHud(); PRG.lock = true;
+    const [a, d] = PRG.open; PRG.open = [];
+    if (PRG.cards[a.i].p === PRG.cards[d.i].p) {
+      a.b.classList.add('ok'); d.b.classList.add('ok'); try { Sound.play('ok'); } catch (e) { }
+      setTimeout(() => { a.b.classList.add('done'); d.b.classList.add('done'); PRG.found++; pairsHud(); PRG.lock = false; if (PRG.found === PRG.words.length) pairsWin(); }, 450);
+    } else {
+      a.b.classList.add('no'); d.b.classList.add('no');
+      setTimeout(() => { [a, d].forEach(x => x.b.classList.remove('up', 'no')); PRG.lock = false; }, 1100);
+    }
+  }
+  function pairsPeek() {
+    if (!PRG || PRG.lock || PRG.end) return;
+    if (!PRG.t0) { PRG.t0 = Date.now(); PRG.iv = setInterval(pairsTick, 500); }
+    PRG.lock = true; PRG.moves += 3; PRG.peek++; pairsHud();
+    const hid = [...document.querySelectorAll('.pr-card:not(.up):not(.done)')]; hid.forEach(b => b.classList.add('up'));
+    setTimeout(() => { hid.forEach(b => b.classList.remove('up')); if (PRG) PRG.lock = false; }, 1000);
+  }
+  function pairsWin() {
+    clearInterval(PRG.iv); PRG.end = true;
+    const sec = Math.round((Date.now() - PRG.t0) / 1000), m = PRG.moves, n = PRG.words.length;
+    const H = D().pairsH = D().pairsH || [], prevBest = H.reduce((a, g) => !a || g.m < a.m ? g : a, null);
+    H.push({ m, s: sec, at: Date.now(), n }); if (H.length > 100) H.splice(0, H.length - 100);
+    const A = D().pairsAll = D().pairsAll || { n: 0, m: 0, s: 0 }; A.n++; A.m += m; A.s += sec;
+    const nw = PRG.words.filter(w => w.nw).map(w => w.id);
+    if (nw.length) { const pq = D().prioNew = (D().prioNew || []).filter(id => !D().cards[id]); nw.forEach(id => { if (pq.indexOf(id) < 0) pq.push(id); }); }
+    const t = Store.today(); t.ty = t.ty || {}; t.ty.pairs = (t.ty.pairs || 0) + 1;
+    Store.save();
+    const rec = !!prevBest && m < prevBest.m;
+    const v = m <= n + 4 ? ['ŚWIETNIE!', '#4A8CCB'] : m <= n * 2 ? ['DOBRZE', '#5E9670'] : m <= n * 3 ? ['PRAWIE', '#C98A12'] : ['JESZCZE NIE', '#B5523B'];
+    try { Sound.play(rec ? 'goal' : 'level'); } catch (e) { }
+    setTimeout(() => {
+      const w = $('#prWin'); if (!w) return;
+      w.innerHTML = '<div class="pr-vd" style="color:' + v[1] + '">' + v[0] + '</div><p>' + n + ' par · <b>' + m + '</b> ruchów · ' + pmss(sec) + (rec ? ' · <b>nowy rekord!</b>' : '') + '</p>' +
+        '<p class="pr-sub">Najmniej możliwe: ' + n + ' ruchów' + (nw.length ? ' · nowe słowa (' + nw.map(id => esc(WORDS.byId[id].answers[0])).join(', ') + ') dodane do nauki' : '') + '</p>' +
+        '<div class="pr-list">' + PRG.words.map(x => '<span><b>' + esc(x.en) + '</b> — ' + esc(x.pl) + '</span>').join('') + '</div><p class="pr-sub">' + K('Enter') + ' nowa gra · ' + K('Esc') + ' wróć</p>';
+      w.classList.add('on'); const ch = $('#prChart'); if (ch) ch.innerHTML = pairsChartHtml();
+      const bb = H.reduce((a, g) => !a || g.m < a.m || (g.m === a.m && g.s < a.s) ? g : a, null), rc = $('#prRec'), av = $('#prAvg');
+      if (rc && bb) rc.textContent = bb.m + ' · ' + pmss(bb.s); if (av) av.textContent = Math.round(A.m / A.n) + ' · ' + pmss(Math.round(A.s / A.n));
+    }, 800);
+  }
+  function pairsChartHtml() {
+    const H = (D().pairsH || []).slice(-100), MAX = 100, W = 820, Hh = 84, X0 = 32, bw = (W - X0 - 30) / MAX;
+    if (!H.length) return '<div class="pr-leg"><span class="t">Tu zbuduje się wykres Twoich gier — ruchy i czas, ostatnie 100.</span></div>';
+    const mMax = Math.max(60, ...H.map(g => g.m)), sMax = Math.max(360, ...H.map(g => g.s)), y = v => Hh - v / mMax * Hh, ys = v => Hh - v / sMax * Hh;
+    const A = D().pairsAll || { n: H.length, m: H.reduce((a, g) => a + g.m, 0), s: H.reduce((a, g) => a + g.s, 0) }, aM = A.m / A.n, aS = A.s / A.n;
+    let g = '';
+    for (let i = 0; i < MAX; i++) { const x = X0 + i * bw; g += i < H.length ? '<rect x="' + (x + bw * .18).toFixed(1) + '" y="' + y(H[i].m).toFixed(1) + '" width="' + (bw * .64).toFixed(1) + '" height="' + (Hh - y(H[i].m)).toFixed(1) + '" rx="1.5" fill="#164A39"><title>' + new Date(H[i].at).toLocaleDateString('pl-PL') + ': ' + H[i].m + ' ruchów · ' + pmss(H[i].s) + '</title></rect>' : '<rect x="' + (x + bw * .3).toFixed(1) + '" y="' + (Hh - 3) + '" width="' + (bw * .4).toFixed(1) + '" height="3" rx="1" fill="#E2DDCD"/>'; }
+    g += '<polyline fill="none" stroke="#E8A33D" stroke-width="2" points="' + H.map((d, i) => (X0 + i * bw + bw / 2).toFixed(1) + ',' + ys(d.s).toFixed(1)).join(' ') + '"/>';
+    H.forEach((d, i) => g += '<circle cx="' + (X0 + i * bw + bw / 2).toFixed(1) + '" cy="' + ys(d.s).toFixed(1) + '" r="2.6" fill="#E8A33D"/>');
+    g += '<line x1="' + X0 + '" x2="' + (X0 + MAX * bw) + '" y1="' + y(aM).toFixed(1) + '" y2="' + y(aM).toFixed(1) + '" stroke="#164A39" stroke-width="1.3" stroke-dasharray="5 4" opacity=".55"/>';
+    g += '<line x1="' + X0 + '" x2="' + (X0 + MAX * bw) + '" y1="' + y(12).toFixed(1) + '" y2="' + y(12).toFixed(1) + '" stroke="#5E9670" stroke-width="1" opacity=".5"/>';
+    g += '<text x="0" y="' + (y(aM) + 4).toFixed(1) + '" font-size="11" font-weight="600" fill="#164A39">' + Math.round(aM) + '</text><text x="0" y="' + (y(12) + 4).toFixed(1) + '" font-size="10" fill="#5E9670">12</text><text x="' + (X0 + MAX * bw + 6) + '" y="' + Hh + '" font-size="10" fill="#8a9a8f">100</text>';
+    return '<div class="pr-leg"><span><i style="background:#164A39"></i>ruchy</span><span><i style="background:#E8A33D;height:3px"></i>czas</span><span><i class="dash"></i>średnia ruchów</span><span><i style="background:#5E9670;height:2px;opacity:.6"></i>ideał 12</span><span class="t">' + H.length + ' z 100 gier · razem ' + A.n + ' · śr. ' + Math.round(aM) + ' ruchów · ' + pmss(Math.round(aS)) + '</span></div>' +
+      '<svg width="' + (W + 20) + '" height="' + (Hh + 14) + '" viewBox="0 -12 ' + (W + 20) + ' ' + (Hh + 14) + '" font-family="Montserrat, HnMon, sans-serif">' + g + '</svg>';
   }
   /* ================= WYMOWA: pary dźwięków (upd214) =================
      Krok 1 — ucho: lektor mówi jedno słowo z pary, wybierasz które. Krok 2 — usta: mówisz słowo, rozpoznawanie sprawdza, czy usłyszało je, a nie parę.
@@ -4866,6 +4990,7 @@
     if (note) { toast('Ta gra jest teraz niedostępna: ' + note + '.'); return; }
     if (type === 'race') return startRacePlay();
     if (type === 'pron') return startPron(false);
+    if (type === 'pairs') return go('pairs');
     const lm = playLimits(), lim = lm.min || lm.q ? lm : null;
     if (type === 'yg') { newSession({ play: 'yg', lim }); return go('yg'); }
     newSession({ play: type, lim, queue: buildPlayQueue(type, 15, []) });

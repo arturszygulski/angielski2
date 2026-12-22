@@ -1203,3 +1203,12 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd469 (1.169)
 - Błędna odpowiedź w „Słowo do zdania”, która jest prawdziwym angielskim słowem/wyrażeniem: AI (ta sama prośba co ocena, pole `own`) podaje co znaczy, kiedy się tego używa i przykład. Pokazane pod „Ty:” jako „Twoje: … — znaczenie / użycie / przykład”.
+
+## upd470 (1.170) — gra Pary (memory)
+- Graj: 6 gier w rzędzie (opis c7–8, Przegląd A1 c6 r3); nowa gra „Pary” (11. pozycja, bez klawisza cyfry).
+- 12 par: 10 ze słów w nauce (losowo z 30 najdłużej czekających), 2 nowe z `newPool()` (oznaczone „nowe”, po grze → `prioNew`). Polskie znaczenie: pierwsze przed „ / ”.
+- Plansza 8×3 kafelków na białym; obrót 3D; para zielona → znika, pomyłka czerwonawa → wraca po 1,1 s. Lektor czyta angielskie (wył.: kafelek Lektor / V). Podejrzyj: 1 s, +3 ruchy (P).
+- Wynik: werdykt wg ruchów (≤ n+4 ŚWIETNIE, ≤2n DOBRZE, ≤3n PRAWIE, wyżej JESZCZE NIE), lista par, Enter = nowa gra.
+- Statystyki osobno: `D().pairsH` (ostatnie 100: ruchy, czas, data), `D().pairsAll` (suma). Wykres na dole: słupki ruchów, linia czasu, średnia (przerywana), ideał 12; puste miejsca do 100.
+- Czas: do nauki dnia (`secBy.pairs`) najwyżej 10 min dziennie; pełny czas tylko w statystykach Par.
+- Plansza Par to własny układ `.pr-*` (position:fixed na pełne okno, zoom jak inne ekrany).
