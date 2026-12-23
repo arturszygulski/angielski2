@@ -1242,3 +1242,7 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd477 — v1.177: Flight — reset wykresu
 - Ikonka reset przy wykresie lotów (obok średniej i rekordu); pyta „Wyzerować wykres i rekord? Tak / Nie”. Tak czyści `D().flightH` i `D().flightAll` (z rekordem); Pary i czas nauki bez zmian.
+
+## upd478 — v1.178: Flight — quiz na lotnisku w siatce
+- Quiz zajmuje rzędy 2–3 (bez dolnego paska z klawiszami i wykresem): słowa w kolumnach siatki (polskie 1 kafelek, pole 2), wynik w c7–8 z kreską działową, stała wysokość wierszy.
+- Zamiast „Nowa gra” kafelek „Dalej” 1×1 (c8 r3): pierwsze kliknięcie/Enter sprawdza, drugie wraca do samolotu; przycisk „Do samolotu” usunięty.
