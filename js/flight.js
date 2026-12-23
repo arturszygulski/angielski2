@@ -71,8 +71,8 @@ function pumpI(){return '<svg width="16" height="18" viewBox="0 0 20 22"><rect x
 function quizClose(){quizOpen=false;const q=document.getElementById('quiz');if(q){q.classList.remove('on');q.innerHTML=''}}
 function quizShow(){
  quizOpen=true;fuel=100;P.glide=false;keys={};hud();
- const seen=new Set(),list=[];MIST.forEach(p=>{if(!seen.has(p)&&list.length<8){seen.add(p);list.push(p)}});
- while(list.length<8){const p=Math.random()*PAIRS.length|0;if(!seen.has(p)){seen.add(p);list.push(p)}}
+ const seen=new Set(),list=[];MIST.forEach(p=>{if(!seen.has(p)&&list.length<8&&PAIRS[p][3]!==0){seen.add(p);list.push(p)}}); /* w quizie tylko słowa z nauki (przynęty mają znacznik 0) */
+ {let k=0;while(list.length<8&&k++<400){const p=Math.random()*PAIRS.length|0;if(!seen.has(p)&&(PAIRS[p][3]!==0||k>300)){seen.add(p);list.push(p)}}}
  const q=document.getElementById('quiz');
  q.innerHTML='<div><h2>Lotnisko · naprawa</h2><p>Wpisz po angielsku — bez literówek.'+''+'</p><div class="qg">'+
   list.map((p,i)=>'<label class="qr" data-p="'+p+'"><span>'+PAIRS[p][1]+'</span><input autocomplete="off" spellcheck="false" data-i="'+i+'"><b></b></label>').join('')+'</div></div>'+

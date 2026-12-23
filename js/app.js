@@ -2091,7 +2091,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.174'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.175'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4196,19 +4196,29 @@
   let FL = null;
   function flLev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const v = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { let p = v[0]; v[0] = i; for (let j = 1; j <= b.length; j++) { const t = v[j]; v[j] = Math.min(v[j] + 1, v[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return v[b.length]; }
   function flightPairs() {
+    /* upd475: para = słowo z nauki + „bliźniak” o podobnej pisowni. Bliźniaka szukamy najpierw wśród słów w nauce, potem wśród słów już poznanych,
+       a dopiero gdy nic nie pasuje — w całym słowniku. Znacznik e[3]: 1 = słowo z nauki (wchodzi do quizu i do błędów), 0 = przynęta. */
     const c = D().cards, out = [], used = {};
-    const ent = w => { const en = w.answers && w.answers[0], pl = w.pl && String(w.pl).split(' / ')[0].trim(); return en && pl && en.length <= 16 && pl.length <= 22 && !/[()]/.test(en + pl) ? [en, pl, w.id] : null; };
-    const pool = WORDS.list.map(w => ({ w, e: ent(w) })).filter(x => x.e);
-    const learn = Object.keys(c).filter(id => id.indexOf(':') < 0 && WORDS.byId[id] && c[id].state && c[id].state !== 'new').sort((a, b) => (c[a].due || 0) - (c[b].due || 0));
-    const base = U.shuffle(learn.slice(0, 60)).concat(learn.slice(60)).map(id => WORDS.byId[id]).concat(learnedWords());
+    const ent = w => { const en = w && w.answers && w.answers[0], pl = w && w.pl && String(w.pl).split(' / ')[0].trim(); return en && pl && en.length <= 16 && pl.length <= 22 && !/[()]/.test(en + pl) ? [en, pl, w.id] : null; };
+    const isLearn = id => c[id] && c[id].state && c[id].state !== 'new' && c[id].state !== 'known';
+    const learn = Object.keys(c).filter(id => id.indexOf(':') < 0 && WORDS.byId[id] && isLearn(id)).sort((a, b) => (c[a].due || 0) - (c[b].due || 0));
+    const tiers = [learn.map(id => WORDS.byId[id]), Object.keys(c).filter(id => id.indexOf(':') < 0 && WORDS.byId[id] && !isLearn(id)).map(id => WORDS.byId[id]), WORDS.list]
+      .map(ws => ws.map(w => ({ w, e: ent(w) })).filter(x => x.e));
+    const free = e => !used[e[0].toLowerCase()] && !used['pl:' + e[1].toLowerCase()];
+    const base = U.shuffle(learn.slice(0, 60)).concat(learn.slice(60)).map(id => WORDS.byId[id]);
     for (const w of base) {
       if (out.length >= 40) break;
-      const a = ent(w); if (!a || used[a[0].toLowerCase()] || used['pl:' + a[1].toLowerCase()]) continue;
-      const A = a[0].toLowerCase(); let bestX = null, bd = 9;
-      for (const x of pool) { const B = x.e[0].toLowerCase(); if (B === A || used[B] || used['pl:' + x.e[1].toLowerCase()] || x.e[1].toLowerCase() === a[1].toLowerCase() || B.length < 3) continue;
-        const d = flLev(A, B) + (A[0] !== B[0] ? 1 : 0); if (d < bd && d <= Math.max(1, Math.floor(A.length / 3))) { bd = d; bestX = x; if (d <= 1) break; } }
-      if (!bestX) continue;
-      [a, bestX.e].forEach(e => { used[e[0].toLowerCase()] = used['pl:' + e[1].toLowerCase()] = 1; out.push(e); });
+      const a = ent(w); if (!a || !free(a)) continue;
+      const A = a[0].toLowerCase(), lim = Math.max(1, Math.floor(A.length / 3)); let pick = null;
+      for (const T of tiers) {
+        let bd = 9;
+        for (const x of T) { const B = x.e[0].toLowerCase(); if (B === A || B.length < 3 || !free(x.e) || x.e[1].toLowerCase() === a[1].toLowerCase()) continue;
+          const d = flLev(A, B) + (A[0] !== B[0] ? 1 : 0); if (d < bd && d <= lim) { bd = d; pick = x; if (d <= 1) break; } }
+        if (pick) break;
+      }
+      if (!pick) continue;
+      const tw = pick.e.slice(); tw[3] = isLearn(pick.w.id) ? 1 : 0; a[3] = 1;
+      [a, tw].forEach(e => { used[e[0].toLowerCase()] = used['pl:' + e[1].toLowerCase()] = 1; out.push(e); });
     }
     return out;
   }
@@ -4227,7 +4237,7 @@
         const t = Store.today(); t.ty = t.ty || {}; t.ty.flight = (t.ty.flight || 0) + 1; Store.save();
       },
       onMiss: e => {
-        if (!e || !e[2] || !WORDS.byId[e[2]]) return;
+        if (!e || !e[2] || !WORDS.byId[e[2]] || e[3] === 0) return; // przynęty spoza nauki nie są błędami
         const list = D().mistakes = D().mistakes || [];
         list.push({ at: Date.now(), id: e[2], cat: 'Słowa, których nie pamiętasz', d: e[0] + ' (' + e[1] + ')' });
         if (list.length > 600) list.splice(0, list.length - 600); Store.save();

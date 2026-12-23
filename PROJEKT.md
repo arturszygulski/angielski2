@@ -1232,3 +1232,7 @@ Wszystkie wg głośności i przełącznika dźwięków.
 ## upd474 — v1.174: poprawki statystyk i planszy Flight
 - Statystyki: poziome kreski między rzędami działów (`.hx-hsep::after`); dział gier nazywa się „Wyniki gier” (żeby nie mylił się z Graj).
 - Flight: wykres ostatnich lotów przeniesiony z płótna na dolne kafelki (klawisze 3 · wykres 4 · Nowa gra 1×1); ekrany Start i końca znów bez wykresu.
+
+## upd475 — v1.175: Flight — słowa tylko z nauki
+- Słowo szukane zawsze z nauki (bez dobierania słów z poziomu, gdy w nauce mało — wtedy zapasowy zestaw). „Bliźniak” najpierw z nauki, potem z poznanych, na końcu ze słownika; znacznik e[3] (1 = z nauki, 0 = przynęta).
+- Quiz na lotnisku pyta tylko o słowa z nauki; przynęty nie trafiają do Moich błędów.
