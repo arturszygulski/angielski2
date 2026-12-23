@@ -1239,3 +1239,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd476 — v1.176: Flight — bliźniaki bez znanych słów
 - Bliźniak tylko z nauki albo ze słów nieznanych (bez karty) z poziomu słownictwa i wyżej; słowa znane i łatwiejsze (np. A1, gdy jesteś wyżej) nie trafiają do gry. Słowo bez pasującego bliźniaka jest pomijane.
+
+## upd477 — v1.177: Flight — reset wykresu
+- Ikonka reset przy wykresie lotów (obok średniej i rekordu); pyta „Wyzerować wykres i rekord? Tak / Nie”. Tak czyści `D().flightH` i `D().flightAll` (z rekordem); Pary i czas nauki bez zmian.

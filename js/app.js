@@ -2091,7 +2091,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.176'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.177'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4236,6 +4236,7 @@
         const A = D().flightAll = D().flightAll || { n: 0, s: 0, p: 0 }; A.n++; A.s += r.s; A.p += r.p; A.best = Math.max(A.best || 0, r.s); A.bestP = Math.max(A.bestP || 0, r.p);
         const t = Store.today(); t.ty = t.ty || {}; t.ty.flight = (t.ty.flight || 0) + 1; Store.save();
       },
+      onResetHist: () => { D().flightAll = { n: 0, s: 0, p: 0, best: 0, bestP: 0 }; Store.save(); }, // upd477: reset wykresu i rekordu (tablica flightH czyszczona w grze)
       onMiss: e => {
         if (!e || !e[2] || !WORDS.byId[e[2]] || e[3] === 0) return; // przynęty spoza nauki nie są błędami
         const list = D().mistakes = D().mistakes || [];
