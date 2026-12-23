@@ -2178,3 +2178,13 @@ html[data-ui="new"] #app .yg-panel .small-note{font:500 12.5px HnMon !important}
 .pr-tile b{font:800 19px/1.1 HnLit,serif}.pr-tile small{display:block;font:600 12px HnMon,sans-serif;color:#5b6b60;margin-top:4px}
 .pr-tile:hover .pr-ic{background:#E3DCC4}
 .pr-go{background:#E3EED3}.pr-go .pr-ic{background:rgba(22,74,57,.08)}
+
+/* upd473: Statystyki → Gry */
+.gs{display:flex;flex-direction:column;gap:18px}
+.gs-row{display:grid;grid-template-columns:300px 1fr auto;gap:34px;align-items:center;padding:8px 0 18px;border-bottom:1.5px solid rgba(22,74,57,.12)}
+.gs-row:last-of-type{border-bottom:0}
+.gs-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}.gs-h b{font:800 22px HnLit,Georgia,serif;color:#164A39}
+.gs-ic{width:40px;height:40px;border-radius:50%;background:#EAE4D0;display:grid;place-items:center;color:#164A39}
+.gs-kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid rgba(22,74,57,.08);font:500 13px HnMon,sans-serif;color:#4c6a5a}.gs-kv b{font:800 16px HnLit,Georgia,serif;color:#164A39}
+.gs-ch{min-width:0;overflow:hidden}.gs-ch svg{max-width:100%;height:auto;display:block;margin-top:8px}
+.gs-go{align-self:end}

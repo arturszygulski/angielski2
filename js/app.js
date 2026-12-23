@@ -2091,7 +2091,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.172'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.173'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4164,6 +4164,32 @@
     };    nmod({ fn: 'play' }, () => renderPlayMenu()); // upd411
   }
 
+
+  /* upd473: Statystyki → Gry: Flight i Pary (rekord, średnia, liczba gier, wykres ostatnich 100) */
+  function flightChartHtml() {
+    const H = (D().flightH || []).slice(-100), MAX = 100, W = 820, Hh = 84, X0 = 32, bw = (W - X0 - 30) / MAX;
+    if (!H.length) return '<div class="pr-leg"><span class="t">Tu zbuduje się wykres Twoich lotów — czas lotu, ostatnie 100.</span></div>';
+    const sMax = Math.max(60, ...H.map(g => g.s)), y = v => Hh - v / sMax * Hh, av = H.reduce((a, g) => a + g.s, 0) / H.length;
+    let g = '';
+    for (let i = 0; i < MAX; i++) { const x = X0 + i * bw; g += i < H.length ? '<rect x="' + (x + bw * .18).toFixed(1) + '" y="' + y(H[i].s).toFixed(1) + '" width="' + (bw * .64).toFixed(1) + '" height="' + (Hh - y(H[i].s)).toFixed(1) + '" rx="1.5" fill="' + (i === H.length - 1 ? '#F9D56E' : '#164A39') + '"><title>' + new Date(H[i].at).toLocaleDateString('pl-PL') + ': ' + pmss(H[i].s) + ' · ' + H[i].p + ' par</title></rect>' : '<rect x="' + (x + bw * .18).toFixed(1) + '" y="' + (Hh - 2) + '" width="' + (bw * .64).toFixed(1) + '" height="2" rx="1" fill="#E2DDCD"/>'; }
+    g += '<line x1="' + X0 + '" x2="' + (X0 + MAX * bw) + '" y1="' + y(av).toFixed(1) + '" y2="' + y(av).toFixed(1) + '" stroke="#4A8CCB" stroke-width="1.5" stroke-dasharray="5 4"/>';
+    g += '<text x="0" y="' + (y(av) + 4).toFixed(1) + '" font-size="11" font-weight="600" fill="#4A8CCB">' + pmss(av) + '</text><text x="' + (X0 + MAX * bw + 6) + '" y="' + Hh + '" font-size="10" fill="#8a9a8f">100</text>';
+    return '<div class="pr-leg"><span><i style="background:#164A39"></i>czas lotu</span><span><i style="background:#F9D56E"></i>ostatni lot</span><span><i class="dash" style="border-color:#4A8CCB;opacity:1"></i>średnia</span><span class="t">' + H.length + ' z 100 lotów</span></div>' +
+      '<svg width="' + (W + 20) + '" height="' + (Hh + 14) + '" viewBox="0 -12 ' + (W + 20) + ' ' + (Hh + 14) + '" font-family="HnMon, sans-serif">' + g + '</svg>';
+  }
+  function gamesStatsHtml() {
+    const kv = (a, b) => '<div class="gs-kv"><span>' + a + '</span><b>' + b + '</b></div>';
+    const FH = D().flightH || [], FA = D().flightAll || { n: FH.length, s: FH.reduce((a, g) => a + g.s, 0), p: FH.reduce((a, g) => a + g.p, 0) };
+    const fBest = Math.max(FA.best || 0, FH.reduce((a, g) => Math.max(a, g.s), 0)), fBestP = Math.max(FA.bestP || 0, FH.reduce((a, g) => Math.max(a, g.p), 0));
+    const PH = D().pairsH || [], PA = D().pairsAll || { n: PH.length, m: PH.reduce((a, g) => a + g.m, 0), s: PH.reduce((a, g) => a + g.s, 0) };
+    const pBest = PH.reduce((a, g) => !a || g.m < a.m || (g.m === a.m && g.s < a.s) ? g : a, null);
+    const sec = (id, name, side, chart, n) => '<section class="gs-row"><div class="gs-side"><div class="gs-h"><span class="gs-ic">' + GAME_IC[id] + '</span><b>' + name + '</b></div>' + side + '</div><div class="gs-ch">' + chart + '</div>' +
+      '<button type="button" class="btn small gs-go" data-gs="' + id + '">' + (n ? 'Zagraj' : 'Pierwsza gra') + '</button></section>';
+    return '<div class="gs">' +
+      sec('flight', 'Flight', kv('Rekord lotu', fBest ? pmss(fBest) : '—') + kv('Średni lot', FA.n ? pmss(FA.s / FA.n) : '—') + kv('Najwięcej par w locie', fBestP || '—') + kv('Loty · pary razem', FA.n ? FA.n + ' · ' + FA.p : '—'), flightChartHtml(), FA.n) +
+      sec('pairs', 'Pary', kv('Rekord', pBest ? pBest.m + ' ruchów · ' + pmss(pBest.s) : '—') + kv('Średnio', PA.n ? Math.round(PA.m / PA.n) + ' ruchów · ' + pmss(PA.s / PA.n) : '—') + kv('Gier', PA.n || '—'), pairsChartHtml(), PA.n) +
+      '<div class="small-note">Do czasu nauki każda z tych gier liczy się najwyżej 10 minut dziennie.</div></div>';
+  }
   /* ================= FLIGHT — gra samolotem (upd471) =================
      Silnik w js/flight.js (budowany z makiety). Pary słów ze słówek w nauce; „bliźniak” każdej pary to podobnie pisane słowo (przynęta).
      Statystyki osobno: D().flightH (ostatnie 100 lotów: s = czas lotu, p = pary), D().flightAll. Pomyłki z quizu na lotnisku → Moje błędy. */
@@ -4190,14 +4216,14 @@
     screen = 'flight';
     if (!window.Flight) { app.innerHTML = '<div class="wrap narrow">' + backHeader('Flight', 'Nie udało się wczytać gry.') + '</div>'; $('#back') && ($('#back').onclick = () => go('play')); return; }
     const H = D().flightH = D().flightH || [];
-    const best = H.reduce((a, g) => Math.max(a, g.s || 0), 0);
+    const best = Math.max((D().flightAll || {}).best || 0, H.reduce((a, g) => Math.max(a, g.s || 0), 0)); // rekord trzymany też poza ostatnimi 100
     app.innerHTML = '';
     FL = Flight.mount(app, {
       pairs: flightPairs(), best, hist: H, ver: APP_VER,
       onBack: () => go('play'),
       onEnd: r => {
         H.push({ s: r.s, p: r.p, at: Date.now() }); if (H.length > 100) H.splice(0, H.length - 100);
-        const A = D().flightAll = D().flightAll || { n: 0, s: 0, p: 0 }; A.n++; A.s += r.s; A.p += r.p;
+        const A = D().flightAll = D().flightAll || { n: 0, s: 0, p: 0 }; A.n++; A.s += r.s; A.p += r.p; A.best = Math.max(A.best || 0, r.s); A.bestP = Math.max(A.bestP || 0, r.p);
         const t = Store.today(); t.ty = t.ty || {}; t.ty.flight = (t.ty.flight || 0) + 1; Store.save();
       },
       onMiss: e => {
@@ -6639,7 +6665,7 @@
     if (checkBadges().length) Store.save();
     const sd = statsData(mode);
     const skLegend = '<div class="legend">' + Object.keys(SK_COLORS).map(k => '<span><i style="background:' + SK_COLORS[k] + ';height:3px"></i>' + SKILL_NAME[k] + '</span>').join('') + '</div>';
-    const TABS = [['min', 'Minuty'], ['sk', 'Umiejętności'], ['pr', 'Wymowa'], ['act', 'Aktywność i rekordy'], null, ['vm', 'Mapa słownictwa'], ['mi', 'Kamienie milowe'], null, ['rep', 'Raporty'], ['pl', 'Poziom gracza'], ['bd', 'Odznaki']];
+    const TABS = [['min', 'Minuty'], ['sk', 'Umiejętności'], ['pr', 'Wymowa'], ['act', 'Aktywność i rekordy'], ['gm', 'Gry'], null, ['vm', 'Mapa słownictwa'], ['mi', 'Kamienie milowe'], null, ['rep', 'Raporty'], ['pl', 'Poziom gracza'], ['bd', 'Odznaki']];
     const TL = TABS.filter(Boolean);
     let tab = D().settings.stTab; if (tab === 'acc' || tab === 'lvl') tab = 'sk'; if (!TL.some(t => t[0] === tab)) tab = 'min';
     const ph = (h, right) => '<div class="row between st-ph"><h3>' + h + '</h3>' + (right || '') + '</div>';
@@ -6677,6 +6703,7 @@
           (aw.length ? '<div class="st-lbl">Ostatnie awanse</div>' + aw.map(l => kv('Poziom ' + l, new Date(pld[l]).toLocaleDateString('pl-PL'))).join('') : '') +
           '<div class="small-note st-foot">Za dobrą odpowiedź 10–18 XP zależnie od poziomu materiału; z podpowiedzią mniej.</div></div></div>';
       }
+      if (tab === 'gm') return gamesStatsHtml(); // upd473: Flight i Pary
       if (tab === 'act') {
         const ks = Object.keys(D().days), sd2 = ks.filter(k => isStudyDay(D().days[k])).length, all = Math.max(1, daysBetween(firstDay(), U.startOfDay()) + 1);
         return '<div class="st-ph" id="heatHead">' + heatYearTitle() + '</div><div class="st-21 st-act"><div id="heatBox">' + heatYearHtml() + '</div><div class="st-side"><div class="st-lbl">Rekordy</div>' + recordsKv() +
@@ -6724,6 +6751,7 @@
     const bindHeat = () => $$('[data-hyy]').forEach(b => b.onclick = () => { actYear += +b.dataset.hyy; $('#heatHead').innerHTML = heatYearTitle(); $('#heatBox').innerHTML = heatYearHtml(); bindHeat(); });
     bindHeat();
     bindHeat();
+    $$('[data-gs]').forEach(b => b.onclick = () => startPlay(b.dataset.gs)); // upd473
     $$('[data-rep]').forEach(b => b.onclick = () => go('report', { week: b.dataset.rep, from: 'stats' }));
     keyHandler = e => {
       if (e.key === 'Escape') { e.preventDefault(); go('home'); return; }

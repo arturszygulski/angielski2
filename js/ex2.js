@@ -259,8 +259,9 @@
     pr: ['Wymowa', '#8E9E6B', '<path d="M12 4v16M8 8v8M16 8v8M4 11v2M20 11v2"/>', 1], vm: ['Mapa słownictwa', '#CFEDE6', '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'],
     act: ['Aktywność i rekordy', '#C7D9A7', '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.8 2.5-5 .3 1.7 1 2.6 2 3 .4-3-.3-5.7.5-8z"/>'], mi: ['Kamienie milowe', '#FBE6A6', '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'],
     pl: ['Poziom gracza', '#F5C49B', '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'], rep: ['Raporty', '#FFFFFF', '<path d="M7 3h7l4 4v14H7z"/><path d="M10 17v-3M13 17v-6M16 17v-4"/>'],
+    gm: ['Gry', '#DDE79A', '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17.5" cy="13.5" r=".6"/>'],
     bd: ['Odznaki', '#E3EED3', '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/>'] };
-  const ST_POS = { min: [1, 2, 2], sk: [3, 2, 2], pr: [5, 2, 2], vm: [7, 2, 2], act: [1, 3, 2], mi: [3, 3, 2], pl: [5, 3, 2], rep: [7, 3, 1], bd: [8, 3, 1] };
+  const ST_POS = { min: [1, 2, 2], sk: [3, 2, 2], pr: [5, 2, 2], vm: [7, 2, 2], act: [1, 3, 2], mi: [3, 3, 2], pl: [5, 3, 1], gm: [6, 3, 1], rep: [7, 3, 1], bd: [8, 3, 1] }; // upd473: dział Gry
   /* upd395: szachownica jasnej zieleni zamiast kolorów działów (kolejne kafelki w rzędzie na przemian, rzędy przesunięte) */
   function stCol(k) { const ps = ST_POS[k], row = Object.keys(ST_POS).filter(x => ST_POS[x][1] === ps[1]), i = row.indexOf(k); return (i + ps[1]) % 2 ? '#D9E6C6' : '#E3EED3'; }
   function stats(ctx) {

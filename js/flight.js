@@ -152,9 +152,13 @@ function hit(w){
  else{streak=0;fuel-=15;FX.bad();MIST.unshift(target.p,w.p);flash=16;boom(cx(w),w.y,R);words=words.filter(q=>q!==w);target.sel=false;target=null}
  hud()}
 function crash(){if(falling)return;falling=true;P.fx=null;FX.crash();boom(P.x,P.y,R,26);flash=20}
+function histChart(CY){const HS=(opts.hist||[]).slice(-100);if(HS.length<2)return;const CW=820,CX=W/2-CW/2,CH=92,mx=Math.max(60,...HS.map(h=>h.s)),bw=CW/100,av=HS.reduce((a,h)=>a+h.s,0)/HS.length,bs=Math.max(...HS.map(h=>h.s)),f2=v=>Math.floor(v/60)+':'+String(Math.round(v)%60).padStart(2,'0');
+ x.fillStyle='#4c6a5a';x.font='600 11.5px HnMon, Arial';x.textAlign='left';x.fillText('OSTATNIE LOTY · '+HS.length,CX,CY-CH-14);x.textAlign='right';x.fillText('ŚREDNIO '+f2(av)+'   ·   REKORD '+f2(bs),CX+CW,CY-CH-14);
+ HS.forEach((h,i)=>{const hh=Math.max(2,h.s/mx*CH);x.fillStyle=(over&&i===HS.length-1)?Y:G;x.beginPath();x.roundRect?x.roundRect(CX+i*bw+1,CY-hh,bw-2,hh,2):x.rect(CX+i*bw+1,CY-hh,bw-2,hh);x.fill()});
+ x.fillStyle=LG;x.fillRect(CX,CY,CW,1.5);const ay=CY-av/mx*CH;x.strokeStyle='#4A8CCB';x.lineWidth=1.5;x.setLineDash([5,5]);x.beginPath();x.moveTo(CX,ay);x.lineTo(CX+CW,ay);x.stroke();x.setLineDash([]);x.textAlign='left'}
 let started=false;
 function step(){
- if(!started){draw();x.fillStyle='rgba(255,255,255,.88)';x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle=G;x.font='800 34px HnLit, Georgia, serif';x.fillText('Start',W/2,H/2+10);x.textAlign='left';return}
+ if(!started){draw();x.fillStyle='rgba(255,255,255,.88)';x.fillRect(0,0,W,H);x.textAlign='center';x.fillStyle=G;x.font='800 34px HnLit, Georgia, serif';const HS0=(opts.hist||[]).length>1;x.fillText('Start',W/2,HS0?H/2-60:H/2+10);if(HS0)histChart(H/2+140);x.textAlign='left';return}
  if(over){draw();return}
  t++;
 
@@ -256,10 +260,7 @@ function draw(){
  if(over){x.fillStyle='rgba(255,255,255,.94)';x.fillRect(0,0,W,H);const HS=(opts.hist||[]).slice(-100),OY=HS.length>1?78:0;const ft2=Math.floor(FT/60),fmt=v=>Math.floor(v/60)+':'+String(v%60).padStart(2,'0');
   const cols=[['Czas lotu',fmt(ft2)],['Pary',String(score)],['Rekord',fmt(Math.max(best,ft2))]];x.textAlign='center';
   cols.forEach((c,k)=>{const cx=W/2+(k-1)*230;x.fillStyle='#4c6a5a';x.font='600 13px HnMon, Arial';x.fillText(c[0].toUpperCase().split('').join(String.fromCharCode(8202)),cx,(H/2-OY)-30);x.fillStyle=G;x.font='800 64px HnLit, Georgia, serif';x.fillText(c[1],cx,(H/2-OY)+34)});
-  x.strokeStyle='rgba(22,74,57,.16)';x.lineWidth=1.5;[-1,1].forEach(k=>{x.beginPath();x.moveTo(W/2+k*115,(H/2-OY)-50);x.lineTo(W/2+k*115,(H/2-OY)+40);x.stroke()});if(HS.length>1){const CW=820,CX=W/2-CW/2,CY=H/2+150,CH=92,mx=Math.max(60,...HS.map(h=>h.s)),bw=CW/100,av=HS.reduce((a,h)=>a+h.s,0)/HS.length,f2=v=>Math.floor(v/60)+':'+String(Math.round(v)%60).padStart(2,'0');
- x.fillStyle='#4c6a5a';x.font='600 11.5px HnMon, Arial';x.textAlign='left';x.fillText('OSTATNIE LOTY · '+HS.length,CX,CY-CH-14);x.textAlign='right';x.fillText('ŚREDNIO '+f2(av),CX+CW,CY-CH-14);
- HS.forEach((h,i)=>{const hh=Math.max(2,h.s/mx*CH);x.fillStyle=i===HS.length-1?Y:G;x.beginPath();x.roundRect?x.roundRect(CX+i*bw+1,CY-hh,bw-2,hh,2):x.rect(CX+i*bw+1,CY-hh,bw-2,hh);x.fill()});
- x.fillStyle=LG;x.fillRect(CX,CY,CW,1.5);const ay=CY-av/mx*CH;x.strokeStyle='#4A8CCB';x.lineWidth=1.5;x.setLineDash([5,5]);x.beginPath();x.moveTo(CX,ay);x.lineTo(CX+CW,ay);x.stroke();x.setLineDash([])}x.textAlign='left'}}
+  x.strokeStyle='rgba(22,74,57,.16)';x.lineWidth=1.5;[-1,1].forEach(k=>{x.beginPath();x.moveTo(W/2+k*115,(H/2-OY)-50);x.lineTo(W/2+k*115,(H/2-OY)+40);x.stroke()});histChart(H/2+150);x.textAlign='left'}}
 const MAPK={w:'ArrowUp',W:'ArrowUp',s:'ArrowDown',S:'ArrowDown',a:'ArrowLeft',A:'ArrowLeft',d:'ArrowRight',D:'ArrowRight'};
 on(window,'keydown',e=>{if(e.key==='Escape'){e.preventDefault();opts.onBack&&opts.onBack();return}if(quizOpen)return;if(MAPK[e.key])keys[MAPK[e.key]]=true;if(!started&&(e.key===' '||e.key==='Enter')){started=true;e.preventDefault();return}keys[e.key]=true;if(e.code==='ControlLeft'){keys.bomb=true;e.preventDefault()}if((e.key==='Delete'||e.key==='Backspace')&&!e.repeat){e.preventDefault();drop();return}if(P&&!e.repeat){if(e.code==='ControlLeft')P.qb=true;if(e.key===' ')P.qs=true}if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(e.key==='Enter'&&over)reset()});
 on(window,'keyup',e=>{keys[e.key]=false;if(e.code==='ControlLeft')keys.bomb=false;if(MAPK[e.key])keys[MAPK[e.key]]=false});

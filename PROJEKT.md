@@ -1224,3 +1224,7 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd472 — v1.172: Flight — Del = nowa para
 - Del (lub Backspace) w locie: porzuca zaznaczone słowo bez kary i od razu wpuszcza nową parę. Klawisz w pasku („nowa para”) i w zasadach; w zasadach doprecyzowane „usiądź łagodnie”.
+
+## upd473 — v1.173: statystyki gier
+- Statystyki → nowy dział „Gry” (kafelek na planszy w rzędzie 3; Poziom gracza zwężony do 1 kafelka): Flight i Pary — rekord, średnia, liczba gier, wykres ostatnich 100 (`flightChartHtml`, `pairsChartHtml`), przycisk Zagraj.
+- Flight: wykres ostatnich lotów także na ekranie Start (`histChart` w flight.js, ze średnią i rekordem); rekord trzymany w `D().flightAll.best/bestP`, więc nie znika po 100 lotach.
