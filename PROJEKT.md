@@ -1221,3 +1221,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Pomyłki tylko z quizu na lotnisku → `D().mistakes` („Słowa, których nie pamiętasz”); złe pary w locie nie są błędami.
 - Dźwięki: silnik „śmigło” (szum pulsujący, niski zakres), kalimba z pogłosem, kropelka paliwa, 3 dzwoneczki przy małym paliwie, miękki gwizd bomby; bez wiatru.
 - Graj: 12 gier (6 w rzędzie), opis rundy 2×1, Przegląd A1 pod nim.
+
+## upd472 — v1.172: Flight — Del = nowa para
+- Del (lub Backspace) w locie: porzuca zaznaczone słowo bez kary i od razu wpuszcza nową parę. Klawisz w pasku („nowa para”) i w zasadach; w zasadach doprecyzowane „usiądź łagodnie”.
