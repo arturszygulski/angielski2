@@ -1253,3 +1253,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 ## upd480 — v1.180: Pary — ocena względem własnych wyników
 - Werdykt porównuje ruchy z Twoimi wcześniejszymi grami: rekord (≤ najlepsza) ŚWIETNIE, ≤ średnia DOBRZE, między średnią a najgorszą PRAWIE, najgorsza lub gorzej JESZCZE NIE; pierwsza gra: PIERWSZA GRA.
 - Pod werdyktem: najlepsza · średnio · najgorsza z wcześniejszych gier (zamiast „najmniej możliwe 12”). Na wykresie linia „najlepsza” zamiast „ideał 12”.
+
+## upd481 — v1.181: Pary — reset wyników
+- Ikonka reset w legendzie wykresu Par (`pairsChartHtml(true)`); pyta „Wyzerować wykres, rekord i średnią Par? Tak / Nie”. Tak czyści `D().pairsH` i `D().pairsAll`; czas nauki i słowa bez zmian.
