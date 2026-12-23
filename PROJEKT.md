@@ -1228,3 +1228,7 @@ Wszystkie wg głośności i przełącznika dźwięków.
 ## upd473 — v1.173: statystyki gier
 - Statystyki → nowy dział „Gry” (kafelek na planszy w rzędzie 3; Poziom gracza zwężony do 1 kafelka): Flight i Pary — rekord, średnia, liczba gier, wykres ostatnich 100 (`flightChartHtml`, `pairsChartHtml`), przycisk Zagraj.
 - Flight: wykres ostatnich lotów także na ekranie Start (`histChart` w flight.js, ze średnią i rekordem); rekord trzymany w `D().flightAll.best/bestP`, więc nie znika po 100 lotach.
+
+## upd474 — v1.174: poprawki statystyk i planszy Flight
+- Statystyki: poziome kreski między rzędami działów (`.hx-hsep::after`); dział gier nazywa się „Wyniki gier” (żeby nie mylił się z Graj).
+- Flight: wykres ostatnich lotów przeniesiony z płótna na dolne kafelki (klawisze 3 · wykres 4 · Nowa gra 1×1); ekrany Start i końca znów bez wykresu.

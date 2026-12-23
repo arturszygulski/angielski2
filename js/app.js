@@ -2091,7 +2091,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.173'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.174'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -6665,7 +6665,7 @@
     if (checkBadges().length) Store.save();
     const sd = statsData(mode);
     const skLegend = '<div class="legend">' + Object.keys(SK_COLORS).map(k => '<span><i style="background:' + SK_COLORS[k] + ';height:3px"></i>' + SKILL_NAME[k] + '</span>').join('') + '</div>';
-    const TABS = [['min', 'Minuty'], ['sk', 'Umiejętności'], ['pr', 'Wymowa'], ['act', 'Aktywność i rekordy'], ['gm', 'Gry'], null, ['vm', 'Mapa słownictwa'], ['mi', 'Kamienie milowe'], null, ['rep', 'Raporty'], ['pl', 'Poziom gracza'], ['bd', 'Odznaki']];
+    const TABS = [['min', 'Minuty'], ['sk', 'Umiejętności'], ['pr', 'Wymowa'], ['act', 'Aktywność i rekordy'], ['gm', 'Wyniki gier'], null, ['vm', 'Mapa słownictwa'], ['mi', 'Kamienie milowe'], null, ['rep', 'Raporty'], ['pl', 'Poziom gracza'], ['bd', 'Odznaki']];
     const TL = TABS.filter(Boolean);
     let tab = D().settings.stTab; if (tab === 'acc' || tab === 'lvl') tab = 'sk'; if (!TL.some(t => t[0] === tab)) tab = 'min';
     const ph = (h, right) => '<div class="row between st-ph"><h3>' + h + '</h3>' + (right || '') + '</div>';

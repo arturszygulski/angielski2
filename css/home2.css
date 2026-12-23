@@ -2188,3 +2188,5 @@ html[data-ui="new"] #app .yg-panel .small-note{font:500 12.5px HnMon !important}
 .gs-kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid rgba(22,74,57,.08);font:500 13px HnMon,sans-serif;color:#4c6a5a}.gs-kv b{font:800 16px HnLit,Georgia,serif;color:#164A39}
 .gs-ch{min-width:0;overflow:hidden}.gs-ch svg{max-width:100%;height:auto;display:block;margin-top:8px}
 .gs-go{align-self:end}
+
+.xs .hx-c.hx-depw.hx-hsep::after{content:"";position:absolute;left:22px;right:22px;top:0;height:1.5px;background:rgba(22,74,57,.16);pointer-events:none} /* upd474: poziome kreski między rzędami działów */
