@@ -1262,3 +1262,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Program sam (`factMismatch`): inny dzień tygodnia, miesiąc albo liczba niż we wzorze → punkt błędu i najwyżej PRAWIE, niezależnie od AI (2 = two).
 - Punkty oceny: „<s>błędny fragment</s> → poprawny — dlaczego” zamiast samego poprawnego fragmentu.
 - Linia problemu: „Twój problem **on Tuesday**: dobrze — 3 z 4 dni bez błędu. Inne pomyłki w zdaniu się tu nie liczą.” (bez „licznika”).
+
+## upd483 — v1.183: Ułóż zdanie — słowa jak zwykły tekst
+- Ułożone słowa bez ciemnych „pigułek”: ten sam krój co wyświetlane potem zdanie (HnLit 800, 28px, #164A39), odstęp jak spacja; najechanie podkreśla słowo na czerwono (klik = cofnij). Kropka/znak zapytania w tym samym kroju.

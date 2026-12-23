@@ -255,7 +255,7 @@ html[data-ui=new][data-scr=exercise] .qa-fab{display:none !important}
 .xn .play-big{position:static !important;width:92px !important;height:92px !important;border-radius:50% !important;background:#164A39 !important;color:#F7F3E3 !important;box-shadow:none !important;display:grid !important;place-items:center}
 .xn .play-big svg{color:#F7F3E3;stroke:#F7F3E3}
 .xn .built{background:#F7F3E3 !important;box-shadow:none !important;border:0 !important;border-radius:16px !important;min-height:64px;justify-content:flex-start !important;padding:10px 16px !important}
-.xn .built .chip-w{background:#164A39 !important;color:#F7F3E3 !important;border-radius:10px !important;font:600 17px HnMon !important}
+.xn .built .chip-w{background:none !important;color:#164A39 !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;outline:0;font:800 28px/1.25 HnLit,Georgia,serif !important;padding:0 1px 2px !important;margin:0 !important;min-height:0 !important;border-bottom:2px solid transparent !important;cursor:pointer} .xn .built .chip-w:hover,.xn .built .chip-w:focus-visible{border-bottom-color:#B5523B !important;color:#B5523B !important} /* upd483: ułożone słowa jak zwykły tekst zdania; najechanie = można cofnąć */
 .xn .tiles{justify-content:flex-start !important}
 .xn .tiles .btn.tile{font:600 17px HnMon !important;border-radius:12px !important;padding:8px 14px !important}
 .xn .tiles .btn.tile.used{opacity:.3}
@@ -2191,3 +2191,5 @@ html[data-ui="new"] #app .yg-panel .small-note{font:500 12.5px HnMon !important}
 
 .xs .hx-c.hx-depw.hx-hsep::after{content:"";position:absolute;left:22px;right:22px;top:0;height:1.5px;background:rgba(22,74,57,.16);pointer-events:none} /* upd474: poziome kreski między rzędami działów */
 .pr-rs{width:24px;height:24px;border-radius:50%;border:0;background:#EAE4D0;display:grid;place-items:center;cursor:pointer;padding:0;flex:none}.pr-rb{border:0;border-radius:12px;background:#EAE4D0;font:600 12px HnMon,sans-serif;color:#164A39;padding:3px 12px;cursor:pointer}.pr-rb.on{background:#164A39;color:#fff}.pr-leg .pr-rb:first-of-type{margin-left:auto} /* upd481 */
+.xn .built .endp{font:800 28px/1.25 HnLit,Georgia,serif !important;color:#164A39 !important;margin-left:-3px} /* upd483 */
+.xn .built{gap:0 !important;column-gap:0 !important}.xn .built .ins-gap{width:9px;min-height:40px} /* upd483: odstęp jak zwykła spacja */
