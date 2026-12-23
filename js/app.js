@@ -2091,7 +2091,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.181'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.182'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2688,6 +2688,11 @@
           if (!guard()) return;
         } else m = listenScore(full, ans) >= 0.8 ? 'typo' : 'wrong';
       }
+      { // upd482: inny dzień / miesiąc / liczba niż we wzorze → zawsze błąd (niezależnie od AI)
+        const fx = factMismatch(full, ans);
+        fx.forEach(f => { if (!pts.some(x => U.norm(x.wrong || '') === U.norm(f.wrong))) pts.unshift({ wrong: f.wrong, right: f.right, why: f.why, kind: 'error' }); });
+        if (fx.length && (m === 'ai-ok' || m === 'exact')) m = 'typo';
+      }
       const wOk = lw && wordOk && side.length && m !== 'ai-ok';
       return applyOutcome(c, it, m, elapsed, { ans, expl, aiErr, better, wordOk: wOk && m !== 'wrong' ? lw : '', wordKeep: wOk && m === 'wrong' ? lw : '', side: m !== 'ai-ok' ? side : [], points: pts, probOk, probNote });
     }
@@ -2927,7 +2932,7 @@
         title = (fb.kind === 'bad' ? 'Jeszcze nie' : fb.m === 'ai-ok' ? 'Dobrze' : 'Zrozumiałe') + ' — ' + [nE ? nE + ' ' + pl(nE, 'błąd', 'błędy', 'błędów') : '', nS ? nS + ' do poprawy' : ''].filter(Boolean).join(', ') + '.';
         fb._nE = nE; fb._nS = nS; fb._plE = pl(nE, 'błąd', 'błędy', 'błędów'); // upd431: liczby do etykiet pod słowem oceny
         const cap = 6, more = pts.length - cap; // upd354: okienko mieści wszystkie (do 6) // upd336: w karcie 3 najważniejsze, reszta w „Dopytaj”
-        main = pts.length ? '<ul class="fb-pts">' + pts.slice(0, cap).map(x => '<li' + (x.kind === 'style' ? ' class="st"' : '') + '><b lang="en">' + esc(x.right) + '</b>' + (x.why ? ' — ' + esc(x.why) : '') + (x.kind === 'style' ? ' <i>(nie liczy się)</i>' : '') + '</li>').join('') + '</ul>' : '';
+        main = pts.length ? '<ul class="fb-pts">' + pts.slice(0, cap).map(x => '<li' + (x.kind === 'style' ? ' class="st"' : '') + '>' + (x.wrong && U.norm(x.wrong) !== U.norm(x.right) ? '<s lang="en">' + esc(x.wrong) + '</s> → ' : '') + '<b lang="en">' + esc(x.right) + '</b>' + (x.why ? ' — ' + esc(x.why) : '') + (x.kind === 'style' ? ' <i>(nie liczy się)</i>' : '') + '</li>').join('') + '</ul>' : '';
         if (more > 0) title += '<span class="fb-more">+ ' + more + ' ' + pl(more, 'drobniejszy', 'drobniejsze', 'drobniejszych') + (AI.enabled() ? ' — Dopytaj ' + K('E') : ' — zaznaczone w „Ty”') + '</span>';
         fb._pts = true; fb._noAi = true; // upd354: bez linii AI — powtarzała punkty
       } else {
@@ -5433,6 +5438,24 @@
     return msg;
   }
   /* karta upartego błędu: dobra odpowiedź w nowy dzień = +1, błąd = od nowa; 4 dni = opanowany */
+  /* upd482: dni, miesiące i liczby — porównanie odpowiedzi ze wzorem; inny dzień/liczba to błąd znaczeniowy */
+  const FACT_SETS = [
+    { why: 'inny dzień tygodnia', pl: ['poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota', 'niedziela'], w: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] },
+    { why: 'inny miesiąc', w: ['january', 'february', 'march', 'april', 'june', 'july', 'august', 'september', 'october', 'november', 'december'] },
+    { why: 'inna liczba', w: ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'twenty', 'thirty', 'forty', 'fifty', 'hundred', 'thousand'], num: true }
+  ];
+  function factMismatch(ref, ans) {
+    const tok = t => String(t || '').toLowerCase().replace(/[’']s\b/g, '').match(/[a-z]+|\d+(?:[.,:]\d+)?/g) || [];
+    const R = tok(ref), A = tok(ans), out = [];
+    FACT_SETS.forEach(S0 => {
+      const NUM = { one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', eleven: '11', twelve: '12', twenty: '20', thirty: '30', forty: '40', fifty: '50', hundred: '100', thousand: '1000' };
+      const key = x => { const b = x.replace(/s$/, ''); if (S0.num) return NUM[x] || NUM[b] || (/^\d/.test(x) ? x : null); return S0.w.indexOf(x) >= 0 ? x : S0.w.indexOf(b) >= 0 ? b : null; }; // 2 = two
+      const r = R.map(key).filter(Boolean), a = A.map(key).filter(Boolean);
+      const miss = r.filter(x => a.indexOf(x) < 0), extra = a.filter(x => r.indexOf(x) < 0);
+      if (miss.length && extra.length) { const wa = A.find(x => key(x) === extra[0]), wr = R.find(x => key(x) === miss[0]); const cap = x => S0.num ? x : x.replace(/^./, ch => ch.toUpperCase()); out.push({ wrong: cap(wa), right: cap(wr), why: S0.why }); }
+    });
+    return out;
+  }
   function stubProgress(it, kind, correct, extra) {
     const x = stubs()[it.stub]; if (!x) return ''; const LB = x.mine ? 'Twój problem' : 'Uparty błąd';
     const dk = U.dayKey(Date.now()); x.lastDay = dk;
@@ -5451,11 +5474,11 @@
     if (tOk && !S.hint && !S.unsure) {
       if (x.days.indexOf(dk) < 0) x.days.push(dk);
       if (x.days.length >= STUB_DAYS) { x.state = 'done'; x.doneAt = Date.now(); Store.save(); return LB + ' <b>' + esc(x.right) + '</b> opanowany ✓ — ' + STUB_DAYS + ' dni bez błędu.'; }
-      Store.save(); return LB + ': dobrze — ' + x.days.length + '/' + STUB_DAYS + ' dni bez błędu.' + (other ? ' Inne błędy w zdaniu nie psują tego licznika.' : '');
+      Store.save(); return LB + (x.right ? ' <b lang="en">' + esc(x.right) + '</b>' : '') + ': dobrze — ' + x.days.length + ' z ' + STUB_DAYS + ' dni bez błędu.' + (other ? ' Inne pomyłki w zdaniu się tu nie liczą.' : ''); // upd482: nazwa problemu, bez „licznika”
     }
     x.days = []; Store.save();
     const note = extra && extra.probNote;
-    return LB + ': jeszcze nie — liczę od nowa (0/' + STUB_DAYS + ').' + (note ? ' ' + esc(note) : x.rule ? ' <b>Przypomnienie zasady:</b> ' + (x.mine ? qaFmt(x.rule) : esc(x.rule)) : '');
+    return LB + (x.right ? ' <b lang="en">' + esc(x.right) + '</b>' : '') + ': jeszcze nie — liczę od nowa (0 z ' + STUB_DAYS + ').' + (note ? ' ' + esc(note) : x.rule ? ' <b>Przypomnienie zasady:</b> ' + (x.mine ? qaFmt(x.rule) : esc(x.rule)) : '');
   }
   /* zdania do ćwiczeń i nazwa zasady od AI; bez AI — zdania, w których błąd się zdarzył */
   const STUB_BUSY = {};

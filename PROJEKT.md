@@ -1256,3 +1256,9 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd481 — v1.181: Pary — reset wyników
 - Ikonka reset w legendzie wykresu Par (`pairsChartHtml(true)`); pyta „Wyzerować wykres, rekord i średnią Par? Tak / Nie”. Tak czyści `D().pairsH` i `D().pairsAll`; czas nauki i słowa bez zmian.
+
+## upd482 — v1.182: ocena tłumaczeń — dni, liczby, znaczenie, czytelniejsze opisy
+- AI (judgeTranslation): inny dzień/miesiąc/liczba/godzina/imię/osoba/czas = zawsze błąd; „poprawne, ale znaczy…” przy innym sensie; why opisuje poprawną formę; wielka litera w nazwach języków, narodowości, dni, miesięcy jako uwaga „style” (bez obniżania oceny).
+- Program sam (`factMismatch`): inny dzień tygodnia, miesiąc albo liczba niż we wzorze → punkt błędu i najwyżej PRAWIE, niezależnie od AI (2 = two).
+- Punkty oceny: „<s>błędny fragment</s> → poprawny — dlaczego” zamiast samego poprawnego fragmentu.
+- Linia problemu: „Twój problem **on Tuesday**: dobrze — 3 z 4 dni bez błędu. Inne pomyłki w zdaniu się tu nie liczą.” (bez „licznika”).
