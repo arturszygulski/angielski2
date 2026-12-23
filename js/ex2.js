@@ -1030,6 +1030,26 @@
     };
     return module(o);
   }
+  /* upd484: Przegląd A1/A2 (szybki przegląd łatwych słów) — w siatce, jak Wyścig */
+  function sweep(ctx) {
+    const app = document.getElementById('app'), wrap = app.querySelector('.wrap'), q = s => wrap.querySelector(s);
+    const tb = q('.ex-title b'), ts = q('.ex-title span'), cmb = q('.combo'), parts = ts ? ts.textContent.split(' · ') : [];
+    const o = Object.assign({}, ctx, { cls: 'xte xrc xsw', title: tb ? tb.textContent : 'Przegląd', sub: '', titleW: 2, back: '#swEnd', backIcon: true, backTip: 'Zakończ', cells: [], noInfo: true, hlines: [] });
+    o.after = (root, g) => {
+      const kv = (b, c, w, lab, val, sep) => { const e = cellAt(g, b, c, 1, w, 1, '', 'hx-mbody hx-rcinfo' + (sep ? ' hx-sep' : '')); e.innerHTML = '<span class="hx-tklh">' + lab + '</span><b>' + esc(val) + '</b>'; };
+      kv('KN', 4, 1, 'Znam', cmb ? cmb.textContent.replace(/\D+/g, '') || '0' : '0');
+      if (parts[0]) kv('SE', 5, 2, 'Przejrzane', parts[0].replace(/^przejrzane\s*/, ''), true);
+      if (parts[1]) kv('PC', 7, 2, 'Ta porcja', parts[1].replace(/^ta porcja\s*/, ''), true);
+      const card = q('main.ex-card'), cw = cellAt(g, 'W', 1, 2, 8, 2, '#fff', 'hx-mbody hx-rcw hx-swc');
+      if (card) [...card.children].forEach(ch => { if (ch.matches('.row, .small-note')) return; cw.appendChild(ch); });
+      const note = card && [...card.querySelectorAll(':scope > .small-note')].pop(); const cn = cellAt(g, 'NT', 1, 4, 3, 1, '', 'hx-mbody hx-terule'); if (note) cn.appendChild(note);
+      const T = [['swIdk', I.idk, 'Nie wiem', 'Alt+W'], ['swOk', I.ok, 'Sprawdź', 'Enter', 1], ['swChal', I.hint, 'Challenge', 'C'], ['swNext', IC_P.next, 'Dalej', 'Enter', 1],
+        ['swLearn', IC_P.again, 'Jeszcze poćwiczę', 'N'], ['swKnow', I.known, 'Umiem', 'Enter', 1], ['swBack', I.back, 'Wróć', 'Esc'], ['swMore', IC_P.next, 'Kolejna porcja', 'Enter', 1]]
+        .map(t => [q('#' + t[0])].concat(t)).filter(t => t[0]);
+      T.forEach((t, i) => { const c = 9 - T.length + i, e = cellAt(g, t[1], c, 4, 1, 1, t[5] ? '#E3EED3' : '', 'hx-act1' + (t[5] ? '' : ' hx-sep')); proxy(e, t[0], big(t[2], t[3], '', t[4]), t[3]); });
+    };
+    return module(o);
+  }
   /* upd425: ZASADA — krótkie słowa (a, i, o, u, w, z, do, na, od, po, za, ze, we, ku, że) nie zostają na końcu linii: twarda spacja po nich */
   const ORPH = /(^|[\s(„"])(a|i|o|u|w|z|A|I|O|U|W|Z|do|na|od|po|za|ze|we|ku|że|Do|Na|Od|Po|Za|Ze|We|Ku|Że) /g;
   function orph(root) {
@@ -1037,7 +1057,7 @@
     const ns = []; while (tw.nextNode()) ns.push(tw.currentNode);
     ns.forEach(n => { const v = n.nodeValue; if (v.indexOf(' ') < 0) return; const w = v.replace(ORPH, (m, a, b) => a + b + '\u00A0').replace(ORPH, (m, a, b) => a + b + '\u00A0'); if (w !== v) n.nodeValue = w; });
   }
-  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx, tenses, tense, talk, listen, play, report, test, placement, welcome, race };
+  window.ExNew = { layout, result, stats, settings, module, pageList, pron, pairs, texts, reader, trx, tenses, tense, talk, listen, play, report, test, placement, welcome, race, sweep };
   /* upd442–443: ZASADA — otwarty dział / wybrana zakładka: treść (rzędy 2–4) na białym, kafelek z nazwą bez zmian; kreska nad białym polem znika, kreski działowe w środku zostają */
   function whiteOpen(g) { if (!g) return; [...g.children].forEach(c => { const row = parseInt(c.style.gridRow) || 0; if (c.classList.contains('hx-hl')) { if (row === 2) c.remove(); return; } if (row >= 2 && !c.style.background) { c.style.background = '#FFFFFF'; c.classList.add('hx-white'); } }); }
   { const st0 = window.ExNew.stats; window.ExNew.stats = function (ctx) { const r = st0.apply(this, arguments);

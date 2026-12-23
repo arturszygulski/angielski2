@@ -2091,7 +2091,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.183'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.184'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -5076,6 +5076,7 @@
     if ($('#swChal')) $('#swChal').onclick = sweepChallenge;
     if ($('#swLearn')) $('#swLearn').onclick = () => sweepDecide(false);
     if ($('#swKnow')) $('#swKnow').onclick = () => sweepDecide(true);
+    nmod({ fn: 'sweep' }, () => renderSweep()); // upd484: nowy design
     const inp = $('#ans'); if (inp && !inp.disabled) inp.focus();
     keyHandler = e => {
       if (e.repeat) return;

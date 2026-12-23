@@ -1265,3 +1265,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd483 — v1.183: Ułóż zdanie — słowa jak zwykły tekst
 - Ułożone słowa bez ciemnych „pigułek”: ten sam krój co wyświetlane potem zdanie (HnLit 800, 28px, #164A39), odstęp jak spacja; najechanie podkreśla słowo na czerwono (klik = cofnij). Kropka/znak zapytania w tym samym kroju.
+
+## upd484 — v1.184: Przegląd A1/A2 w nowym układzie
+- `ExNew.sweep`: siatka jak Wyścig — tytuł 2×1, u góry Znam · Przejrzane · Ta porcja, słowo i zdanie na białym (rzędy 2–3), w rzędzie 4 podpowiedź i kafelki akcji od prawej (Nie wiem / Sprawdź, Challenge / Dalej, Jeszcze poćwiczę / Umiem, Wróć / Kolejna porcja; zielone = Enter).
