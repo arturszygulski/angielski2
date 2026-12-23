@@ -1246,3 +1246,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 ## upd478 — v1.178: Flight — quiz na lotnisku w siatce
 - Quiz zajmuje rzędy 2–3 (bez dolnego paska z klawiszami i wykresem): słowa w kolumnach siatki (polskie 1 kafelek, pole 2), wynik w c7–8 z kreską działową, stała wysokość wierszy.
 - Zamiast „Nowa gra” kafelek „Dalej” 1×1 (c8 r3): pierwsze kliknięcie/Enter sprawdza, drugie wraca do samolotu; przycisk „Do samolotu” usunięty.
+
+## upd479 — v1.179: Pary i Flight — tylko słowa w nauce
+- Słowa w nauce = karta rozpoczęta, nie „umiem” i znajomość < 5/5 (opanowane wypadają). Dotyczy Par (10 słów + 2 nowe z puli nowych) i Flight (szukane słowa i bliźniaki z nauki).

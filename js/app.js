@@ -2091,7 +2091,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.178'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.179'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4200,7 +4200,7 @@
        (jeszcze nieruszanych) z Twojego poziomu i wyższych; słów znanych i łatwiejszych nie bierzemy. Znacznik e[3]: 1 = słowo z nauki (wchodzi do quizu i do błędów), 0 = przynęta. */
     const c = D().cards, out = [], used = {};
     const ent = w => { const en = w && w.answers && w.answers[0], pl = w && w.pl && String(w.pl).split(' / ')[0].trim(); return en && pl && en.length <= 16 && pl.length <= 22 && !/[()]/.test(en + pl) ? [en, pl, w.id] : null; };
-    const isLearn = id => c[id] && c[id].state && c[id].state !== 'new' && c[id].state !== 'known';
+    const isLearn = id => c[id] && c[id].state && c[id].state !== 'new' && c[id].state !== 'known' && wordLv(id) < 5;
     const learn = Object.keys(c).filter(id => id.indexOf(':') < 0 && WORDS.byId[id] && isLearn(id)).sort((a, b) => (c[a].due || 0) - (c[b].due || 0));
     const lv = levels().vocab, tiers = [learn.map(id => WORDS.byId[id]), WORDS.list.filter(w => !c[w.id] && w.lvl >= lv)] // upd476: bliźniak z nauki albo nieznany z Twojego poziomu i wyżej — nigdy znane/łatwiejsze
       .map(ws => ws.map(w => ({ w, e: ent(w) })).filter(x => x.e));
@@ -4255,7 +4255,7 @@
     const c = D().cards, pick = [], seenEn = {}, seenPl = {};
     const add = (id, nw) => { const w = WORDS.byId[id]; if (!w || !w.answers || !w.pl) return false; const en = w.answers[0], pl = String(w.pl).split(' / ')[0].trim();
       if (en.length > 22 || pl.length > 26 || seenEn[en.toLowerCase()] || seenPl[pl.toLowerCase()]) return false; seenEn[en.toLowerCase()] = seenPl[pl.toLowerCase()] = 1; pick.push({ id, en, pl, nw }); return true; };
-    const learn = Object.keys(c).filter(id => id.indexOf(':') < 0 && WORDS.byId[id] && c[id].state && c[id].state !== 'new').sort((a, b) => (c[a].due || 0) - (c[b].due || 0));
+    const learn = Object.keys(c).filter(id => id.indexOf(':') < 0 && WORDS.byId[id] && c[id].state && c[id].state !== 'new' && c[id].state !== 'known' && wordLv(id) < 5).sort((a, b) => (c[a].due || 0) - (c[b].due || 0)); // upd479: tylko słowa w nauce — bez „umiem” i opanowanych (5/5)
     const top = U.shuffle(learn.slice(0, 30)); for (const id of top) { if (pick.length >= 10) break; add(id, false); }
     for (const id of learn.slice(30)) { if (pick.length >= 10) break; add(id, false); }
     let nNew = 0; for (const id of newPool()) { if (pick.length >= 12 || (nNew >= 2 && pick.length >= 10)) break; if (add(id, true)) nNew++; }
