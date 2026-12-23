@@ -1236,3 +1236,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 ## upd475 — v1.175: Flight — słowa tylko z nauki
 - Słowo szukane zawsze z nauki (bez dobierania słów z poziomu, gdy w nauce mało — wtedy zapasowy zestaw). „Bliźniak” najpierw z nauki, potem z poznanych, na końcu ze słownika; znacznik e[3] (1 = z nauki, 0 = przynęta).
 - Quiz na lotnisku pyta tylko o słowa z nauki; przynęty nie trafiają do Moich błędów.
+
+## upd476 — v1.176: Flight — bliźniaki bez znanych słów
+- Bliźniak tylko z nauki albo ze słów nieznanych (bez karty) z poziomu słownictwa i wyżej; słowa znane i łatwiejsze (np. A1, gdy jesteś wyżej) nie trafiają do gry. Słowo bez pasującego bliźniaka jest pomijane.
