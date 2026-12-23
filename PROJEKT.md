@@ -1249,3 +1249,7 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd479 — v1.179: Pary i Flight — tylko słowa w nauce
 - Słowa w nauce = karta rozpoczęta, nie „umiem” i znajomość < 5/5 (opanowane wypadają). Dotyczy Par (10 słów + 2 nowe z puli nowych) i Flight (szukane słowa i bliźniaki z nauki).
+
+## upd480 — v1.180: Pary — ocena względem własnych wyników
+- Werdykt porównuje ruchy z Twoimi wcześniejszymi grami: rekord (≤ najlepsza) ŚWIETNIE, ≤ średnia DOBRZE, między średnią a najgorszą PRAWIE, najgorsza lub gorzej JESZCZE NIE; pierwsza gra: PIERWSZA GRA.
+- Pod werdyktem: najlepsza · średnio · najgorsza z wcześniejszych gier (zamiast „najmniej możliwe 12”). Na wykresie linia „najlepsza” zamiast „ideał 12”.

@@ -2091,7 +2091,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.179'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.180'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4334,6 +4334,8 @@
     clearInterval(PRG.iv); PRG.end = true;
     const sec = Math.round((Date.now() - PRG.t0) / 1000), m = PRG.moves, n = PRG.words.length;
     const H = D().pairsH = D().pairsH || [], prevBest = H.reduce((a, g) => !a || g.m < a.m ? g : a, null);
+    /* upd480: ocena względem Twoich wcześniejszych gier: rekord → ŚWIETNIE, lepiej niż średnia → DOBRZE, między średnią a najgorszym → PRAWIE, najgorszy wynik → JESZCZE NIE */
+    const nPrev = H.length, PA0 = D().pairsAll, prevAvg = PA0 && PA0.n ? PA0.m / PA0.n : null, prevWorst = H.reduce((a, g) => Math.max(a, g.m), 0);
     H.push({ m, s: sec, at: Date.now(), n }); if (H.length > 100) H.splice(0, H.length - 100);
     const A = D().pairsAll = D().pairsAll || { n: 0, m: 0, s: 0 }; A.n++; A.m += m; A.s += sec;
     const nw = PRG.words.filter(w => w.nw).map(w => w.id);
@@ -4341,12 +4343,12 @@
     const t = Store.today(); t.ty = t.ty || {}; t.ty.pairs = (t.ty.pairs || 0) + 1;
     Store.save();
     const rec = !!prevBest && m < prevBest.m;
-    const v = m <= n + 4 ? ['ŚWIETNIE!', '#4A8CCB'] : m <= n * 2 ? ['DOBRZE', '#5E9670'] : m <= n * 3 ? ['PRAWIE', '#C98A12'] : ['JESZCZE NIE', '#B5523B'];
+    const v = !nPrev || prevAvg == null ? ['PIERWSZA GRA', '#164A39'] : m <= prevBest.m ? ['ŚWIETNIE!', '#4A8CCB'] : m <= prevAvg ? ['DOBRZE', '#5E9670'] : m < prevWorst ? ['PRAWIE', '#C98A12'] : ['JESZCZE NIE', '#B5523B'];
     try { Sound.play(rec ? 'goal' : 'level'); } catch (e) { }
     setTimeout(() => {
       const w = $('#prWin'); if (!w) return;
       w.innerHTML = '<div class="pr-vd" style="color:' + v[1] + '">' + v[0] + '</div><p>' + n + ' par · <b>' + m + '</b> ruchów · ' + pmss(sec) + (rec ? ' · <b>nowy rekord!</b>' : '') + '</p>' +
-        '<p class="pr-sub">Najmniej możliwe: ' + n + ' ruchów' + (nw.length ? ' · nowe słowa (' + nw.map(id => esc(WORDS.byId[id].answers[0])).join(', ') + ') dodane do nauki' : '') + '</p>' +
+        '<p class="pr-sub">' + (nPrev ? 'Twoje wcześniejsze gry: najlepsza ' + prevBest.m + ' · średnio ' + Math.round(prevAvg) + ' · najgorsza ' + prevWorst + ' ruchów' : 'Następne gry porównam z tym wynikiem') + (nw.length ? ' · nowe słowa (' + nw.map(id => esc(WORDS.byId[id].answers[0])).join(', ') + ') dodane do nauki' : '') + '</p>' +
         '<div class="pr-list">' + PRG.words.map(x => '<span><b>' + esc(x.en) + '</b> — ' + esc(x.pl) + '</span>').join('') + '</div><p class="pr-sub">' + K('Enter') + ' nowa gra · ' + K('Esc') + ' wróć</p>';
       w.classList.add('on'); const ch = $('#prChart'); if (ch) ch.innerHTML = pairsChartHtml();
       const bb = H.reduce((a, g) => !a || g.m < a.m || (g.m === a.m && g.s < a.s) ? g : a, null), rc = $('#prRec'), av = $('#prAvg');
@@ -4363,9 +4365,10 @@
     g += '<polyline fill="none" stroke="#E8A33D" stroke-width="2" points="' + H.map((d, i) => (X0 + i * bw + bw / 2).toFixed(1) + ',' + ys(d.s).toFixed(1)).join(' ') + '"/>';
     H.forEach((d, i) => g += '<circle cx="' + (X0 + i * bw + bw / 2).toFixed(1) + '" cy="' + ys(d.s).toFixed(1) + '" r="2.6" fill="#E8A33D"/>');
     g += '<line x1="' + X0 + '" x2="' + (X0 + MAX * bw) + '" y1="' + y(aM).toFixed(1) + '" y2="' + y(aM).toFixed(1) + '" stroke="#164A39" stroke-width="1.3" stroke-dasharray="5 4" opacity=".55"/>';
-    g += '<line x1="' + X0 + '" x2="' + (X0 + MAX * bw) + '" y1="' + y(12).toFixed(1) + '" y2="' + y(12).toFixed(1) + '" stroke="#5E9670" stroke-width="1" opacity=".5"/>';
-    g += '<text x="0" y="' + (y(aM) + 4).toFixed(1) + '" font-size="11" font-weight="600" fill="#164A39">' + Math.round(aM) + '</text><text x="0" y="' + (y(12) + 4).toFixed(1) + '" font-size="10" fill="#5E9670">12</text><text x="' + (X0 + MAX * bw + 6) + '" y="' + Hh + '" font-size="10" fill="#8a9a8f">100</text>';
-    return '<div class="pr-leg"><span><i style="background:#164A39"></i>ruchy</span><span><i style="background:#E8A33D;height:3px"></i>czas</span><span><i class="dash"></i>średnia ruchów</span><span><i style="background:#5E9670;height:2px;opacity:.6"></i>ideał 12</span><span class="t">' + H.length + ' z 100 gier · razem ' + A.n + ' · śr. ' + Math.round(aM) + ' ruchów · ' + pmss(Math.round(aS)) + '</span></div>' +
+    const bM = H.reduce((a, d) => Math.min(a, d.m), 1e9);
+    g += '<line x1="' + X0 + '" x2="' + (X0 + MAX * bw) + '" y1="' + y(bM).toFixed(1) + '" y2="' + y(bM).toFixed(1) + '" stroke="#4A8CCB" stroke-width="1.3" opacity=".8"/>';
+    g += '<text x="0" y="' + (y(aM) + 4).toFixed(1) + '" font-size="11" font-weight="600" fill="#164A39">' + Math.round(aM) + '</text>' + (Math.abs(y(bM) - y(aM)) > 11 ? '<text x="0" y="' + (y(bM) + 4).toFixed(1) + '" font-size="10" fill="#4A8CCB">' + bM + '</text>' : '') + '<text x="' + (X0 + MAX * bw + 6) + '" y="' + Hh + '" font-size="10" fill="#8a9a8f">100</text>';
+    return '<div class="pr-leg"><span><i style="background:#164A39"></i>ruchy</span><span><i style="background:#E8A33D;height:3px"></i>czas</span><span><i class="dash"></i>średnia ruchów</span><span><i style="background:#4A8CCB;height:2px"></i>najlepsza</span><span class="t">' + H.length + ' z 100 gier · razem ' + A.n + ' · śr. ' + Math.round(aM) + ' ruchów · ' + pmss(Math.round(aS)) + '</span></div>' +
       '<svg width="' + (W + 20) + '" height="' + (Hh + 14) + '" viewBox="0 -12 ' + (W + 20) + ' ' + (Hh + 14) + '" font-family="Montserrat, HnMon, sans-serif">' + g + '</svg>';
   }
   /* ================= WYMOWA: pary dźwięków (upd214) =================
