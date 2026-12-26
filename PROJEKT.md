@@ -1279,3 +1279,7 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd487 — v1.187: okno „Cel dzienny” w nowym designie
 - W nowym UI cel dzienny pokazuje się jako zwykłe okno nowego designu (`modal` → `modalNew`): żółte kółko z ptaszkiem, „CEL DZIENNY · 15 MIN”, „Zaliczony”, ile minut i seria dni z celem; kafelek Dalej (Enter/Esc/klik obok). Fanfara bez zmian; stary zielony panel tylko w starym UI.
+
+## upd488 — v1.188: kamienie milowe w nowym designie
+- W nowym UI kamień milowy = okno nowego designu: medal (żółty słowa / niebieski godziny / zielony dni) z liczbą, „KAMIEŃ MILOWY · SŁOWA”, tytuł, dlaczego to ważne, źródło, pasek do następnego progu; kafelek Dalej, ile kamieni jeszcze czeka — w dopisku po lewej. Kolejka (następny kamień → ochrona serii → cel dzienny) bez zmian.
+- Stare panele `.gd-ov`/`.mi-ov` zostają tylko w starym UI — innych niestandardowych okien w programie już nie ma.

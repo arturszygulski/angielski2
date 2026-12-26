@@ -994,9 +994,19 @@
     ov.onclick = close;
   }
   function milesShow(list) {
-    if (!list || !list.length || document.querySelector('.mi-ov')) return;
+    if (!list || !list.length || document.querySelector('.mi-ov, .ml-mod')) return;
     const { k, s } = list[0], M = MILES[k], now = milesNow()[k];
     const nx = M.steps.find(x => x > s), pct = nx ? Math.max(2, Math.min(100, Math.round((now - s) / (nx - s) * 100))) : 100;
+    if (uiNew()) { // upd488: kamień milowy — okno nowego designu
+      try { Sound.play('combo'); } catch (e) { }
+      const next = () => { if (list.length > 1) setTimeout(() => milesShow(list.slice(1)), 250); else if (screen === 'home') setTimeout(() => { if (!shieldShow()) goalShow(); }, 250); };
+      modal('<div class="ml-mod"><div class="ml-head"><div class="ml-medal ml-' + M.cls + '"><b>' + fmtNum(s) + '</b><small>' + (k === 'h' ? 'godzin' : M.unit(s)) + '</small></div><div><span class="gl-lab">Kamień milowy · ' + esc(M.tag) + '</span><h2>' + esc(M.title(s)) + '</h2></div></div>' +
+        '<p>' + esc(M.why[s]) + '</p><div class="small-note">' + esc(M.src(s)) + '</div>' +
+        (nx ? '<div class="ml-nx"><span>' + fmtNum(s) + (M.suf || '') + '</span><div class="ml-bar"><div style="width:' + pct + '%"></div></div><span>następny: ' + fmtNum(nx) + (M.suf || ' ' + M.unit(nx)) + '</span></div>' : '<div class="small-note">To ostatni kamień na tej ścieżce — gratulacje!</div>') +
+        '<div class="row">' + (list.length > 1 ? (n => '<span class="small-note">jeszcze ' + n + ' ' + (n === 1 ? 'kamień milowy' : n < 5 ? 'kamienie milowe' : 'kamieni milowych') + '</span>')(list.length - 1) : '') + '<button class="btn primary" id="miOk" data-esc>Dalej ' + K('Enter') + '</button></div></div>',
+        (ov, close) => { const cl = () => { close(); next(); }; ov.querySelector('#miOk').onclick = cl; ov.onclick = e => { if (e.target === ov) cl(); }; });
+      return;
+    }
     const ov = document.createElement('div'); ov.className = 'mi-ov';
     ov.innerHTML = '<div class="mi-box"><section class="mi-card mi-' + M.cls + '"><div class="mi-medal">' + fmtNum(s) + '<small>' + (k === 'h' ? 'godzin' : M.unit(s)) + '</small></div>' +
       '<div class="mi-tx"><div class="mi-tag">KAMIEŃ MILOWY · ' + M.tag + '</div><h1>' + esc(M.title(s)) + '</h1><p>' + esc(M.why[s]) + '</p><div class="mi-src">' + esc(M.src(s)) + '</div>' +
@@ -2098,7 +2108,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.187'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.188'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
