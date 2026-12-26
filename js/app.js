@@ -2091,7 +2091,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.185'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.186'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -8212,7 +8212,7 @@
   function guideLoad() {
     const tk = U.dayKey(Date.now());
     if (GUIDE && GUIDE.day !== tk) GUIDE = null;
-    if (!GUIDE && D().guide && D().guide.day === tk) { GUIDE = D().guide; GUIDE.aiBusy = false; }
+    if (!GUIDE && D().guide && D().guide.day === tk) { GUIDE = D().guide; GUIDE.aiBusy = false; (GUIDE.steps || []).forEach(x => { if (x.title === 'Twoje błędy') x.title = 'Wracające błędy'; }); } // upd486: stara nazwa w zapisanym planie
     if (D().guide && D().guide.day !== tk) { delete D().guide; Store.save(); }
     return GUIDE;
   }
@@ -8316,7 +8316,7 @@
     // najczęstszy błąd
     const okId = id => { const it = itemFor(id); return it && typeEnabled(it.type); };
     const mg = mistakeGroups(14, 0).find(g => g.ids.filter(okId).length >= 3);
-    if (mg) add({ type: 'mistakes', title: 'Twoje błędy', mode: 'play', why: 'Najczęściej wraca: ' + mg.cat + '.', queue: U.shuffle(mg.ids.filter(okId)).slice(0, per).map(id => ({ id, isNew: false })) });
+    if (mg) add({ type: 'mistakes', title: 'Wracające błędy', mode: 'play', why: 'Najczęściej wraca: ' + mg.cat + '.', queue: U.shuffle(mg.ids.filter(okId)).slice(0, per).map(id => ({ id, isNew: false })) });
     // upd352: Wymowa 3 min (Azure) — gdy jest klucz i test, a dziś jeszcze nie było ćwiczenia wymowy
     { const L0 = pronLab(), wk = L0.tests.length ? pronWeak()[0] : null; if (Pron.on() && L0.tests.length && !((L0.days || {})[U.dayKey()] >= 60)) { add({ type: 'pronaz', title: 'Wymowa 3 min', mode: 'pronaz', why: 'Codziennie 3 minuty wymowy' + (wk ? ' — najpierw ' + PT_SND[wk.k] + ' (' + wk.v + ').' : '.') }); used.pron = 1; } }
     // wymowa — gdy w „Powiedz to” zebrały się pary mylonych słów
@@ -8423,7 +8423,7 @@
         : '<div class="gd-blk"><section class="gd-frame"><div class="gd-ic inset">' + gIc(cur) + '</div><div class="gd-tx"><div class="gd-now">Teraz · krok ' + (g.i + 1) + ' z ' + n + '</div><h1>' + esc(cur.title) + '</h1><p>' + esc(cur.aiWhy || cur.why) + '</p>' +
           (cur.mode === 'listen' && g.topic ? '<p class="small-note" style="margin:0">Temat audycji od AI: <b>' + esc(g.topicName) + '</b> — ' + esc(g.topic) + '</p>' : '') + meta +
           (g.aiBusy ? '<div class="checking"><span class="spinner"></span>AI dopasowuje plan do Twoich danych…</div>' : g.aiErr ? '<div class="small-note">AI niedostępne (' + esc(g.aiErr) + ') — plan i tak działa.</div>' : '') + '</div></section>' +
-          '<div class="gd-btns"><button class="btn" id="gSkip">Pomiń ' + K('P') + '</button><button class="btn primary gd-go" id="gGo">' + IC.play + ' ' + (g.i ? 'Dalej' : 'Zaczynamy') + ' ' + K('Enter') + '</button></div></div>') +
+          '<div class="gd-btns"><button class="btn" id="gSkip"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6l7 6-7 6M13 6l7 6-7 6"/></svg> Pomiń ' + K('P') + '</button><button class="btn primary gd-go" id="gGo">' + IC.play + ' ' + (g.i ? 'Dalej' : 'Zaczynamy') + ' ' + K('Enter') + '</button></div></div>') +
       (done ? '' : steps) + '</div>';
     $('#gEnd').onclick = () => go('home');
     if ($('#gHome')) $('#gHome').onclick = () => go('home');

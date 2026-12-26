@@ -1272,3 +1272,7 @@ Wszystkie wg głośności i przełącznika dźwięków.
 ## upd485 — v1.185: AI w Krok po kroku po zmianie klucza; Ułóż zdanie — „please” na końcu
 - Krok po kroku: błąd AI zapisywał się w planie dnia i wisiał do północy. Teraz plan pamięta, z jakim kluczem próbował (`aiKey`); po wpisaniu nowego klucza ekran sam ponawia AI zamiast pokazywać stary komunikat.
 - Ułóż zdanie: „please” i słowa czasu (today, now, tomorrow, yesterday, then, again, sometimes, here) przeniesione na początek/koniec zdania = poprawnie, bez pytania AI (zapisane jako dobra kolejność). Ta sama zasada w instrukcji ORDER_TASK. „Poprawna kolejność — poniżej” zamiast „…jest wyżej”.
+
+## upd486 — v1.186: Krok po kroku — nazwy i ikonka Pomiń
+- Krok z najczęstszą grupą błędów nazywa się „Wracające błędy” (nie mylił się z „Moje błędy”); zapisany dzisiejszy plan przemianowany przy wczytaniu.
+- Kafelek „Pomiń” ma ikonkę (podwójna strzałka) w tym samym miejscu co ikonka przy „Dalej”.

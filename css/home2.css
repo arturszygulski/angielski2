@@ -2193,3 +2193,4 @@ html[data-ui="new"] #app .yg-panel .small-note{font:500 12.5px HnMon !important}
 .pr-rs{width:24px;height:24px;border-radius:50%;border:0;background:#EAE4D0;display:grid;place-items:center;cursor:pointer;padding:0;flex:none}.pr-rb{border:0;border-radius:12px;background:#EAE4D0;font:600 12px HnMon,sans-serif;color:#164A39;padding:3px 12px;cursor:pointer}.pr-rb.on{background:#164A39;color:#fff}.pr-leg .pr-rb:first-of-type{margin-left:auto} /* upd481 */
 .xn .built .endp{font:800 28px/1.25 HnLit,Georgia,serif !important;color:#164A39 !important;margin-left:-3px} /* upd483 */
 .xn .built{gap:0 !important;column-gap:0 !important}.xn .built .ins-gap{width:9px;min-height:40px} /* upd483: odstęp jak zwykła spacja */
+#app .xg .hx-gskip #gSkip svg{position:absolute;top:22px;left:22px;width:22px;height:22px} /* upd486: ikonka Pomiń jak przy Dalej */
