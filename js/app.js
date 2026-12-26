@@ -976,6 +976,13 @@
     d.goalShown = dk; Store.save(); try { Sound.play('goal'); } catch (e) { } // upd458
     const gd = goalDays(), ks = Object.keys(d.days).sort().reverse(); let run = 0;
     for (let i = 0; i < 400; i++) { const x = d.days[U.dayKey(U.addDays(U.startOfDay(), -i))]; if (x && (x.sec || 0) >= goal * 60) run++; else if (i > 0) break; else break; }
+    if (uiNew()) { // upd487: nowy design — okno jak inne (wycinek siatki)
+      try { Sound.play('fanfare'); } catch (e) { }
+      modal('<div class="gl-mod"><div class="gl-ic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#164A39" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><span class="gl-lab">Cel dzienny · ' + goal + ' min</span><h2>Zaliczony</h2>' +
+        '<p>Dziś ' + fmtHM(Math.floor(t.sec / 60)) + ' nauki' + (run >= 2 ? ' · ' + run + ' dni z rzędu z celem' : '') + '.</p>' +
+        '<div class="row"><button class="btn primary" id="glOk" data-esc>Dalej ' + K('Enter') + '</button></div></div>', (ov, close) => { ov.querySelector('#glOk').onclick = close; ov.onclick = e => { if (e.target === ov) close(); }; });
+      return;
+    }
     const ov = document.createElement('div'); ov.className = 'gd-ov';
     ov.innerHTML = '<div class="gd-card"><div class="gdo-ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Cel dzienny zaliczony</h2>' +
       '<p>Dziś ' + fmtHM(Math.floor(t.sec / 60)) + ' nauki' + (run >= 2 ? ' · ' + run + ' dni z rzędu z celem' : '') + '</p><div class="gd-hint">' + K('Enter') + ' lub ' + K('Esc') + ' · albo kliknij</div></div>';
@@ -2091,7 +2098,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.186'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.187'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';

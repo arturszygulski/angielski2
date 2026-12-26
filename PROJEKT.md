@@ -1276,3 +1276,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 ## upd486 — v1.186: Krok po kroku — nazwy i ikonka Pomiń
 - Krok z najczęstszą grupą błędów nazywa się „Wracające błędy” (nie mylił się z „Moje błędy”); zapisany dzisiejszy plan przemianowany przy wczytaniu.
 - Kafelek „Pomiń” ma ikonkę (podwójna strzałka) w tym samym miejscu co ikonka przy „Dalej”.
+
+## upd487 — v1.187: okno „Cel dzienny” w nowym designie
+- W nowym UI cel dzienny pokazuje się jako zwykłe okno nowego designu (`modal` → `modalNew`): żółte kółko z ptaszkiem, „CEL DZIENNY · 15 MIN”, „Zaliczony”, ile minut i seria dni z celem; kafelek Dalej (Enter/Esc/klik obok). Fanfara bez zmian; stary zielony panel tylko w starym UI.
