@@ -2091,7 +2091,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.184'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.185'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2628,7 +2628,7 @@
   }
 
   /* kafelki są małymi literami i bez przecinków — AI ma oceniać tylko kolejność słów */
-  const ORDER_TASK = 'Ułóż podane słowa (kafelki) w poprawne angielskie zdanie. WAŻNE: kafelki są pisane małymi literami i nie da się dodać ani usunąć przecinków — NIE oceniaj wielkich liter ani interpunkcji, tylko to, czy kolejność słów daje poprawne, naturalne zdanie o tym samym sensie. Inna poprawna kolejność (np. zdanie podrzędne na początku: „although…, …”) jest w porządku.';
+  const ORDER_TASK = 'Ułóż podane słowa (kafelki) w poprawne angielskie zdanie. WAŻNE: „please” na końcu zdania (come in please) lub na początku jest tak samo poprawne jak przed czasownikiem; słowa czasu (today, now, tomorrow, yesterday, then, again) na początku lub na końcu zdania też są poprawne — uznaj takie zdania. Dalej: kafelki są pisane małymi literami i nie da się dodać ani usunąć przecinków — NIE oceniaj wielkich liter ani interpunkcji, tylko to, czy kolejność słów daje poprawne, naturalne zdanie o tym samym sensie. Inna poprawna kolejność (np. zdanie podrzędne na początku: „although…, …”) jest w porządku.';
   async function submit(asUnsure) {
     if (!S || S.phase !== 'answer') return;
     const c = cur(), it = curView(c), sess = S;
@@ -2652,6 +2652,17 @@
         if (A.length === B.length) A.forEach((w, k) => { if (w.toLowerCase() !== B[k].toLowerCase()) dif.push(k); });
         const prop = w => /^[A-ZĄĆĘŁŃÓŚŹŻ0-9]/.test(w);
         if (dif.length === 2 && dif[0] > 0 && A[dif[0]].toLowerCase() === B[dif[1]].toLowerCase() && A[dif[1]].toLowerCase() === B[dif[0]].toLowerCase() && prop(A[dif[0]]) && prop(A[dif[1]])) { m = 'ai-ok'; expl = 'Zamienione miejscami „' + A[dif[0]] + '” i „' + A[dif[1]] + '” — zdanie też jest poprawne, tylko znaczy co innego.'; }
+      }
+      /* upd485: „please” i słowa czasu przeniesione na początek albo koniec zdania — też poprawnie (bez pytania AI) */
+      if (m === 'wrong') {
+        const MOV = ['please', 'today', 'tomorrow', 'yesterday', 'now', 'then', 'again', 'sometimes', 'here'];
+        const tk = x => x.toLowerCase().replace(/[.,!?;:]+/g, ' ').split(/\s+/).filter(Boolean), A = tk(full), B = tk(ans);
+        for (const w of MOV) {
+          const ia = A.indexOf(w), ib = B.indexOf(w);
+          if (ia < 0 || ib < 0 || ia === ib || (ib !== 0 && ib !== B.length - 1)) continue;
+          const A2 = A.slice(), B2 = B.slice(); A2.splice(ia, 1); B2.splice(ib, 1);
+          if (A2.join(' ') === B2.join(' ')) { m = 'ai-ok'; expl = '„' + w + '” w innym miejscu — też poprawnie. Wzór: ' + full; altO[c.id] = (altO[c.id] || []).concat([U.norm(ans)]); break; }
+        }
       }
       if (m === 'wrong' && AI.enabled()) {
         checking();
@@ -2883,7 +2894,7 @@
       } else main = esc(fb.fill || w.answers[0]) + ' — ' + esc(w.pl) + xp;
       if (fb.m === 'ai-ok') smalls.push(ai(fb.expl) + ' Wzorcowa odpowiedź: ' + esc(w.answers[0]) + '.');
     } else if (it.type === 'order') {
-      if (fb.kind === 'bad') main = 'Poprawna kolejność jest wyżej.';
+      if (fb.kind === 'bad') main = 'Poprawna kolejność — poniżej.';
       else if (fb.m === 'ai-ok') main = 'Inna poprawna kolejność' + xp;
       else if (fb.kind !== 'idk') main = xp.replace(' · ', '');
       if (fb.m === 'ai-ok') { smalls.push('Ty: <b>' + esc(fb.ans) + '</b> · wzór: <i>' + esc(fullSentence(it)) + '</i>'); if (fb.expl) smalls.push(ai(fb.expl)); }
@@ -8335,8 +8346,9 @@
     go('guide');
     if (AI.enabled()) guideAI(GUIDE);
   }
+  const keyTag = () => { const k = (Store.data.settings.apiKey || '').trim(); return k ? k.length + ':' + k.slice(-6) : ''; }
   async function guideAI(g) {
-    g.aiBusy = true;
+    g.aiBusy = true; g.aiErr = ''; g.aiKey = keyTag(); // upd485: zapamiętaj, z jakim kluczem próbowano
     try {
       const sk = ['vocab', 'grammar', 'listening', 'speaking'].map(k => SKILL_NAME[k] + ' ' + L[levels()[k]] + (accuracy(k) != null ? ' (trafność ' + accuracy(k) + '%)' : '')).join(', ');
       const mg = mistakeGroups(14, 0).slice(0, 3).map(x => x.cat + ' ×' + x.n + (x.ex.length ? ' (np. ' + x.ex.slice(0, 2).join('; ') + ')' : '')).join('\n');
@@ -8390,6 +8402,7 @@
   function plLit(n) { const d = n % 10, t = n % 100; return n === 1 ? 'literę' : d >= 2 && d <= 4 && (t < 12 || t > 14) ? 'litery' : 'liter'; }
   function plKart(n) { const d = n % 10, t = n % 100; return n === 1 ? 'karta' : d >= 2 && d <= 4 && (t < 12 || t > 14) ? 'karty' : 'kart'; }
   function renderGuide() {
+    { const g = GUIDE; if (g && g.aiErr && !g.aiBusy && AI.enabled() && g.aiKey !== keyTag()) guideAI(g); } // upd485: nowy klucz po błędzie → spróbuj jeszcze raz zamiast pokazywać stary komunikat
     screen = 'guide';
     const g = GUIDE; if (!g) return go('home');
     if (g.redo != null) { delete g.redo; guideSave(); }

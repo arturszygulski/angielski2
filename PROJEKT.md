@@ -1268,3 +1268,7 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd484 — v1.184: Przegląd A1/A2 w nowym układzie
 - `ExNew.sweep`: siatka jak Wyścig — tytuł 2×1, u góry Znam · Przejrzane · Ta porcja, słowo i zdanie na białym (rzędy 2–3), w rzędzie 4 podpowiedź i kafelki akcji od prawej (Nie wiem / Sprawdź, Challenge / Dalej, Jeszcze poćwiczę / Umiem, Wróć / Kolejna porcja; zielone = Enter).
+
+## upd485 — v1.185: AI w Krok po kroku po zmianie klucza; Ułóż zdanie — „please” na końcu
+- Krok po kroku: błąd AI zapisywał się w planie dnia i wisiał do północy. Teraz plan pamięta, z jakim kluczem próbował (`aiKey`); po wpisaniu nowego klucza ekran sam ponawia AI zamiast pokazywać stary komunikat.
+- Ułóż zdanie: „please” i słowa czasu (today, now, tomorrow, yesterday, then, again, sometimes, here) przeniesione na początek/koniec zdania = poprawnie, bez pytania AI (zapisane jako dobra kolejność). Ta sama zasada w instrukcji ORDER_TASK. „Poprawna kolejność — poniżej” zamiast „…jest wyżej”.
