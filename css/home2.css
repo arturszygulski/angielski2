@@ -2199,3 +2199,7 @@ html[data-ui="new"] #app .yg-panel .small-note{font:500 12.5px HnMon !important}
 .xmod .ml-medal{flex:none;width:96px;height:96px;border-radius:50%;background:#F9D56E;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#164A39}.xmod .ml-medal b{font:800 30px/1 HnLit}.xmod .ml-medal small{font:600 11px HnMon;letter-spacing:.06em;margin-top:3px}
 .xmod .ml-medal.ml-h{background:#CFE0F1}.xmod .ml-medal.ml-d{background:#D9E6C6}
 .xmod .ml-nx{display:flex;align-items:center;gap:12px;font:600 12px HnMon;color:#4c6a5a;margin-top:6px;width:100%}.xmod .ml-bar{flex:1;height:6px;border-radius:3px;background:#E2DDCD;overflow:hidden}.xmod .ml-bar div{height:100%;background:#164A39;border-radius:3px} /* upd488 */
+/* v1.189: okno „Co jest trudne?” — zaznaczona kategoria widoczna, pole opisu na całą szerokość */
+.xmod .xm-top .btn.hd-chip.sel{background:#164A39 !important;color:#F7F3E3 !important}
+.xmod .xm-top .btn.hd-chip.sel .kbd{color:#F7F3E3 !important;border-color:rgba(247,243,227,.6) !important}
+.xmod .xm-top .hd-in{align-self:stretch;width:100%;box-sizing:border-box}
