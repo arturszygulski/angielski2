@@ -5050,13 +5050,23 @@
   }
   function sweepDecide(known) {
     const X = SW, w = X.list[X.i];
-    if (known) { sweepMarkKnown(w); X.known++; }
+    let undo = null;
+    if (known) {
+      const prev = {}; knownFamily(w.id).forEach(x => { prev[x] = D().cards[x] ? Object.assign({}, D().cards[x]) : null; });
+      sweepMarkKnown(w); X.known++;
+      undo = () => { // upd489: przypadkowe „Umiem” w Przeglądzie da się cofnąć — słowo wraca na ekran
+        Object.keys(prev).forEach(x => { if (prev[x]) D().cards[x] = prev[x]; else delete D().cards[x]; });
+        if (SW === X) { X.known = Math.max(0, X.known - 1); X.i = Math.max(0, X.i - 1); X.phase = 'q'; X.res = ''; X.ans = ''; X.ai = null; X.busy = false; }
+        Store.save(); if (screen === 'sweep') renderSweep();
+      };
+    }
     else if (swLearn(X, w)) { playMiss(w.id); X.learn++; }
     else { (D().swept = D().swept || {})[w.id] = 1; X.learn++; } // poziom bieżący i wyższe: nieznane zostają w zwykłej kolejce nowych słów
     const t = Store.today(); if (X.res !== 'bad') { t.total++; t.correct++; } else t.total++;
     progress(); Store.save();
     X.i++; X.phase = 'q'; X.res = ''; X.ans = ''; X.ai = null; X.busy = false;
     renderSweep();
+    if (undo) toast('„' + w.answers[0] + '” — oznaczone jako znane.', { label: 'Cofnij', fn: undo });
   }
   function renderSweep() {
     screen = 'sweep';

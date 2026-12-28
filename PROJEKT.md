@@ -1283,3 +1283,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 ## upd488 — v1.188: kamienie milowe w nowym designie
 - W nowym UI kamień milowy = okno nowego designu: medal (żółty słowa / niebieski godziny / zielony dni) z liczbą, „KAMIEŃ MILOWY · SŁOWA”, tytuł, dlaczego to ważne, źródło, pasek do następnego progu; kafelek Dalej, ile kamieni jeszcze czeka — w dopisku po lewej. Kolejka (następny kamień → ochrona serii → cel dzienny) bez zmian.
 - Stare panele `.gd-ov`/`.mi-ov` zostają tylko w starym UI — innych niestandardowych okien w programie już nie ma.
+
+## upd489 — v1.189: Przegląd A1 — cofanie „Umiem”
+- Po „Umiem” w Przeglądzie pojawia się „Cofnij” (Ctrl+Z, ok. 7 s): karta wraca do poprzedniego stanu (całą rodzinę słowa), licznik Znam −1, a słowo wraca na ekran do ponownej odpowiedzi.
