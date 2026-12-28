@@ -1299,3 +1299,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Przyczyna: przeglądarka trzymała stary `core.js` z pamięci podręcznej, a nowy `app.js` szukał listy głosów ElevenLabs, której w starym pliku nie było → błąd i brak reakcji na kliknięcie.
 - Poprawka: zabezpieczenie (brak listy głosów nie wywraca Ustawień) + w `index.html` wszystkie pliki JS/CSS z `?v=<wersja>`, żeby po aktualizacji przeglądarka zawsze pobierała komplet nowych plików.
 - ZASADA: przy każdej zmianie APP_VER podbić też `?v=` w index.html (wszystkie pliki naraz).
+
+## upd493 — v1.195: ElevenLabs — zrozumiałe błędy
+- Błędy ElevenLabs po polsku: 401 zły klucz/uprawnienia, 402 głos wymaga płatnego planu (głosy z Voice Library w planie darmowym nie działają przez API), 404 nie ma głosu o takim ID, 429/kredyty. Widać je pod Test i w komunikacie przy przejściu na głos przeglądarki.

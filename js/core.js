@@ -905,7 +905,8 @@ window.Speech = (function () {
     let b64 = await cacheGet(k);
     if (!b64) {
       const res = await fetch('https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(vid) + '?output_format=mp3_44100_64', { method: 'POST', headers: { 'xi-api-key': s.elKey.trim(), 'content-type': 'application/json', accept: 'audio/mpeg' }, body: JSON.stringify({ text, model_id: model }) });
-      if (!res.ok) { let m = ''; try { const j = await res.json(); m = (j.detail && (j.detail.message || j.detail.status || j.detail)) || ''; if (typeof m !== 'string') m = JSON.stringify(m); } catch (e) { } throw new Error('ElevenLabs ' + res.status + (m ? ': ' + m : '')); }
+      if (!res.ok) { let m = ''; try { const j = await res.json(); m = (j.detail && (j.detail.message || j.detail.status || j.detail)) || ''; if (typeof m !== 'string') m = JSON.stringify(m); } catch (e) { } const why = res.status === 401 ? 'zły klucz albo brak uprawnienia Text to Speech' : res.status === 402 || /paid|free users|not available for free/i.test(m) ? 'ten głos wymaga płatnego planu ElevenLabs (głosy z biblioteki nie działają przez API w planie darmowym)' : res.status === 404 || /voice_not_found|not found/i.test(m) ? 'nie ma głosu o takim ID — sprawdź ID albo dodaj głos do „Moje głosy”' : res.status === 429 ? 'za dużo zapytań naraz albo skończyły się kredyty' : /quota|credits/i.test(m) ? 'skończyły się kredyty w tym miesiącu' : '';
+        throw new Error('ElevenLabs ' + res.status + (why ? ': ' + why : '') + (m ? ' (' + String(m).slice(0, 120) + ')' : '')); } // upd493: zrozumiały powód
       const buf = new Uint8Array(await res.arrayBuffer()); if (!buf.length) throw new Error('ElevenLabs: puste nagranie');
       let bin = ''; for (let i = 0; i < buf.length; i += 32768) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
       b64 = btoa(bin); cachePut(k, b64); elCount(text.length);
