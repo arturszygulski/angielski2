@@ -1290,3 +1290,7 @@ Wszystkie wg głośności i przełącznika dźwięków.
 ## upd490 — v1.192: głos lektora z ElevenLabs
 - Ustawienia → panel głosu HD: „Dostawca” Google / ElevenLabs. Dla ElevenLabs: klucz (`elKey`), głos (6 gotowych: George/Alice/Daniel/Charlotte UK, Brian/Rachel US, albo własny Voice ID), model (Flash — tańszy, domyślny; Multilingual v2 — ładniejszy), zużycie znaków w miesiącu (`elChars`, licznik lokalny, plan darmowy 10 000).
 - Silnik (`Speech`): `prov()` wybiera dostawcę; `elAudio` → POST /v1/text-to-speech/{voice} (mp3 44,1 kHz 64 kb/s), nagranie zapisywane w tej samej pamięci przeglądarki co Google (`angielski-tts`), więc każde zdanie kosztuje tylko raz. Błąd → głos przeglądarki, jak przy Google. Klucz nie trafia do pliku kopii.
+
+## upd491 — v1.193: Ustawienia — usługi z kluczem w zakładkach
+- Klucze i usługi: jedno pole 5×2 z zakładkami Claude · Google · ElevenLabs · Azure (kropka stanu na zakładce: zielona działa, czerwona błąd, szara wyłączona/nieużywana); widać tylko jedną usługę, pola w 2 kolumnach, bez przewijania. Ostatnio otwarta zakładka zapamiętana (`settings.keyTab`).
+- Google i ElevenLabs to osobne zakładki; o tym, kto czyta lektora, decyduje „Ten głos czyta lektora” (pierwszy wklejony klucz ElevenLabs włącza go od razu). Test każdego głosu odtwarza próbkę właśnie tego dostawcy.

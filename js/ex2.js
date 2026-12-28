@@ -476,16 +476,21 @@
     const kb = el('div', 'hx-bot hx-kcols'); ck.appendChild(kb);
     wrap.querySelectorAll('.sn-blk').forEach(b => kb.appendChild(b));
     const apis = [...wrap.querySelectorAll('.sn-api')], klu = sec('Klucze i usługi'), ktip = tipOf(klu);
-    apis.forEach((a2, i) => {
-      // upd384: Claude 2×2; Google 2×1 nad Azure 2×1 (oddzielone kreseczką)
-      const pos = [[3, 3, 2, 2, ' hx-topl'], [5, 3, 3, 1, ' hx-topl hx-api1 hx-api3 hx-gapi'], [5, 4, 3, 1, ' hx-azb hx-api1 hx-api3']][i] || [3 + i * 2, 3, 2, 2, ''];
-      const c = cellAt(g, 'API' + i, pos[0], pos[1], pos[2], pos[3], '', 'hx-sep hx-tile2 hx-api' + pos[4]); c.title = ktip;
-      const nmb = a2.querySelector('.sn-nm b'), us = a2.querySelector('.sn-nm small');
-      head(c, (nmb ? nmb.textContent : '') + (us ? ' · ' + us.textContent : ''));
-      const st = a2.querySelector('.sn-api-h .sn-st'); if (st) { st.classList.add('hx-stbar'); c.appendChild(st); }
-      const hh = a2.querySelector('.sn-api-h'); if (hh) hh.classList.add('hx-hid');
-      const b3 = el('div', 'hx-bot'); b3.appendChild(a2); c.appendChild(b3);
-    });
+    { // upd491: klucze i usługi w zakładkach — jedna usługa naraz (Claude · Google · ElevenLabs · Azure)
+      const c = cellAt(g, 'API', 3, 3, 5, 2, '', 'hx-sep hx-tile2 hx-api hx-topl hx-apitabs'); c.title = ktip;
+      const bar = el('div', 'hx-tabs'), body = el('div', 'hx-tabb'); c.appendChild(bar); c.appendChild(body);
+      const names = apis.map(a2 => { const nmb = a2.querySelector('.sn-nm b'); return nmb ? nmb.textContent : ''; });
+      const S = Store.data.settings; let cur = Math.max(0, names.indexOf(S.keyTab || 'Claude'));
+      const show = i => { cur = i; S.keyTab = names[i]; [...bar.children].forEach((t, k) => t.classList.toggle('on', k === i)); [...body.children].forEach((p, k) => p.classList.toggle('hx-hid', k !== i)); };
+      apis.forEach((a2, i) => {
+        const st = a2.querySelector('.sn-api-h .sn-st'), us = a2.querySelector('.sn-nm small'), cls = st ? (st.className.match(/\b(ok|bad|off)\b/) || [])[1] || 'off' : 'off';
+        const t = el('button', 'hx-tab'); t.type = 'button'; t.innerHTML = '<i class="d-' + cls + '"></i><b>' + esc(names[i]) + '</b><small>' + esc(us ? us.textContent : '') + '</small>'; if (st) t.title = st.textContent;
+        t.onclick = () => show(i); bar.appendChild(t);
+        const hh = a2.querySelector('.sn-api-h'); if (hh) hh.classList.add('hx-hid');
+        const p = el('div', 'hx-tabp'); if (st) { const s2 = el('div', 'hx-tabst'); s2.innerHTML = '<i class="d-' + cls + '"></i>' + esc(st.textContent); p.appendChild(s2); } p.appendChild(a2); body.appendChild(p);
+      });
+      show(cur);
+    }
     /* rząd 4: Dane */
     const cd = cellAt(g, 'DA', 8, 3, 1, 2, '', 'hx-sep hx-dane hx-dane2 hx-dane1 hx-topl'); // upd417: Dane 1×2, Google/Azure 3×1 head(cd, 'Dane'); // upd384: Dane 2×2 w miejscu Azure
     const sts = q('.sn-stats'), dr = el('div', 'hx-drow'); cd.appendChild(dr);

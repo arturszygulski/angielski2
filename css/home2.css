@@ -2203,3 +2203,20 @@ html[data-ui="new"] #app .yg-panel .small-note{font:500 12.5px HnMon !important}
 .xmod .xm-top .btn.hd-chip.sel{background:#164A39 !important;color:#F7F3E3 !important}
 .xmod .xm-top .btn.hd-chip.sel .kbd{color:#F7F3E3 !important;border-color:rgba(247,243,227,.6) !important}
 .xmod .xm-top .hd-in{align-self:stretch;width:100%;box-sizing:border-box}
+.xt .hx-apitabs{display:flex;flex-direction:column;gap:14px;padding-top:20px !important}
+.xt .hx-tabs{display:flex;gap:8px;flex:none}
+.xt .hx-tab{all:unset;cursor:pointer;flex:1;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;padding:9px 12px;border-radius:12px;background:#EFEAD8;color:#164A39}
+.xt .hx-tab b{font:800 16px/1.1 HnLit}.xt .hx-tab small{grid-column:2;font:500 11px HnMon;opacity:.75}
+.xt .hx-tab.on{background:#164A39;color:#F7F3E3}.xt .hx-tab:hover:not(.on){background:#E6DFC8}
+.xt .hx-tab i,.xt .hx-tabst i{width:9px;height:9px;border-radius:50%;display:inline-block;background:#C9C2AC;grid-row:1/3}
+.xt .hx-tab i.d-ok,.xt .hx-tabst i.d-ok{background:#6FAE3C}.xt .hx-tab i.d-bad,.xt .hx-tabst i.d-bad{background:#C8524B}
+.xt .hx-tabb{flex:1;min-height:0;overflow:auto}.xt .hx-tabp{display:flex;flex-direction:column;gap:8px}
+.xt .hx-tabst{display:flex;align-items:center;gap:8px;font:600 12px HnMon;color:#4c6a5a;text-transform:uppercase;letter-spacing:.1em}
+.xt .hx-apitabs .sn-api{max-width:640px} /* upd491: zakładki usług z kluczem */
+.xt .hx-apitabs .sn-api{display:grid !important;grid-template-columns:1fr 1fr;gap:10px 28px;align-content:start;max-width:none}
+.xt .hx-apitabs .sn-api>.sn-f:first-of-type,.xt .hx-apitabs .sn-api>.sn-res,.xt .hx-apitabs .sn-api>.sn-hint,.xt .hx-apitabs .sn-api>[class*=foot]{grid-column:1/-1}
+.xt .hx-apitabs .sn-api>.sn-res:empty{display:none}
+.xt .hx-apitabs .sn-api>label.check{align-self:end;padding-bottom:4px} /* upd491: pola w 2 kolumnach, bez przewijania */
+.xt .hx-apitabs .sn-api>.sn-f:has(.sn-kw),.xt .hx-apitabs .sn-api>.sn-api-f{grid-column:1/-1}
+.xt .hx-apitabs .sn-api>.sn-api-f{display:flex;justify-content:flex-end}
+.xt .hx-apitabs .sn-api select,.xt .hx-apitabs .sn-api input.txt{min-height:30px}
