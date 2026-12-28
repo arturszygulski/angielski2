@@ -894,12 +894,30 @@ window.Speech = (function () {
   const GVOICES = [['en-GB-Chirp3-HD-Achernar', 'Achernar — kobieta, UK', 'UK · kobiety'], ['en-GB-Chirp3-HD-Aoede', 'Aoede — kobieta, UK', 'UK · kobiety'], ['en-GB-Chirp3-HD-Autonoe', 'Autonoe — kobieta, UK', 'UK · kobiety'], ['en-GB-Chirp3-HD-Callirrhoe', 'Callirrhoe — kobieta, UK', 'UK · kobiety'], ['en-GB-Chirp3-HD-Despina', 'Despina — kobieta, UK', 'UK · kobiety'], ['en-GB-Chirp3-HD-Erinome', 'Erinome — kobieta, UK', 'UK · kobiety'], ['en-GB-Chirp3-HD-Gacrux', 'Gacrux — kobieta, UK', 'UK · kobiety'], ['en-GB-Chirp3-HD-Kore', 'Kore — kobieta, UK', 'UK · kobiety'], ['en-GB-Chirp3-HD-Laomedeia', 'Laomedeia — kobieta, UK', 'UK · kobiety'], ['en-GB-Chirp3-HD-Leda', 'Leda — kobieta, UK', 'UK · kobiety'], ['en-GB-Chirp3-HD-Pulcherrima', 'Pulcherrima — kobieta, UK', 'UK · kobiety'], ['en-GB-Chirp3-HD-Sulafat', 'Sulafat — kobieta, UK', 'UK · kobiety'], ['en-GB-Chirp3-HD-Vindemiatrix', 'Vindemiatrix — kobieta, UK', 'UK · kobiety'], ['en-GB-Chirp3-HD-Zephyr', 'Zephyr — kobieta, UK', 'UK · kobiety'], ['en-GB-Chirp3-HD-Achird', 'Achird — mężczyzna, UK', 'UK · mężczyźni'], ['en-GB-Chirp3-HD-Algenib', 'Algenib — mężczyzna, UK', 'UK · mężczyźni'], ['en-GB-Chirp3-HD-Algieba', 'Algieba — mężczyzna, UK', 'UK · mężczyźni'], ['en-GB-Chirp3-HD-Alnilam', 'Alnilam — mężczyzna, UK', 'UK · mężczyźni'], ['en-GB-Chirp3-HD-Charon', 'Charon — mężczyzna, UK', 'UK · mężczyźni'], ['en-GB-Chirp3-HD-Enceladus', 'Enceladus — mężczyzna, UK', 'UK · mężczyźni'], ['en-GB-Chirp3-HD-Fenrir', 'Fenrir — mężczyzna, UK', 'UK · mężczyźni'], ['en-GB-Chirp3-HD-Iapetus', 'Iapetus — mężczyzna, UK', 'UK · mężczyźni'], ['en-GB-Chirp3-HD-Orus', 'Orus — mężczyzna, UK', 'UK · mężczyźni'], ['en-GB-Chirp3-HD-Puck', 'Puck — mężczyzna, UK', 'UK · mężczyźni'], ['en-GB-Chirp3-HD-Rasalgethi', 'Rasalgethi — mężczyzna, UK', 'UK · mężczyźni'], ['en-GB-Chirp3-HD-Sadachbia', 'Sadachbia — mężczyzna, UK', 'UK · mężczyźni'], ['en-GB-Chirp3-HD-Sadaltager', 'Sadaltager — mężczyzna, UK', 'UK · mężczyźni'], ['en-GB-Chirp3-HD-Schedar', 'Schedar — mężczyzna, UK', 'UK · mężczyźni'], ['en-GB-Chirp3-HD-Umbriel', 'Umbriel — mężczyzna, UK', 'UK · mężczyźni'], ['en-GB-Chirp3-HD-Zubenelgenubi', 'Zubenelgenubi — mężczyzna, UK', 'UK · mężczyźni'], ['en-US-Chirp3-HD-Achernar', 'Achernar — kobieta, US', 'US · kobiety'], ['en-US-Chirp3-HD-Aoede', 'Aoede — kobieta, US', 'US · kobiety'], ['en-US-Chirp3-HD-Autonoe', 'Autonoe — kobieta, US', 'US · kobiety'], ['en-US-Chirp3-HD-Callirrhoe', 'Callirrhoe — kobieta, US', 'US · kobiety'], ['en-US-Chirp3-HD-Despina', 'Despina — kobieta, US', 'US · kobiety'], ['en-US-Chirp3-HD-Erinome', 'Erinome — kobieta, US', 'US · kobiety'], ['en-US-Chirp3-HD-Gacrux', 'Gacrux — kobieta, US', 'US · kobiety'], ['en-US-Chirp3-HD-Kore', 'Kore — kobieta, US', 'US · kobiety'], ['en-US-Chirp3-HD-Laomedeia', 'Laomedeia — kobieta, US', 'US · kobiety'], ['en-US-Chirp3-HD-Leda', 'Leda — kobieta, US', 'US · kobiety'], ['en-US-Chirp3-HD-Pulcherrima', 'Pulcherrima — kobieta, US', 'US · kobiety'], ['en-US-Chirp3-HD-Sulafat', 'Sulafat — kobieta, US', 'US · kobiety'], ['en-US-Chirp3-HD-Vindemiatrix', 'Vindemiatrix — kobieta, US', 'US · kobiety'], ['en-US-Chirp3-HD-Zephyr', 'Zephyr — kobieta, US', 'US · kobiety'], ['en-US-Chirp3-HD-Achird', 'Achird — mężczyzna, US', 'US · mężczyźni'], ['en-US-Chirp3-HD-Algenib', 'Algenib — mężczyzna, US', 'US · mężczyźni'], ['en-US-Chirp3-HD-Algieba', 'Algieba — mężczyzna, US', 'US · mężczyźni'], ['en-US-Chirp3-HD-Alnilam', 'Alnilam — mężczyzna, US', 'US · mężczyźni'], ['en-US-Chirp3-HD-Charon', 'Charon — mężczyzna, US', 'US · mężczyźni'], ['en-US-Chirp3-HD-Enceladus', 'Enceladus — mężczyzna, US', 'US · mężczyźni'], ['en-US-Chirp3-HD-Fenrir', 'Fenrir — mężczyzna, US', 'US · mężczyźni'], ['en-US-Chirp3-HD-Iapetus', 'Iapetus — mężczyzna, US', 'US · mężczyźni'], ['en-US-Chirp3-HD-Orus', 'Orus — mężczyzna, US', 'US · mężczyźni'], ['en-US-Chirp3-HD-Puck', 'Puck — mężczyzna, US', 'US · mężczyźni'], ['en-US-Chirp3-HD-Rasalgethi', 'Rasalgethi — mężczyzna, US', 'US · mężczyźni'], ['en-US-Chirp3-HD-Sadachbia', 'Sadachbia — mężczyzna, US', 'US · mężczyźni'], ['en-US-Chirp3-HD-Sadaltager', 'Sadaltager — mężczyzna, US', 'US · mężczyźni'], ['en-US-Chirp3-HD-Schedar', 'Schedar — mężczyzna, US', 'US · mężczyźni'], ['en-US-Chirp3-HD-Umbriel', 'Umbriel — mężczyzna, US', 'US · mężczyźni'], ['en-US-Chirp3-HD-Zubenelgenubi', 'Zubenelgenubi — mężczyzna, US', 'US · mężczyźni']]; // wszystkie głosy Chirp 3 HD, UK i US (upd328)
   let audio = null, gFail = 0, gWarned = false, over = '', gBad = null;
   const gHealth = () => { try { window.dispatchEvent(new Event('g-health')); } catch (e) { } };
-  const gOn = () => !!(Store.data.settings.gKey || '').trim() && gFail < 3;
+  /* upd490: dostawca głosu HD — Google albo ElevenLabs (ttsProv: 'g' | 'el') */
+  const prov = () => { const s = Store.data.settings; return s.ttsProv === 'el' && (s.elKey || '').trim() ? 'el' : 'g'; };
+  const EL_VOICES = [['JBFqnCBsd6RMkjVDRZzb', 'George · UK ♂'], ['Xb7hH8MSUJpSbSDYk0k2', 'Alice · UK ♀'], ['onwK4e9ZLuTAKqWW03F9', 'Daniel · UK ♂'], ['XB0fDUnXU5powFXDhCwa', 'Charlotte · UK ♀'], ['nPczCjzI2devNBz1zQrb', 'Brian · US ♂'], ['21m00Tcm4TlvDq8ikWAM', 'Rachel · US ♀']];
+  const gOn = () => (prov() === 'el' ? !!(Store.data.settings.elKey || '').trim() : !!(Store.data.settings.gKey || '').trim()) && gFail < 3;
+  function elCount(n) { const s = Store.data.settings, m = new Date().toISOString().slice(0, 7); if (s.elMonth !== m) { s.elMonth = m; s.elChars = 0; } s.elChars = (s.elChars || 0) + n; try { Store.save(); } catch (e) { } }
+  async function elAudio(text) {
+    const s = Store.data.settings, vid = (s.elVoice || EL_VOICES[0][0]).trim(), model = s.elModel || 'eleven_flash_v2_5';
+    const k = 'el|' + vid + '|' + model + '|' + text;
+    let b64 = await cacheGet(k);
+    if (!b64) {
+      const res = await fetch('https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(vid) + '?output_format=mp3_44100_64', { method: 'POST', headers: { 'xi-api-key': s.elKey.trim(), 'content-type': 'application/json', accept: 'audio/mpeg' }, body: JSON.stringify({ text, model_id: model }) });
+      if (!res.ok) { let m = ''; try { const j = await res.json(); m = (j.detail && (j.detail.message || j.detail.status || j.detail)) || ''; if (typeof m !== 'string') m = JSON.stringify(m); } catch (e) { } throw new Error('ElevenLabs ' + res.status + (m ? ': ' + m : '')); }
+      const buf = new Uint8Array(await res.arrayBuffer()); if (!buf.length) throw new Error('ElevenLabs: puste nagranie');
+      let bin = ''; for (let i = 0; i < buf.length; i += 32768) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
+      b64 = btoa(bin); cachePut(k, b64); elCount(text.length);
+    }
+    gFail = 0; if (gBad) { gBad = null; gHealth(); } return 'data:audio/mpeg;base64,' + b64;
+  }
   let dbp = null;
   function db() { if (!dbp) dbp = new Promise((res, rej) => { const r = indexedDB.open('angielski-tts', 1); r.onupgradeneeded = () => r.result.createObjectStore('a'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); return dbp; }
   async function cacheGet(k) { try { const d = await db(); return await new Promise(res => { const q = d.transaction('a').objectStore('a').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch (e) { return null; } }
   async function cachePut(k, v) { try { const d = await db(); d.transaction('a', 'readwrite').objectStore('a').put(v, k); } catch (e) { } }
   async function gAudio(text, rate) {
+    if (prov() === 'el') return elAudio(text);
     const st = Store.data.settings, name = over || st.gVoice || 'en-GB-Chirp3-HD-Charon';
     const k = 'wav|' + name + '|' + text; // nagranie w normalnym tempie, bez kompresji; tempo zmieniamy przy odtwarzaniu (upd327)
     let b64 = await cacheGet(k);
@@ -924,7 +942,7 @@ window.Speech = (function () {
         const url = await gAudio(t, rate); if (my !== seq) return;
         const a = new Audio(url); audio = a; a.preservesPitch = true; a.playbackRate = rate || Store.data.settings.rate || 0.95; a.onended = next; a.onerror = next; await a.play();
       } catch (e) {
-        gFail++; gBad = { msg: e.message, at: Date.now() }; gHealth(); if (!gWarned && window.toast) { gWarned = true; try { toast('Głos Google nie działa (' + e.message + ') — czytam głosem przeglądarki.', 6000); } catch (x) { } }
+        gFail++; gBad = { msg: e.message, at: Date.now() }; gHealth(); if (!gWarned && window.toast) { gWarned = true; try { toast('Głos ' + (prov() === 'el' ? 'ElevenLabs' : 'Google') + ' nie działa (' + e.message + ') — czytam głosem przeglądarki.', 6000); } catch (x) { } }
         if (my !== seq) return; const rest = [t].concat(list.slice(i)); i = list.length; browserSpeak(rest, rate, onend);
       }
     };
@@ -974,7 +992,7 @@ window.Speech = (function () {
     speechSynthesis.speak(u);
     return () => { done = true; speechSynthesis.cancel(); };
   }
-  return { speak, speakOne, supported, onChange: f => listeners.push(f), get voices() { return voices; }, GVOICES, gTest: async () => { gFail = 0; try { return await gAudio('Hello! This is your new English voice.'); } catch (e) { gBad = { msg: e.message, at: Date.now() }; gHealth(); throw e; } }, resetG: () => { gFail = 0; gWarned = false; gBad = null; gHealth(); }, gBad: () => gBad, setOver: v => { over = v || ''; }, gOn: () => gOn() };
+  return { speak, speakOne, supported, onChange: f => listeners.push(f), get voices() { return voices; }, GVOICES, EL_VOICES, prov, gTest: async () => { gFail = 0; try { return await gAudio('Hello! This is your new English voice.'); } catch (e) { gBad = { msg: e.message, at: Date.now() }; gHealth(); throw e; } }, resetG: () => { gFail = 0; gWarned = false; gBad = null; gHealth(); }, gBad: () => gBad, setOver: v => { over = v || ''; }, gOn: () => gOn() };
 })();
 
 /* ---------- Delikatne dźwięki (syntezowane, bez plików) ---------- */

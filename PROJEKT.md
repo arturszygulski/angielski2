@@ -1286,3 +1286,7 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd489 — v1.189: Przegląd A1 — cofanie „Umiem”
 - Po „Umiem” w Przeglądzie pojawia się „Cofnij” (Ctrl+Z, ok. 7 s): karta wraca do poprzedniego stanu (całą rodzinę słowa), licznik Znam −1, a słowo wraca na ekran do ponownej odpowiedzi.
+
+## upd490 — v1.192: głos lektora z ElevenLabs
+- Ustawienia → panel głosu HD: „Dostawca” Google / ElevenLabs. Dla ElevenLabs: klucz (`elKey`), głos (6 gotowych: George/Alice/Daniel/Charlotte UK, Brian/Rachel US, albo własny Voice ID), model (Flash — tańszy, domyślny; Multilingual v2 — ładniejszy), zużycie znaków w miesiącu (`elChars`, licznik lokalny, plan darmowy 10 000).
+- Silnik (`Speech`): `prov()` wybiera dostawcę; `elAudio` → POST /v1/text-to-speech/{voice} (mp3 44,1 kHz 64 kb/s), nagranie zapisywane w tej samej pamięci przeglądarki co Google (`angielski-tts`), więc każde zdanie kosztuje tylko raz. Błąd → głos przeglądarki, jak przy Google. Klucz nie trafia do pliku kopii.

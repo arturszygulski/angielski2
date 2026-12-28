@@ -2108,7 +2108,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.191'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.192'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3441,8 +3441,8 @@
   }
   /* głos Google HD: zielony = działa, różowy = brak klucza albo błąd Google (upd331) */
   function gChipHtml() {
-    const key = !!(D().settings.gKey || '').trim(), bad = Speech.gBad && Speech.gBad(), ok = key && !bad;
-    const t = !key ? 'Głos Google HD wyłączony — brak klucza. Czyta głos przeglądarki. Kliknij, aby ustawić.' : bad ? 'Głos Google nie działa — ' + bad.msg + ' (' + fmtTime(bad.at) + '). Czyta głos przeglądarki. Kliknij, aby sprawdzić.' : 'Głos Google HD działa — ustawienia lektora';
+    const EL = D().settings.ttsProv === 'el', key = !!((EL ? D().settings.elKey : D().settings.gKey) || '').trim(), bad = Speech.gBad && Speech.gBad(), ok = key && !bad, NM = EL ? 'ElevenLabs' : 'Google'; // upd490
+    const t = !key ? 'Głos ' + NM + ' HD wyłączony — brak klucza. Czyta głos przeglądarki. Kliknij, aby ustawić.' : bad ? 'Głos ' + NM + ' nie działa — ' + bad.msg + ' (' + fmtTime(bad.at) + '). Czyta głos przeglądarki. Kliknij, aby sprawdzić.' : 'Głos ' + NM + ' HD działa — ustawienia lektora';
     return stInd('speaker', ok ? 'ok' : key && bad ? 'bad' : 'off', t.replace(/ Kliknij[^.]*\./, '').replace(' — ustawienia lektora', ''), 'gChip');
   }
   window.addEventListener('g-health', () => { const bx = document.getElementById('gChipBox'); if (bx) { bx.innerHTML = gChipHtml(); } });
@@ -3547,10 +3547,10 @@
         ov.querySelector('#mNo').onclick = close;
         ov.querySelector('#mYes').onclick = () => {
           close();
-          const key = D().settings.apiKey, gk = D().settings.gKey, azk = D().settings.azKey, azr = D().settings.azRegion, folder = D().settings.syncFolder;
+          const key = D().settings.apiKey, gk = D().settings.gKey, azk = D().settings.azKey, azr = D().settings.azRegion, elk = D().settings.elKey, folder = D().settings.syncFolder;
           delete remote.savedAt;
           Store.replace(remote);
-          D().settings.apiKey = D().settings.apiKey || key; D().settings.gKey = D().settings.gKey || gk; D().settings.azKey = D().settings.azKey || azk; D().settings.azRegion = D().settings.azRegion || azr;
+          D().settings.apiKey = D().settings.apiKey || key; D().settings.gKey = D().settings.gKey || gk; D().settings.azKey = D().settings.azKey || azk; D().settings.azRegion = D().settings.azRegion || azr; D().settings.elKey = D().settings.elKey || elk;
           D().settings.syncFolder = folder || D().settings.syncFolder;
           Store.save();
           toast('Wczytano postępy z Dysku Google.');
@@ -3630,7 +3630,7 @@
     /* upd359: nowy układ Ustawień (makieta v5 z 9.12) — rząd 1: Nauka | Lektor | Ćwiczenia + Dane; rząd 2: Klucze i usługi (3 jednakowe panele) | Kopie zapasowe */
     const dotSt = (cls, txt, id) => '<span class="sn-st ' + cls + '"' + (id ? ' id="' + id + '"' : '') + '><i></i>' + txt + '</span>';
     const aiBad = AI.bad && AI.bad(), aiSt = !AI.enabled() ? ['off', 'wyłączone'] : aiBad ? ['bad', 'błąd'] : ['ok', 'włączone'];
-    const gOn = !!(st.gKey || '').trim(), gBad = Speech.gBad && Speech.gBad(), gSt = !gOn ? ['off', 'wyłączone'] : gBad ? ['bad', 'błąd'] : ['ok', 'włączone'];
+    const isEL = st.ttsProv === 'el', gOn = !!(isEL ? st.elKey : st.gKey || '').trim(), gBad = Speech.gBad && Speech.gBad(), gSt = !gOn ? ['off', 'wyłączone'] : gBad ? ['bad', 'błąd'] : ['ok', 'włączone']; // upd490: Google albo ElevenLabs
     const azBad = Pron.bad(), azSt = !Pron.on() ? ['off', 'wyłączone'] : azBad ? ['bad', 'błąd'] : ['ok', 'włączone'];
     const EYE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
     const keyF = (id, val, ph) => '<div class="sn-f"><label for="' + id + '">Klucz</label><span class="sn-kw"><input id="' + id + '" class="txt s3-txt" type="password" autocomplete="off" spellcheck="false" placeholder="' + ph + '" value="' + esc(val || '') + '"><button type="button" class="sn-eye" data-eye="' + id + '" title="Pokaż klucz" aria-label="Pokaż klucz">' + EYE + '</button></span></div>';
@@ -3694,8 +3694,13 @@
         keyF('key', st.apiKey, 'sk-ant-…') + fld('Model szybki', '<input id="model" class="txt s3-txt" spellcheck="false" value="' + esc(st.model) + '">') +
         fld('Model do wyjaśnień', '<input id="modelSmart" class="txt s3-txt" spellcheck="false" value="' + esc(st.modelSmart == null ? 'claude-sonnet-5-5' : st.modelSmart) + '">', 'smartField') +
         cb('smartOn', st.smartOn !== false, 'Lepszy model do wyjaśnień') + '<div class="sn-res" id="aiStatus"></div>', 'testAi') +
-      apiP(IC_SPK, 'Google', 'głos lektora HD', gSt,
-        keyF('gKey', st.gKey, 'AIza…') + (gOn ? fld('Głosy do przełączania', gVoices) : '<div class="sn-hint">Bez klucza czyta zwykły głos z przeglądarki.</div>') + '<div class="sn-res" id="gRes"></div>', 'gTest') +
+      apiP(IC_SPK, isEL ? 'ElevenLabs' : 'Google', 'głos lektora HD', gSt,
+        fld('Dostawca', '<select id="ttsProv" class="txt s3-txt"><option value="g"' + (isEL ? '' : ' selected') + '>Google</option><option value="el"' + (isEL ? ' selected' : '') + '>ElevenLabs</option></select>') +
+        (isEL ? keyF('elKey', st.elKey, 'sk_…') +
+          fld('Głos', '<select id="elVoice" class="txt s3-txt">' + Speech.EL_VOICES.map(v => '<option value="' + v[0] + '"' + ((st.elVoice || Speech.EL_VOICES[0][0]) === v[0] ? ' selected' : '') + '>' + v[1] + '</option>').join('') + (st.elVoice && !Speech.EL_VOICES.some(v => v[0] === st.elVoice) ? '<option value="' + esc(st.elVoice) + '" selected>własny: ' + esc(st.elVoice) + '</option>' : '') + '<option value="__own">własny (wklej ID)…</option></select>') +
+          fld('Model', '<select id="elModel" class="txt s3-txt"><option value="eleven_flash_v2_5"' + ((st.elModel || 'eleven_flash_v2_5') === 'eleven_flash_v2_5' ? ' selected' : '') + '>Flash · tańszy</option><option value="eleven_multilingual_v2"' + (st.elModel === 'eleven_multilingual_v2' ? ' selected' : '') + '>Multilingual · ładniejszy</option></select>') +
+          (m => fld('Zużycie w tym miesiącu', '<span class="sn-use"><span class="sn-bar"><i style="width:' + Math.min(100, Math.round(m / 100)) + '%' + (m >= 8000 ? ';background:#C8524B' : '') + '"></i></span><small title="plan darmowy: 10 000 znaków miesięcznie; zapisane nagrania odtwarzają się za darmo">' + m.toLocaleString('pl-PL') + ' / 10 000 zn.</small></span>'))(st.elMonth === new Date().toISOString().slice(0, 7) ? (st.elChars || 0) : 0)
+        : keyF('gKey', st.gKey, 'AIza…') + (gOn ? fld('Głosy do przełączania', gVoices) : '<div class="sn-hint">Bez klucza czyta zwykły głos z przeglądarki.</div>')) + '<div class="sn-res" id="gRes"></div>', 'gTest') +
       apiP(IC_MIC, 'Azure', 'ocena wymowy', azSt,
         keyF('azKey', st.azKey, 'KEY 1') + fld('Region', '<input id="azRegion" class="txt s3-txt" autocomplete="off" spellcheck="false" placeholder="np. swedencentral" value="' + esc(st.azRegion || '') + '">') +
         fld('Nagrania w tym miesiącu', '<span class="sn-use"><span class="sn-bar"><i style="width:' + Math.min(100, Math.round(used / 3)) + '%' + (used >= 240 ? ';background:#C8524B' : '') + '"></i></span><small>' + used + ' z 300 min' + (used >= 240 ? ' — blisko limitu' : '') + '</small></span>') +
@@ -3725,7 +3730,11 @@
     on('#syncLoad', async () => { const h = await Sync.handle(); if (!h) return; if (await Sync.perm(h, true) === 'granted') checkRemote(h, true); });
     on('#syncOff', async () => { await Sync.forget(); syncState.status = ''; syncState.needsPerm = false; renderSettings(); toast('Odłączono folder kopii. Pliki na Dysku zostały.'); });
     $('#key').oninput = e => { st.apiKey = e.target.value.trim(); save(); };
-    $('#gKey').onchange = e => { st.gKey = e.target.value.trim(); Speech.resetG(); save(); setTimeout(() => renderSettings(), 0); };
+    if ($('#gKey')) $('#gKey').onchange = e => { st.gKey = e.target.value.trim(); Speech.resetG(); save(); setTimeout(() => renderSettings(), 0); };
+    $('#ttsProv').onchange = e => { st.ttsProv = e.target.value; Speech.resetG(); save(); setTimeout(() => renderSettings(), 0); };
+    if ($('#elKey')) $('#elKey').onchange = e => { st.elKey = e.target.value.trim(); Speech.resetG(); save(); setTimeout(() => renderSettings(), 0); };
+    if ($('#elVoice')) $('#elVoice').onchange = e => { let v = e.target.value; if (v === '__own') { v = (prompt('Wklej Voice ID z ElevenLabs (Głosy → … → Kopiuj ID głosu):', st.elVoice || '') || '').trim(); if (!v) { renderSettings(); return; } } st.elVoice = v; save(); Speech.resetG(); Speech.speak('Hello! This is your new English voice.'); if (e.target.value === '__own') setTimeout(() => renderSettings(), 0); };
+    if ($('#elModel')) $('#elModel').onchange = e => { st.elModel = e.target.value; save(); Speech.speak('Hello! This is your new English voice.'); };
     ['gUKm', 'gUKf', 'gUSm', 'gUSf'].forEach(k => { const el = $('#' + k); if (el) el.onchange = e => { st[k] = e.target.value; save(); Speech.setOver(e.target.value); Speech.speak('Hello! This is your new English voice.'); setTimeout(() => Speech.setOver(''), 0); }; });
     if ($('#gVoice')) $('#gVoice').onchange = e => { st.gVoice = e.target.value; save(); Speech.speak('Hello! This is your new English voice.'); };
     const azSave = () => { st.azKey = $('#azKey').value.trim(); st.azRegion = $('#azRegion').value.trim().toLowerCase().replace(/[^a-z0-9]/g, ''); $('#azRegion').value = st.azRegion; Pron.resetBad(); save(); };
@@ -3743,7 +3752,7 @@
         out.innerHTML = 'Działa ✓ Wynik <b>' + r.score + '</b> · dokładność ' + r.accuracy + ' · płynność ' + r.fluency + ' — ' + r.words.map(w => '<b lang="en" style="color:' + col(w.score) + '">' + esc(w.w) + ' ' + w.score + '</b>').join(', ');
       } catch (e) { out.textContent = 'Nie działa: ' + e.message; }
     });
-    const gRun = async quiet => { const out = $('#gRes'); st.gKey = $('#gKey').value.trim(); save(); if (!st.gKey) { out.className = 'sn-res bad'; out.textContent = 'Wklej najpierw klucz Google.'; return; } out.className = 'sn-res'; out.textContent = 'Sprawdzam…'; try { Speech.resetG(); await Speech.gTest(); if (!quiet) Speech.speak('Hello! This is your new English voice.'); out.className = 'sn-res ok'; out.textContent = '✓ Głos Google działa.'; } catch (e) { out.className = 'sn-res bad'; out.textContent = 'Nie działa: ' + e.message; } };
+    const gRun = async quiet => { const out = $('#gRes'), EL = st.ttsProv === 'el', kf = $(EL ? '#elKey' : '#gKey'); st[EL ? 'elKey' : 'gKey'] = kf.value.trim(); save(); if (!st[EL ? 'elKey' : 'gKey']) { out.className = 'sn-res bad'; out.textContent = 'Wklej najpierw klucz ' + (EL ? 'ElevenLabs' : 'Google') + '.'; return; } out.className = 'sn-res'; out.textContent = 'Sprawdzam…'; try { Speech.resetG(); await Speech.gTest(); if (!quiet) Speech.speak('Hello! This is your new English voice.'); out.className = 'sn-res ok'; out.textContent = '✓ Głos ' + (EL ? 'ElevenLabs' : 'Google') + ' działa.'; } catch (e) { out.className = 'sn-res bad'; out.textContent = 'Nie działa: ' + e.message; } };
     on('#gTest', () => gRun(false));
     $$('[data-eye]').forEach(b => b.onclick = () => { const k = $('#' + b.dataset.eye); k.type = k.type === 'password' ? 'text' : 'password'; b.classList.toggle('on', k.type === 'text'); });
     $('#model').oninput = e => { st.model = e.target.value.trim() || 'claude-haiku-5-5'; save(); };
@@ -3842,7 +3851,7 @@
   function exportBackup() {
     D().lastBackup = Date.now(); Store.save();
     const copy = JSON.parse(JSON.stringify(D()));
-    copy.settings.apiKey = ''; copy.settings.gKey = ''; copy.settings.azKey = '';
+    copy.settings.apiKey = ''; copy.settings.gKey = ''; copy.settings.azKey = ''; copy.settings.elKey = '';
     copy.exportedAt = new Date().toISOString();
     const blob = new Blob([JSON.stringify(copy)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -3865,10 +3874,10 @@
           ov.querySelector('#mNo').onclick = close;
           ov.querySelector('#mYes').onclick = () => {
             close();
-            const key = D().settings.apiKey, gk = D().settings.gKey, azk = D().settings.azKey, azr = D().settings.azRegion, folder = D().settings.syncFolder;
+            const key = D().settings.apiKey, gk = D().settings.gKey, azk = D().settings.azKey, azr = D().settings.azRegion, elk = D().settings.elKey, folder = D().settings.syncFolder;
             delete obj.exportedAt; delete obj.savedAt;
             Store.replace(obj);
-            D().settings.apiKey = D().settings.apiKey || key; D().settings.gKey = D().settings.gKey || gk; D().settings.azKey = D().settings.azKey || azk; D().settings.azRegion = D().settings.azRegion || azr;
+            D().settings.apiKey = D().settings.apiKey || key; D().settings.gKey = D().settings.gKey || gk; D().settings.azKey = D().settings.azKey || azk; D().settings.azRegion = D().settings.azRegion || azr; D().settings.elKey = D().settings.elKey || elk;
             D().settings.syncFolder = folder;
             progress(); Store.save();
             toast('Kopia wczytana.');
