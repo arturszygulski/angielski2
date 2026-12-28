@@ -1294,3 +1294,8 @@ Wszystkie wg głośności i przełącznika dźwięków.
 ## upd491 — v1.193: Ustawienia — usługi z kluczem w zakładkach
 - Klucze i usługi: jedno pole 5×2 z zakładkami Claude · Google · ElevenLabs · Azure (kropka stanu na zakładce: zielona działa, czerwona błąd, szara wyłączona/nieużywana); widać tylko jedną usługę, pola w 2 kolumnach, bez przewijania. Ostatnio otwarta zakładka zapamiętana (`settings.keyTab`).
 - Google i ElevenLabs to osobne zakładki; o tym, kto czyta lektora, decyduje „Ten głos czyta lektora” (pierwszy wklejony klucz ElevenLabs włącza go od razu). Test każdego głosu odtwarza próbkę właśnie tego dostawcy.
+
+## upd492 — v1.194: Ustawienia nie otwierały się po aktualizacji
+- Przyczyna: przeglądarka trzymała stary `core.js` z pamięci podręcznej, a nowy `app.js` szukał listy głosów ElevenLabs, której w starym pliku nie było → błąd i brak reakcji na kliknięcie.
+- Poprawka: zabezpieczenie (brak listy głosów nie wywraca Ustawień) + w `index.html` wszystkie pliki JS/CSS z `?v=<wersja>`, żeby po aktualizacji przeglądarka zawsze pobierała komplet nowych plików.
+- ZASADA: przy każdej zmianie APP_VER podbić też `?v=` w index.html (wszystkie pliki naraz).

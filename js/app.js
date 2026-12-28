@@ -2108,7 +2108,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.193'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.194'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3701,7 +3701,7 @@
         (gOn ? cb('useG', !isEL, 'Ten głos czyta lektora') : '') + '<div class="sn-res" id="gRes"></div>', 'gTest') +
       apiP(IC_SPK, 'ElevenLabs', 'głos lektora HD', elSt,
         keyF('elKey', st.elKey, 'sk_…') +
-        fld('Głos', '<select id="elVoice" class="txt s3-txt">' + Speech.EL_VOICES.map(v => '<option value="' + v[0] + '"' + ((st.elVoice || Speech.EL_VOICES[0][0]) === v[0] ? ' selected' : '') + '>' + v[1] + '</option>').join('') + (st.elVoice && !Speech.EL_VOICES.some(v => v[0] === st.elVoice) ? '<option value="' + esc(st.elVoice) + '" selected>własny: ' + esc(st.elVoice) + '</option>' : '') + '<option value="__own">własny (wklej ID)…</option></select>') +
+        fld('Głos', '<select id="elVoice" class="txt s3-txt">' + (Speech.EL_VOICES || []).map(v => '<option value="' + v[0] + '"' + ((st.elVoice || ((Speech.EL_VOICES || [])[0] || [''])[0]) === v[0] ? ' selected' : '') + '>' + v[1] + '</option>').join('') + (st.elVoice && !(Speech.EL_VOICES || []).some(v => v[0] === st.elVoice) ? '<option value="' + esc(st.elVoice) + '" selected>własny: ' + esc(st.elVoice) + '</option>' : '') + '<option value="__own">własny (wklej ID)…</option></select>') +
         fld('Model', '<select id="elModel" class="txt s3-txt"><option value="eleven_flash_v2_5"' + ((st.elModel || 'eleven_flash_v2_5') === 'eleven_flash_v2_5' ? ' selected' : '') + '>Flash · tańszy</option><option value="eleven_multilingual_v2"' + (st.elModel === 'eleven_multilingual_v2' ? ' selected' : '') + '>Multilingual · ładniejszy</option></select>') +
         (m => fld('Zużycie w tym miesiącu', '<span class="sn-use"><span class="sn-bar"><i style="width:' + Math.min(100, Math.round(m / 100)) + '%' + (m >= 8000 ? ';background:#C8524B' : '') + '"></i></span><small title="plan darmowy: 10 000 znaków miesięcznie; zapisane nagrania odtwarzają się za darmo">' + m.toLocaleString('pl-PL') + ' / 10 000 zn.</small></span>'))(st.elMonth === new Date().toISOString().slice(0, 7) ? (st.elChars || 0) : 0) +
         (elOn ? cb('useEL', isEL, 'Ten głos czyta lektora') : '<div class="sn-hint">Klucz: elevenlabs.io → profil → API Keys (uprawnienie Text to Speech).</div>') + '<div class="sn-res" id="elRes"></div>', 'elTest') +
