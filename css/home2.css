@@ -2272,3 +2272,4 @@ html[data-ui="new"] #app .yg-panel .small-note{font:500 12.5px HnMon !important}
 .pt-tile small .pt-dots{display:inline-flex;margin:0 6px 0 0;vertical-align:-1px}.pt-tile small .pt-dots i{width:8px;height:8px}
 .pt-hint span[lang=en]{font:700 24px HnLit;color:#164A39;letter-spacing:.5px;margin-left:6px}.pt-tile small .pt-dots+*{white-space:nowrap}
 .pt-tag.pt-tw{background:#F9D56E;color:#164A39;margin-left:6px}
+.pt-exam.on{border-style:solid;border-color:#164A39;color:#164A39;background:#F9D56E}.pt-exam.ok{border-style:solid;color:#5E9670}

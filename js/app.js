@@ -2117,7 +2117,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.205'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.206'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4265,7 +4265,25 @@
     if (n && !pd.pass[st.id] && (three / n >= 0.8 || skip)) { pd.pass[st.id] = Date.now(); Store.save(); }
     return { n, three, seen, need: Math.ceil(n * 0.8), passed: !!pd.pass[st.id], ready: n > 0 };
   }
-  function ptCurIdx() { const S = ptStages(); for (let i = 0; i < S.length; i++) if (!ptStageInfo(S[i]).passed) return i; return S.length - 1; }
+  /* upd504: pierwszy etap kolejnego poziomu odblokowuje dopiero zdany egzamin poprzedniego */
+  const ptExamOk = lv => !!((ptD().exam || {})[lv] || {}).pass;
+  function ptCurIdx() { const S = ptStages(); for (let i = 0; i < S.length; i++) { if (i && S[i].lv !== S[i - 1].lv && !ptExamOk(S[i - 1].lv)) return i - 1; if (!ptStageInfo(S[i]).passed) return i; } return S.length - 1; }
+  const ptExamDue = () => { const S = ptStages(), ci = ptCurIdx(), st = S[ci]; return st && ptStageInfo(st).passed && !ptExamOk(st.lv) ? st.lv : null; };
+  const ptExamToday = lv => ((ptD().examTry || {})[lv] === U.dayKey());
+  const PT_EX_N = 20, PT_EX_OK = 16;
+  async function ptBuildExam(lv) {
+    const S = ptStages().filter(s => s.lv === lv && s.p), pd = ptD();
+    if (AI.enabled()) {
+      try {
+        const it = await AI.pathExam({ lv, n: PT_EX_N, which: 4, stages: S.map(s => ({ id: s.id, name: s.name, rule: s.rule })) });
+        const q = it.map((t, i) => { const st = S.find(s => s.id === t.stage) || S[i % S.length]; return { id: 'exam:' + lv + ':' + i, st, kind: 'test', p: { c: t.ctx, v: [] }, tv: [t.pl, t.en, (t.alts || []).slice(0, 3), null, t.ctx] }; }).slice(0, PT_EX_N);
+        if (q.length >= PT_EX_N - 2) return q;
+      } catch (e) { toast('AI nie ułożyło egzaminu (' + AI.humanError(e) + ') — biorę zdania z etapów.'); }
+    }
+    const all = U.shuffle(S.flatMap(ptPats)), out = [];
+    for (const x of all) { if (out.length >= PT_EX_N) break; const vs = ptVs(x), r = pd.p[x.id], vi = (r && r.vi) || 0; out.push(Object.assign({ kind: 'test', tv: vs[(vi + 1) % vs.length] }, x)); }
+    return out;
+  }
   const ptLvName = () => { const S = ptStages(), ci = ptCurIdx(), st = S[ci], inLv = S.filter(s => s.lv === st.lv); return { lv: st.lv, k: inLv.indexOf(st) + 1, of: inLv.length, st }; };
   function ptBuild() {
     const pd = ptD(), now = Date.now(), today = U.dayKey(), S = ptStages(), ci = ptCurIdx(), cur = S[ci];
@@ -4298,6 +4316,7 @@
     .replace(/\bcan't\b/g, 'can not').replace(/\bcannot\b/g, 'can not').replace(/\bwon't\b/g, 'will not').replace(/n't\b/g, ' not').replace(/'m\b/g, ' am').replace(/'re\b/g, ' are')
     .replace(/'s\b/g, ' is').replace(/'d\b/g, ' would').replace(/'ll\b/g, ' will').replace(/'ve\b/g, ' have').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
   /* upd502: wersje wzoru = wersje z treści + bliźniaki z błędów (pd.tw[id] = [[pl, en, alts, {at, from}]]); nowy bliźniak idzie jako pierwsza wersja przy następnym razie */
+  const ptCtx = (x, v) => (v && v[4]) || x.p.c; // upd504: wersja może mieć własny kontekst (zdania „który czas?”)
   const ptVs = x => x.p.v.concat(((ptD().tw || {})[x.id] || []));
   const ptVer = x => { if (x.tv) return x.tv; const r = ptD().p[x.id], v = ptVs(x), fresh = v.find(z => z[3] && !z[3].seen); return fresh || v[((r && r.vi) || 0) % v.length]; };
   const PT_TW_MAX = 2, PT_TW_DAY = 10;
@@ -4310,6 +4329,12 @@
     U.shuffle(ps.slice()).forEach(x => out.push(Object.assign({ kind: 'test', tv: pick(x, 0) }, x)));
     U.shuffle(ps.slice()).slice(0, Math.max(0, PT_TEST_N - out.length)).forEach(x => out.push(Object.assign({ kind: 'test', tv: pick(x, 1) }, x)));
     return U.shuffle(out).slice(0, PT_TEST_N);
+  }
+  function ptExamFinish(lv, R) {
+    const pd = ptD(), ok = R.filter(z => z.score >= 80).length, pass = R.length >= PT_EX_N - 2 && ok >= Math.min(PT_EX_OK, R.length - 2), g0 = levels().grammar, prev = (pd.exam = pd.exam || {})[lv] || {};
+    pd.exam[lv] = { d: U.dayKey(), ok, n: R.length, pass: pass || !!prev.pass, at: pass ? Date.now() : prev.at };
+    Store.save(); if (D().gramPath && levels().grammar !== g0) recordLevels('path');
+    return pass;
   }
   function ptTestFinish(st, R) {
     const pd = ptD(), pass = R.length >= PT_TEST_N && R.every(z => z.score >= PT_TEST_MIN), g0 = levels().grammar;
@@ -4328,7 +4353,7 @@
     if (n <= 0 || !AI.enabled()) return;
     dc.n += n; Store.save();
     try {
-      const out = await AI.pathTwins({ lv: x.st.lv, stage: x.st.name, rule: x.st.rule, ctx: x.p.c, pl: v[0], en: v[1], ans, why: g.why, errors: g.errors, n });
+      const out = await AI.pathTwins({ lv: x.st.lv, stage: x.st.name, rule: x.st.rule, ctx: ptCtx(x, v), pl: v[0], en: v[1], ans, why: g.why, errors: g.errors, n });
       const known = ptVs(x).map(z => ptNorm(z[1]));
       out.filter(t => known.indexOf(ptNorm(t.en)) < 0).forEach(t => (tw[x.id] = tw[x.id] || []).push([t.pl, t.en, (t.alts || []).slice(0, 3), { at: Date.now(), from: ans }]));
       dc.n -= Math.max(0, n - out.length); Store.save();
@@ -4369,13 +4394,13 @@
   function renderPath() {
     screen = 'path'; PTS = null;
     const S = ptStages(), pd = ptD(), ci = ptCurIdx(), L = ptLvName(), cur = S[ci], inf = ptStageInfo(cur);
-    const mast = Object.values(pd.p).filter(r => r.lv >= 5).length, learn = Object.values(pd.p).filter(r => r.lv < 5).length, nToday = ptTodayCount();
+    const exLv = ptExamDue(), mast = Object.values(pd.p).filter(r => r.lv >= 5).length, learn = Object.values(pd.p).filter(r => r.lv < 5).length, nToday = ptTodayCount();
     const col = (lv, first) => { const ss = S.filter(s => s.lv === lv), grey = ss.every(s => S.indexOf(s) > ci);
       return '<div class="pt-lev' + (first ? '' : ' pt-sep') + '"><h3' + (grey ? ' class="g"' : '') + '>' + lv + ' <small>' + ss.length + ' ETAPÓW</small></h3>' + ss.map(s => { const k = S.indexOf(s), si = k <= ci ? ptStageInfo(s) : null;
         if (k < ci || (si && si.passed)) return '<div class="pt-st done" title="' + esc(s.ex || '') + '"><span class="n">✓</span>' + esc(s.name) + '<span class="bar"><i style="width:100%"></i></span></div>';
         if (k === ci) return '<div class="pt-st cur" title="' + esc(s.ex || '') + '"><span class="n">' + (k + 1) + '</span>' + esc(s.name) + '<span class="bar"><i style="width:' + (si.n ? Math.round(si.three / si.n * 100) : 0) + '%"></i></span></div>';
         return '<div class="pt-st lock" title="' + esc(s.ex || '') + (s.p ? '' : ' · zdania wkrótce') + '"><span class="n">' + (k + 1) + '</span>' + esc(s.name) + '</div>'; }).join('') +
-        '<div class="pt-exam">Egzamin ' + lv + ' · 20 zdań, mieszanka <span>🔒</span></div></div>'; };
+        (ptExamOk(lv) ? '<div class="pt-exam ok">Egzamin ' + lv + ' zdany <span>✓</span></div>' : exLv === lv ? '<div class="pt-exam on">Egzamin ' + lv + ' · 20 zdań · gotowy <span>S</span></div>' : '<div class="pt-exam">Egzamin ' + lv + ' · 20 zdań, mieszanka <span>🔒</span></div>') + '</div>'; };
     ptShell('<div class="pt-c"><button class="pt-ic" id="ptBack" title="Strona główna (Esc)">' + ptIc(PTI.home) + '</button></div>' +
       '<div class="pt-c pt-ttl"><h1>Ścieżka<br>zdań</h1></div>' +
       '<div class="pt-c pt-kv" style="grid-column:span 2"><span class="pt-lbl">Twój poziom gramatyki</span><b>' + L.lv + ' · etap ' + L.k + '</b><small>z ' + L.of + ' · ścieżka od ' + new Date(pd.start).toLocaleDateString('pl-PL') + '</small></div>' +
@@ -4383,12 +4408,17 @@
       '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Etap ' + (ci + 1) + ' · ' + esc(cur.name) + '</span>' + (inf.ready ? ptDots(inf.three, inf.n, false) + '<small>' + inf.three + ' z ' + inf.n + ' wzorów ma 3 kropki · do odblokowania ' + inf.need + ' (80%)</small>' : '<small>zdania do tego etapu wkrótce</small>') + '</div>' +
       '<div class="pt-mid">' + ['A1', 'A2', 'B1', 'B2'].map((lv, i) => col(lv, i === 0)).join('') + '</div>' +
       '<div class="pt-c pt-note" style="grid-column:span 4"><span>Sprawdzian etapu: 10 nowych zdań bez podpowiedzi, każde na 95% → etap zaliczony (raz dziennie, można bez nauki). Od etapu 3 ok. 30% porcji to mieszanka z poprzednich etapów. Zaliczenie zdania od 80%.</span></div>' +
-      ptTile('ptTest', 'ok', 'Sprawdzian', cur.p ? (ptTestDone(cur) ? 'jutro kolejna próba' : '10 zdań · etap ' + (ci + 1)) : 'zdania wkrótce', '', 'S') + ptTile('ptRules', 'book', 'Wzory etapu', 'lekcje czasów', '', 'W') + ptTile('ptTenses', 'clock', 'Czasy', 'oś czasu', '', 'C') +
+      (exLv ? ptTile('ptTest', 'ok', 'Egzamin ' + exLv, ptExamToday(exLv) ? 'jutro kolejna próba' : '20 zdań · mieszanka', '', 'S') : ptTile('ptTest', 'ok', 'Sprawdzian', cur.p ? (ptTestDone(cur) ? 'jutro kolejna próba' : '10 zdań · etap ' + (ci + 1)) : 'zdania wkrótce', '', 'S')) + ptTile('ptRules', 'book', 'Wzory etapu', 'lekcje czasów', '', 'W') + ptTile('ptTenses', 'clock', 'Czasy', 'oś czasu', '', 'C') +
       ptTile('ptGo', 'play', nToday ? 'Ćwicz' : 'Dalej', nToday ? nToday + ' zdań · ok. ' + Math.max(1, Math.round(nToday * 0.7)) + ' min' : 'dodatkowa porcja', 'pt-go', 'Enter'));
     $('#ptBack').onclick = () => go('home');
     $('#ptRules').onclick = () => { const st = cur; if (!st.rule) { TZ_FROM = 'path'; go('tenses'); return; } modal('<h2>' + esc(st.name) + '</h2><p>' + esc(st.rule || 'Reguła pojawi się wraz ze zdaniami tego etapu.') + '</p>' + (st.ex ? '<p><b lang="en">' + esc(st.ex) + '</b></p>' : '') + '<div class="row"><button class="btn primary" data-esc>Zamknij ' + K('Esc') + '</button></div>', (ov, close) => { ov.querySelector('[data-esc]').onclick = close; }); };
     $('#ptTenses').onclick = () => { TZ_FROM = 'path'; go('tenses'); };
-    $('#ptTest').onclick = () => { if (!cur.p) return toast('Ten etap nie ma jeszcze zdań.'); if (ptTestDone(cur)) return toast('Sprawdzian tego etapu był już dziś — kolejna próba jutro.');
+    $('#ptTest').onclick = () => { if (exLv) {
+        if (ptExamToday(exLv)) return toast('Egzamin był już dziś — kolejna próba jutro.');
+        modal('<h2>Egzamin ' + exLv + '</h2><p>20 zdań z całego poziomu ' + exLv + ', w tym kilka „który czas?”. ' + (AI.enabled() ? 'Sonnet układa je od nowa przy każdym podejściu.' : 'Bez AI biorę wersje z etapów, których jeszcze nie pisałeś.') + ' Bez podpowiedzi i bez wzoru.</p><p>Zaliczenie: co najmniej ' + PT_EX_OK + ' z 20 zdań na 80%. Zdany → poziom gramatyki ' + ((ptStages().find((z, i, A) => i && A[i - 1].lv === exLv && z.lv !== exLv) || {}).lv || exLv) + ' i pierwszy etap kolejnego poziomu. Raz dziennie.</p><div class="row"><button class="btn primary" id="ptTGo">Zaczynam</button> <button class="btn" id="ptTNo">Nie teraz</button></div>', (ov, close) => {
+          ov.querySelector('#ptTNo').onclick = close; ov.querySelector('#ptTGo').onclick = async () => { const b = ov.querySelector('#ptTGo'); b.disabled = true; b.innerHTML = '<span class="spinner"></span> Układam zdania…';
+            const q = await ptBuildExam(exLv); close(); if (!q.length) return toast('Brak zdań do egzaminu.'); (ptD().examTry = ptD().examTry || {})[exLv] = U.dayKey(); Store.save(); PTS = { q, i: 0, res: [], t0: Date.now(), test: 'exam', exam: exLv }; go('pathx'); }; }); return; }
+      if (!cur.p) return toast('Ten etap nie ma jeszcze zdań.'); if (ptTestDone(cur)) return toast('Sprawdzian tego etapu był już dziś — kolejna próba jutro.');
       modal('<h2>Sprawdzian · ' + esc(cur.name) + '</h2><p>10 zdań w wersjach, których jeszcze nie pisałeś. Bez podpowiedzi i bez wzoru. Każde zdanie musi mieć co najmniej 95%.</p><p>Zaliczony → etap ' + (ci + 1) + ' zaliczony, a jego wzory dostają 3 kropki (i dalej wracają w powtórkach). Niezaliczony → nic nie tracisz, kolejna próba jutro.</p><div class="row"><button class="btn primary" id="ptTGo">Zaczynam</button> <button class="btn" id="ptTNo">Nie teraz</button></div>', (ov, close) => {
         ov.querySelector('#ptTNo').onclick = close; ov.querySelector('#ptTGo').onclick = () => { close(); (ptD().test = ptD().test || {})[cur.id] = { d: U.dayKey(), started: 1 }; Store.save(); PTS = { q: ptBuildTest(cur), i: 0, res: [], t0: Date.now(), test: cur.id }; go('pathx'); }; }); };
     $('#ptGo').onclick = () => { let q = ptBuild(), extra = false; if (!q.length) { q = ptBuildExtra(); extra = true; } if (!q.length) { toast('Brak zdań do ćwiczenia w tym etapie.'); return; } PTS = { q, i: 0, res: [], t0: Date.now(), extra }; go('pathx'); };
@@ -4411,17 +4441,19 @@
     const hl = PTS.hint || 0, KW = /^(i'm|you're|he's|she's|it's|we're|they're|that's|there's|what's|where's|who's|am|is|are|was|were|isn't|aren't|wasn't|weren't|not|do|does|did|don't|doesn't|didn't|can|can't|cannot|could|will|won't|would|have|has|haven't|hasn't|had|there|going|to|been|be|being|must|should|might|may)$/i;
     const hint = hl >= 3 && PTS.peek ? v[1] : v[1].split(/\s+/).map(w => KW.test(w.replace(/[.,!?;:]/g, '').replace(/’/g, "'")) ? w : hl >= 2 ? w.replace(/^([A-Za-z])[\w'’]*[.,!?;:]*$/, '$1…') : '…').join(' ');
     const done = PTS.res.length, tot = PTS.q.length;
-    const head = '<div class="pt-c"><button class="pt-ic" id="ptBack" title="Wróć do ścieżki (Esc)">' + ptIc(PTI.back) + '</button></div><div class="pt-c pt-ttl"><h1>Ścieżka<br>zdań</h1></div>' +
-      '<div class="pt-c pt-kv" style="grid-column:span 2"><span class="pt-lbl">Etap ' + (S.indexOf(st) + 1) + ' · ' + st.lv + (x.kind === 'mix' ? ' · <i class="pt-mix">mieszanka</i>' : x.kind === 'new' ? ' · nowy wzór' : '') + '</span><b class="pt-stn">' + esc(st.name) + '</b><small lang="en">' + esc(st.ex || '') + '</small></div>' +
-      '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">' + (PTS.test ? 'Sprawdzian' : 'Dziś') + ' · ' + Math.min(done + 1, tot) + ' z ' + tot + '</span>' + ptDots(done, tot, true) + '<small>' + (k => [['new', 'nowe'], ['rev', 'powtórki'], ['mix', 'mieszanka'], ['extra', 'utrwalanie'], ['again', 'powtórka porcji']].map(z => k(z[0]) ? k(z[0]) + ' ' + z[1] : '').filter(Boolean).join(' · '))(t => PTS.q.filter(q => q.kind === t).length) + (PTS.extra ? ' · dodatkowa porcja' : '') + '</small></div>' +
-      '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Ten wzór</span>' + ptDots(PTS.lvAfter != null ? PTS.lvAfter : r.lv, 5, PTS.ch > 0) + '<small>' + (PTS.lvAfter != null ? PTS.lvAfter : r.lv) + ' z 5 · wersja ' + (ptVs(x).indexOf(v) + 1) + ' z ' + ptVs(x).length + (v[3] ? ' · z Twojego błędu' : '') + (ph === 'a' ? (PTS.ch > 0 ? ' · ▲' : PTS.ch < 0 ? ' · ▼' : '') : hl ? ' · z podpowiedzią — nauka' : ' · samo pisanie') + '</small></div>';
+    const head = '<div class="pt-c"><button class="pt-ic" id="ptBack" title="Wróć do ścieżki (Esc)">' + ptIc(PTI.back) + '</button></div><div class="pt-c pt-ttl"><h1>' + (PTS.exam ? 'Egzamin<br>' + PTS.exam : PTS.test ? 'Spraw-<br>dzian' : 'Ścieżka<br>zdań') + '</h1></div>' +
+      (PTS.exam ? '<div class="pt-c pt-kv" style="grid-column:span 2"><span class="pt-lbl">Poziom ' + PTS.exam + ' · mieszanka</span><b class="pt-stn">Który czas?</b><small>konstrukcję rozpoznajesz sam</small></div>' :
+      '<div class="pt-c pt-kv" style="grid-column:span 2"><span class="pt-lbl">Etap ' + (S.indexOf(st) + 1) + ' · ' + st.lv + (x.kind === 'mix' ? ' · <i class="pt-mix">mieszanka</i>' : x.kind === 'new' ? ' · nowy wzór' : '') + '</span><b class="pt-stn">' + esc(st.name) + '</b><small lang="en">' + esc(st.ex || '') + '</small></div>') +
+      '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">' + (PTS.exam ? 'Egzamin' : PTS.test ? 'Sprawdzian' : 'Dziś') + ' · ' + Math.min(done + 1, tot) + ' z ' + tot + '</span>' + ptDots(done, tot, true) + '<small>' + (k => [['new', 'nowe'], ['rev', 'powtórki'], ['mix', 'mieszanka'], ['extra', 'utrwalanie'], ['again', 'powtórka porcji']].map(z => k(z[0]) ? k(z[0]) + ' ' + z[1] : '').filter(Boolean).join(' · '))(t => PTS.q.filter(q => q.kind === t).length) + (PTS.extra ? ' · dodatkowa porcja' : '') + '</small></div>' +
+      (PTS.test ? '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Zaliczenie</span><b class="pt-stn">' + (PTS.exam ? PT_EX_OK + ' z 20' : 'każde 95%') + '</b><small>' + (PTS.exam ? 'zdań na 80% · ' : '') + 'bez podpowiedzi, kropki bez zmian</small></div>' :
+      '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Ten wzór</span>' + ptDots(PTS.lvAfter != null ? PTS.lvAfter : r.lv, 5, PTS.ch > 0) + '<small>' + (PTS.lvAfter != null ? PTS.lvAfter : r.lv) + ' z 5 · wersja ' + (ptVs(x).indexOf(v) + 1) + ' z ' + ptVs(x).length + (v[3] ? ' · z Twojego błędu' : '') + (ph === 'a' ? (PTS.ch > 0 ? ' · ▲' : PTS.ch < 0 ? ' · ▼' : '') : hl ? ' · z podpowiedzią — nauka' : ' · samo pisanie') + '</small></div>');
     let body, tiles;
     if (ph !== 'a') {
-      body = '<div class="pt-task"><div class="pt-ctx"><span class="pt-tag">kontekst</span>' + esc(x.p.c) + (v[3] ? ' <span class="pt-tag pt-tw">z Twojego błędu</span>' : '') + '</div><div class="pt-pl">' + esc(v[0]) + '</div>' +
+      body = '<div class="pt-task"><div class="pt-ctx"><span class="pt-tag">kontekst</span>' + esc(ptCtx(x, v)) + (v[3] ? ' <span class="pt-tag pt-tw">z Twojego błędu</span>' : '') + '</div><div class="pt-pl">' + esc(v[0]) + '</div>' +
         '<input class="pt-inp" id="ptIn" lang="en" autocomplete="off" spellcheck="false" placeholder="Napisz po angielsku…"' + (ph === 'c' ? ' disabled' : '') + ' value="' + esc(PTS.ans || '') + '">' +
         '<div class="pt-hint" id="ptHint">' + (ph === 'c' ? '<span class="spinner"></span> AI sprawdza…' : hl ? 'Podpowiedź ' + hl + '/3: <span lang="en">' + esc(hint) + '</span>' + (hl >= 3 && !PTS.peek ? ' <small>(całe zdanie było widać 3 s)</small>' : '') : '') + '</div>' +
         (PTS.rule ? '<div class="pt-rule"><b>Wzór · ' + esc(st.name) + ':</b> ' + esc(st.rule || '') + (st.ex ? ' <span lang="en">' + esc(st.ex) + '</span>' : '') + '</div>' : '') + '</div>';
-      tiles = '<div class="pt-c pt-note" style="grid-column:span 4"><span>' + (PTS.test ? 'Sprawdzian etapu: bez podpowiedzi i bez wzoru, każde zdanie musi mieć 95%. Enter — sprawdź · Alt+W — nie wiem' : 'Enter — sprawdź · Alt+W — nie wiem · Ctrl+H — podpowiedź, kolejne poziomy. Z podpowiedzią to nauka: kropka nie rośnie (najwyżej 79%, poziom 3 — 60%)') + '</span></div>' +
+      tiles = '<div class="pt-c pt-note" style="grid-column:span 4"><span>' + (PTS.exam ? 'Egzamin: bez podpowiedzi i bez wzoru, zalicza ' + PT_EX_OK + ' z 20 zdań na 80%. Enter — sprawdź · Alt+W — nie wiem' : PTS.test ? 'Sprawdzian etapu: bez podpowiedzi i bez wzoru, każde zdanie musi mieć 95%. Enter — sprawdź · Alt+W — nie wiem' : 'Enter — sprawdź · Alt+W — nie wiem · Ctrl+H — podpowiedź, kolejne poziomy. Z podpowiedzią to nauka: kropka nie rośnie (najwyżej 79%, poziom 3 — 60%)') + '</span></div>' +
         (PTS.test ? '<div class="pt-c" style="grid-column:span 2"></div>' + ptTile('ptIdk', 'idk', 'Nie wiem', '', '', 'Alt+W') : ptTile('ptIdk', 'idk', 'Nie wiem', '', '', 'Alt+W') + ptTile('ptHintB', 'hint', 'Podpowiedź', ptDots(hl, 3) + ['dalej: budowa', 'dalej: litery', 'dalej: całość 3 s', 'wykorzystana'][hl], '', 'Ctrl+H') + ptTile('ptRuleB', 'book', 'Wzór', 'jak to zbudować', '', 'W')) + ptTile('ptOk', 'ok', 'Sprawdź', '', 'pt-go', 'Enter');
     } else {
       const g = PTS.g, vd = ptVerdict(g.score);
@@ -4469,7 +4501,7 @@
   async function ptLesson(x, v) {
     if (!AI.enabled()) { PTS.les = { err: 'mini-lekcja wymaga klucza Claude (Ustawienia).' }; renderPathEx(); return; }
     const me = PTS; me.lesBusy = true;
-    try { me.les = await AI.pathLesson({ lv: x.st.lv, stage: x.st.name, rule: x.st.rule, ctx: x.p.c, pl: v[0], en: v[1], alts: v[2] || [], ans: me.ans, score: me.g.score, why: me.g.why }); }
+    try { me.les = await AI.pathLesson({ lv: x.st.lv, stage: x.st.name, rule: x.st.rule, ctx: ptCtx(x, v), pl: v[0], en: v[1], alts: v[2] || [], ans: me.ans, score: me.g.score, why: me.g.why }); }
     catch (e) { me.les = { err: AI.humanError(e) }; }
     me.lesBusy = false; if (PTS === me && screen === 'pathx' && me.ph === 'a') renderPathEx();
   }
@@ -4481,7 +4513,7 @@
     else if (ptOkList(v).some(a => ptNorm(a) === ptNorm(ans))) g = { score: 100, sens: 40, kon: 40, rest: 20, local: true, why: '' };
     else if (AI.enabled()) {
       PTS.ph = 'c'; renderPathEx();
-      try { const a = await AI.pathGrade({ lv: x.st.lv, stage: x.st.name, rule: x.st.rule, ctx: x.p.c, pl: v[0], en: v[1], alts: v[2] || [], ans });
+      try { const a = await AI.pathGrade({ lv: x.st.lv, stage: x.st.name, rule: x.st.rule, ctx: ptCtx(x, v), pl: v[0], en: v[1], alts: v[2] || [], ans });
         g = Object.assign(a, { score: a.sens + a.kon + a.rest }); if (a.kon < 30) g.score = Math.min(g.score, 79);
       } catch (e) { g = null; toast('AI nie odpowiada (' + AI.humanError(e) + ') — porównuję ze wzorem.'); }
       if (screen !== 'pathx' || !PTS) return;
@@ -4507,17 +4539,17 @@
   }
   function ptTestSummary() {
     screen = 'pathx';
-    const S = ptStages(), st = S.find(z => z.id === PTS.test), R = PTS.res, pass = ptTestFinish(st, R), L = ptLvName(), min = Math.max(1, Math.round((Date.now() - PTS.t0) / 60000));
+    const S = ptStages(), EX = PTS.exam, st = EX ? { name: 'Egzamin ' + EX, lv: EX } : S.find(z => z.id === PTS.test), R = PTS.res, pass = EX ? ptExamFinish(EX, R) : ptTestFinish(st, R), L = ptLvName(), TH = EX ? 80 : PT_TEST_MIN, min = Math.max(1, Math.round((Date.now() - PTS.t0) / 60000));
     try { Sound.play(pass ? 'kStreak' : 'kOk'); } catch (e) { }
-    const bad = R.filter(z => z.score < PT_TEST_MIN).map(z => '<div class="pt-li"><span>' + esc(z.pl) + '</span><b>' + z.score + '%</b></div>').join('') || '<div class="pt-li"><span>Wszystkie na 95% i więcej</span><b>✓</b></div>';
+    const bad = R.filter(z => z.score < TH).map(z => '<div class="pt-li"><span>' + esc(z.pl) + '</span><b>' + z.score + '%</b></div>').join('') || '<div class="pt-li"><span>Wszystkie na ' + TH + '% i więcej</span><b>✓</b></div>';
     ptShell('<div class="pt-c"><button class="pt-ic" id="ptBack" title="Wróć do ścieżki (Esc)">' + ptIc(PTI.back) + '</button></div><div class="pt-c pt-ttl"><h1>Spraw-<br>dzian</h1></div>' +
-      '<div class="pt-c pt-kv" style="grid-column:span 2"><span class="pt-lbl">Etap ' + (S.indexOf(st) + 1) + ' · ' + st.lv + '</span><b>' + esc(st.name) + '</b><small>' + R.length + ' zdań · ' + min + ' min</small></div>' +
-      '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Wynik</span><b style="color:' + (pass ? '#4A8CCB' : '#B5523B') + '">' + (pass ? 'ZALICZONY' : 'NIE TYM RAZEM') + '</b><small>' + R.filter(z => z.score >= PT_TEST_MIN).length + ' z ' + R.length + ' zdań na 95%+</small></div>' +
+      '<div class="pt-c pt-kv" style="grid-column:span 2"><span class="pt-lbl">' + (EX ? 'Poziom ' + EX : 'Etap ' + (S.indexOf(st) + 1) + ' · ' + st.lv) + '</span><b>' + esc(st.name) + '</b><small>' + R.length + ' zdań · ' + min + ' min</small></div>' +
+      '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Wynik</span><b style="color:' + (pass ? '#4A8CCB' : '#B5523B') + '">' + (pass ? 'ZALICZONY' : 'NIE TYM RAZEM') + '</b><small>' + R.filter(z => z.score >= TH).length + ' z ' + R.length + ' zdań na ' + TH + '%+' + (EX ? ' · potrzeba ' + PT_EX_OK : '') + '</small></div>' +
       '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Poziom gramatyki</span><b>' + L.lv + ' · etap ' + L.k + '</b><small>z ' + L.of + '</small></div>' +
-      '<div class="pt-sum"><div><span class="pt-lbl">Najsłabsze zdanie</span><div class="pt-big">' + (R.length ? Math.min(...R.map(z => z.score)) : 0) + '%</div><div class="pt-li"><span>średnio</span><b>' + (R.length ? Math.round(R.reduce((a, z) => a + z.score, 0) / R.length) : 0) + '%</b></div><div class="pt-li"><span>próg</span><b>każde 95%</b></div></div>' +
-      '<div><span class="pt-lbl">Poniżej 95%</span>' + bad + '</div>' +
-      '<div><span class="pt-lbl">Co dalej</span><div class="pt-li"><span>' + (pass ? 'Wzory etapu' : 'Kolejna próba') + '</span><b>' + (pass ? '3 kropki ✓' : 'jutro') + '</b></div><div class="pt-li"><span>' + (pass ? 'Następny etap' : 'Do tego czasu') + '</span><b>' + (pass ? esc((S[S.indexOf(st) + 1] || {}).name || '—') : 'ćwicz te wzory') + '</b></div></div></div>' +
-      '<div class="pt-c pt-note" style="grid-column:span 6"><span>' + (pass ? 'Etap zaliczony na nowych zdaniach. Jego wzory dalej wracają w mieszance z poprzednich etapów — jeśli coś się zatrze, kropki spadną.' : 'Liczy się każde zdanie: jedno poniżej 95% wystarczy, żeby spróbować jutro. Kropki wzorów się nie zmieniły.') + '</span></div>' +
+      '<div class="pt-sum"><div><span class="pt-lbl">Najsłabsze zdanie</span><div class="pt-big">' + (R.length ? Math.min(...R.map(z => z.score)) : 0) + '%</div><div class="pt-li"><span>średnio</span><b>' + (R.length ? Math.round(R.reduce((a, z) => a + z.score, 0) / R.length) : 0) + '%</b></div><div class="pt-li"><span>próg</span><b>' + (EX ? PT_EX_OK + ' z 20 na 80%' : 'każde 95%') + '</b></div></div>' +
+      '<div><span class="pt-lbl">Poniżej ' + TH + '%</span>' + bad + '</div>' +
+      '<div><span class="pt-lbl">Co dalej</span>' + (EX ? '<div class="pt-li"><span>' + (pass ? 'Poziom gramatyki' : 'Kolejna próba') + '</span><b>' + (pass ? esc(L.lv) + ' ✓' : 'jutro') + '</b></div><div class="pt-li"><span>' + (pass ? 'Następny etap' : 'Do tego czasu') + '</span><b>' + (pass ? esc(L.st.name) : 'powtórki i mieszanka') + '</b></div>' : '<div class="pt-li"><span>' + (pass ? 'Wzory etapu' : 'Kolejna próba') + '</span><b>' + (pass ? '3 kropki ✓' : 'jutro') + '</b></div><div class="pt-li"><span>' + (pass ? 'Następny etap' : 'Do tego czasu') + '</span><b>' + (pass ? esc((S[S.indexOf(st) + 1] || {}).name || '—') : 'ćwicz te wzory') + '</b></div>') + '</div></div>' +
+      '<div class="pt-c pt-note" style="grid-column:span 6"><span>' + (EX ? (pass ? 'Egzamin zdany — poziom ' + EX + ' zamknięty. Jego wzory dalej wracają w powtórkach i mieszance.' : 'Do zdania potrzeba ' + PT_EX_OK + ' z 20 zdań na 80%. Kolejna próba jutro; w międzyczasie ćwicz zwykłe porcje.') : pass ? 'Etap zaliczony na nowych zdaniach. Jego wzory dalej wracają w mieszance z poprzednich etapów — jeśli coś się zatrze, kropki spadną.' : 'Liczy się każde zdanie: jedno poniżej 95% wystarczy, żeby spróbować jutro. Kropki wzorów się nie zmieniły.') + '</span></div>' +
       ptTile('ptHome', 'home', 'Ścieżka', '', 'pt-go', 'Enter'));
     const back = () => { PTS = null; go('path'); };
     $('#ptBack').onclick = back; $('#ptHome').onclick = back;

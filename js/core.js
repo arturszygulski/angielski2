@@ -881,6 +881,17 @@ window.AI = (function () {
     const cl = (v, m) => Math.max(0, Math.min(m, Math.round(+v || 0)));
     return { sens: cl(r.sens, 40), kon: cl(r.konstrukcja, 40), rest: cl(r.reszta, 20), fix: r.fix || '', why: r.why || '', alt: !!r.alt_ok, errors: (r.errors || []).slice(0, 3) };
   }
+  /* upd504: Egzamin poziomu — świeże zdania z całego poziomu, za każdym razem nowe */
+  async function pathExam(o) {
+    const sys = 'Układasz egzamin z tłumaczenia z polskiego na angielski dla dorosłego Polaka, poziom ' + o.lv + '. Ułóż dokładnie ' + o.n + ' NOWYCH zdań, które sprawdzają konstrukcje etapów podanych niżej — mniej więcej równo z każdego etapu, w losowej kolejności. ' +
+      'Około ' + o.which + ' zdań ma być typu „który czas?”: polskie zdanie samo nie zdradza czasu, decyduje kontekst (np. „Pracuję w domu.” przy „Kolega dzwoni i pyta, gdzie jesteś” = Present Continuous). ' +
+      'Zdania krótkie (4–10 słów), naturalne, codzienne, słownictwo z poziomu ' + o.lv + '; nie kopiuj przykładów. Polskie zdanie ma brzmieć naturalnie i jednoznacznie (z kontekstem) wymuszać jedną konstrukcję. ' +
+      'stage: id etapu z listy. ctx: krótki kontekst po polsku (jak „Mówisz o pracy:”). en: najbardziej naturalna wersja (brytyjska pisownia), alts: inne w pełni poprawne wersje (0–3).';
+    const user = 'Etapy:\n' + o.stages.map(s => s.id + ' — ' + s.name + ' (' + (s.rule || '') + ')').join('\n');
+    const schema = { type: 'object', properties: { items: { type: 'array', items: { type: 'object', properties: { stage: { type: 'string' }, ctx: { type: 'string' }, pl: { type: 'string' }, en: { type: 'string' }, alts: { type: 'array', items: { type: 'string' } } }, required: ['stage', 'ctx', 'pl', 'en'] } } }, required: ['items'] };
+    const r = await callJSON(sys, user, 3500, 60000, schema);
+    return (r.items || []).filter(t => t && t.pl && t.en);
+  }
   /* upd502: Ścieżka zdań — zdania-bliźniaki z błędu Artura (ta sama konstrukcja i pułapka, inne słowa) */
   async function pathTwins(o) {
     const sys = 'Układasz zdania do ćwiczenia tłumaczenia z polskiego na angielski dla dorosłego Polaka (poziom ' + o.lv + '). Etap ćwiczy: „' + o.stage + '” (' + (o.rule || '') + ').\n' +
@@ -903,7 +914,7 @@ window.AI = (function () {
     const schema = { type: 'object', properties: { twoja: { type: 'string' }, regula: { type: 'string' }, pulapka: { type: 'string' }, przyklady: { type: 'array', items: { type: 'object', properties: { pl: { type: 'string' }, en: { type: 'string' } }, required: ['pl', 'en'] } } }, required: ['twoja', 'regula', 'pulapka', 'przyklady'] };
     return callJSON(sys, user, 900, 30000, schema);
   }
-  return { enabled, punctLines, pathGrade: smart(pathGrade), pathLesson: smart(pathLesson), pathTwins: smart(pathTwins), guidePlan: smart(guidePlan), topicPack: smart(topicPack), askFree: smart(askFree), chatWords, memHook: smart(memHook), stubDrill: smart(stubDrill), hardDrill: smart(hardDrill), trVariants, checkAnswer: smart(checkAnswer), checkTypo, checkSentence: smart(checkSentence), makeExamples, analyzeMistakes, explainPhrase: smart(explainPhrase), translateSentence, askAboutText: smart(askAboutText), trIntro: smart(trIntro), trJudge: smart(trJudge), trRetell: smart(trRetell), trBack, punctuate, newWords, translateBatch, judgeTranslation: smart(judgeTranslation), makeListening, makeTenseItems, makeDistractors, enDefs, simpleSentences, ygOptions: smart(ygOptions), checkSentences, vetWords: smart(vetWords), reviewSentence: smart(reviewSentence), talkTurn, talkHint, talkSummary: smart(talkSummary), explainMistake: smart(explainMistake), discussMistake: smart(discussMistake), simplifySentence, test, testSmart: async () => { smartErr = ''; await smart(test)(); if (smartErr) throw new AIError(400, smartErr); return true; }, smartErr: () => smartErr, bad: () => (Store.data.aiBad || null), lastModel: () => lastModel, lastAt: () => lastAt, humanError };
+  return { enabled, punctLines, pathGrade: smart(pathGrade), pathLesson: smart(pathLesson), pathTwins: smart(pathTwins), pathExam: smart(pathExam), guidePlan: smart(guidePlan), topicPack: smart(topicPack), askFree: smart(askFree), chatWords, memHook: smart(memHook), stubDrill: smart(stubDrill), hardDrill: smart(hardDrill), trVariants, checkAnswer: smart(checkAnswer), checkTypo, checkSentence: smart(checkSentence), makeExamples, analyzeMistakes, explainPhrase: smart(explainPhrase), translateSentence, askAboutText: smart(askAboutText), trIntro: smart(trIntro), trJudge: smart(trJudge), trRetell: smart(trRetell), trBack, punctuate, newWords, translateBatch, judgeTranslation: smart(judgeTranslation), makeListening, makeTenseItems, makeDistractors, enDefs, simpleSentences, ygOptions: smart(ygOptions), checkSentences, vetWords: smart(vetWords), reviewSentence: smart(reviewSentence), talkTurn, talkHint, talkSummary: smart(talkSummary), explainMistake: smart(explainMistake), discussMistake: smart(discussMistake), simplifySentence, test, testSmart: async () => { smartErr = ''; await smart(test)(); if (smartErr) throw new AIError(400, smartErr); return true; }, smartErr: () => smartErr, bad: () => (Store.data.aiBad || null), lastModel: () => lastModel, lastAt: () => lastAt, humanError };
 })();
 
 /* ---------- Mowa (syntezator przeglądarki) ---------- */

@@ -1356,3 +1356,8 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Kafelek „Sprawdzian” (S) na ścieżce dla bieżącego etapu: 10 zdań (`ptBuildTest`: każdy wzór raz + 2 drugie wersje), wersje następne po ostatnio widzianej (`x.tv`), bez podpowiedzi i wzoru, bez kropek, bliźniaków i ponownego wstawiania.
 - Każde zdanie ≥95% (`PT_TEST_MIN`) → `pd.pass[st]`, wzory lv ≥3 (due +7 dni). Raz dziennie na etap (`pd.test[st].d`, start też się liczy); można bez wcześniejszej nauki.
 - Podsumowanie `ptTestSummary`. Egzamin poziomu (20 zdań) przemianowany z „Sprawdzian A1” na „Egzamin A1”. Dodatkowa porcja: „kropki — tylko w powtórkach na czas”.
+
+## upd504 — v1.206: Egzamin poziomu
+- Po zaliczeniu wszystkich etapów poziomu `ptExamDue()` → kafelek „Egzamin A1” (S) i aktywna karta w kolumnie poziomu; `ptCurIdx` nie wchodzi do kolejnego poziomu bez `pd.exam[lv].pass`.
+- `ptBuildExam`: 20 świeżych zdań z `AI.pathExam` (Sonnet, ok. 4 „który czas?”, kontekst per zdanie), bez AI — kolejne wersje z etapów. Zaliczenie ≥16 z 20 na 80%. Raz dziennie (`pd.examTry`). Bez podpowiedzi, kropek i bliźniaków; nagłówek nie zdradza etapu.
+- Wersja wzoru może mieć własny kontekst `v[4]` (`ptCtx`) — pod zdania „który czas?”.
