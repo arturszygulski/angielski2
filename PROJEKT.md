@@ -1334,3 +1334,11 @@ Wszystkie wg głośności i przełącznika dźwięków.
 ## upd499 — v1.201: Ścieżka zdań — krótsze dźwięki, lektor po dźwięku
 - Kalimba krótsza (kTop ~0,3 s, kOk ~0,2 s, „pyk” 0,07 s, seria ~0,5 s); „pyk” zaraz po tonie.
 - Lektor (speakAfter) startuje dopiero po dźwięku: `PTS.sndWait` 600 ms (+150 przy kropce), 900 ms przy serii; bez dźwięku od razu.
+
+## upd500 — v1.202: gramatyka = Ścieżka zdań (zgoda Artura 29.12.2026)
+- Jednorazowo `D().gramPath = dzień`: `hist().grammar = []`, `recordLevels('path')`. Historia dni (`days[].sk`) bez zmian.
+- `levels().grammar` = poziom CEFR bieżącego etapu ścieżki; `promoteReady('grammar')` wyłączone.
+- `skStat(type)`: Przetłumacz / Ułóż zdanie / Znajdź błąd / Czasy liczą się do `vocab` (pushHist i `t.sk`). Błędy nadal trafiają do Moje błędy.
+- Do gramatyki (`pushHist('grammar')`, `t.sk.grammar`) liczy się tylko pierwsza odpowiedź dnia dla wzoru w ścieżce (zaliczona przy ≥80%).
+- Statystyki: kafelek Gramatyka = postęp etapów poziomu (`ptGramInfo`), opis w „Skąd ten poziom?”; „Poziom zdań” → „Trudność zdań w ćwiczeniach”.
+- Krok po kroku: krok „Ścieżka zdań” (mode 'path') zamiast ćwiczeń gramatycznych; koniec porcji / Esc wraca do planu.

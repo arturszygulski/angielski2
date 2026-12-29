@@ -311,6 +311,7 @@
     const p = D().profile;
     if (!p.levels) p.levels = { vocab: 1, grammar: 1, listening: 1 };
     if (p.levels.speaking == null) p.levels.speaking = p.levels.listening;
+    if (D().gramPath) { try { const S = ptStages(), lvn = S[ptCurIdx()].lv, i = L.indexOf(lvn); if (i >= 0) p.levels.grammar = i; } catch (e) { } } // upd500: gramatyka = Ścieżka zdań
     return p.levels;
   }
   function overallLevel() { const l = levels(); return Math.round((l.vocab + l.grammar + l.listening + l.speaking) / 4); }
@@ -324,6 +325,9 @@
     if (m.l != null && !m.e && !m.h) { const sl = skLv(skill); const c = sl[m.l] || (sl[m.l] = [0, 0]); c[0]++; if (ok) c[1]++; } // trwałe liczniki per poziom
     if (a.length > 200) a.splice(0, a.length - 200);
   }
+  /* upd500: od przejścia na Ścieżkę zdań ćwiczenia ze zdaniami (Przetłumacz, Ułóż zdanie, Znajdź błąd, Czasy) liczą się jako słownictwo w zdaniach */
+  const skStat = t => { const k = TYPES[t] ? TYPES[t].skill : 'vocab'; return k === 'grammar' && D().gramPath ? 'vocab' : k; };
+  function ptGramInfo() { const S = ptStages(), ci = ptCurIdx(), st = S[ci], inLv = S.filter(x => x.lv === st.lv), done = inLv.filter(x => S.indexOf(x) < ci || ptStageInfo(x).passed).length; return { lv: st.lv, k: inLv.indexOf(st) + 1, of: inLv.length, p: Math.round(done / inLv.length * 100) }; }
   const EASY_TYPES = { choice: 1, particle: 1, tense_c: 1 };
   /* awans: 40 „uczciwych” odpowiedzi (bez łatwych wersji i podpowiedzi, zadania z poziomu lub wyżej) od ostatniej zmiany poziomu,
      ≥85% dobrze, z co najmniej 5 różnych dni, i nie częściej niż co 14 dni */
@@ -357,6 +361,7 @@
     return { n: f.length, acc: f.length ? ok / f.length : null, days, wait };
   }
   function promoteReady(sk) {
+    if (sk === 'grammar' && D().gramPath) return false;
     if (levels()[sk] >= 4) return false;
     const s = promoteStatus(sk);
     return s.n >= PROMO_N && s.acc >= PROMO_ACC && s.days >= PROMO_DAYS && s.wait === 0;
@@ -693,6 +698,7 @@
 
   function go(name, arg) {
     if (name === 'home') TZ_FROM = ''; // upd495
+    if (!D().gramPath && Store.data && D().profile) { D().gramPath = U.dayKey(); hist().grammar = []; recordLevels('path'); Store.save(); } // upd500: jednorazowo — gramatyka od dziś ze Ścieżki zdań (reset do A1, historia dni bez zmian)
     keyHandler = null;
     hookClose();
     const tst = document.querySelector('.toast'); if (tst) tst.remove();
@@ -1063,13 +1069,14 @@
     const vm = Math.round(mastery(lv.vocab) * 100);
     /* kolumny: pasy A1–C1, wypełnione do poziomu + postęp w bieżącym pasie (słownictwo: część słów poziomu; reszta: postęp do awansu) */
     const promoPct = sk => {
+      if (sk === 'grammar' && D().gramPath) return ptGramInfo().p;
       if (lv[sk] >= L.length - 1) return 100;
       if (promoteReady(sk)) return 100;
       const s = promoteStatus(sk), PD = PROMO_GAP;
       const parts = [Math.min(1, s.n / PROMO_N), s.acc == null ? 0 : Math.min(1, s.acc / PROMO_ACC), Math.min(1, s.days / PROMO_DAYS), Math.min(1, (PD - s.wait) / PD)];
       return Math.round(Math.min.apply(null, parts) * 100); // najsłabszy warunek decyduje (uczciwiej niż średnia)
     };
-    const promoTip = sk => { const s = promoteStatus(sk), a = accuracy(sk); return 'Do awansu: odpowiedzi ' + Math.min(s.n, PROMO_N) + '/' + PROMO_N + ' · trafność ' + (s.acc == null ? '—' : Math.round(s.acc * 100) + '%') + ' (min. ' + Math.round(PROMO_ACC * 100) + '%) · dni nauki ' + Math.min(s.days, PROMO_DAYS) + '/' + PROMO_DAYS + (s.wait ? ' · jeszcze ' + s.wait + ' dni od ostatniej zmiany' : '') + (a != null ? '\nTrafność ostatnio: ' + a + '%' : ''); };
+    const promoTip = sk => { if (sk === 'grammar' && D().gramPath) { const gi = ptGramInfo(), a = accuracy('grammar'); return 'Gramatyka liczona ze Ścieżki zdań: ' + gi.lv + ' · etap ' + gi.k + ' z ' + gi.of + '. Postęp: ukończone etapy poziomu ' + gi.lv + '.' + (a != null ? '\nZaliczone pierwsze odpowiedzi dnia: ' + a + '%' : ''); } const s = promoteStatus(sk), a = accuracy(sk); return 'Do awansu: odpowiedzi ' + Math.min(s.n, PROMO_N) + '/' + PROMO_N + ' · trafność ' + (s.acc == null ? '—' : Math.round(s.acc * 100) + '%') + ' (min. ' + Math.round(PROMO_ACC * 100) + '%) · dni nauki ' + Math.min(s.days, PROMO_DAYS) + '/' + PROMO_DAYS + (s.wait ? ' · jeszcze ' + s.wait + ' dni od ostatniej zmiany' : '') + (a != null ? '\nTrafność ostatnio: ' + a + '%' : ''); };
     const top = lv => lv >= L.length - 1;
     const skTile = (sk, nm, c, dim) => {
       const p = dim ? 0 : promoPct(sk);
@@ -1078,7 +1085,7 @@
     const skData = [
       { sk: 'vocab', name: 'Słownictwo', lv: lv.vocab, p: vm, c: SK_COLORS.vocab, small: vm + '% słów ' + L[lv.vocab], tip: 'Znasz ' + vm + '% słów poziomu ' + L[lv.vocab] + ' z bazy programu.',
         per: (function () { const rows = vocabMap().rows; return rows.map(r => r.total ? Math.round((r.mast + r.known) / r.total * 100) : 0); })() },
-      skTile('grammar', 'Gramatyka', SK_COLORS.grammar, !typeEnabled('order') && !typeEnabled('error')),
+      skTile('grammar', 'Gramatyka', SK_COLORS.grammar, !D().gramPath && !typeEnabled('order') && !typeEnabled('error')),
       skTile('listening', 'Słuchanie', SK_COLORS.listening, !typeEnabled('dictation')),
       skTile('speaking', 'Mówienie', SK_COLORS.speaking, !typeEnabled('speak'))
     ];
@@ -2110,7 +2117,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.201'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.202'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2828,8 +2835,8 @@
       if (!it.simple && D().cards[c.id]) { const sr = stepUpdate(D().cards[c.id], it, kind, correct, elapsed, true, slowLimit) || {}; S.stepMsg = sr.msg || ''; }
       t.total++; S.total++;
       if (correct) { t.correct++; S.correct++; }
-      pushHist(TYPES[it.type].skill, correct, histMeta(it, c));
-      const skn = TYPES[it.type].skill; t.sk = t.sk || {}; const ska = t.sk[skn] || (t.sk[skn] = [0, 0]); ska[1]++; if (correct) ska[0]++;
+      pushHist(skStat(it.type), correct, histMeta(it, c));
+      const skn = skStat(it.type); t.sk = t.sk || {}; const ska = t.sk[skn] || (t.sk[skn] = [0, 0]); ska[1]++; if (correct) ska[0]++;
     } else if (isFirst) {
       S.first[c.id] = g;
       const prev = D().cards[c.id];
@@ -2848,9 +2855,9 @@
       } else t.reviews++;
       t.total++; S.total++;
       if (correct) { t.correct++; S.correct++; }
-      pushHist(TYPES[it.type].skill, correct, histMeta(it, c));
+      pushHist(skStat(it.type), correct, histMeta(it, c));
       // dzienna trafność każdej umiejętności — do przyszłych statystyk
-      const skn = TYPES[it.type].skill; t.sk = t.sk || {}; const ska = t.sk[skn] || (t.sk[skn] = [0, 0]); ska[1]++; if (correct) ska[0]++;
+      const skn = skStat(it.type); t.sk = t.sk || {}; const ska = t.sk[skn] || (t.sk[skn] = [0, 0]); ska[1]++; if (correct) ska[0]++;
     }
     if (g <= 2 && !S.struggled.includes(c.id)) S.struggled.push(c.id);
     if (isFirst && it.type === 'translate' && !it.stub && !it.fromText && it.w && WORDS.byId[it.w.id]) trAfter(it, c);
@@ -4303,6 +4310,7 @@
       if (score >= 80) { if (wasDue) { r.lv = Math.min(5, r.lv + 1); ch = 1; r.due = U.startOfDay(now) + PT_INT[r.lv] * U.DAY; } }
       else { if (score < 60 && r.lv > 0) { r.lv--; ch = -1; } r.due = U.startOfDay(now) + U.DAY; }
       r.day = today; r.last = score;
+      if (D().gramPath) { const g0 = D().profile.levels.grammar; if (levels().grammar !== g0) recordLevels('path'); pushHist('grammar', score >= 80, { h: PTS && PTS.hint ? 1 : 0, r: r.n > 1 ? 1 : 0, l: L.indexOf(x.st.lv) }); const t = Store.today(); t.sk = t.sk || {}; const g = t.sk.grammar || (t.sk.grammar = [0, 0]); g[1]++; if (score >= 80) g[0]++; }
     }
     Store.save(); return ch;
   }
@@ -4393,7 +4401,7 @@
         ptTile('ptSay', 'spk', 'Posłuchaj', '', '', 'V') + ptTile('ptLes', 'book', PTS.showLes ? 'Wynik' : 'Wyjaśnij', PTS.showLes ? 'wróć do oceny' : 'mini-lekcja', '', 'E') + ptTile('ptNext', 'next', 'Dalej', '', 'pt-go', 'Enter');
     }
     ptShell(head + body + tiles);
-    $('#ptBack').onclick = () => { PTS = null; go('path'); };
+    $('#ptBack').onclick = () => { const gd = PTS && PTS.guide; PTS = null; go(gd ? 'guide' : 'path'); };
     const inp = $('#ptIn');
     if (inp) { inp.oninput = () => { PTS.ans = inp.value; }; if (ph === 'q') setTimeout(() => { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }, 30); }
     if ($('#ptOk')) $('#ptOk').onclick = () => ptCheck();
@@ -4452,6 +4460,7 @@
     renderPathEx();
   }
   function ptSummary() {
+    if (PTS && PTS.guide) { const R = PTS.res, firsts = R.filter((z, i) => R.findIndex(y => y.id === z.id) === i); PTS = null; return guideStepDone({ total: firsts.length, correct: firsts.filter(z => z.score >= 80).length, xp: 0 }); }
     screen = 'pathx';
     const R = PTS.res, ok = R.filter(z => z.score >= 80).length, S = ptStages(), ci = ptCurIdx(), cur = S[ci], inf = ptStageInfo(cur), L = ptLvName(), min = Math.max(1, Math.round((Date.now() - PTS.t0) / 60000));
     const back = R.filter(z => z.score < 80).map(z => '<div class="pt-li"><span>' + esc(z.pl) + '</span><b>' + z.score + '%</b></div>').slice(0, 6).join('') || '<div class="pt-li"><span>Wszystko zaliczone</span><b>✓</b></div>';
@@ -7014,8 +7023,8 @@
         const due = monthTestDue();
         return ph('Umiejętności', skLegend) +
           '<div class="st-11"><div class="st-skl"><div class="st-lbl">Trafność ' + (mode === 'week' ? 'w tym tygodniu' : mode === 'month' ? 'w tym miesiącu' : 'od początku') + '</div>' + skillAccHtml(sd).replace(/^<h3>.*?<\/h3>/, '') +
-          '<div class="small-note">poziom rośnie przy trafności ≥ 85% — <button class="lnk2" id="sWhy">skąd ten poziom?</button></div>' + (levelHist().some(e => e.kind === 'test' && e.test) ? '<button class="btn small" id="sArch">Archiwum testów</button>' : '') + '</div>' +
-          '<div class="st-side"><div class="st-lbl">Poziom w czasie</div>' + levelsChartHtml() + kv('Poziom zdań', sentLevel() + ' / 5') +
+          '<div class="small-note">gramatyka — etapy Ścieżki zdań; słuchanie i mówienie — trafność ≥ 85% — <button class="lnk2" id="sWhy">skąd ten poziom?</button></div>' + (levelHist().some(e => e.kind === 'test' && e.test) ? '<button class="btn small" id="sArch">Archiwum testów</button>' : '') + '</div>' +
+          '<div class="st-side"><div class="st-lbl">Poziom w czasie</div>' + levelsChartHtml() + kv('Trudność zdań w ćwiczeniach', sentLevel() + ' / 5') +
           '<div class="st-kv"><span>' + (due ? 'Test miesiąca czeka na Ciebie' : 'Następny test miesiąca · ' + new Date(nextTestAt()).toLocaleDateString('pl-PL')) + '</span><span class="row" style="gap:8px">' + '<button class="btn small' + (due ? ' primary' : '') + '" id="sTest">Zrób test</button></span></div></div></div>';
       }
       if (tab === 'pr') return pronStatsHtml(mode);
@@ -8581,7 +8590,9 @@
     const nX = newExtraPool().slice(0, Math.min(3, newExtraLeftToday())).map(id => ({ id, isNew: true, newKind: 'extra' }));
     if (nW.length + nX.length) add({ type: 'new', title: 'Nowe słowa', mode: 'srs', why: 'Porcja nowych słów i ćwiczeń na dziś.', queue: U.shuffle(nW.concat(nX)) });
     // najsłabsza umiejętność
-    const sks = Object.keys(GUIDE_TYPES).map(sk => ({ sk, a: accuracy(sk), types: GUIDE_TYPES[sk].filter(t => typeEnabled(t) && !gameNote(t)) })).filter(x => x.types.length);
+    // upd500: gramatyka = porcja Ścieżki zdań (zamiast Znajdź błąd / Ułóż zdanie / Przetłumacz)
+    if (D().gramPath) { const n = ptTodayCount(); if (n) add({ type: 'path', title: 'Ścieżka zdań', mode: 'path', why: 'Gramatyka krok po kroku: ' + n + ' zdań na dziś (' + ptGramInfo().lv + ' · etap ' + ptGramInfo().k + ').' }); used.order = used.error = used.translate = 1; }
+    const sks = Object.keys(GUIDE_TYPES).filter(k => !(k === 'grammar' && D().gramPath)).map(sk => ({ sk, a: accuracy(sk), types: GUIDE_TYPES[sk].filter(t => typeEnabled(t) && !gameNote(t)) })).filter(x => x.types.length);
     sks.sort((x, y) => (x.a == null ? 60 : x.a) - (y.a == null ? 60 : y.a));
     for (const w of sks) {
       const t = w.types.slice().sort((a, b) => usage(useKey(a)) - usage(useKey(b)))[0], q = guideBlock(t, per);
@@ -8611,7 +8622,7 @@
     // dopełnienie najrzadziej używanym
     GUIDE_BLOCK.slice().sort((a, b) => usage(useKey(a)) - usage(useKey(b))).forEach(t => { if (steps.length < 3 && !used[t]) { const q = guideBlock(t, per); if (q) add({ type: t, title: USE_NAME[t], mode: 'play', why: 'Najrzadziej ćwiczone ostatnio.', queue: q }); } });
     // kolejność: powtórki i nowe na początku, audycja na końcu, reszta przemieszana rodzajem
-    const head = steps.filter(x => x.mode === 'srs'), tail = steps.filter(x => x.mode === 'listen'), mid = steps.filter(x => x.mode === 'play' || x.mode === 'pron' || x.mode === 'pronaz');
+    const head = steps.filter(x => x.mode === 'srs'), tail = steps.filter(x => x.mode === 'listen'), mid = steps.filter(x => x.mode === 'play' || x.mode === 'pron' || x.mode === 'pronaz' || x.mode === 'path');
     return head.slice(0, 1).concat(mid.slice(0, 1), head.slice(1), mid.slice(1), tail);
   }
   function startGuide() {
@@ -8644,6 +8655,7 @@
     const g = GUIDE, x = g && g.steps[gIdx(g)]; if (!x) return;
     if (x.mode === 'pron') return startPron(true);
     if (x.mode === 'pronaz') return startPronDrill(true);
+    if (x.mode === 'path') { const q = ptBuild(); if (!q.length) return guideStepDone({ total: 0, correct: 0, xp: 0, skip: true }); PTS = { q, i: 0, res: [], t0: Date.now(), guide: true }; return go('pathx'); }
     if (x.mode === 'listen') {
       LS = { phase: 'pick', lvl: levels().listening };
       go('listen');
@@ -8687,7 +8699,7 @@
     const mins = Math.max(0, Math.round((Store.today().sec - g.sec0) / 60));
     const res = x => x.res ? (x.res.total ? x.res.correct + '/' + x.res.total + ' dobrze' : 'pominięte') + (x.res.xp ? ' · +' + x.res.xp + ' XP' : '') : '';
     const RE = '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 4v5h-5"></path></svg>';
-    const gIc = x => ({ due: RE, trw: GAME_IC.translate, new: IC.book, hard: IC.flame, mistakes: IC.list, stub: IC.list, listen: IC.headphones, speak: IC.mic, dictation: IC.headphones })[x.type] || (x.mode === 'listen' ? IC.headphones : IC.gamepad);
+    const gIc = x => ({ due: RE, trw: GAME_IC.translate, new: IC.book, hard: IC.flame, mistakes: IC.list, stub: IC.list, listen: IC.headphones, speak: IC.mic, dictation: IC.headphones, path: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5"/></svg>' })[x.type] || (x.mode === 'listen' ? IC.headphones : IC.gamepad);
     const steps = '<section class="gd-steps">' + g.steps.map((x, k) => '<div class="gd-st' + (k === g.i ? ' cur' : '') + (k < g.i ? ' done redo' : '') + '"' + (k < g.i ? ' data-gback="' + k + '" role="button" tabindex="0" title="Kliknij, aby ' + (x.res && x.res.skip ? 'zrobić ten krok teraz' : 'zrobić ten krok jeszcze raz') + '"' : '') + '><span class="gd-dot">' + (k < g.i ? '✓' : k + 1) + '</span><b>' + esc(x.title) + '</b>' + (k < g.i && res(x) ? '<small>' + esc(res(x)) + '</small>' : '') + '</div>').join('') + '</section>';
     const meta = cur && cur.queue && cur.queue.length ? '<div class="gd-meta">' + cur.queue.length + ' ' + plKart(cur.queue.length) + '</div>' : '';
     app.innerHTML =
@@ -8922,6 +8934,9 @@
         const items = WORDS.list.filter(w => w.lvl === lv.vocab), c = D().cards;
         let kn = 0, lr = 0; items.forEach(w => { const x = c[w.id]; if (!x) return; if (x.state === 'known') kn++; else if ((x.s || 0) >= 10) lr++; });
         parts.push('<div class="small-note">Awans przy 80% opanowanych słów poziomu ' + L[lv.vocab] + ': teraz <b>' + pct(kn + lr, items.length) + '</b> (' + (kn + lr) + ' z ' + items.length + ') — w tym <b>' + kn + '</b> z „Umiem to” i <b>' + lr + '</b> wyuczonych w powtórkach.</div>');
+      } else if (k === 'grammar' && D().gramPath) {
+        const gi = ptGramInfo();
+        parts.push('<div class="small-note">Gramatyka liczy się ze <b>Ścieżki zdań</b> (od ' + esc(D().gramPath) + '): ' + gi.lv + ' · etap ' + gi.k + ' z ' + gi.of + '. Etap zalicza 80% wzorów z 3 kropkami. Do trafności liczy się tylko pierwsza odpowiedź dnia dla wzoru (zaliczona = 80% lub więcej). Ćwiczenia ze zdaniami liczą się teraz do słownictwa.</div>');
       } else {
         const ps = promoteStatus(k);
         parts.push('<div class="small-note">Do awansu: ' + PROMO_N + ' uczciwych odp. z ≥85% dobrze, z ' + PROMO_DAYS + ' różnych dni, min. ' + PROMO_GAP + ' dni od ostatniej zmiany. Teraz: <b>' + ps.n + '/' + PROMO_N + '</b> odp. · <b>' + (ps.acc == null ? '—' : Math.round(ps.acc * 100) + '%') + '</b> · dni: <b>' + Math.min(ps.days, PROMO_DAYS) + '/' + PROMO_DAYS + '</b>' + (ps.wait ? ' · jeszcze ' + ps.wait + ' dni przerwy' : '') + (lv[k] >= 4 ? ' (to już najwyższy poziom)' : '') + '</div>');
