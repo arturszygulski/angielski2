@@ -1376,3 +1376,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 ## upd509 — v1.211: Czasy — strzałka powrotu i liczba odpowiedzi
 - Lista Czasów z `home2`: domek + strzałka (Esc); z wejścia ze Ścieżki strzałka wraca na ścieżkę.
 - Przy trafności czasu liczba odpowiedzi („7 odp.”, z ostatnich ≤20; trafność od 5 odpowiedzi) + podpowiedź w title.
+
+## upd510 — v1.212: kafelek „Etapy” zamiast „Ścieżka” z domkiem
+- Podsumowanie sprawdzianu/egzaminu: „Etapy” (ikona ścieżki, Esc) + zielony „Ćwicz dalej” (Enter — porcja; po zaliczonym etapie nowy etap). Podsumowanie porcji: „Etapy” zamiast „Ścieżka”. Domek tylko dla strony głównej.
