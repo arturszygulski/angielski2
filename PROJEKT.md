@@ -1351,3 +1351,8 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Limity: 2 na wzór (`PT_TW_MAX`), 10 dziennie (`PT_TW_DAY`, `pd.twDay`).
 - `ptVs(x)` = wersje z treści + bliźniaki; nowy bliźniak (bez `seen`) idzie jako pierwsza wersja przy następnym razie.
 - Znaczek „z Twojego błędu” w kontekście i w „Ten wzór”; kafelek „Usuń” (Del) na ekranie oceny usuwa bliźniaka.
+
+## upd503 — v1.205: Sprawdzian etapu
+- Kafelek „Sprawdzian” (S) na ścieżce dla bieżącego etapu: 10 zdań (`ptBuildTest`: każdy wzór raz + 2 drugie wersje), wersje następne po ostatnio widzianej (`x.tv`), bez podpowiedzi i wzoru, bez kropek, bliźniaków i ponownego wstawiania.
+- Każde zdanie ≥95% (`PT_TEST_MIN`) → `pd.pass[st]`, wzory lv ≥3 (due +7 dni). Raz dziennie na etap (`pd.test[st].d`, start też się liczy); można bez wcześniejszej nauki.
+- Podsumowanie `ptTestSummary`. Egzamin poziomu (20 zdań) przemianowany z „Sprawdzian A1” na „Egzamin A1”. Dodatkowa porcja: „kropki — tylko w powtórkach na czas”.
