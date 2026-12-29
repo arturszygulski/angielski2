@@ -1073,9 +1073,28 @@ window.Sound = (function () {
     [67, 72, 76, 79].forEach((m, k) => hit(N(m), k * 0.11, 0.35, 1.1));
     [72, 76, 79, 84].forEach(m => hit(N(m), 0.5, 0.5, 0.65));
   }
+  /* upd497: kalimba z pogłosem — nagrody w Ścieżce zdań. nuty: [midi, start s, wygaszanie s, głośność] */
+  function kal(c, base, notes) {
+    const out = c.createGain(); out.gain.value = 1; out.connect(c.destination);
+    [[0.037, .3], [0.061, .22], [0.097, .15], [0.149, .1], [0.23, .06]].forEach(([dl, gg]) => { const d = c.createDelay(0.5), g = c.createGain(); d.delayTime.value = dl; g.gain.value = gg; out.connect(d); d.connect(g); g.connect(c.destination); });
+    const N = m => 440 * Math.pow(2, (m - 69) / 12);
+    notes.forEach(([m, st0, dec, amp]) => [[1, 1, 1], [5.4, .12, .12], [11, .03, .05]].forEach(([mul, a, dm]) => {
+      const o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + st0, tau = dec * dm;
+      o.type = 'sine'; o.frequency.value = N(m) * mul;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(base * amp * a, t0 + 0.004); g.gain.setTargetAtTime(0.0001, t0 + 0.004, tau);
+      o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + tau * 7 + 0.05);
+    }));
+  }
+  const K = {
+    kTop:    [[76, 0, .3, 1], [79, .1, .3, .95], [84, .2, .55, 1]],
+    kOk:     [[79, 0, .55, .9]],
+    kStreak: [[72, 0, .25, .8], [76, .09, .25, .8], [79, .18, .25, .85], [84, .27, .3, .9], [88, .4, .7, 1], [84, .4, .7, .45]],
+    kDot:    [[91, 0, .12, .45]]
+  };
   function play(name) {
     if (!on()) return;
     const c = getCtx(); if (!c) return;
+    if (K[name]) { kal(c, 0.12 * (st().volume == null ? 50 : st().volume) / 100, K[name]); return; }
     if (name === 'fanfare') { fanfare(c, 0.11 * (st().volume == null ? 50 : st().volume) / 100); return; }
     const base = 0.11 * (st().volume == null ? 50 : st().volume) / 100;
     const soft = name === 'bad' || name === 'idk';

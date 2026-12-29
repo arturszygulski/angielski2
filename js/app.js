@@ -2110,7 +2110,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.198'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.199'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4435,6 +4435,14 @@
     if (PTS.hint && r.lv >= 2 && g.score > 79) { g.score = 79; g.why = (g.why ? g.why + ' ' : '') + 'Z podpowiedzią najwyżej 79%.'; }
     PTS.g = g; PTS.ans = ans; PTS.ch = ptApply(x, g.score); PTS.lvAfter = ptD().p[x.id].lv; PTS.ph = 'a'; PTS.said = false;
     PTS.res.push({ id: x.id, score: g.score, kind: x.kind, pl: v[0], ch: PTS.ch });
+    /* upd497: nagrody dźwiękowe — 95–100 trzy tony, 80–94 jeden ton, poniżej cisza; seria 5×≥95 melodyjka; kropka w górę „pyk” */
+    PTS.streak = g.score >= 95 ? (PTS.streak || 0) + 1 : 0;
+    try {
+      const big = PTS.streak && PTS.streak % 5 === 0;
+      if (big) { Sound.play('kStreak'); toast('Seria ' + PTS.streak + '! ' + PTS.streak + ' zdań z rzędu na 95% i więcej.'); }
+      else if (g.score >= 95) Sound.play('kTop'); else if (g.score >= 80) Sound.play('kOk');
+      if (PTS.ch > 0) setTimeout(() => { try { Sound.play('kDot'); } catch (e) { } }, big ? 900 : g.score >= 95 ? 650 : 450);
+    } catch (e) { }
     if (g.score < 60 && !PTS.q.slice(PTS.i + 1).some(q => q.id === x.id)) PTS.q.splice(Math.min(PTS.q.length, PTS.i + 3), 0, Object.assign({}, x, { kind: 'again' }));
     renderPathEx();
   }

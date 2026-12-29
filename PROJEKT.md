@@ -1319,3 +1319,9 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Gdy plan dnia zrobiony, kafelek „Dalej” (ścieżka i podsumowanie) daje dodatkową porcję (`ptBuildExtra`): kolejne nowe wzory z bieżącego etapu ponad dzienny limit + utrwalanie poznanych (najpierw niećwiczone dziś, najsłabsze, najwcześniej do powtórki).
 - Podsumowanie: „Powtórz” (R) — te same wzory jeszcze raz, w kolejnych wersjach; „Dalej” (Enter) — reszta planu albo dodatkowa porcja.
 - Kropki bez zmian zasad: rosną tylko za 1. odpowiedź dnia w powtórce na czas; dodatkowe ćwiczenie utrwala, ale ich nie nabija (zły wynik w 1. odpowiedzi dnia nadal obniża).
+
+## upd497 — v1.199: Ścieżka zdań — nagrody dźwiękowe
+- Kalimba z pogłosem (`Sound.kal`, nazwy kTop/kOk/kStreak/kDot w core.js): 95–100% trzy tony w górę; 80–94% jeden ciepły ton; poniżej 80% cisza.
+- Seria: co 5 zdań z rzędu ≥95% (`PTS.streak`) melodyjka + toast „Seria 5!”.
+- Kropka w górę: krótkie wysokie „pyk” po głównym dźwięku.
+- Wyłącza je ogólny przełącznik dźwięków / głośność w Ustawieniach.
