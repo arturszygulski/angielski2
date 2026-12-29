@@ -1314,3 +1314,8 @@ Wszystkie wg głośności i przełącznika dźwięków.
 ## upd495 — v1.197: Ścieżka zdań — mini-lekcja, powrót z Czasów
 - Po ocenie kafelek „Wyjaśnij” (E): AI (Sonnet, `AI.pathLesson`) robi mini-lekcję na Twoim zdaniu — Twoja wersja (co działa / czym różni się „też dobrze”), reguła na tym przykładzie, typowa pułapka Polaka, 3 nowe przykłady. „Wynik” wraca do oceny. Lekcja zapamiętana do końca zdania.
 - Czasy otwarte ze ścieżki (kafelek Czasy, klawisz C, Wzory etapu bez reguły) → strzałka i Esc wracają na ścieżkę (`TZ_FROM`); z ekranu głównego jak dotąd do strony głównej.
+
+## upd496 — v1.198: Ścieżka zdań — bez „końca na dziś”
+- Gdy plan dnia zrobiony, kafelek „Dalej” (ścieżka i podsumowanie) daje dodatkową porcję (`ptBuildExtra`): kolejne nowe wzory z bieżącego etapu ponad dzienny limit + utrwalanie poznanych (najpierw niećwiczone dziś, najsłabsze, najwcześniej do powtórki).
+- Podsumowanie: „Powtórz” (R) — te same wzory jeszcze raz, w kolejnych wersjach; „Dalej” (Enter) — reszta planu albo dodatkowa porcja.
+- Kropki bez zmian zasad: rosną tylko za 1. odpowiedź dnia w powtórce na czas; dodatkowe ćwiczenie utrwala, ale ich nie nabija (zły wynik w 1. odpowiedzi dnia nadal obniża).

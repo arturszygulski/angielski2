@@ -2110,7 +2110,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.197'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.198'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4276,6 +4276,17 @@
     q = U.shuffle(q); q.forEach(x => { if (x.kind === 'rev' && x.st !== cur) x.kind = 'mix'; });
     return q;
   }
+  /* upd496: „Dalej” po planie dnia — dodatkowa porcja: kolejne nowe wzory z bieżącego etapu (ponad limit) + utrwalanie poznanych, najdawniej ćwiczone najpierw.
+     Kropki nadal tylko za 1. odpowiedź dnia i tylko dla powtórek na czas — dodatkowe ćwiczenie nie „nabija” kropek. */
+  function ptBuildExtra(ids) {
+    const pd = ptD(), S = ptStages(), ci = ptCurIdx(), cur = S[ci], today = U.dayKey();
+    const all = S.slice(0, ci + 1).filter(s => s.p).flatMap(ptPats);
+    if (ids) return U.shuffle(all.filter(x => ids.indexOf(x.id) >= 0).map(x => Object.assign({ kind: 'again' }, x)));
+    const fresh = cur && cur.p ? ptPats(cur).filter(x => !pd.p[x.id]).slice(0, PT_NEW).map(x => Object.assign({ kind: 'new' }, x)) : [];
+    const seen = all.filter(x => pd.p[x.id]).sort((a, b) => ((pd.p[a.id].day === today) - (pd.p[b.id].day === today)) || (pd.p[a.id].lv - pd.p[b.id].lv) || ((pd.p[a.id].due || 0) - (pd.p[b.id].due || 0)));
+    const rest = seen.slice(0, PT_SES - fresh.length).map(x => Object.assign({ kind: x.st === cur ? 'extra' : 'mix' }, x));
+    return U.shuffle(fresh.concat(rest));
+  }
   const ptNorm = s => ' ' + String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').toLowerCase().replace(/[’`]/g, "'")
     .replace(/\bcan't\b/g, 'can not').replace(/\bcannot\b/g, 'can not').replace(/\bwon't\b/g, 'will not').replace(/n't\b/g, ' not').replace(/'m\b/g, ' am').replace(/'re\b/g, ' are')
     .replace(/'s\b/g, ' is').replace(/'d\b/g, ' would').replace(/'ll\b/g, ' will').replace(/'ve\b/g, ' have').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -4299,7 +4310,7 @@
   function ptTodayCount() { const S = ptStages(), cur = S[ptCurIdx()], pd = ptD(), today = U.dayKey(); const fresh = cur && cur.p ? ptPats(cur).filter(x => !pd.p[x.id]).length : 0; return ptDueCount() + Math.min(fresh, Math.max(0, PT_NEW - Object.values(pd.p).filter(r => r.intro === today).length)); }
   const ptIc = d => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
   const PTI = { back: '<path d="M15 5l-7 7 7 7"/>', home: '<path d="M4 11l8-7 8 7M6 10v10h12V10"/>', idk: '<circle cx="12" cy="12" r="9.5"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>', hint: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
-    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', next: '<path d="M5 12h14M13 6l6 6-6 6"/>', play: '<path d="M8 5l11 7-11 7z"/>', spk: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6"/>', clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>' };
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', next: '<path d="M5 12h14M13 6l6 6-6 6"/>', play: '<path d="M8 5l11 7-11 7z"/>', rep: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>', spk: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6"/>', clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>' };
   const ptDots = (n, tot, y) => '<span class="pt-dots">' + Array.from({ length: tot }, (_, i) => '<i class="' + (i < n ? 'd' : i === n && y ? 'y' : '') + '"></i>').join('') + '</span>';
   const ptTile = (id, ic, t, sub, cls, key) => '<button type="button" class="pt-c pt-tile ' + (cls || 'pt-sep') + '" id="' + id + '"' + (key ? ' title="' + esc(t) + ' (' + key + ')"' : '') + '><span class="pt-ic">' + ptIc(PTI[ic]) + '</span><b>' + t + (sub ? '<small>' + sub + '</small>' : '') + '</b></button>';
   function ptShell(inner) {
@@ -4327,11 +4338,11 @@
       '<div class="pt-mid">' + ['A1', 'A2', 'B1', 'B2'].map((lv, i) => col(lv, i === 0)).join('') + '</div>' +
       '<div class="pt-c pt-note" style="grid-column:span 5"><span>Przeskok: 8 pierwszych wzorów etapu bez błędu za pierwszym razem → etap zaliczony. Od etapu 3 ok. 30% porcji to mieszanka z poprzednich etapów. Zaliczenie zdania od 80%.</span></div>' +
       ptTile('ptRules', 'book', 'Wzory etapu', 'lekcje czasów', '', 'W') + ptTile('ptTenses', 'clock', 'Czasy', 'oś czasu', '', 'C') +
-      ptTile('ptGo', 'play', nToday ? 'Ćwicz' : 'Na dziś koniec', nToday ? nToday + ' zdań · ok. ' + Math.max(1, Math.round(nToday * 0.7)) + ' min' : 'jutro kolejne', 'pt-go', 'Enter'));
+      ptTile('ptGo', 'play', nToday ? 'Ćwicz' : 'Dalej', nToday ? nToday + ' zdań · ok. ' + Math.max(1, Math.round(nToday * 0.7)) + ' min' : 'dodatkowa porcja', 'pt-go', 'Enter'));
     $('#ptBack').onclick = () => go('home');
     $('#ptRules').onclick = () => { const st = cur; if (!st.rule) { TZ_FROM = 'path'; go('tenses'); return; } modal('<h2>' + esc(st.name) + '</h2><p>' + esc(st.rule || 'Reguła pojawi się wraz ze zdaniami tego etapu.') + '</p>' + (st.ex ? '<p><b lang="en">' + esc(st.ex) + '</b></p>' : '') + '<div class="row"><button class="btn primary" data-esc>Zamknij ' + K('Esc') + '</button></div>', (ov, close) => { ov.querySelector('[data-esc]').onclick = close; }); };
     $('#ptTenses').onclick = () => { TZ_FROM = 'path'; go('tenses'); };
-    $('#ptGo').onclick = () => { const q = ptBuild(); if (!q.length) { toast('Na dziś wszystko zrobione — kolejne zdania jutro.'); return; } PTS = { q, i: 0, res: [], t0: Date.now() }; go('pathx'); };
+    $('#ptGo').onclick = () => { let q = ptBuild(), extra = false; if (!q.length) { q = ptBuildExtra(); extra = true; } if (!q.length) { toast('Brak zdań do ćwiczenia w tym etapie.'); return; } PTS = { q, i: 0, res: [], t0: Date.now(), extra }; go('pathx'); };
     keyHandler = e => {
       if (e.key === 'Escape') { e.preventDefault(); go('home'); }
       else if (e.key === 'Enter') { e.preventDefault(); $('#ptGo').click(); }
@@ -4349,7 +4360,7 @@
     const done = PTS.res.length, tot = PTS.q.length;
     const head = '<div class="pt-c"><button class="pt-ic" id="ptBack" title="Wróć do ścieżki (Esc)">' + ptIc(PTI.back) + '</button></div><div class="pt-c pt-ttl"><h1>Ścieżka<br>zdań</h1></div>' +
       '<div class="pt-c pt-kv" style="grid-column:span 2"><span class="pt-lbl">Etap ' + (S.indexOf(st) + 1) + ' · ' + st.lv + (x.kind === 'mix' ? ' · <i class="pt-mix">mieszanka</i>' : x.kind === 'new' ? ' · nowy wzór' : '') + '</span><b class="pt-stn">' + esc(st.name) + '</b><small lang="en">' + esc(st.ex || '') + '</small></div>' +
-      '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Dziś · ' + Math.min(done + 1, tot) + ' z ' + tot + '</span>' + ptDots(done, tot, true) + '<small>' + PTS.q.filter(q => q.kind === 'new').length + ' nowe · ' + PTS.q.filter(q => q.kind === 'rev').length + ' powtórki · ' + PTS.q.filter(q => q.kind === 'mix').length + ' mieszanka</small></div>' +
+      '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Dziś · ' + Math.min(done + 1, tot) + ' z ' + tot + '</span>' + ptDots(done, tot, true) + '<small>' + (k => [['new', 'nowe'], ['rev', 'powtórki'], ['mix', 'mieszanka'], ['extra', 'utrwalanie'], ['again', 'powtórka porcji']].map(z => k(z[0]) ? k(z[0]) + ' ' + z[1] : '').filter(Boolean).join(' · '))(t => PTS.q.filter(q => q.kind === t).length) + (PTS.extra ? ' · dodatkowa porcja' : '') + '</small></div>' +
       '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Ten wzór</span>' + ptDots(PTS.lvAfter != null ? PTS.lvAfter : r.lv, 5, PTS.ch > 0) + '<small>' + (PTS.lvAfter != null ? PTS.lvAfter : r.lv) + ' z 5 · wersja ' + ((((r.vi || 0) - (ph === 'a' ? 1 : 0)) % x.p.v.length) + 1) + ' z ' + x.p.v.length + (ph === 'a' ? (PTS.ch > 0 ? ' · ▲' : PTS.ch < 0 ? ' · ▼' : '') : autoHint ? ' · z pierwszymi literami' : ' · samo pisanie') + '</small></div>';
     let body, tiles;
     if (ph !== 'a') {
@@ -4439,11 +4450,15 @@
       '<div class="pt-li"><span>kropki w górę</span><b>' + R.filter(z => z.ch > 0).length + '</b></div><div class="pt-li"><span>nowe wzory</span><b>' + R.filter(z => z.kind === 'new').length + '</b></div><div class="pt-li"><span>mieszanka</span><b>' + R.filter(z => z.kind === 'mix' && z.score >= 80).length + ' z ' + R.filter(z => z.kind === 'mix').length + '</b></div></div>' +
       '<div><span class="pt-lbl">Do poprawy</span>' + back + '</div>' +
       '<div><span class="pt-lbl">Co dalej</span><div class="pt-li"><span>Na dziś jeszcze</span><b>' + ptTodayCount() + ' zdań</b></div><div class="pt-li"><span>Następny etap</span><b>' + (inf.passed ? 'odblokowany ✓' : 'jeszcze ' + Math.max(0, inf.need - inf.three) + ' wzorów') + '</b></div><div class="pt-li"><span>Średni wynik</span><b>' + (R.length ? Math.round(R.reduce((a, z) => a + z.score, 0) / R.length) : 0) + '%</b></div></div></div>' +
-      '<div class="pt-c" style="grid-column:span 6"></div>' + ptTile('ptHome', 'home', 'Ścieżka', '', '', 'Esc') + ptTile('ptMore', 'play', ptTodayCount() ? 'Jeszcze' : 'Koniec na dziś', ptTodayCount() ? ptTodayCount() + ' zdań' : '', 'pt-go', 'Enter'));
-    const more = () => { const q = ptBuild(); if (!q.length) { PTS = null; go('path'); return; } PTS = { q, i: 0, res: [], t0: Date.now() }; renderPathEx(); };
+      '<div class="pt-c pt-note" style="grid-column:span 5"><span>' + (ptTodayCount() ? '' : 'Plan na dziś zrobiony. „Dalej” daje dodatkową porcję: kolejne nowe wzory i utrwalanie poznanych. Kropki rosną tylko w powtórkach na czas — dodatkowe ćwiczenie ich nie „nabija”, ale utrwala.') + '</span></div>' +
+      ptTile('ptHome', 'home', 'Ścieżka', '', '', 'Esc') + ptTile('ptAgain', 'rep', 'Powtórz', 'te same wzory, inne wersje', '', 'R') + ptTile('ptMore', 'play', 'Dalej', ptTodayCount() ? ptTodayCount() + ' zdań z planu' : 'dodatkowa porcja', 'pt-go', 'Enter'));
+    const ids = R.map(z => z.id).filter((v, i, a) => a.indexOf(v) === i);
+    const start = (q, extra) => { if (!q.length) { PTS = null; go('path'); return; } PTS = { q, i: 0, res: [], t0: Date.now(), extra }; renderPathEx(); };
+    const more = () => { const q = ptBuild(); q.length ? start(q, false) : start(ptBuildExtra(), true); };
+    $('#ptAgain').onclick = () => start(ptBuildExtra(ids), true);
     $('#ptBack').onclick = $('#ptHome').onclick = () => { PTS = null; go('path'); };
     $('#ptMore').onclick = more;
-    keyHandler = e => { if (e.key === 'Escape') { e.preventDefault(); PTS = null; go('path'); } else if (e.key === 'Enter') { e.preventDefault(); more(); } };
+    keyHandler = e => { if (e.key === 'Escape') { e.preventDefault(); PTS = null; go('path'); } else if (e.key === 'Enter') { e.preventDefault(); more(); } else if (plainKey(e, 'KeyR')) { e.preventDefault(); $('#ptAgain').click(); } };
   }
   /* ================= FLIGHT — gra samolotem (upd471) =================
      Silnik w js/flight.js (budowany z makiety). Pary słów ze słówek w nauce; „bliźniak” każdej pary to podobnie pisane słowo (przynęta).
