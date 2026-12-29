@@ -1379,3 +1379,8 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd510 — v1.212: kafelek „Etapy” zamiast „Ścieżka” z domkiem
 - Podsumowanie sprawdzianu/egzaminu: „Etapy” (ikona ścieżki, Esc) + zielony „Ćwicz dalej” (Enter — porcja; po zaliczonym etapie nowy etap). Podsumowanie porcji: „Etapy” zamiast „Ścieżka”. Domek tylko dla strony głównej.
+
+## upd511 — v1.213: okienko etapu, historia sprawdzianów, Wyniki ścieżki
+- Kliknięcie etapu (zaliczonego lub bieżącego) → okienko: reguła, historia sprawdzianów (`pd.testLog`, każde podejście osobno, migracja z `pd.test`/`pd.exam`), wzory z kropkami (przewijane), przycisk Sprawdzian / Sprawdzian kontrolny (raz dziennie na etap; kontrola nie odbiera zaliczenia ani daty).
+- Lista etapów: przy zaliczonych ✓ i data zaliczenia.
+- Statystyki: nowy dział „Wyniki ścieżki” (`ps`, rząd 3 kol. 4; Kamienie milowe 1×1): poziom, etapy, wzory, sprawdziany, egzaminy, paski poziomów, 14 ostatnich wyników.

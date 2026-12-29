@@ -2117,7 +2117,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.212'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.213'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4233,6 +4233,18 @@
     return '<div class="pr-leg"><span><i style="background:#164A39"></i>czas lotu</span><span><i style="background:#F9D56E"></i>ostatni lot</span><span><i class="dash" style="border-color:#4A8CCB;opacity:1"></i>średnia</span><span class="t">' + H.length + ' z 100 lotów</span></div>' +
       '<svg width="' + (W + 20) + '" height="' + (Hh + 14) + '" viewBox="0 -12 ' + (W + 20) + ' ' + (Hh + 14) + '" font-family="HnMon, sans-serif">' + g + '</svg>';
   }
+  /* upd511: Statystyki — Wyniki ścieżki zdań */
+  function pathStatsHtml() {
+    const S = ptStages(), pd = ptD(), ci = ptCurIdx(), L = ptLvName(), log = ptLogAll().slice().reverse();
+    const kv = (a, b) => '<div class="gs-kv"><span>' + a + '</span><b>' + b + '</b></div>';
+    const passed = S.filter((s, k) => pd.pass[s.id] || k < ci).length, tests = log.filter(e => !/^exam:/.test(e.st)), exams = log.filter(e => /^exam:/.test(e.st));
+    const firstDay = Object.values(pd.p).map(r => r.last).filter(v => v != null), avg = firstDay.length ? Math.round(firstDay.reduce((a, b) => a + b, 0) / firstDay.length) : null;
+    const lvls = [...new Set(S.map(s => s.lv))].map(lv => { const ss = S.filter(s => s.lv === lv), d = ss.filter(s => pd.pass[s.id] || S.indexOf(s) < ci).length; return '<div class="ps-lv"><b>' + lv + '</b><span class="ps-bar"><i style="width:' + Math.round(d / ss.length * 100) + '%"></i></span><small>' + d + ' z ' + ss.length + ' etapów' + (ptExamOk(lv) ? ' · egzamin ✓' : '') + '</small></div>'; }).join('');
+    const rows = log.slice(0, 14).map(e => '<div class="ps-row"><span>' + esc(new Date(e.at || U.startOfDay()).toLocaleDateString('pl-PL')) + '</span><b>' + esc(e.name) + (e.check ? ' <small>kontrola</small>' : '') + '</b><span>' + (/^exam:/.test(e.st) ? e.ok + ' z ' + e.n + ' na 80%' : (e.ok != null ? e.ok + ' z ' + e.n + ' na 95%' : 'najsłabsze ' + e.min + '%')) + '</span><span>śr. ' + (e.avg != null ? e.avg + '%' : '—') + '</span><i class="' + (e.pass ? 'ok' : 'no') + '">' + (e.pass ? 'zaliczony' : 'nie tym razem') + '</i></div>').join('') || '<div class="small-note">Jeszcze bez sprawdzianów. Sprawdzian zrobisz kafelkiem „Sprawdzian” na ścieżce albo klikając etap na liście.</div>';
+    return '<div class="ps"><div class="ps-side">' + kv('Poziom gramatyki', L.lv + ' · etap ' + L.k) + kv('Zaliczone etapy', passed + ' z ' + S.length) + kv('Wzory opanowane (5 kropek)', Object.values(pd.p).filter(r => r.lv >= 5).length) + kv('Średni wynik (ostatnie odp.)', avg != null ? avg + '%' : '—') +
+      kv('Sprawdziany', tests.length ? tests.filter(e => e.pass).length + ' zaliczonych z ' + tests.length : '—') + kv('Egzaminy', exams.length ? exams.filter(e => e.pass).length + ' zdanych z ' + exams.length : '—') + '<div class="ps-lvs">' + lvls + '</div></div>' +
+      '<div class="ps-main"><div class="ps-h">Ostatnie sprawdziany i egzaminy</div>' + rows + '</div></div>';
+  }
   function gamesStatsHtml() {
     const kv = (a, b) => '<div class="gs-kv"><span>' + a + '</span><b>' + b + '</b></div>';
     const FH = D().flightH || [], FA = D().flightAll || { n: FH.length, s: FH.reduce((a, g) => a + g.s, 0), p: FH.reduce((a, g) => a + g.p, 0) };
@@ -4332,17 +4344,22 @@
   }
   function ptExamFinish(lv, R) {
     const pd = ptD(), ok = R.filter(z => z.score >= 80).length, pass = R.length >= PT_EX_N - 2 && ok >= Math.min(PT_EX_OK, R.length - 2), g0 = levels().grammar, prev = (pd.exam = pd.exam || {})[lv] || {};
-    pd.exam[lv] = { d: U.dayKey(), ok, n: R.length, pass: pass || !!prev.pass, at: pass ? Date.now() : prev.at };
+    ptLogAll(); pd.exam[lv] = { d: U.dayKey(), ok, n: R.length, pass: pass || !!prev.pass, at: pass && !prev.pass ? Date.now() : prev.at };
+    ptLog({ st: 'exam:' + lv, name: 'Egzamin ' + lv, lv, pass, ok, n: R.length, min: R.length ? Math.min(...R.map(z => z.score)) : 0, avg: R.length ? Math.round(R.reduce((a, z) => a + z.score, 0) / R.length) : 0 });
     Store.save(); if (D().gramPath && levels().grammar !== g0) recordLevels('path');
     return pass;
   }
+  /* upd511: historia wszystkich sprawdzianów i egzaminów (nie nadpisuje) */
+  function ptLog(e) { const pd = ptD(); pd.testLog = pd.testLog || []; pd.testLog.push(Object.assign({ at: Date.now(), d: U.dayKey() }, e)); if (pd.testLog.length > 300) pd.testLog.splice(0, pd.testLog.length - 300); }
+  function ptLogAll() { const pd = ptD(); if (!pd.testLog) { pd.testLog = []; const S = ptStages(); Object.keys(pd.test || {}).forEach(id => { const t = pd.test[id], st = S.find(z => z.id === id); if (t && t.pass != null && st) pd.testLog.push({ at: U.startOfDay(new Date(t.d)) || 0, d: t.d, st: id, name: st.name, lv: st.lv, pass: t.pass, min: t.min, avg: t.avg, n: 10 }); }); Object.keys(pd.exam || {}).forEach(lv => { const t = pd.exam[lv]; if (t && t.d) pd.testLog.push({ at: 0, d: t.d, st: 'exam:' + lv, name: 'Egzamin ' + lv, lv, pass: t.pass, ok: t.ok, n: t.n }); }); } return pd.testLog; }
   function ptTestFinish(st, R) {
-    const pd = ptD(), pass = R.length >= PT_TEST_N && R.every(z => z.score >= PT_TEST_MIN), g0 = levels().grammar;
+    const pd = ptD(), pass = R.length >= PT_TEST_N && R.every(z => z.score >= PT_TEST_MIN), g0 = levels().grammar, was = !!pd.pass[st.id]; ptLogAll();
     (pd.test = pd.test || {})[st.id] = { d: U.dayKey(), pass, min: R.length ? Math.min(...R.map(z => z.score)) : 0, avg: R.length ? Math.round(R.reduce((a, z) => a + z.score, 0) / R.length) : 0 };
+    ptLog({ st: st.id, name: st.name, lv: st.lv, pass, min: pd.test[st.id].min, avg: pd.test[st.id].avg, n: R.length, ok: R.filter(z => z.score >= PT_TEST_MIN).length, check: was });
     if (pass) {
       const now = Date.now(), today = U.dayKey();
       ptPats(st).forEach(x => { const r = pd.p[x.id] || (pd.p[x.id] = { lv: 0, vi: 0, intro: today, n: 0 }); if (r.lv < 3) { r.lv = 3; r.due = U.startOfDay(now) + PT_INT[3] * U.DAY; } r.n = r.n || 1; });
-      pd.pass[st.id] = now;
+      if (!was) pd.pass[st.id] = now;
     }
     Store.save(); if (D().gramPath && levels().grammar !== g0) recordLevels('path');
     return pass;
@@ -4397,8 +4414,8 @@
     const exLv = ptExamDue(), mast = Object.values(pd.p).filter(r => r.lv >= 5).length, learn = Object.values(pd.p).filter(r => r.lv < 5).length, nToday = ptTodayCount();
     const col = (lv, first) => { const ss = S.filter(s => s.lv === lv), grey = ss.every(s => S.indexOf(s) > ci);
       return '<div class="pt-lev' + (first ? '' : ' pt-sep') + '"><h3' + (grey ? ' class="g"' : '') + '>' + lv + ' <small>' + ss.length + ' ETAPÓW</small></h3>' + ss.map(s => { const k = S.indexOf(s), si = k <= ci ? ptStageInfo(s) : null;
-        if (k < ci || (si && si.passed)) return '<div class="pt-st done" title="' + esc(s.ex || '') + '"><span class="n">✓</span>' + esc(s.name) + '<span class="bar"><i style="width:100%"></i></span></div>';
-        if (k === ci) return '<div class="pt-st cur" title="' + esc(s.ex || '') + '"><span class="n">' + (k + 1) + '</span>' + esc(s.name) + '<span class="bar"><i style="width:' + (si.n ? Math.round(si.three / si.n * 100) : 0) + '%"></i></span></div>';
+        if (k < ci || (si && si.passed)) return '<div class="pt-st done" data-st="' + k + '" title="' + esc((s.ex || '') + ' — kliknij: ściąga, wyniki, sprawdzian') + '"><span class="n">✓</span>' + esc(s.name) + '<span class="dt">' + (pd.pass[s.id] ? new Date(pd.pass[s.id]).toLocaleDateString('pl-PL', { day: 'numeric', month: 'numeric' }) : '') + '</span></div>';
+        if (k === ci) return '<div class="pt-st cur" data-st="' + k + '" title="' + esc((s.ex || '') + ' — kliknij: ściąga, wyniki, sprawdzian') + '"><span class="n">' + (k + 1) + '</span>' + esc(s.name) + '<span class="bar"><i style="width:' + (si.n ? Math.round(si.three / si.n * 100) : 0) + '%"></i></span></div>';
         return '<div class="pt-st lock" title="' + esc(s.ex || '') + (s.p ? '' : ' · zdania wkrótce') + '"><span class="n">' + (k + 1) + '</span>' + esc(s.name) + '</div>'; }).join('') +
         (ptExamOk(lv) ? '<div class="pt-exam ok">Egzamin ' + lv + ' zdany <span>✓</span></div>' : exLv === lv ? '<div class="pt-exam on">Egzamin ' + lv + ' · 20 zdań · gotowy <span>S</span></div>' : '<div class="pt-exam">Egzamin ' + lv + ' · 20 zdań, mieszanka <span>🔒</span></div>') + '</div>'; };
     ptShell('<div class="pt-c"><button class="pt-ic" id="ptBack" title="Strona główna (Esc)">' + ptIc(PTI.home) + '</button></div>' +
@@ -4412,9 +4429,20 @@
       ptTile('ptGo', 'play', nToday ? 'Ćwicz' : 'Dalej', nToday ? nToday + ' zdań · ok. ' + Math.max(1, Math.round(nToday * 0.7)) + ' min' : 'dodatkowa porcja', 'pt-go', 'Enter'));
     $('#ptBack').onclick = () => go('home');
     /* upd505: Ściąga etapu — reguła + wszystkie wzory z przykładem i kropkami (tylko podgląd) */
+    /* upd511: okienko etapu — ściąga, wyniki sprawdzianów, sprawdzian (także zaliczonych etapów — kontrola, raz dziennie) */
+    const stageBox = st => { const k = S.indexOf(st), log = ptLogAll().filter(e => e.st === st.id).slice(-6).reverse(), passed = !!pd.pass[st.id] || k < ci, can = st.p && k <= ci && !ptTestDone(st);
+      const rows = (st.p ? ptPats(st) : []).map((x, j) => { const v = x.p.v[0], lv = (pd.p[x.id] || {}).lv || 0; return '<div class="pt-sc"><span class="n">' + (j + 1) + '</span><div><small>' + esc(ptCtx(x, v)) + '</small><span>' + esc(v[0]) + '</span></div><b lang="en">' + esc(v[1]) + '</b>' + ptDots(lv, 5) + '</div>'; }).join('');
+      const hist = log.length ? log.map(e => '<div class="pt-lg"><span>' + esc(new Date(e.at || U.startOfDay()).toLocaleDateString('pl-PL')) + (e.check ? ' · kontrola' : '') + '</span><b>' + e.avg + '% śr. · najsłabsze ' + e.min + '%</b><i class="' + (e.pass ? 'ok' : 'no') + '">' + (e.pass ? 'zaliczony' : 'nie tym razem') + '</i></div>').join('') : '<div class="pt-lg"><span>Jeszcze bez sprawdzianu</span></div>';
+      modal('<h2>Etap ' + (k + 1) + ' · ' + esc(st.name) + (passed ? ' ✓' : '') + '</h2><div class="pt-scr">' + esc(st.rule || '') + '</div><div class="pt-lgh">Sprawdziany</div><div class="pt-lgs">' + hist + '</div><div class="pt-lgh">Wzory</div><div class="pt-scl">' + rows + '</div>' +
+        '<div class="row">' + (can ? '<button class="btn primary" id="ptSbT">' + (passed ? 'Sprawdzian kontrolny' : 'Sprawdzian') + ' · 10 zdań</button> ' : '') + '<button class="btn' + (can ? '' : ' primary') + '" data-esc>Zamknij ' + K('Esc') + '</button>' +
+        (st.p && k <= ci && !can ? ' <span class="small-note">Sprawdzian tego etapu był dziś — kolejny jutro.</span>' : '') + (passed && can ? ' <span class="small-note">Kontrola niczego nie odbiera — pokazuje, czy etap nadal umiesz.</span>' : '') + '</div>', (ov, close) => {
+        ov.querySelector('[data-esc]').onclick = close;
+        const b = ov.querySelector('#ptSbT'); if (b) b.onclick = () => { close(); (ptD().test = ptD().test || {})[st.id] = { d: U.dayKey(), started: 1 }; Store.save(); PTS = { q: ptBuildTest(st), i: 0, res: [], t0: Date.now(), test: st.id }; go('pathx'); };
+      }); };
+    $$('.pt-st[data-st]').forEach(e => e.onclick = () => stageBox(S[+e.dataset.st]));
     $('#ptRules').onclick = () => { const st = cur; if (!st.p) { TZ_FROM = 'path'; go('tenses'); return; }
       const rows = ptPats(st).map((x, k) => { const v = x.p.v[0], lv = (pd.p[x.id] || {}).lv || 0; return '<div class="pt-sc"><span class="n">' + (k + 1) + '</span><div><small>' + esc(ptCtx(x, v)) + '</small><span>' + esc(v[0]) + '</span></div><b lang="en">' + esc(v[1]) + '</b>' + ptDots(lv, 5) + '</div>'; }).join('');
-      modal('<h2>Ściąga · ' + esc(st.name) + '</h2><p class="pt-scr">' + esc(st.rule || '') + '</p><div class="pt-scl">' + rows + '</div><div class="row"><button class="btn primary" data-esc>Zamknij ' + K('Esc') + '</button> <button class="btn" id="ptScT">Czasy — szersze tło</button></div>', (ov, close) => { ov.querySelector('[data-esc]').onclick = close; ov.querySelector('#ptScT').onclick = () => { close(); TZ_FROM = 'path'; go('tenses'); }; }); };
+      modal('<h2>Ściąga · ' + esc(st.name) + '</h2><div class="pt-scr">' + esc(st.rule || '') + '</div><div class="pt-scl">' + rows + '</div><div class="row"><button class="btn primary" data-esc>Zamknij ' + K('Esc') + '</button> <button class="btn" id="ptScT">Czasy — szersze tło</button></div>', (ov, close) => { ov.querySelector('[data-esc]').onclick = close; ov.querySelector('#ptScT').onclick = () => { close(); TZ_FROM = 'path'; go('tenses'); }; }); };
     $('#ptTenses').onclick = () => { TZ_FROM = 'path'; go('tenses'); };
     $('#ptTest').onclick = () => { if (exLv) {
         if (ptExamToday(exLv)) return toast('Egzamin był już dziś — kolejna próba jutro.');
@@ -7107,7 +7135,7 @@
     if (checkBadges().length) Store.save();
     const sd = statsData(mode);
     const skLegend = '<div class="legend">' + Object.keys(SK_COLORS).map(k => '<span><i style="background:' + SK_COLORS[k] + ';height:3px"></i>' + SKILL_NAME[k] + '</span>').join('') + '</div>';
-    const TABS = [['min', 'Minuty'], ['sk', 'Umiejętności'], ['pr', 'Wymowa'], ['act', 'Aktywność i rekordy'], ['gm', 'Wyniki gier'], null, ['vm', 'Mapa słownictwa'], ['mi', 'Kamienie milowe'], null, ['rep', 'Raporty'], ['pl', 'Poziom gracza'], ['bd', 'Odznaki']];
+    const TABS = [['min', 'Minuty'], ['sk', 'Umiejętności'], ['pr', 'Wymowa'], ['act', 'Aktywność i rekordy'], ['gm', 'Wyniki gier'], ['ps', 'Wyniki ścieżki'], null, ['vm', 'Mapa słownictwa'], ['mi', 'Kamienie milowe'], null, ['rep', 'Raporty'], ['pl', 'Poziom gracza'], ['bd', 'Odznaki']];
     const TL = TABS.filter(Boolean);
     let tab = D().settings.stTab; if (tab === 'acc' || tab === 'lvl') tab = 'sk'; if (!TL.some(t => t[0] === tab)) tab = 'min';
     const ph = (h, right) => '<div class="row between st-ph"><h3>' + h + '</h3>' + (right || '') + '</div>';
@@ -7146,6 +7174,7 @@
           '<div class="small-note st-foot">Za dobrą odpowiedź 10–18 XP zależnie od poziomu materiału; z podpowiedzią mniej.</div></div></div>';
       }
       if (tab === 'gm') return gamesStatsHtml(); // upd473: Flight i Pary
+      if (tab === 'ps') return pathStatsHtml(); // upd511
       if (tab === 'act') {
         const ks = Object.keys(D().days), sd2 = ks.filter(k => isStudyDay(D().days[k])).length, all = Math.max(1, daysBetween(firstDay(), U.startOfDay()) + 1);
         return '<div class="st-ph" id="heatHead">' + heatYearTitle() + '</div><div class="st-21 st-act"><div id="heatBox">' + heatYearHtml() + '</div><div class="st-side"><div class="st-lbl">Rekordy</div>' + recordsKv() +
