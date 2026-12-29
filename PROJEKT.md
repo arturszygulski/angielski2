@@ -1372,3 +1372,7 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Kolumny czasów (A1–A2 / B1 / B2–C1) na białym środku: wiersze 2–3, szerokości 3/2/3. Na dole dwa kafelki 1×1: „Mój poziom” (kol. 7) i „Otwarte” (kol. 8, zielony).
 
 ## upd508 — v1.210: Ścieżka — 12 etapów A1 + egzamin mieszczą się w kolumnie (mniejsze odstępy .pt-st/.pt-lev)
+
+## upd509 — v1.211: Czasy — strzałka powrotu i liczba odpowiedzi
+- Lista Czasów z `home2`: domek + strzałka (Esc); z wejścia ze Ścieżki strzałka wraca na ścieżkę.
+- Przy trafności czasu liczba odpowiedzi („7 odp.”, z ostatnich ≤20; trafność od 5 odpowiedzi) + podpowiedź w title.

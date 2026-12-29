@@ -2117,7 +2117,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.210'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.211'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -9451,7 +9451,7 @@
       const cic = cps.length ? '<span class="tz-cmpic" title="Porównania w lekcji: ' + esc(cps.map(x => x.name).join(' · ')) + '"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg>' + (cps.length > 1 ? cps.length : '') + '</span>' : '';
       return '<div class="tz-row" data-tense="' + T.id + '" title="' + esc(T.name + ': opanowane ' + st.done + ', w nauce ' + st.learn + ', nowe ' + st.fresh) + '"><span class="tz-nm"><b>' + esc(T.name) + '</b>' + cic + '<small>' + esc(PL_SHORT[T.pl] || T.pl) + '</small></span>' +
         '<span class="tm-bar inset"><i class="d" style="width:' + pd + '%"></i><i class="l" style="width:' + pl2 + '%"></i></span>' +
-        '<span class="tm-acc">' + (st.acc == null ? '<span class="small-note">—</span>' : st.acc + '%') + '</span><button class="btn tz-go raised" aria-label="Lekcja: ' + esc(T.name) + '">' + GO + '</button></div>'; };
+        '<span class="tm-acc" title="' + (st.acc == null ? 'Za mało odpowiedzi (trafność od 5)' : 'Trafność: ' + st.acc + '% z ostatnich ' + Math.min(20, st.n) + ' odpowiedzi w ćwiczeniach tego czasu') + '">' + (st.acc == null ? '<span class="small-note">—</span>' : st.acc + '%<small>' + Math.min(20, st.n) + ' odp.</small>') + '</span><button class="btn tz-go raised" aria-label="Lekcja: ' + esc(T.name) + '">' + GO + '</button></div>'; };
     const MAXA = 9, ads = TENSE_ADDONS.length > MAXA + 1 ? TENSE_ADDONS.slice(0, MAXA) : TENSE_ADDONS;
     app.innerHTML =
       '<div class="wrap tz-wrap">' + backHeader('Czasy', 'lekcje z osią czasu i ćwiczenia w zdaniach') +
@@ -9472,7 +9472,7 @@
     keyHandler = e => {
       if (e.key === 'Escape') { e.preventDefault(); go(TZ_FROM || 'home'); return; }
       if (e.key === 'Enter' && !onButton() && open.length) { e.preventDefault(); $('#tMix').click(); }
-    };    nmod({ fn: 'tenses' }, () => renderTenses(sub)); // upd407
+    };    nmod({ fn: 'tenses', home2: true, backTip: TZ_FROM === 'path' ? 'Ścieżka zdań' : 'Strona główna' }, () => renderTenses(sub)); // upd407
   }
   let CMP_FROM = null;
   function renderTenseLesson(id) {
