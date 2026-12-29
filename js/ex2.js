@@ -753,11 +753,11 @@
     const o = Object.assign({}, ctx, { wrap: '.wrap.tz-wrap', cls: 'xtz', title: 'Czasy', hlines: [2], info: ['.tz-list .legend'], cells: [] });
     o.after = (root, g) => {
       const grp = q('.tz-grp'); const cols = []; let cur = null;
-      if (grp) [...grp.children].forEach(e => { if (e.tagName === 'H3') { cur = cellAt(g, 'G' + cols.length, 1 + cols.length * 2, 2, 2, 3, '', 'hx-mbody hx-tzcol' + (cols.length ? ' hx-sep' : '')); cols.push(cur); } if (cur) cur.appendChild(e); });
+      if (grp) [...grp.children].forEach(e => { if (e.tagName === 'H3') { cur = cellAt(g, 'G' + cols.length, [1, 4, 6][cols.length] || 7, 2, [3, 2, 3][cols.length] || 2, 2, '#FFFFFF', 'hx-mbody hx-tzcol' + (cols.length ? ' hx-sep' : '')); cols.push(cur); } if (cur) cur.appendChild(e); });
       const lv = q('#tLevel'), mx = q('#tMix');
       const tx = b => { const f = b && b.closest('.tz-fr'); return f ? [f.querySelector('b') ? f.querySelector('b').textContent : '', f.querySelector('small') ? f.querySelector('small').textContent : ''] : ['', '']; };
-      if (lv) { const c = cellAt(g, 'TL', 7, 3, 2, 1, '', 'hx-act1 hx-sep'); const t2 = tx(lv); proxy(c, lv, big(IC_P.play, t2[0], t2[1], ''), t2[0]); }
-      if (mx) { const c = cellAt(g, 'TM', 7, 4, 2, 1, '#E3EED3', 'hx-act1'); const t2 = tx(mx); proxy(c, mx, big(IC_P.play, t2[0], t2[1], mx.disabled ? '' : 'Enter'), t2[0]); }
+      if (lv) { const c = cellAt(g, 'TL', 7, 4, 1, 1, '', 'hx-act1 hx-sep'); const t2 = tx(lv); proxy(c, lv, big(IC_P.play, 'Mój poziom', (t2[1].match(/do \S+/) || ['czasy z poziomu'])[0].replace(/^do/, 'czasy do'), ''), t2[0]); }
+      if (mx) { const c = cellAt(g, 'TM', 8, 4, 1, 1, '#E3EED3', 'hx-act1'); const t2 = tx(mx), n = (t2[1].match(/\((\d+)\)/) || [])[1]; proxy(c, mx, big(IC_P.play, 'Otwarte', n ? 'mieszanka · ' + n + ' czasów' : 'otwórz lekcję', mx.disabled ? '' : 'Enter'), t2[0]); }
     };
     return module(o);
   }

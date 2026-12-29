@@ -1367,3 +1367,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd506 — v1.208: etap 12 A1 „Który czas?”
 - `whichA1` po `like`: 16 wzorów × 3 wersje, każda wersja z własnym kontekstem (`v[4]`); to samo polskie zdanie → inny czas zależnie od sytuacji. Źródło /home/claude/mk/which_a1.py.
+
+## upd507 — v1.209: Czasy — układ planszy
+- Kolumny czasów (A1–A2 / B1 / B2–C1) na białym środku: wiersze 2–3, szerokości 3/2/3. Na dole dwa kafelki 1×1: „Mój poziom” (kol. 7) i „Otwarte” (kol. 8, zielony).
