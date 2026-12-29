@@ -1345,3 +1345,9 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd501 — v1.203: Ścieżka zdań — treść etapów 4–11 A1
 - ps1, ps2, can, pc, was, past, going, like: reguła + 8 wzorów × 3 wersje (192 zdania), źródło /home/claude/mk/a1_4_11.py. Celowe pułapki PL→EN (by tram, I can see, there were, going to zamiast will, like vs I'd like).
+
+## upd502 — v1.204: Ścieżka zdań — zdania-bliźniaki z błędów
+- Pierwsza odpowiedź dnia < 80% (bez podpowiedzi, nie „Nie wiem”) → `AI.pathTwins` (Sonnet) dopisuje 1–2 zdania z tą samą konstrukcją i pułapką, inne słowa: `pd.tw[id] = [[pl, en, alts, {at, from, seen}]]`.
+- Limity: 2 na wzór (`PT_TW_MAX`), 10 dziennie (`PT_TW_DAY`, `pd.twDay`).
+- `ptVs(x)` = wersje z treści + bliźniaki; nowy bliźniak (bez `seen`) idzie jako pierwsza wersja przy następnym razie.
+- Znaczek „z Twojego błędu” w kontekście i w „Ten wzór”; kafelek „Usuń” (Del) na ekranie oceny usuwa bliźniaka.
