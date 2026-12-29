@@ -2117,7 +2117,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.206'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.207'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4408,10 +4408,13 @@
       '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Etap ' + (ci + 1) + ' · ' + esc(cur.name) + '</span>' + (inf.ready ? ptDots(inf.three, inf.n, false) + '<small>' + inf.three + ' z ' + inf.n + ' wzorów ma 3 kropki · do odblokowania ' + inf.need + ' (80%)</small>' : '<small>zdania do tego etapu wkrótce</small>') + '</div>' +
       '<div class="pt-mid">' + ['A1', 'A2', 'B1', 'B2'].map((lv, i) => col(lv, i === 0)).join('') + '</div>' +
       '<div class="pt-c pt-note" style="grid-column:span 4"><span>Sprawdzian etapu: 10 nowych zdań bez podpowiedzi, każde na 95% → etap zaliczony (raz dziennie, można bez nauki). Od etapu 3 ok. 30% porcji to mieszanka z poprzednich etapów. Zaliczenie zdania od 80%.</span></div>' +
-      (exLv ? ptTile('ptTest', 'ok', 'Egzamin ' + exLv, ptExamToday(exLv) ? 'jutro kolejna próba' : '20 zdań · mieszanka', '', 'S') : ptTile('ptTest', 'ok', 'Sprawdzian', cur.p ? (ptTestDone(cur) ? 'jutro kolejna próba' : '10 zdań · etap ' + (ci + 1)) : 'zdania wkrótce', '', 'S')) + ptTile('ptRules', 'book', 'Wzory etapu', 'lekcje czasów', '', 'W') + ptTile('ptTenses', 'clock', 'Czasy', 'oś czasu', '', 'C') +
+      (exLv ? ptTile('ptTest', 'ok', 'Egzamin ' + exLv, ptExamToday(exLv) ? 'jutro kolejna próba' : '20 zdań · mieszanka', '', 'S') : ptTile('ptTest', 'ok', 'Sprawdzian', cur.p ? (ptTestDone(cur) ? 'jutro kolejna próba' : '10 zdań · etap ' + (ci + 1)) : 'zdania wkrótce', '', 'S')) + ptTile('ptRules', 'book', 'Ściąga etapu', 'reguła i 8 wzorów', '', 'W') + ptTile('ptTenses', 'clock', 'Czasy', 'oś czasu', '', 'C') +
       ptTile('ptGo', 'play', nToday ? 'Ćwicz' : 'Dalej', nToday ? nToday + ' zdań · ok. ' + Math.max(1, Math.round(nToday * 0.7)) + ' min' : 'dodatkowa porcja', 'pt-go', 'Enter'));
     $('#ptBack').onclick = () => go('home');
-    $('#ptRules').onclick = () => { const st = cur; if (!st.rule) { TZ_FROM = 'path'; go('tenses'); return; } modal('<h2>' + esc(st.name) + '</h2><p>' + esc(st.rule || 'Reguła pojawi się wraz ze zdaniami tego etapu.') + '</p>' + (st.ex ? '<p><b lang="en">' + esc(st.ex) + '</b></p>' : '') + '<div class="row"><button class="btn primary" data-esc>Zamknij ' + K('Esc') + '</button></div>', (ov, close) => { ov.querySelector('[data-esc]').onclick = close; }); };
+    /* upd505: Ściąga etapu — reguła + wszystkie wzory z przykładem i kropkami (tylko podgląd) */
+    $('#ptRules').onclick = () => { const st = cur; if (!st.p) { TZ_FROM = 'path'; go('tenses'); return; }
+      const rows = ptPats(st).map((x, k) => { const v = x.p.v[0], lv = (pd.p[x.id] || {}).lv || 0; return '<div class="pt-sc"><span class="n">' + (k + 1) + '</span><div><small>' + esc(ptCtx(x, v)) + '</small><span>' + esc(v[0]) + '</span></div><b lang="en">' + esc(v[1]) + '</b>' + ptDots(lv, 5) + '</div>'; }).join('');
+      modal('<h2>Ściąga · ' + esc(st.name) + '</h2><p class="pt-scr">' + esc(st.rule || '') + '</p><div class="pt-scl">' + rows + '</div><div class="row"><button class="btn primary" data-esc>Zamknij ' + K('Esc') + '</button> <button class="btn" id="ptScT">Czasy — szersze tło</button></div>', (ov, close) => { ov.querySelector('[data-esc]').onclick = close; ov.querySelector('#ptScT').onclick = () => { close(); TZ_FROM = 'path'; go('tenses'); }; }); };
     $('#ptTenses').onclick = () => { TZ_FROM = 'path'; go('tenses'); };
     $('#ptTest').onclick = () => { if (exLv) {
         if (ptExamToday(exLv)) return toast('Egzamin był już dziś — kolejna próba jutro.');

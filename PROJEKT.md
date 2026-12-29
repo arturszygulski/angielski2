@@ -1361,3 +1361,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Po zaliczeniu wszystkich etapów poziomu `ptExamDue()` → kafelek „Egzamin A1” (S) i aktywna karta w kolumnie poziomu; `ptCurIdx` nie wchodzi do kolejnego poziomu bez `pd.exam[lv].pass`.
 - `ptBuildExam`: 20 świeżych zdań z `AI.pathExam` (Sonnet, ok. 4 „który czas?”, kontekst per zdanie), bez AI — kolejne wersje z etapów. Zaliczenie ≥16 z 20 na 80%. Raz dziennie (`pd.examTry`). Bez podpowiedzi, kropek i bliźniaków; nagłówek nie zdradza etapu.
 - Wersja wzoru może mieć własny kontekst `v[4]` (`ptCtx`) — pod zdania „który czas?”.
+
+## upd505 — v1.207: Ściąga etapu
+- Kafelek „Wzory etapu” → „Ściąga etapu” (W): reguła + wszystkie wzory etapu (kontekst, PL, EN z 1. wersji) z kropkami; przycisk do Czasów. Tylko podgląd. Pełniejsza reguła etapu 1 (to be).

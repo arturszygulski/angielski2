@@ -7,7 +7,7 @@ window.PATH = [
 "lv": "A1",
 "name": "to be: I am, she is",
 "ex": "I'm a teacher. · She's at home.",
-"rule": "Przy liczbach lat po polsku „mam”, po angielsku „jestem” (I’m fifty).",
+"rule": "Być: I am (I'm), you / we / they are ('re), he / she / it is ('s). Po angielsku zawsze jest podmiot i „być”: „Zimno” = It's cold. Wiek też z „być”: „mam 55 lat” = I'm fifty-five.",
 "p": [
 {
 "c": "Przedstawiasz się na kursie:",

@@ -2273,3 +2273,5 @@ html[data-ui="new"] #app .yg-panel .small-note{font:500 12.5px HnMon !important}
 .pt-hint span[lang=en]{font:700 24px HnLit;color:#164A39;letter-spacing:.5px;margin-left:6px}.pt-tile small .pt-dots+*{white-space:nowrap}
 .pt-tag.pt-tw{background:#F9D56E;color:#164A39;margin-left:6px}
 .pt-exam.on{border-style:solid;border-color:#164A39;color:#164A39;background:#F9D56E}.pt-exam.ok{border-style:solid;color:#5E9670}
+.pt-scr{font:500 15px/1.5 HnMon!important;color:#4c6a5a;max-width:760px}.pt-scl{margin:8px 0 14px}.pt-sc{display:grid;grid-template-columns:28px 1fr 1fr auto;gap:14px;align-items:center;padding:9px 0;border-top:1px solid #E2DDCD}
+.pt-sc .n{width:24px;height:24px;border-radius:50%;background:#EAE4D0;display:grid;place-items:center;font:700 12px HnMon;color:#164A39}.pt-sc small{display:block;font-size:11px;color:#8a9a8f}.pt-sc span{font:500 15px HnMon;color:#4c6a5a}.pt-sc b{font:700 17px HnLit;color:#164A39}
