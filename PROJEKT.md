@@ -1364,3 +1364,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd505 — v1.207: Ściąga etapu
 - Kafelek „Wzory etapu” → „Ściąga etapu” (W): reguła + wszystkie wzory etapu (kontekst, PL, EN z 1. wersji) z kropkami; przycisk do Czasów. Tylko podgląd. Pełniejsza reguła etapu 1 (to be).
+
+## upd506 — v1.208: etap 12 A1 „Który czas?”
+- `whichA1` po `like`: 16 wzorów × 3 wersje, każda wersja z własnym kontekstem (`v[4]`); to samo polskie zdanie → inny czas zależnie od sytuacji. Źródło /home/claude/mk/which_a1.py.

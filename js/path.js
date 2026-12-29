@@ -2359,6 +2359,553 @@ window.PATH = [
 ]
 },
 {
+"id": "whichA1",
+"lv": "A1",
+"name": "Który czas? — A1",
+"ex": "I work… · I'm working… · I worked…",
+"rule": "Polskie zdanie często nie mówi, który czas — decyduje sytuacja. Zwykle, zawsze, w soboty → Present Simple. Teraz, w tej chwili, dziś inaczej niż zwykle → Present Continuous. Wczoraj, wtedy → Past Simple / was. Plan, zamiar → going to. „Poproszę” → I'd like.",
+"p": [
+{
+"c": "Praca — zwykle czy dziś?",
+"v": [
+[
+"W piątki pracuję w domu.",
+"I work from home on Fridays.",
+[
+"On Fridays I work from home.",
+"I work at home on Fridays."
+],
+null,
+"Opisujesz swój zwykły tydzień:"
+],
+[
+"Dziś pracuję w domu.",
+"I'm working from home today.",
+[
+"Today I'm working from home.",
+"I'm working at home today."
+],
+null,
+"Kolega dzwoni i pyta, gdzie jesteś:"
+],
+[
+"Pracuję w biurze.",
+"I work in an office.",
+[
+"I work at an office."
+],
+null,
+"Ktoś pyta, czym się zajmujesz:"
+]
+]
+},
+{
+"c": "„Co robisz?”",
+"v": [
+[
+"Co robisz?",
+"What are you doing?",
+[],
+null,
+"Dzwonisz do przyjaciela, w tle słychać hałas:"
+],
+[
+"Co robisz?",
+"What do you do?",
+[
+"What do you do for a living?"
+],
+null,
+"Poznajesz kogoś na imprezie i pytasz o zawód:"
+],
+[
+"Co robisz w weekendy?",
+"What do you do at weekends?",
+[
+"What do you do on weekends?",
+"What do you do at the weekend?",
+"What do you do on the weekend?"
+],
+null,
+"Pytasz kolegę o jego zwyczaje:"
+]
+]
+},
+{
+"c": "Czytanie",
+"v": [
+[
+"Czytam książkę.",
+"I'm reading a book.",
+[
+"I'm reading a book now."
+],
+null,
+"Mama pyta przez telefon, czym się teraz zajmujesz:"
+],
+[
+"Wieczorami czytam książki.",
+"I read books in the evenings.",
+[
+"In the evenings I read books.",
+"I read books in the evening."
+],
+null,
+"Mówisz o swoich wieczorach:"
+],
+[
+"On dużo czyta.",
+"He reads a lot.",
+[],
+null,
+"Opowiadasz o swoim synu:"
+]
+]
+},
+{
+"c": "Pogoda",
+"v": [
+[
+"Pada deszcz.",
+"It's raining.",
+[],
+null,
+"Wyglądasz przez okno:"
+],
+[
+"Tam często pada.",
+"It often rains there.",
+[
+"It rains a lot there."
+],
+null,
+"Opowiadasz o pogodzie w Anglii:"
+],
+[
+"Wczoraj padał deszcz.",
+"It rained yesterday.",
+[
+"It was raining yesterday.",
+"Yesterday it rained."
+],
+null,
+"Opowiadasz o wczorajszym spacerze:"
+]
+]
+},
+{
+"c": "Mieszkanie",
+"v": [
+[
+"Mieszkam we Wrocławiu.",
+"I live in Wrocław.",
+[
+"I live in Wroclaw."
+],
+null,
+"Przedstawiasz się na kursie:"
+],
+[
+"Teraz mieszkam u brata.",
+"I'm staying with my brother at the moment.",
+[
+"I'm living with my brother at the moment.",
+"I'm staying with my brother now.",
+"I'm living with my brother now.",
+"I'm staying at my brother's now."
+],
+null,
+"Mówisz, gdzie mieszkasz na czas remontu:"
+],
+[
+"Kiedyś mieszkałem w Opolu.",
+"I lived in Opole.",
+[
+"I used to live in Opole.",
+"I once lived in Opole."
+],
+null,
+"Wspominasz dzieciństwo:"
+]
+]
+},
+{
+"c": "Sklep",
+"v": [
+[
+"Idę do sklepu.",
+"I'm going to the shop.",
+[
+"I'm going to the store."
+],
+null,
+"Wychodzisz z domu, ktoś pyta dokąd:"
+],
+[
+"W soboty chodzę do sklepu.",
+"I go to the shop on Saturdays.",
+[
+"On Saturdays I go to the shop.",
+"I go shopping on Saturdays.",
+"I go to the store on Saturdays."
+],
+null,
+"Mówisz o swoich zwyczajach:"
+],
+[
+"Poszedłem do sklepu.",
+"I went to the shop.",
+[
+"I went to the store."
+],
+null,
+"Opowiadasz, co robiłeś po pracy wczoraj:"
+]
+]
+},
+{
+"c": "Tenis",
+"v": [
+[
+"Nie mogę rozmawiać, gram w tenisa.",
+"I can't talk, I'm playing tennis.",
+[
+"I can't talk now, I'm playing tennis.",
+"I cannot talk, I'm playing tennis."
+],
+null,
+"Ktoś dzwoni w trakcie meczu:"
+],
+[
+"Gram w tenisa we wtorki.",
+"I play tennis on Tuesdays.",
+[
+"On Tuesdays I play tennis."
+],
+null,
+"Mówisz o swoim tygodniu:"
+],
+[
+"Jutro zagram w tenisa.",
+"I'm going to play tennis tomorrow.",
+[
+"Tomorrow I'm going to play tennis.",
+"I'm playing tennis tomorrow."
+],
+null,
+"Mówisz o planie na jutro:"
+]
+]
+},
+{
+"c": "Kino",
+"v": [
+[
+"Byłem w kinie.",
+"I was at the cinema.",
+[
+"I was in the cinema.",
+"I was at the movies."
+],
+null,
+"Ktoś pyta, gdzie byłeś wczoraj wieczorem:"
+],
+[
+"Poszedłem do kina.",
+"I went to the cinema.",
+[
+"I went to the movies."
+],
+null,
+"Ktoś pyta, co robiłeś wczoraj wieczorem:"
+],
+[
+"Film był świetny.",
+"The film was great.",
+[
+"The movie was great."
+],
+null,
+"Mówisz, jak ci się podobało:"
+]
+]
+},
+{
+"c": "Zmęczenie",
+"v": [
+[
+"Jestem zmęczony.",
+"I'm tired.",
+[
+"I am tired."
+],
+null,
+"Przyjaciel pyta, czemu tak wcześnie idziesz spać:"
+],
+[
+"Wczoraj byłem bardzo zmęczony.",
+"I was very tired yesterday.",
+[
+"Yesterday I was very tired.",
+"I was really tired yesterday."
+],
+null,
+"Tłumaczysz, czemu nie przyszedłeś:"
+],
+[
+"W poniedziałki jestem zmęczony.",
+"I'm tired on Mondays.",
+[
+"On Mondays I'm tired.",
+"I'm always tired on Mondays."
+],
+null,
+"Mówisz, jak się zwykle czujesz po weekendzie:"
+]
+]
+},
+{
+"c": "Gotowanie",
+"v": [
+[
+"Gotuję obiad.",
+"I'm cooking dinner.",
+[
+"I'm making dinner.",
+"I'm cooking lunch.",
+"I'm making lunch."
+],
+null,
+"Przyjaciel dzwoni o osiemnastej:"
+],
+[
+"Zwykle to ja gotuję.",
+"I usually cook.",
+[
+"Usually I cook.",
+"I usually do the cooking."
+],
+null,
+"Mówisz, kto w domu gotuje:"
+],
+[
+"Ugotowałem zupę.",
+"I made soup.",
+[
+"I cooked soup.",
+"I made some soup.",
+"I cooked some soup."
+],
+null,
+"Opowiadasz o wczorajszym wieczorze:"
+]
+]
+},
+{
+"c": "Angielski",
+"v": [
+[
+"Uczę się angielskiego.",
+"I'm learning English.",
+[
+"I'm studying English."
+],
+null,
+"Kolega pyta, czemu siedzisz w słuchawkach:"
+],
+[
+"Uczę się angielskiego codziennie.",
+"I learn English every day.",
+[
+"I study English every day.",
+"Every day I learn English."
+],
+null,
+"Mówisz o swoim planie dnia:"
+],
+[
+"Wieczorem pouczę się angielskiego.",
+"I'm going to study English this evening.",
+[
+"I'm going to learn English this evening.",
+"I'm going to study English tonight.",
+"This evening I'm going to study English."
+],
+null,
+"Mówisz o planie na dziś:"
+]
+]
+},
+{
+"c": "Brat",
+"v": [
+[
+"On pracuje w banku.",
+"He works in a bank.",
+[
+"He works at a bank."
+],
+null,
+"Pytają o zawód twojego brata:"
+],
+[
+"On teraz pracuje.",
+"He's working now.",
+[
+"He's working at the moment.",
+"He's working right now."
+],
+null,
+"Odbierasz telefon do brata:"
+],
+[
+"On zmieni pracę.",
+"He's going to change jobs.",
+[
+"He's going to change his job.",
+"He's going to get a new job."
+],
+null,
+"Mówisz o planach brata:"
+]
+]
+},
+{
+"c": "Filmy",
+"v": [
+[
+"Oglądamy film.",
+"We're watching a film.",
+[
+"We're watching a movie."
+],
+null,
+"Ktoś dzwoni wieczorem:"
+],
+[
+"W piątki oglądamy filmy.",
+"We watch films on Fridays.",
+[
+"On Fridays we watch films.",
+"We watch movies on Fridays."
+],
+null,
+"Mówisz o piątkowych wieczorach:"
+],
+[
+"Obejrzeliśmy dobry film.",
+"We watched a good film.",
+[
+"We watched a good movie.",
+"We saw a good film."
+],
+null,
+"Opowiadasz o wczorajszym wieczorze:"
+]
+]
+},
+{
+"c": "Pies",
+"v": [
+[
+"Pies bawi się piłką.",
+"The dog is playing with a ball.",
+[
+"The dog's playing with a ball.",
+"The dog is playing with the ball."
+],
+null,
+"Patrzysz przez okno na ogród:"
+],
+[
+"Mój pies lubi piłki.",
+"My dog likes balls.",
+[],
+null,
+"Opowiadasz o swoim psie:"
+],
+[
+"Pies zjadł moje śniadanie.",
+"The dog ate my breakfast.",
+[],
+null,
+"Tłumaczysz, czemu jesteś głodny:"
+]
+]
+},
+{
+"c": "Herbata",
+"v": [
+[
+"Poproszę herbatę.",
+"I'd like a tea, please.",
+[
+"I'd like tea, please.",
+"I'd like a cup of tea, please.",
+"I would like a tea, please."
+],
+null,
+"Kelner pyta, co podać:"
+],
+[
+"Lubię herbatę.",
+"I like tea.",
+[],
+null,
+"Mówisz o swoich upodobaniach:"
+],
+[
+"Zamówię herbatę.",
+"I'm going to order a tea.",
+[
+"I'm going to order tea.",
+"I'm going to have a tea."
+],
+null,
+"Patrzysz w menu i mówisz, co wybierzesz:"
+]
+]
+},
+{
+"c": "Jazda",
+"v": [
+[
+"Jadę do pracy.",
+"I'm going to work.",
+[
+"I'm on my way to work.",
+"I'm driving to work."
+],
+null,
+"Jesteś w tramwaju, ktoś dzwoni:"
+],
+[
+"Zwykle jeżdżę rowerem.",
+"I usually ride my bike.",
+[
+"I usually go by bike.",
+"I usually cycle.",
+"Usually I ride my bike."
+],
+null,
+"Mówisz, jak dojeżdżasz:"
+],
+[
+"W sobotę jadę do Krakowa.",
+"I'm going to Kraków on Saturday.",
+[
+"I'm going to Krakow on Saturday.",
+"On Saturday I'm going to Kraków.",
+"I'm going to go to Kraków on Saturday."
+],
+null,
+"Mówisz o planie na weekend:"
+]
+]
+}
+]
+},
+{
 "id": "a2_1",
 "lv": "A2",
 "name": "Present Perfect: ever, never"
