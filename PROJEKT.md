@@ -1330,3 +1330,7 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Bez automatycznej podpowiedzi — najpierw zawsze samodzielnie. Ctrl+H / kafelek kolejno: 1 słowa konstrukcji („I'm … …”), 2 + pierwsze litery reszty, 3 całe zdanie na 3 s (`PTS.peek`), potem wraca widok poziomu 2.
 - Kafelek pokazuje 3 kropki użytych poziomów i co da następne naciśnięcie.
 - Z podpowiedzią to nauka: najwyżej 79% (poziom 3 — 60%), więc kropka wzoru nie rośnie; zaliczenie tylko bez podpowiedzi.
+
+## upd499 — v1.201: Ścieżka zdań — krótsze dźwięki, lektor po dźwięku
+- Kalimba krótsza (kTop ~0,3 s, kOk ~0,2 s, „pyk” 0,07 s, seria ~0,5 s); „pyk” zaraz po tonie.
+- Lektor (speakAfter) startuje dopiero po dźwięku: `PTS.sndWait` 600 ms (+150 przy kropce), 900 ms przy serii; bez dźwięku od razu.

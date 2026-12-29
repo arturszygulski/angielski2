@@ -2110,7 +2110,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.200'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.201'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4412,7 +4412,7 @@
       if (PTS.ph === 'a' && plainKey(e, 'KeyV')) { e.preventDefault(); $('#ptSay').click(); }
       if (PTS.ph === 'a' && plainKey(e, 'KeyE')) { e.preventDefault(); $('#ptLes').click(); }
     };
-    if (ph === 'a' && D().settings.speakAfter && !PTS.said) { PTS.said = true; try { Speech.speak(v[1]); } catch (e) { } }
+    if (ph === 'a' && D().settings.speakAfter && !PTS.said) { PTS.said = true; const at = PTS.i, w = PTS.sndWait || 0; PTS.sndWait = 0; setTimeout(() => { if (PTS && PTS.i === at && PTS.ph === 'a') try { Speech.speak(v[1]); } catch (e) { } }, w); }
   }
   async function ptLesson(x, v) {
     if (!AI.enabled()) { PTS.les = { err: 'mini-lekcja wymaga klucza Claude (Ustawienia).' }; renderPathEx(); return; }
@@ -4444,7 +4444,9 @@
       const big = PTS.streak && PTS.streak % 5 === 0;
       if (big) { Sound.play('kStreak'); toast('Seria ' + PTS.streak + '! ' + PTS.streak + ' zdań z rzędu na 95% i więcej.'); }
       else if (g.score >= 95) Sound.play('kTop'); else if (g.score >= 80) Sound.play('kOk');
-      if (PTS.ch > 0) setTimeout(() => { try { Sound.play('kDot'); } catch (e) { } }, big ? 900 : g.score >= 95 ? 650 : 450);
+      if (PTS.ch > 0) setTimeout(() => { try { Sound.play('kDot'); } catch (e) { } }, big ? 420 : g.score >= 95 ? 260 : 220);
+      /* upd499: lektor dopiero po dźwięku — nie nachodzą na siebie */
+      PTS.sndWait = !Sound.on() ? 0 : (big ? 900 : g.score >= 80 ? 600 : 0) + (PTS.ch > 0 ? 150 : 0);
     } catch (e) { }
     if (g.score < 60 && !PTS.q.slice(PTS.i + 1).some(q => q.id === x.id)) PTS.q.splice(Math.min(PTS.q.length, PTS.i + 3), 0, Object.assign({}, x, { kind: 'again' }));
     renderPathEx();
