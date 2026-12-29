@@ -692,6 +692,7 @@
   function raceBestFor(sec) { return sec === 60 ? (D().raceBest || 0) : ((D().raceBestBy || {})[sec] || 0); }
 
   function go(name, arg) {
+    if (name === 'home') TZ_FROM = ''; // upd495
     keyHandler = null;
     hookClose();
     const tst = document.querySelector('.toast'); if (tst) tst.remove();
@@ -2109,7 +2110,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.196'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.197'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4243,6 +4244,7 @@
      D().path = { p: { 'be1:3': { lv, vi, day, due, intro, n, last } }, pass: { be1: at }, first: { be1: { 'be1:1': wynik } }, start }
      Kropka: tylko pierwsza odpowiedź dnia; ≥80% i powtórka na czas → +1; 60–79 bez zmian; <60 → −1. Etap zaliczony: 80% wzorów z ≥3 kropkami
      albo 8 pierwszych wzorów ≥95% za pierwszym razem. Od 3. etapu ok. 30% porcji to mieszanka z poprzednich etapów. */
+  let TZ_FROM = ''; // upd495: skąd weszliśmy do Czasów (ścieżka → powrót na ścieżkę)
   const PT_INT = [1, 1, 3, 7, 14, 30], PT_NEW = 6, PT_SES = 12;
   let PTS = null;
   const ptD = () => { const d = D(); return d.path = d.path || { p: {}, pass: {}, first: {}, start: Date.now() }; };
@@ -4327,14 +4329,14 @@
       ptTile('ptRules', 'book', 'Wzory etapu', 'lekcje czasów', '', 'W') + ptTile('ptTenses', 'clock', 'Czasy', 'oś czasu', '', 'C') +
       ptTile('ptGo', 'play', nToday ? 'Ćwicz' : 'Na dziś koniec', nToday ? nToday + ' zdań · ok. ' + Math.max(1, Math.round(nToday * 0.7)) + ' min' : 'jutro kolejne', 'pt-go', 'Enter'));
     $('#ptBack').onclick = () => go('home');
-    $('#ptRules').onclick = () => { const st = cur; modal('<h2>' + esc(st.name) + '</h2><p>' + esc(st.rule || 'Reguła pojawi się wraz ze zdaniami tego etapu.') + '</p>' + (st.ex ? '<p><b lang="en">' + esc(st.ex) + '</b></p>' : '') + '<div class="row"><button class="btn primary" data-esc>Zamknij ' + K('Esc') + '</button></div>', (ov, close) => { ov.querySelector('[data-esc]').onclick = close; }); };
-    $('#ptTenses').onclick = () => go('tenses');
+    $('#ptRules').onclick = () => { const st = cur; if (!st.rule) { TZ_FROM = 'path'; go('tenses'); return; } modal('<h2>' + esc(st.name) + '</h2><p>' + esc(st.rule || 'Reguła pojawi się wraz ze zdaniami tego etapu.') + '</p>' + (st.ex ? '<p><b lang="en">' + esc(st.ex) + '</b></p>' : '') + '<div class="row"><button class="btn primary" data-esc>Zamknij ' + K('Esc') + '</button></div>', (ov, close) => { ov.querySelector('[data-esc]').onclick = close; }); };
+    $('#ptTenses').onclick = () => { TZ_FROM = 'path'; go('tenses'); };
     $('#ptGo').onclick = () => { const q = ptBuild(); if (!q.length) { toast('Na dziś wszystko zrobione — kolejne zdania jutro.'); return; } PTS = { q, i: 0, res: [], t0: Date.now() }; go('pathx'); };
     keyHandler = e => {
       if (e.key === 'Escape') { e.preventDefault(); go('home'); }
       else if (e.key === 'Enter') { e.preventDefault(); $('#ptGo').click(); }
       else if (plainKey(e, 'KeyW')) { e.preventDefault(); $('#ptRules').click(); }
-      else if (plainKey(e, 'KeyC')) { e.preventDefault(); go('tenses'); }
+      else if (plainKey(e, 'KeyC')) { e.preventDefault(); TZ_FROM = 'path'; go('tenses'); }
     };
   }
   /* ekran zdania */
@@ -4368,8 +4370,13 @@
         '<div class="pt-rub"><span class="pt-lbl">' + (g.local ? 'Zgodne ze wzorem' : g.noAI ? 'Ocena bez AI (porównanie ze wzorem)' : 'Ocena AI · Sonnet') + '</span>' +
         [['Sens zdania', g.sens, 40], ['Konstrukcja etapu', g.kon, 40], ['Reszta: słowa, odmiana, szyk', g.rest, 20]].map(z => '<div class="pt-rb"><span>' + z[0] + '</span><b>' + z[1] + ' / ' + z[2] + '</b><i><em style="width:' + Math.round(z[1] / z[2] * 100) + '%"></em></i></div>').join('') +
         '<div class="pt-scale">95+ ŚWIETNIE · 80–94 DOBRZE · 60–79 PRAWIE · poniżej 60 JESZCZE NIE</div></div></div>';
+      if (PTS.showLes) { const L0 = PTS.les, sec = (h, t) => '<div class="pt-ls"><span class="pt-lbl">' + h + '</span><p>' + esc(t || '') + '</p></div>';
+        body = '<div class="pt-fb pt-les"><div class="pt-fbm"><div class="pt-vline"><span class="pt-verd" style="color:' + vd[1] + '">' + vd[0] + ' · ' + g.score + '%</span><span class="pt-vsub">mini-lekcja na Twoim zdaniu</span></div>' +
+          '<div class="pt-yb">Ty: <span lang="en">' + esc(PTS.ans || '—') + '</span> · wzór: <b lang="en">' + esc(v[1]) + '</b></div>' +
+          (!L0 ? '<div class="pt-hint"><span class="spinner"></span> AI przygotowuje wyjaśnienie…</div>' : L0.err ? '<div class="pt-why">Nie udało się: ' + esc(L0.err) + '</div>' : sec('Twoja wersja', L0.twoja) + sec('Reguła', L0.regula) + sec('Uwaga, pułapka', L0.pulapka)) + '</div>' +
+          '<div class="pt-rub"><span class="pt-lbl">Jeszcze 3 przykłady</span>' + (L0 && L0.przyklady ? L0.przyklady.slice(0, 3).map(z => '<div class="pt-ex"><span>' + esc(z.pl) + '</span><b lang="en">' + esc(z.en) + '</b></div>').join('') : '') + '</div></div>'; }
       tiles = '<div class="pt-c pt-note" style="grid-column:span 5"><span>' + (PTS.i + 1 < PTS.q.length ? 'Następne: ' + (PTS.q[PTS.i + 1].kind === 'mix' ? 'mieszanka — etap ' + (S.indexOf(PTS.q[PTS.i + 1].st) + 1) : PTS.q[PTS.i + 1].kind === 'new' ? 'nowy wzór' : 'powtórka') : 'To ostatnie zdanie porcji') + '</span></div>' +
-        ptTile('ptSay', 'spk', 'Posłuchaj', '', '', 'V') + ptTile('ptRuleB', 'book', 'Wzór', '', '', 'W') + ptTile('ptNext', 'next', 'Dalej', '', 'pt-go', 'Enter');
+        ptTile('ptSay', 'spk', 'Posłuchaj', '', '', 'V') + ptTile('ptLes', 'book', PTS.showLes ? 'Wynik' : 'Wyjaśnij', PTS.showLes ? 'wróć do oceny' : 'mini-lekcja', '', 'E') + ptTile('ptNext', 'next', 'Dalej', '', 'pt-go', 'Enter');
     }
     ptShell(head + body + tiles);
     $('#ptBack').onclick = () => { PTS = null; go('path'); };
@@ -4380,7 +4387,8 @@
     if ($('#ptHintB')) $('#ptHintB').onclick = () => { if (!autoHint) PTS.hint = true; renderPathEx(); };
     if ($('#ptRuleB')) $('#ptRuleB').onclick = () => { PTS.rule = !PTS.rule; renderPathEx(); };
     if ($('#ptSay')) $('#ptSay').onclick = () => Speech.speak(v[1]);
-    if ($('#ptNext')) $('#ptNext').onclick = () => { PTS.i++; PTS.v = null; PTS.ph = 'q'; PTS.ans = ''; PTS.hint = false; PTS.rule = false; PTS.g = null; PTS.ch = 0; PTS.lvAfter = null; renderPathEx(); };
+    if ($('#ptLes')) $('#ptLes').onclick = () => { PTS.showLes = !PTS.showLes; renderPathEx(); if (PTS.showLes && !PTS.les && !PTS.lesBusy) ptLesson(x, v); };
+    if ($('#ptNext')) $('#ptNext').onclick = () => { PTS.i++; PTS.v = null; PTS.ph = 'q'; PTS.les = null; PTS.showLes = false; PTS.lesBusy = false; PTS.ans = ''; PTS.hint = false; PTS.rule = false; PTS.g = null; PTS.ch = 0; PTS.lvAfter = null; renderPathEx(); };
     keyHandler = e => {
       if (e.key === 'Escape') { e.preventDefault(); $('#ptBack').click(); return; }
       if (PTS.ph === 'c') return;
@@ -4388,9 +4396,16 @@
       if (e.altKey && e.code === 'KeyW' && $('#ptIdk')) { e.preventDefault(); $('#ptIdk').click(); return; }
       if ((e.ctrlKey || e.metaKey) && e.code === 'KeyH' && $('#ptHintB')) { e.preventDefault(); $('#ptHintB').click(); return; }
       if (PTS.ph === 'a' && plainKey(e, 'KeyV')) { e.preventDefault(); $('#ptSay').click(); }
-      if (PTS.ph === 'a' && plainKey(e, 'KeyW')) { e.preventDefault(); $('#ptRuleB').click(); }
+      if (PTS.ph === 'a' && plainKey(e, 'KeyE')) { e.preventDefault(); $('#ptLes').click(); }
     };
     if (ph === 'a' && D().settings.speakAfter && !PTS.said) { PTS.said = true; try { Speech.speak(v[1]); } catch (e) { } }
+  }
+  async function ptLesson(x, v) {
+    if (!AI.enabled()) { PTS.les = { err: 'mini-lekcja wymaga klucza Claude (Ustawienia).' }; renderPathEx(); return; }
+    const me = PTS; me.lesBusy = true;
+    try { me.les = await AI.pathLesson({ lv: x.st.lv, stage: x.st.name, rule: x.st.rule, ctx: x.p.c, pl: v[0], en: v[1], alts: v[2] || [], ans: me.ans, score: me.g.score, why: me.g.why }); }
+    catch (e) { me.les = { err: AI.humanError(e) }; }
+    me.lesBusy = false; if (PTS === me && screen === 'pathx' && me.ph === 'a') renderPathEx();
   }
   async function ptCheck(idk) {
     const x = PTS.q[PTS.i], v = PTS.v || ptVer(x), r = ptD().p[x.id] || { lv: 0 }, ans = idk ? '' : String(PTS.ans || '').trim();
@@ -9306,13 +9321,13 @@
       ads.map(A => '<div class="tz-fr tz-ad" data-addon="' + A.id + '"><span class="tz-ic">' + addonIc(A.ic) + '</span><b>' + A.name + '</b><small>' + A.count() + '</small><button class="btn tz-go raised" aria-label="Otwórz: ' + A.name + '">' + GO + '</button></div>').join('') +
       (ads.length < TENSE_ADDONS.length ? '<div class="tz-fr tz-ad" data-addon="all"><span class="tz-ic"></span><b>Wszystkie dodatki</b><small>' + TENSE_ADDONS.length + '</small><button class="btn tz-go raised" aria-label="Wszystkie dodatki">' + GO + '</button></div>' : '') +
       '</section>' : '') + '</div></div></div>';
-    $('#back').onclick = () => go('home');
+    $('#back').onclick = () => go(TZ_FROM || 'home'); // upd495
     $$('[data-tense]').forEach(b => b.onclick = () => go('tense', b.dataset.tense));
     $$('[data-addon]').forEach(b => b.onclick = () => go('tenses', b.dataset.addon === 'all' ? 'cmp' : b.dataset.addon));
     $('#tMix').onclick = () => startTenseSession(open, 'Czasy: mieszanka');
     $('#tLevel').onclick = () => startTenseSession((window.TENSES || []).filter(T => T.lvl <= lvl).map(T => T.id), 'Czasy: poziom ' + L[lvl]);
     keyHandler = e => {
-      if (e.key === 'Escape') { e.preventDefault(); go('home'); return; }
+      if (e.key === 'Escape') { e.preventDefault(); go(TZ_FROM || 'home'); return; }
       if (e.key === 'Enter' && !onButton() && open.length) { e.preventDefault(); $('#tMix').click(); }
     };    nmod({ fn: 'tenses' }, () => renderTenses(sub)); // upd407
   }

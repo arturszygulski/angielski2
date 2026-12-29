@@ -2266,3 +2266,4 @@ html[data-ui="new"] #app .yg-panel .small-note{font:500 12.5px HnMon !important}
 .pt-sum{grid-column:1/9;background:#fff;padding:30px 60px;display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:40px}
 .pt-big{font:800 64px/1.1 HnLit;margin:8px 0 10px}
 .pt-li{font:500 14.5px HnMon;padding:7px 0;border-top:1px solid rgba(22,74,57,.08);display:flex;justify-content:space-between;gap:10px}.pt-li b{font-weight:700}
+.pt-les .pt-fbm{gap:8px}.pt-ls p{margin:3px 0 0;font:500 15px/1.5 HnMon;color:#164A39}.pt-ex{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid rgba(22,74,57,.08)}.pt-ex span{font:500 13.5px HnMon;color:#4c6a5a}.pt-ex b{font:800 18px HnLit} /* upd495 */

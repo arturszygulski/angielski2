@@ -1310,3 +1310,7 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Kropki jak słowa: tylko 1. odpowiedź dnia; ≥80% i na czas → +1 (odstępy 1·1·3·7·14·30 dni); 60–79 bez zmian; <60 → −1 i zdanie wraca w tej porcji w innej wersji. Każde pokazanie = następna wersja wzoru.
 - Etap zaliczony: 80% wzorów z ≥3 kropkami albo 8 pierwszych wzorów ≥95% za pierwszym razem. Porcja: powtórki + do 6 nowych dziennie, od 3. etapu ok. 30% mieszanki z poprzednich.
 - Czas liczy się do nauki (`secBy.path`). Poziom gramatyki w profilu jeszcze NIE zmieniony (krok 5, po zgodzie).
+
+## upd495 — v1.197: Ścieżka zdań — mini-lekcja, powrót z Czasów
+- Po ocenie kafelek „Wyjaśnij” (E): AI (Sonnet, `AI.pathLesson`) robi mini-lekcję na Twoim zdaniu — Twoja wersja (co działa / czym różni się „też dobrze”), reguła na tym przykładzie, typowa pułapka Polaka, 3 nowe przykłady. „Wynik” wraca do oceny. Lekcja zapamiętana do końca zdania.
+- Czasy otwarte ze ścieżki (kafelek Czasy, klawisz C, Wzory etapu bez reguły) → strzałka i Esc wracają na ścieżkę (`TZ_FROM`); z ekranu głównego jak dotąd do strony głównej.
