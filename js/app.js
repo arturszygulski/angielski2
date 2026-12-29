@@ -2110,7 +2110,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.199'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.200'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4356,20 +4356,23 @@
     screen = 'pathx';
     if (PTS.i >= PTS.q.length) return ptSummary();
     const x = PTS.q[PTS.i], pd = ptD(), r = pd.p[x.id] || { lv: 0 }, v = PTS.v || (PTS.v = ptVer(x)), st = x.st, ph = PTS.ph || 'q', S = ptStages();
-    const autoHint = r.lv <= 1, hint = v[1].split(/\s+/).map(w => w.replace(/^([A-Za-z])[\w'’]*/, '$1…')).join(' ');
+    /* upd498: podpowiedź w 3 poziomach na żądanie (Ctrl+H kolejno): 1 — słowa konstrukcji, 2 — + pierwsze litery reszty, 3 — całe zdanie na 3 s.
+       Z podpowiedzią nie ma kropki w górę (najwyżej 79%, poziom 3 najwyżej 60%) — to nauka; zalicza się bez podpowiedzi. */
+    const hl = PTS.hint || 0, KW = /^(i'm|you're|he's|she's|it's|we're|they're|that's|there's|what's|where's|who's|am|is|are|was|were|isn't|aren't|wasn't|weren't|not|do|does|did|don't|doesn't|didn't|can|can't|cannot|could|will|won't|would|have|has|haven't|hasn't|had|there|going|to|been|be|being|must|should|might|may)$/i;
+    const hint = hl >= 3 && PTS.peek ? v[1] : v[1].split(/\s+/).map(w => KW.test(w.replace(/[.,!?;:]/g, '').replace(/’/g, "'")) ? w : hl >= 2 ? w.replace(/^([A-Za-z])[\w'’]*[.,!?;:]*$/, '$1…') : '…').join(' ');
     const done = PTS.res.length, tot = PTS.q.length;
     const head = '<div class="pt-c"><button class="pt-ic" id="ptBack" title="Wróć do ścieżki (Esc)">' + ptIc(PTI.back) + '</button></div><div class="pt-c pt-ttl"><h1>Ścieżka<br>zdań</h1></div>' +
       '<div class="pt-c pt-kv" style="grid-column:span 2"><span class="pt-lbl">Etap ' + (S.indexOf(st) + 1) + ' · ' + st.lv + (x.kind === 'mix' ? ' · <i class="pt-mix">mieszanka</i>' : x.kind === 'new' ? ' · nowy wzór' : '') + '</span><b class="pt-stn">' + esc(st.name) + '</b><small lang="en">' + esc(st.ex || '') + '</small></div>' +
       '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Dziś · ' + Math.min(done + 1, tot) + ' z ' + tot + '</span>' + ptDots(done, tot, true) + '<small>' + (k => [['new', 'nowe'], ['rev', 'powtórki'], ['mix', 'mieszanka'], ['extra', 'utrwalanie'], ['again', 'powtórka porcji']].map(z => k(z[0]) ? k(z[0]) + ' ' + z[1] : '').filter(Boolean).join(' · '))(t => PTS.q.filter(q => q.kind === t).length) + (PTS.extra ? ' · dodatkowa porcja' : '') + '</small></div>' +
-      '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Ten wzór</span>' + ptDots(PTS.lvAfter != null ? PTS.lvAfter : r.lv, 5, PTS.ch > 0) + '<small>' + (PTS.lvAfter != null ? PTS.lvAfter : r.lv) + ' z 5 · wersja ' + ((((r.vi || 0) - (ph === 'a' ? 1 : 0)) % x.p.v.length) + 1) + ' z ' + x.p.v.length + (ph === 'a' ? (PTS.ch > 0 ? ' · ▲' : PTS.ch < 0 ? ' · ▼' : '') : autoHint ? ' · z pierwszymi literami' : ' · samo pisanie') + '</small></div>';
+      '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Ten wzór</span>' + ptDots(PTS.lvAfter != null ? PTS.lvAfter : r.lv, 5, PTS.ch > 0) + '<small>' + (PTS.lvAfter != null ? PTS.lvAfter : r.lv) + ' z 5 · wersja ' + ((((r.vi || 0) - (ph === 'a' ? 1 : 0)) % x.p.v.length) + 1) + ' z ' + x.p.v.length + (ph === 'a' ? (PTS.ch > 0 ? ' · ▲' : PTS.ch < 0 ? ' · ▼' : '') : hl ? ' · z podpowiedzią — nauka' : ' · samo pisanie') + '</small></div>';
     let body, tiles;
     if (ph !== 'a') {
       body = '<div class="pt-task"><div class="pt-ctx"><span class="pt-tag">kontekst</span>' + esc(x.p.c) + '</div><div class="pt-pl">' + esc(v[0]) + '</div>' +
         '<input class="pt-inp" id="ptIn" lang="en" autocomplete="off" spellcheck="false" placeholder="Napisz po angielsku…"' + (ph === 'c' ? ' disabled' : '') + ' value="' + esc(PTS.ans || '') + '">' +
-        '<div class="pt-hint" id="ptHint">' + (ph === 'c' ? '<span class="spinner"></span> AI sprawdza…' : (autoHint || PTS.hint) ? 'Podpowiedź: <span lang="en">' + esc(hint) + '</span>' : '') + '</div>' +
+        '<div class="pt-hint" id="ptHint">' + (ph === 'c' ? '<span class="spinner"></span> AI sprawdza…' : hl ? 'Podpowiedź ' + hl + '/3: <span lang="en">' + esc(hint) + '</span>' + (hl >= 3 && !PTS.peek ? ' <small>(całe zdanie było widać 3 s)</small>' : '') : '') + '</div>' +
         (PTS.rule ? '<div class="pt-rule"><b>Wzór · ' + esc(st.name) + ':</b> ' + esc(st.rule || '') + (st.ex ? ' <span lang="en">' + esc(st.ex) + '</span>' : '') + '</div>' : '') + '</div>';
-      tiles = '<div class="pt-c pt-note" style="grid-column:span 4"><span>Enter — sprawdź · Alt+W — nie wiem · Ctrl+H — podpowiedź' + (autoHint ? '' : ' (z podpowiedzią najwyżej 79%)') + '</span></div>' +
-        ptTile('ptIdk', 'idk', 'Nie wiem', '', '', 'Alt+W') + ptTile('ptHintB', 'hint', 'Podpowiedź', autoHint ? 'już widać' : 'pierwsze litery', '', 'Ctrl+H') + ptTile('ptRuleB', 'book', 'Wzór', 'jak to zbudować', '', 'W') + ptTile('ptOk', 'ok', 'Sprawdź', '', 'pt-go', 'Enter');
+      tiles = '<div class="pt-c pt-note" style="grid-column:span 4"><span>Enter — sprawdź · Alt+W — nie wiem · Ctrl+H — podpowiedź, kolejne poziomy. Z podpowiedzią to nauka: kropka nie rośnie (najwyżej 79%, poziom 3 — 60%)' + '</span></div>' +
+        ptTile('ptIdk', 'idk', 'Nie wiem', '', '', 'Alt+W') + ptTile('ptHintB', 'hint', 'Podpowiedź', ptDots(hl, 3) + ['dalej: budowa', 'dalej: litery', 'dalej: całość 3 s', 'wykorzystana'][hl], '', 'Ctrl+H') + ptTile('ptRuleB', 'book', 'Wzór', 'jak to zbudować', '', 'W') + ptTile('ptOk', 'ok', 'Sprawdź', '', 'pt-go', 'Enter');
     } else {
       const g = PTS.g, vd = ptVerdict(g.score);
       const errs = (g.errors || []).map(e => '<s>' + esc(e.wrong) + '</s> → <b>' + esc(e.right) + '</b>').join(' · ');
@@ -4395,11 +4398,11 @@
     if (inp) { inp.oninput = () => { PTS.ans = inp.value; }; if (ph === 'q') setTimeout(() => { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }, 30); }
     if ($('#ptOk')) $('#ptOk').onclick = () => ptCheck();
     if ($('#ptIdk')) $('#ptIdk').onclick = () => ptCheck(true);
-    if ($('#ptHintB')) $('#ptHintB').onclick = () => { if (!autoHint) PTS.hint = true; renderPathEx(); };
+    if ($('#ptHintB')) $('#ptHintB').onclick = () => { if (hl >= 3) return; PTS.hint = hl + 1; if (PTS.hint === 3) { PTS.peek = true; const at = PTS.i; setTimeout(() => { if (PTS && PTS.i === at && PTS.ph !== 'a') { PTS.peek = false; renderPathEx(); } }, 3000); } renderPathEx(); };
     if ($('#ptRuleB')) $('#ptRuleB').onclick = () => { PTS.rule = !PTS.rule; renderPathEx(); };
     if ($('#ptSay')) $('#ptSay').onclick = () => Speech.speak(v[1]);
     if ($('#ptLes')) $('#ptLes').onclick = () => { PTS.showLes = !PTS.showLes; renderPathEx(); if (PTS.showLes && !PTS.les && !PTS.lesBusy) ptLesson(x, v); };
-    if ($('#ptNext')) $('#ptNext').onclick = () => { PTS.i++; PTS.v = null; PTS.ph = 'q'; PTS.les = null; PTS.showLes = false; PTS.lesBusy = false; PTS.ans = ''; PTS.hint = false; PTS.rule = false; PTS.g = null; PTS.ch = 0; PTS.lvAfter = null; renderPathEx(); };
+    if ($('#ptNext')) $('#ptNext').onclick = () => { PTS.i++; PTS.v = null; PTS.ph = 'q'; PTS.les = null; PTS.showLes = false; PTS.lesBusy = false; PTS.ans = ''; PTS.hint = 0; PTS.peek = false; PTS.rule = false; PTS.g = null; PTS.ch = 0; PTS.lvAfter = null; renderPathEx(); };
     keyHandler = e => {
       if (e.key === 'Escape') { e.preventDefault(); $('#ptBack').click(); return; }
       if (PTS.ph === 'c') return;
@@ -4432,7 +4435,7 @@
       if (screen !== 'pathx' || !PTS) return;
     }
     if (!g) { const d = Math.min(...ptOkList(v).map(a => U.lev(ptNorm(a), ptNorm(ans)))); const s = d <= 2 ? 85 : d <= 6 ? 65 : 30; g = { score: s, sens: Math.round(s * .4), kon: Math.round(s * .4), rest: Math.round(s * .2), noAI: true, why: d <= 2 ? 'Prawie identyczne ze wzorem — drobna literówka.' : '' }; }
-    if (PTS.hint && r.lv >= 2 && g.score > 79) { g.score = 79; g.why = (g.why ? g.why + ' ' : '') + 'Z podpowiedzią najwyżej 79%.'; }
+    { const cap = PTS.hint >= 3 ? 60 : PTS.hint ? 79 : 100; if (g.score > cap) { g.score = cap; g.why = (g.why ? g.why + ' ' : '') + 'Z podpowiedzią (poziom ' + PTS.hint + '/3) najwyżej ' + cap + '% — to była nauka, kropka czeka na samodzielne zdanie.'; } }
     PTS.g = g; PTS.ans = ans; PTS.ch = ptApply(x, g.score); PTS.lvAfter = ptD().p[x.id].lv; PTS.ph = 'a'; PTS.said = false;
     PTS.res.push({ id: x.id, score: g.score, kind: x.kind, pl: v[0], ch: PTS.ch });
     /* upd497: nagrody dźwiękowe — 95–100 trzy tony, 80–94 jeden ton, poniżej cisza; seria 5×≥95 melodyjka; kropka w górę „pyk” */

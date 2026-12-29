@@ -1325,3 +1325,8 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Seria: co 5 zdań z rzędu ≥95% (`PTS.streak`) melodyjka + toast „Seria 5!”.
 - Kropka w górę: krótkie wysokie „pyk” po głównym dźwięku.
 - Wyłącza je ogólny przełącznik dźwięków / głośność w Ustawieniach.
+
+## upd498 — v1.200: Ścieżka zdań — podpowiedź w 3 poziomach
+- Bez automatycznej podpowiedzi — najpierw zawsze samodzielnie. Ctrl+H / kafelek kolejno: 1 słowa konstrukcji („I'm … …”), 2 + pierwsze litery reszty, 3 całe zdanie na 3 s (`PTS.peek`), potem wraca widok poziomu 2.
+- Kafelek pokazuje 3 kropki użytych poziomów i co da następne naciśnięcie.
+- Z podpowiedzią to nauka: najwyżej 79% (poziom 3 — 60%), więc kropka wzoru nie rośnie; zaliczenie tylko bez podpowiedzi.
