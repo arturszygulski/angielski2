@@ -1302,3 +1302,11 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd493 — v1.195: ElevenLabs — zrozumiałe błędy
 - Błędy ElevenLabs po polsku: 401 zły klucz/uprawnienia, 402 głos wymaga płatnego planu (głosy z Voice Library w planie darmowym nie działają przez API), 404 nie ma głosu o takim ID, 429/kredyty. Widać je pod Test i w komunikacie przy przejściu na głos przeglądarki.
+
+## upd494 — v1.196: Ścieżka zdań (pilot: A1 etapy 1–3)
+- Nowy moduł zamiast kafelka „Czasy” na stronie głównej (klawisz Z; Czasy nadal pod C i z poziomu ścieżki). Dane: `js/path.js` — 34 etapy wg British Council–EAQUALS Core Inventory (A1 11 drobnych, A2 8, B1 9, B2 6); zdania na razie w etapach 1–3 (24 wzory × 3 wersje).
+- Tłumaczenie PL→EN; kontekst w jednej linijce; polskie zdanie Montserrat szarozielony, odpowiedź Literata ciemna zieleń.
+- Ocena: zgodność z przygotowanym wariantem = 100% bez AI; inaczej zawsze Sonnet (`AI.pathGrade`) — sens 0–40, konstrukcja etapu 0–40, reszta 0–20; konstrukcja < 30 → najwyżej 79%. Bez AI: porównanie ze wzorem (literówka ≤2 znaki = 85%). Podpowiedź od 2. kropki → najwyżej 79%; przy 0–1 kropce pierwsze litery widać od razu.
+- Kropki jak słowa: tylko 1. odpowiedź dnia; ≥80% i na czas → +1 (odstępy 1·1·3·7·14·30 dni); 60–79 bez zmian; <60 → −1 i zdanie wraca w tej porcji w innej wersji. Każde pokazanie = następna wersja wzoru.
+- Etap zaliczony: 80% wzorów z ≥3 kropkami albo 8 pierwszych wzorów ≥95% za pierwszym razem. Porcja: powtórki + do 6 nowych dziennie, od 3. etapu ok. 30% mieszanki z poprzednich.
+- Czas liczy się do nauki (`secBy.path`). Poziom gramatyki w profilu jeszcze NIE zmieniony (krok 5, po zgodzie).

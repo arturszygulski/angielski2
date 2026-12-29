@@ -15,6 +15,7 @@
     texts: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
     words: '<path d="M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z"/><path d="M10 8h4"/>',
     tenses: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+    path: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5"/>',
     mistakes: '<path d="M9 7h10M9 12h10M9 17h10M5 7h.01M5 12h.01M5 17h.01"/>',
     talk: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>',
     pron: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>',
@@ -26,7 +27,7 @@
   };
   const K = k => '<span class="hn-kc">' + k + '</span>';
   const NAV = [ // kolejność, kolumna, rząd, kolor (PROJEKT.md: kolory modułów)
-    ['texts', 'K', 5, 2, '#C7D9A7'], ['words', 'M', 6, 2, '#CFEDE6'], ['tenses', 'C', 7, 2, '#F5C49B'], ['mistakes', 'D', 8, 2, '#FBE6A6'],
+    ['texts', 'K', 5, 2, '#C7D9A7'], ['words', 'M', 6, 2, '#CFEDE6'], ['path', 'Z', 7, 2, '#F5C49B'], ['mistakes', 'D', 8, 2, '#FBE6A6'],
     ['talk', 'R', 5, 3, '#FFFFFF'], ['pron', 'U', 6, 3, '#8E9E6B', 1], ['listen', 'A', 7, 3, '#F9D56E'], ['play', 'G', 8, 3, '#E3EED3']
   ];
   const cell = (b, c, r, w, h, bg, cls, inner, attrs) =>
