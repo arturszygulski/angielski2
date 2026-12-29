@@ -1342,3 +1342,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Do gramatyki (`pushHist('grammar')`, `t.sk.grammar`) liczy się tylko pierwsza odpowiedź dnia dla wzoru w ścieżce (zaliczona przy ≥80%).
 - Statystyki: kafelek Gramatyka = postęp etapów poziomu (`ptGramInfo`), opis w „Skąd ten poziom?”; „Poziom zdań” → „Trudność zdań w ćwiczeniach”.
 - Krok po kroku: krok „Ścieżka zdań” (mode 'path') zamiast ćwiczeń gramatycznych; koniec porcji / Esc wraca do planu.
+
+## upd501 — v1.203: Ścieżka zdań — treść etapów 4–11 A1
+- ps1, ps2, can, pc, was, past, going, like: reguła + 8 wzorów × 3 wersje (192 zdania), źródło /home/claude/mk/a1_4_11.py. Celowe pułapki PL→EN (by tram, I can see, there were, going to zamiast will, like vs I'd like).
