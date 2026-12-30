@@ -1393,3 +1393,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd514 — v1.216: jednorazowy przegląd literówek liczonych jako „inne słowo”
 - `D().typoFix`: przy starcie wyszukuje w Moich błędach wpisy „Słownictwo — inne słowo niż trzeba”, gdzie odpowiedź to literówka (`isTypoOf`), i pokazuje listę do zaznaczenia; zaznaczone → kategoria „Pisownia”. Prawdziwe pomyłki słów (loose/lose) Artur zostawia odznaczone. Terminy powtórek bez zmian.
+
+## upd515 — v1.217: „life style” → literówka bez pytania AI
+- Różnica tylko w spacji/łączniku (life style, life-style → lifestyle) to pisownia: zostaje PRAWIE, checkTypo nie jest wołane (AI widziało dwa prawdziwe słowa i uznawało za błąd).
