@@ -2119,7 +2119,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.214'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.215'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2775,7 +2775,7 @@
       if (!guard()) return;
     } else if (m === 'typo' && AI.enabled()) {
       checking();
-      try { const r = await AI.checkTypo(it.w, ans); if (r.realWord) { m = 'wrong'; expl = r.explanation; } }
+      try { const r = await AI.checkTypo(it.w, ans); if (r.realWord && r.explanation.trim().length > 8) { m = 'wrong'; expl = r.explanation; } } // upd513: bez wyjaśnienia „to inne słowo” nie zamienia literówki w błąd
       catch (e) { /* bez AI zostaje literówka */ }
       if (!guard()) return;
     }

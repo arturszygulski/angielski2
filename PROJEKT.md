@@ -1387,3 +1387,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd512 — v1.214: strona główna — paski gramatyki ze Ścieżki
 - `skLvPct('grammar', i)` przy `gramPath` = część zaliczonych etapów poziomu `L[i]` (`ptLvPct`), zamiast starych odpowiedzi z ćwiczeń (skLv) — reset gramatyki widać też na pierwszej stronie.
+
+## upd513 — v1.215: literówka nie zamienia się w błąd bez powodu
+- Przypadek „necessery” → JESZCZE NIE: lokalnie to literówka, ale `AI.checkTypo` (słabszy model) uznał je za „inne słowo”. Teraz: checkTypo zawsze na mocniejszym modelu, prompt z przykładami błędów pisowni (necessery, recieve…), a „inne słowo” liczy się tylko z wyjaśnieniem (>8 znaków).
