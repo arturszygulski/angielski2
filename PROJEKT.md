@@ -1396,3 +1396,7 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd515 — v1.217: „life style” → literówka bez pytania AI
 - Różnica tylko w spacji/łączniku (life style, life-style → lifestyle) to pisownia: zostaje PRAWIE, checkTypo nie jest wołane (AI widziało dwa prawdziwe słowa i uznawało za błąd).
+
+## upd516 — v1.218: zła forma słowa = PRAWIE z opisem
+- Audyt sprawdzacza (1302 słowa × 11 typów błędów, /home/claude/t/audit.py): literówki ok (~98% PRAWIE, reszta to inne prawdziwe słowa — celowo błąd), wielka litera/kropka/UK-US ok; niespójność: -s raz PRAWIE, raz błąd.
+- `formDiff`/`formStems`: -s/-es/-ies, -ed/-d/-ied/podwojenie, -ing (też -e, -ie→-ying). `matchAnswer` → 'typo'; cloze bez pytania AI. Ocena „Prawie — zła forma.” + linia „Zła forma: houses → house — dodana końcówka -s; w tym zdaniu potrzebna forma podstawowa.” Moje błędy: kategoria „Forma słowa (-s, -ed, -ing)”.

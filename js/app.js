@@ -509,9 +509,26 @@
   function progress() {
     try { playerLevelDates(); } catch (e) { } D().progressAt = Date.now(); }
 
+  /* upd516: zła forma słowa (-s, -es, -ies, -ed, -d, -ing) — słowo znane, pomylona końcówka → zawsze PRAWIE z opisem, co źle */
+  function formStems(w) { const o = [[w, '']]; let m;
+    if ((m = /^(.+[^aeiou])ies$/.exec(w))) o.push([m[1] + 'y', 's']); if ((m = /^(.+(?:s|x|z|ch|sh|o))es$/.exec(w))) o.push([m[1], 's']); if ((m = /^(.+?)s$/.exec(w)) && !/ss$/.test(w)) o.push([m[1], 's']);
+    if ((m = /^(.+[^aeiou])ied$/.exec(w))) o.push([m[1] + 'y', 'ed']); if ((m = /^(.+?)([bdgklmnprt])\2ed$/.exec(w))) o.push([m[1] + m[2], 'ed']); if ((m = /^(.+?)ed$/.exec(w))) { o.push([m[1], 'ed']); o.push([m[1] + 'e', 'ed']); }
+    if ((m = /^(.+?)([bdgklmnprt])\2ing$/.exec(w))) o.push([m[1] + m[2], 'ing']); if ((m = /^(.+?)ing$/.exec(w))) { o.push([m[1], 'ing']); o.push([m[1] + 'e', 'ing']); } if ((m = /^(.+)ying$/.exec(w))) o.push([m[1] + 'ie', 'ing']);
+    return o; }
+  const FORM_NM = { s: '-s', ed: '-ed', ing: '-ing' };
+  function formDiff(answers, ans) {
+    const a = U.norm(ans); if (!a || /\s/.test(a)) return null;
+    for (const x0 of answers) { const x = U.norm(x0); if (!x || /\s/.test(x) || x === a || x.length < 2) continue;
+      const A = formStems(a), X = formStems(x);
+      for (const [sa, ea] of A) for (const [sx, ex] of X) if (sa === sx && ea !== ex) {
+        const what = ea && ex ? 'końcówka ' + FORM_NM[ea] + ' zamiast ' + FORM_NM[ex] : ea ? 'dodana końcówka ' + FORM_NM[ea] : 'brakuje końcówki ' + FORM_NM[ex];
+        const need = { '': 'forma podstawowa', s: ex === 's' && /s$/.test(x) ? 'forma z -s (liczba mnoga albo he/she/it)' : 'forma z -s', ed: 'forma przeszła z -ed', ing: 'forma z -ing' }[ex];
+        return { ans: a, x, what, msg: 'Zła forma: ' + a + ' → ' + x + ' — ' + what + '; w tym zdaniu potrzebna ' + need + '.' }; } }
+    return null; }
   function matchAnswer(answers, ans) {
     const a = U.norm(ans), acc = answers.map(U.norm);
     if (acc.includes(a)) return 'exact';
+    if (formDiff(answers, ans)) return 'typo';
     for (const x of acc) if (isTypoOf(a, x)) return 'typo';
     return 'wrong';
   }
@@ -2128,7 +2145,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.217'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.218'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -2782,7 +2799,7 @@
       }
       catch (e) { aiErr = AI.humanError(e); }
       if (!guard()) return;
-    } else if (m === 'typo' && AI.enabled() && !it.w.answers.some(x => U.norm(x).replace(/[\s-]/g, '') === U.norm(ans).replace(/[\s-]/g, ''))) { // upd515: sama spacja/łącznik (life style → lifestyle) to pisownia, bez pytania AI
+    } else if (m === 'typo' && AI.enabled() && !formDiff(it.w.answers, ans) && !it.w.answers.some(x => U.norm(x).replace(/[\s-]/g, '') === U.norm(ans).replace(/[\s-]/g, ''))) { // upd515: sama spacja/łącznik (life style → lifestyle) to pisownia, bez pytania AI
       checking();
       try { const r = await AI.checkTypo(it.w, ans); if (r.realWord && r.explanation.trim().length > 8) { m = 'wrong'; expl = r.explanation; } } // upd513: bez wyjaśnienia „to inne słowo” nie zamienia literówki w błąd
       catch (e) { /* bez AI zostaje literówka */ }
@@ -2911,7 +2928,7 @@
     else if (fb.kind === 'idk') { cls = 'info'; icon = IC.question; title = it.type === 'cloze' ? 'Nowe dla Ciebie:' : 'Rozwiązanie jest wyżej.'; }
     else if (fb.kind === 'uns') { cls = 'uns'; icon = IC.question; title = 'Trafione, choć na niepewno.'; }
     else if (fb.kind === 'fits') { cls = 'info'; icon = IC.question; title = 'Pasuje do zdania, ale chodziło o inne słowo.'; }
-    else if (fb.kind === 'typo') { cls = 'uns'; title = it.type === 'speak' ? 'Prawie.' : it.type === 'dictation' ? 'Prawie — drobne błędy.' : 'Prawie — literówka.'; }
+    else if (fb.kind === 'typo') { cls = 'uns'; title = it.type === 'speak' ? 'Prawie.' : it.type === 'dictation' ? 'Prawie — drobne błędy.' : (it.w && (it.type === 'cloze' || it.type === 'choice') && formDiff(it.w.answers, fb.ans || '')) ? 'Prawie — zła forma.' : 'Prawie — literówka.'; }
 
     if (it.type === 'cloze') {
       const w = it.w;
@@ -2926,8 +2943,9 @@
       else if (fb.kind === 'typo') {
         const a = U.norm(fb.ans), x = U.norm(w.answers[0]), al = U.align(a, x);
         const marked = (s, mk) => s.split('').map((ch, i) => mk[i] ? '<mark>' + esc(ch) + '</mark>' : esc(ch)).join('');
-        main = esc(w.pl) + xp;
+        main = esc(w.pl) + xp; const fd = formDiff(w.answers, fb.ans || '');
         smalls.push('Ty: <span class="diff">' + marked(a, al.aM) + '</span> → poprawnie: <span class="diff">' + marked(x, al.bM) + '</span>');
+        if (fd) { smalls.push('<b>' + esc(fd.msg) + '</b> Słowo znasz — pomyliła się końcówka, więc liczę jak literówkę (wróci wcześniej).'); fb._form = 1; }
       } else main = esc(fb.fill || w.answers[0]) + ' — ' + esc(w.pl) + xp;
       if (fb.m === 'ai-ok') smalls.push(ai(fb.expl) + ' Wzorcowa odpowiedź: ' + esc(w.answers[0]) + '.');
     } else if (it.type === 'order') {
@@ -5978,7 +5996,7 @@
       if (it.type === 'dictation' || it.type === 'speak') return;
       if (it.type === 'translate') { cat = 'Tłumaczenie z polskiego'; d = (extra.ans ? extra.ans + ' → ' : '') + (extra.better || fullSentence(it)); }
       else if (it.ts) { cat = 'Czasy: ' + TS_BY[it.ts.tid].name; d = (extra.ans ? extra.ans + ' → ' : '') + it.ts.correct[0]; }
-      else { cat = 'Pisownia'; d = it.w ? it.w.answers[0] : it.type === 'error' ? it.g.correct : ''; }
+      else { const fd = it.w && extra.ans ? formDiff(it.w.answers, extra.ans) : null; if (fd) { cat = 'Forma słowa (-s, -ed, -ing)'; d = fd.ans + ' → ' + fd.x + ' (' + fd.what + ')'; } else { cat = 'Pisownia'; d = it.w ? it.w.answers[0] : it.type === 'error' ? it.g.correct : ''; } }
     } else if (it.type === 'cloze' || it.type === 'choice') {
       const ans = U.norm(extra.ans || '');
       const other = ans && WORDS.list.find(w => w.id !== it.w.id && w.answers.some(x => U.norm(x) === ans));
