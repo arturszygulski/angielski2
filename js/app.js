@@ -2145,7 +2145,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.218'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.219'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -4361,6 +4361,45 @@
   const ptVs = x => x.p.v.concat(((ptD().tw || {})[x.id] || []));
   const ptVer = x => { if (x.tv) return x.tv; const r = ptD().p[x.id], v = ptVs(x), fresh = v.find(z => z[3] && !z[3].seen); return fresh || v[((r && r.vi) || 0) % v.length]; };
   const PT_TW_MAX = 2, PT_TW_DAY = 10;
+  /* upd517: zdania z Twoich słów — 3 na porcję, słowa w nauce (kropki 1–4), każde słowo raz dziennie */
+  const PT_WS_N = 3;
+  function ptWsWords() {
+    const ws = D().wsc || {}, today = U.dayKey(), used = (ptD().wsUsed && ptD().wsUsed.d === today) ? ptD().wsUsed.ids : [];
+    return Object.keys(ws).filter(id => { const r = ws[id], w = WORDS.byId[id]; return w && !w.simple && r.lv >= 1 && r.lv < 5 && !(r.b >= 1) && r.day !== today && used.indexOf(id) < 0 && /^[a-z][a-z' -]*$/i.test(w.answers[0]); })
+      .sort((a, b) => (ws[a].lv - ws[b].lv) || String(ws[a].day).localeCompare(String(ws[b].day))).slice(0, 6).map(id => WORDS.byId[id]);
+  }
+  async function ptAddWordSents(P) {
+    if (!AI.enabled() || P.test || P.extra === 'again') return;
+    const ws = ptWsWords(); if (ws.length < 2) return;
+    const S = ptStages(), ci = ptCurIdx(), cur = S[ci], stg = S.slice(Math.max(0, ci - 3), ci + 1).filter(z => z.p);
+    try {
+      const it = await AI.pathWords({ lv: cur.lv, cur: cur.id, n: PT_WS_N, stages: stg.map(z => ({ id: z.id, name: z.name, rule: z.rule })), words: ws.map(w => ({ id: w.id, en: w.answers[0], pl: w.pl })) });
+      if (PTS !== P) return;
+      const pd = ptD(), today = U.dayKey(); pd.wsUsed = pd.wsUsed && pd.wsUsed.d === today ? pd.wsUsed : { d: today, ids: [] };
+      const q = it.slice(0, PT_WS_N).map((t, k) => { const st = stg.find(z => z.id === t.stage) || cur, wds = (t.words || []).filter(z => WORDS.byId[z.id] && ws.some(w => w.id === z.id)).slice(0, 2);
+        wds.forEach(z => pd.wsUsed.ids.push(z.id));
+        return wds.length ? { id: 'ws:' + Date.now() + ':' + k, st, kind: 'words', p: { c: t.ctx, v: [] }, tv: [t.pl, t.en, (t.alts || []).slice(0, 3), null, t.ctx], words: wds } : null; }).filter(Boolean);
+      Store.save();
+      const pos = [3, 7, 10]; q.forEach((x, k) => { const at = Math.min(P.q.length, Math.max(P.i + 1, pos[k] + k)); P.q.splice(at, 0, x); });
+      // bez przerysowania ekranu — nie przerywa pisania; nowe zdania pojawią się po kolei
+    } catch (e) { }
+  }
+  /* ocena słów w zdaniu: obecne (dokładnie / inna forma podana w bazie) → ok; literówka lub zła forma → typo; brak → inne słowo (zdanie ≥80) albo błąd */
+  function ptWordCheck(x, ans, score) {
+    const toks = U.norm(ans).replace(/[.,!?;:"“”]/g, ' ').split(/\s+/).filter(Boolean);
+    return x.words.map(z => { const w = WORDS.byId[z.id], n = U.norm(w.answers[0]).split(' ').length; let best = 'miss';
+      let got = ''; for (let i = 0; i + n <= toks.length; i++) { const t = toks.slice(i, i + n).join(' '), m = matchAnswer(w.answers, t); if (m === 'exact') { best = 'ok'; break; } if (m === 'typo' && best !== 'typo') { best = 'typo'; got = t; } }
+      if (best === 'miss' && n === 1) for (let i = 0; i + 2 <= toks.length; i++) if (matchAnswer(w.answers, toks[i] + toks[i + 1]) === 'typo') { best = 'typo'; got = toks[i] + ' ' + toks[i + 1]; }
+      const kind = best === 'ok' ? 'ok' : best === 'typo' ? 'typo' : score >= 80 ? 'other' : 'bad';
+      const fd = best === 'typo' ? toks.map(t => formDiff(w.answers, t)).find(Boolean) : null;
+      return { id: z.id, en: w.answers[0], pl: z.pl || w.pl, kind, fd, got }; });
+  }
+  function ptWordApply(res) {
+    const sv = S; S = S || { hint: 0, unsure: 0 };
+    try { res.forEach(z => { const w = WORDS.byId[z.id]; if (!w || z.kind === 'other') { z.d = 0; z.lv = wordLv(z.id); return; } const r = scaleUpdate({ type: 'cloze', w }, z.kind === 'ok' ? 'ok' : z.kind === 'typo' ? 'typo' : 'bad', z.kind !== 'bad'); z.d = r ? r.d : 0; z.lv = wordLv(z.id); z.same = r && r.same; }); }
+    finally { S = sv; }
+    Store.save();
+  }
   /* upd503: Sprawdzian etapu — 10 zdań w wersjach jeszcze niewidzianych, bez podpowiedzi; każde ≥95% → etap zaliczony, wzory dostają 3 kropki. Raz dziennie na etap; można też bez nauki (przeskok). */
   const PT_TEST_N = 10, PT_TEST_MIN = 95;
   const ptTestDone = st => { const t = (ptD().test || {})[st.id]; return t && t.d === U.dayKey(); };
@@ -4495,7 +4534,8 @@
     if (!PTS) return go('path');
     screen = 'pathx';
     if (PTS.i >= PTS.q.length) return ptSummary();
-    const x = PTS.q[PTS.i], pd = ptD(), r = pd.p[x.id] || { lv: 0 }, v = PTS.v || (PTS.v = ptVer(x)), st = x.st, ph = PTS.ph || 'q', S = ptStages();
+    if (!PTS.wsReq && !PTS.test && !PTS.exam) { PTS.wsReq = 1; ptAddWordSents(PTS); } // upd517
+    const x = PTS.q[PTS.i], pd = ptD(), r = pd.p[x.id] || { lv: 0 }, v = PTS.v || (PTS.v = ptVer(x)), st = x.st, ph = PTS.ph || 'q', S = ptStages(), WSX = x.kind === 'words';
     /* upd498: podpowiedź w 3 poziomach na żądanie (Ctrl+H kolejno): 1 — słowa konstrukcji, 2 — + pierwsze litery reszty, 3 — całe zdanie na 3 s.
        Z podpowiedzią nie ma kropki w górę (najwyżej 79%, poziom 3 najwyżej 60%) — to nauka; zalicza się bez podpowiedzi. */
     const hl = PTS.hint || 0, KW = /^(i'm|you're|he's|she's|it's|we're|they're|that's|there's|what's|where's|who's|am|is|are|was|were|isn't|aren't|wasn't|weren't|not|do|does|did|don't|doesn't|didn't|can|can't|cannot|could|will|won't|would|have|has|haven't|hasn't|had|there|going|to|been|be|being|must|should|might|may)$/i;
@@ -4503,13 +4543,15 @@
     const done = PTS.res.length, tot = PTS.q.length;
     const head = '<div class="pt-c"><button class="pt-ic" id="ptBack" title="Wróć do ścieżki (Esc)">' + ptIc(PTI.back) + '</button></div><div class="pt-c pt-ttl"><h1>' + (PTS.exam ? 'Egzamin<br>' + PTS.exam : PTS.test ? 'Spraw-<br>dzian' : 'Ścieżka<br>zdań') + '</h1></div>' +
       (PTS.exam ? '<div class="pt-c pt-kv" style="grid-column:span 2"><span class="pt-lbl">Poziom ' + PTS.exam + ' · mieszanka</span><b class="pt-stn">Który czas?</b><small>konstrukcję rozpoznajesz sam</small></div>' :
-      '<div class="pt-c pt-kv" style="grid-column:span 2"><span class="pt-lbl">Etap ' + (S.indexOf(st) + 1) + ' · ' + st.lv + (x.kind === 'mix' ? ' · <i class="pt-mix">mieszanka</i>' : x.kind === 'new' ? ' · nowy wzór' : '') + '</span><b class="pt-stn">' + esc(st.name) + '</b><small lang="en">' + esc(st.ex || '') + '</small></div>') +
-      '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">' + (PTS.exam ? 'Egzamin' : PTS.test ? 'Sprawdzian' : 'Dziś') + ' · ' + Math.min(done + 1, tot) + ' z ' + tot + '</span>' + ptDots(done, tot, true) + '<small>' + (k => [['new', 'nowe'], ['rev', 'powtórki'], ['mix', 'mieszanka'], ['extra', 'utrwalanie'], ['again', 'powtórka porcji']].map(z => k(z[0]) ? k(z[0]) + ' ' + z[1] : '').filter(Boolean).join(' · '))(t => PTS.q.filter(q => q.kind === t).length) + (PTS.extra ? ' · dodatkowa porcja' : '') + '</small></div>' +
-      (PTS.test ? '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Zaliczenie</span><b class="pt-stn">' + (PTS.exam ? PT_EX_OK + ' z 20' : 'każde 95%') + '</b><small>' + (PTS.exam ? 'zdań na 80% · ' : '') + 'bez podpowiedzi, kropki bez zmian</small></div>' :
+      '<div class="pt-c pt-kv" style="grid-column:span 2"><span class="pt-lbl">Etap ' + (S.indexOf(st) + 1) + ' · ' + st.lv + (x.kind === 'mix' ? ' · <i class="pt-mix">mieszanka</i>' : x.kind === 'words' ? ' · <i class="pt-mix">zdanie z Twoich słów</i>' : x.kind === 'new' ? ' · nowy wzór' : '') + '</span><b class="pt-stn">' + esc(st.name) + '</b><small lang="en">' + esc(st.ex || '') + '</small></div>') +
+      '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">' + (PTS.exam ? 'Egzamin' : PTS.test ? 'Sprawdzian' : 'Dziś') + ' · ' + Math.min(done + 1, tot) + ' z ' + tot + '</span>' + ptDots(done, tot, true) + '<small>' + (k => [['new', 'nowe'], ['rev', 'powtórki'], ['mix', 'mieszanka'], ['extra', 'utrwalanie'], ['again', 'powtórka porcji'], ['words', 'z Twoich słów']].map(z => k(z[0]) ? k(z[0]) + ' ' + z[1] : '').filter(Boolean).join(' · '))(t => PTS.q.filter(q => q.kind === t).length) + (PTS.extra ? ' · dodatkowa porcja' : '') + '</small></div>' +
+      (WSX ? '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Słowa w zdaniu</span><b class="pt-stn">' + (ph === 'a' && PTS.wres ? PTS.wres.map(z => z.en + (z.d > 0 ? ' ▲' : z.d < 0 ? ' ▼' : '')).join(' · ') : x.words.length + ' z nauki') + '</b><small>' + (ph === 'a' ? 'kropki słów — raz dziennie na słowo' : 'ocenione razem ze zdaniem') + '</small></div>' : PTS.test ? '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Zaliczenie</span><b class="pt-stn">' + (PTS.exam ? PT_EX_OK + ' z 20' : 'każde 95%') + '</b><small>' + (PTS.exam ? 'zdań na 80% · ' : '') + 'bez podpowiedzi, kropki bez zmian</small></div>' :
       '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Ten wzór</span>' + ptDots(PTS.lvAfter != null ? PTS.lvAfter : r.lv, 5, PTS.ch > 0) + '<small>' + (PTS.lvAfter != null ? PTS.lvAfter : r.lv) + ' z 5 · wersja ' + (ptVs(x).indexOf(v) + 1) + ' z ' + ptVs(x).length + (v[3] ? ' · z Twojego błędu' : '') + (ph === 'a' ? (PTS.ch > 0 ? ' · ▲' : PTS.ch < 0 ? ' · ▼' : '') : hl ? ' · z podpowiedzią — nauka' : ' · samo pisanie') + '</small></div>');
     let body, tiles;
     if (ph !== 'a') {
-      body = '<div class="pt-task"><div class="pt-ctx"><span class="pt-tag">kontekst</span>' + esc(ptCtx(x, v)) + (v[3] ? ' <span class="pt-tag pt-tw">z Twojego błędu</span>' : '') + '</div><div class="pt-pl">' + esc(v[0]) + '</div>' +
+      const plH = WSX ? x.words.reduce((h, z) => z.pl && h.indexOf(esc(z.pl)) >= 0 ? h.replace(esc(z.pl), '<u class="pt-wu">' + esc(z.pl) + '</u>') : h, esc(v[0])) : esc(v[0]);
+      body = '<div class="pt-task"><div class="pt-ctx"><span class="pt-tag">kontekst</span>' + esc(ptCtx(x, v)) + (v[3] ? ' <span class="pt-tag pt-tw">z Twojego błędu</span>' : '') +
+        (WSX ? ' <span class="pt-wlbl">Twoje słowa:</span>' + x.words.map(z => '<span class="pt-wch">' + esc(z.pl || WORDS.byId[z.id].pl) + ptDots(wordLv(z.id), 5) + '</span>').join('') : '') + '</div><div class="pt-pl">' + plH + '</div>' +
         '<input class="pt-inp" id="ptIn" lang="en" autocomplete="off" spellcheck="false" placeholder="Napisz po angielsku…"' + (ph === 'c' ? ' disabled' : '') + ' value="' + esc(PTS.ans || '') + '">' +
         '<div class="pt-hint" id="ptHint">' + (ph === 'c' ? '<span class="spinner"></span> AI sprawdza…' : hl ? 'Podpowiedź ' + hl + '/3: <span lang="en">' + esc(hint) + '</span>' + (hl >= 3 && !PTS.peek ? ' <small>(całe zdanie było widać 3 s)</small>' : '') : '') + '</div>' +
         (PTS.rule ? '<div class="pt-rule"><b>Wzór · ' + esc(st.name) + ':</b> ' + esc(st.rule || '') + (st.ex ? ' <span lang="en">' + esc(st.ex) + '</span>' : '') + '</div>' : '') + '</div>';
@@ -4519,13 +4561,16 @@
       const g = PTS.g, vd = ptVerdict(g.score);
       const errs = (g.errors || []).map(e => '<s>' + esc(e.wrong) + '</s> → <b>' + esc(e.right) + '</b>').join(' · ');
       body = '<div class="pt-fb"><div class="pt-fbm"><div class="pt-vline"><span class="pt-verd" style="color:' + vd[1] + '">' + vd[0] + ' · ' + g.score + '%</span><span class="pt-vsub">' + (g.score >= 80 ? 'zaliczone' : g.score >= 60 ? 'zrozumiane, ale z błędem — kropka stoi' : 'jeszcze raz w tej porcji, w innej wersji') + (PTS.ch > 0 ? ' · kropka w górę' : PTS.ch < 0 ? ' · kropka w dół' : '') + '</span></div>' +
-        '<div class="pt-plsm">' + esc(v[0]) + '</div><div class="pt-en" lang="en">' + esc(g.score >= 80 && g.alt ? PTS.ans : v[1]) + '</div>' +
+        '<div class="pt-plsm">' + esc(v[0]) + '</div><div class="pt-en" lang="en">' + esc(g.score >= 80 && g.alt && !(PTS.wres && PTS.wres.some(z => z.kind !== 'ok')) ? PTS.ans : v[1]) + '</div>' +
         (g.score < 100 ? '<div class="pt-yb">Ty: <span lang="en">' + esc(PTS.ans || '—') + '</span>' + (errs ? ' · ' + errs : '') + (g.fix && ptNorm(g.fix) !== ptNorm(v[1]) && ptNorm(g.fix) !== ptNorm(PTS.ans) ? '<br>Najbliżej Twojej wersji: <b lang="en">' + esc(g.fix) + '</b>' : '') + '</div>' : '') +
         (g.why ? '<div class="pt-why">' + esc(g.why) + '</div>' : '') +
         ((v[2] || []).length ? '<div class="pt-alt">Też dobrze: <span lang="en">' + esc(v[2].join(' · ')) + '</span></div>' : '') + '</div>' +
         '<div class="pt-rub"><span class="pt-lbl">' + (g.local ? 'Zgodne ze wzorem' : g.noAI ? 'Ocena bez AI (porównanie ze wzorem)' : 'Ocena AI · Sonnet') + '</span>' +
         [['Sens zdania', g.sens, 40], ['Konstrukcja etapu', g.kon, 40], ['Reszta: słowa, odmiana, szyk', g.rest, 20]].map(z => '<div class="pt-rb"><span>' + z[0] + '</span><b>' + z[1] + ' / ' + z[2] + '</b><i><em style="width:' + Math.round(z[1] / z[2] * 100) + '%"></em></i></div>').join('') +
-        '<div class="pt-scale">95+ ŚWIETNIE · 80–94 DOBRZE · 60–79 PRAWIE · poniżej 60 JESZCZE NIE</div></div></div>';
+        '<div class="pt-scale">95+ ŚWIETNIE · 80–94 DOBRZE · 60–79 PRAWIE · poniżej 60 JESZCZE NIE</div>' +
+        (WSX && PTS.wres ? '<div class="pt-wsr"><span class="pt-lbl">Twoje słowa w tym zdaniu</span>' + PTS.wres.map(z => '<div class="r"><b lang="en">' + esc(z.en) + '</b><span class="' + (z.kind === 'ok' ? 'ok' : z.kind === 'bad' ? 'no' : 'al') + '">' +
+          (z.kind === 'ok' ? '✓ użyte dobrze' : z.kind === 'typo' ? (z.fd ? esc(z.fd.msg) : 'literówka: ' + esc(z.got || '') + ' → ' + esc(z.en)) : z.kind === 'other' ? 'użyłeś innego słowa — zdanie dobre, ale ćwiczyliśmy „' + esc(z.en) + '”' : 'brak słowa „' + esc(z.en) + '” (' + esc(z.pl) + ')') +
+          ' · ' + (z.same ? 'kropka już dziś liczona' : z.d > 0 ? 'kropka w górę' : z.d < 0 ? 'kropka w dół' : z.kind === 'typo' ? 'kropka bez zmian, wróci wcześniej' : 'kropka bez zmian') + '</span>' + ptDots(z.lv, 5, z.d > 0) + '</div>').join('') + '</div>' : '') + '</div></div>';
       if (PTS.showLes) { const L0 = PTS.les, sec = (h, t) => '<div class="pt-ls"><span class="pt-lbl">' + h + '</span><p>' + esc(t || '') + '</p></div>';
         body = '<div class="pt-fb pt-les"><div class="pt-fbm"><div class="pt-vline"><span class="pt-verd" style="color:' + vd[1] + '">' + vd[0] + ' · ' + g.score + '%</span><span class="pt-vsub">mini-lekcja na Twoim zdaniu</span></div>' +
           '<div class="pt-yb">Ty: <span lang="en">' + esc(PTS.ans || '—') + '</span> · wzór: <b lang="en">' + esc(v[1]) + '</b></div>' +
@@ -4580,10 +4625,11 @@
     }
     if (!g) { const d = Math.min(...ptOkList(v).map(a => U.lev(ptNorm(a), ptNorm(ans)))); const s = d <= 2 ? 85 : d <= 6 ? 65 : 30; g = { score: s, sens: Math.round(s * .4), kon: Math.round(s * .4), rest: Math.round(s * .2), noAI: true, why: d <= 2 ? 'Prawie identyczne ze wzorem — drobna literówka.' : '' }; }
     { const cap = PTS.hint >= 3 ? 60 : PTS.hint ? 79 : 100; if (g.score > cap) { g.score = cap; g.why = (g.why ? g.why + ' ' : '') + 'Z podpowiedzią (poziom ' + PTS.hint + '/3) najwyżej ' + cap + '% — to była nauka, kropka czeka na samodzielne zdanie.'; } }
-    PTS.g = g; PTS.ans = ans; PTS.ch = PTS.test ? 0 : ptApply(x, g.score); PTS.lvAfter = (ptD().p[x.id] || { lv: 0 }).lv; PTS.ph = 'a'; PTS.said = false;
+    PTS.g = g; PTS.ans = ans; PTS.ch = PTS.test || x.kind === 'words' ? 0 : ptApply(x, g.score); PTS.lvAfter = (ptD().p[x.id] || { lv: 0 }).lv;
+    if (x.kind === 'words') { PTS.wres = ptWordCheck(x, ans, g.score); ptWordApply(PTS.wres); if (D().gramPath && !PTS.hint) { pushHist('grammar', g.score >= 80, { l: L.indexOf(x.st.lv) }); const t = Store.today(); t.sk = t.sk || {}; const gg = t.sk.grammar || (t.sk.grammar = [0, 0]); gg[1]++; if (g.score >= 80) gg[0]++; } } else PTS.wres = null; PTS.ph = 'a'; PTS.said = false; // upd517
     PTS.res.push({ id: x.id, score: g.score, kind: x.kind, pl: v[0], ch: PTS.ch });
     if (v[3] && !v[3].seen) { v[3].seen = 1; Store.save(); }
-    if (!PTS.test && firstToday && !idk && g.score < 80 && !PTS.hint) ptTwins(x, v, ans, g); // upd502
+    if (!PTS.test && x.kind !== 'words' && firstToday && !idk && g.score < 80 && !PTS.hint) ptTwins(x, v, ans, g); // upd502
     /* upd497: nagrody dźwiękowe — 95–100 trzy tony, 80–94 jeden ton, poniżej cisza; seria 5×≥95 melodyjka; kropka w górę „pyk” */
     PTS.streak = g.score >= 95 ? (PTS.streak || 0) + 1 : 0;
     try {
@@ -4594,7 +4640,7 @@
       /* upd499: lektor dopiero po dźwięku — nie nachodzą na siebie */
       PTS.sndWait = !Sound.on() ? 0 : (big ? 900 : g.score >= 80 ? 600 : 0) + (PTS.ch > 0 ? 150 : 0);
     } catch (e) { }
-    if (!PTS.test && g.score < 60 && !PTS.q.slice(PTS.i + 1).some(q => q.id === x.id)) PTS.q.splice(Math.min(PTS.q.length, PTS.i + 3), 0, Object.assign({}, x, { kind: 'again' }));
+    if (!PTS.test && x.kind !== 'words' && g.score < 60 && !PTS.q.slice(PTS.i + 1).some(q => q.id === x.id)) PTS.q.splice(Math.min(PTS.q.length, PTS.i + 3), 0, Object.assign({}, x, { kind: 'again' }));
     renderPathEx();
   }
   function ptTestSummary() {

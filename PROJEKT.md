@@ -1400,3 +1400,9 @@ Wszystkie wg głośności i przełącznika dźwięków.
 ## upd516 — v1.218: zła forma słowa = PRAWIE z opisem
 - Audyt sprawdzacza (1302 słowa × 11 typów błędów, /home/claude/t/audit.py): literówki ok (~98% PRAWIE, reszta to inne prawdziwe słowa — celowo błąd), wielka litera/kropka/UK-US ok; niespójność: -s raz PRAWIE, raz błąd.
 - `formDiff`/`formStems`: -s/-es/-ies, -ed/-d/-ied/podwojenie, -ing (też -e, -ie→-ying). `matchAnswer` → 'typo'; cloze bez pytania AI. Ocena „Prawie — zła forma.” + linia „Zła forma: houses → house — dodana końcówka -s; w tym zdaniu potrzebna forma podstawowa.” Moje błędy: kategoria „Forma słowa (-s, -ed, -ing)”.
+
+## upd517 — v1.219: Ścieżka zdań — zdania z Twoich słów
+- Przy starcie porcji (nie sprawdzian/egzamin/„Powtórz”) `ptAddWordSents` w tle: `AI.pathWords` (Sonnet) układa 3 zdania z konstrukcją bieżącego/3 poprzednich etapów i 1–2 słowami w nauce (`ptWsWords`: wsc lv 1–4, nie w koszyku, nie ćwiczone dziś, każde raz dziennie — `pd.wsUsed`). Wstawiane na pozycje ~3/7/10, bez przerysowania ekranu.
+- Pytanie: znaczek „zdanie z Twoich słów”, polskie słowa z kropkami w linii kontekstu, podkreślenie w zdaniu; kafelek „Słowa w zdaniu”.
+- Ocena: zdanie jak zwykle (AI/lokalnie); `ptWordCheck` — słowo dokładnie → ok (kropka ▲ przez `scaleUpdate`, raz dziennie), literówka/zła forma → bez zmian (wraca wcześniej), brak przy zdaniu ≥80 → „inne słowo”, bez zmian; brak przy <80 → ▼. Kropki wzorów i bliźniaki — nie dotyczy; do trafności gramatyki liczy się.
+- Naprawiony przy okazji błąd (wykryty testem): przypisanie `PTS.ph = 'a'` trafiło za komentarz.
