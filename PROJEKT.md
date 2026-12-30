@@ -1390,3 +1390,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd513 — v1.215: literówka nie zamienia się w błąd bez powodu
 - Przypadek „necessery” → JESZCZE NIE: lokalnie to literówka, ale `AI.checkTypo` (słabszy model) uznał je za „inne słowo”. Teraz: checkTypo zawsze na mocniejszym modelu, prompt z przykładami błędów pisowni (necessery, recieve…), a „inne słowo” liczy się tylko z wyjaśnieniem (>8 znaków).
+
+## upd514 — v1.216: jednorazowy przegląd literówek liczonych jako „inne słowo”
+- `D().typoFix`: przy starcie wyszukuje w Moich błędach wpisy „Słownictwo — inne słowo niż trzeba”, gdzie odpowiedź to literówka (`isTypoOf`), i pokazuje listę do zaznaczenia; zaznaczone → kategoria „Pisownia”. Prawdziwe pomyłki słów (loose/lose) Artur zostawia odznaczone. Terminy powtórek bez zmian.

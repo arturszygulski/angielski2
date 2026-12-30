@@ -2291,3 +2291,4 @@ html[data-ui="new"] #app .yg-panel .small-note{font:500 12.5px HnMon !important}
 .ps-h{font:600 11.5px HnMon;letter-spacing:.12em;text-transform:uppercase;color:#4c6a5a;margin-bottom:6px}.ps-row{display:grid;grid-template-columns:90px 1.6fr 1.2fr 70px 100px;gap:10px;padding:8px 0;border-top:1px solid #E2DDCD;font:500 13px HnMon;align-items:baseline}.ps-row b{font:700 15px HnLit}.ps-row small{font:500 11px HnMon;color:#8a9a8f}
 .pt-scr{margin:0 0 10px}.pt-lgs{margin-bottom:12px}.pt-lgh{display:block}
 .pt-scl{max-height:44vh;overflow:auto;padding-right:6px}.pt-sc{padding:6px 0}
+.tf-l{display:grid;gap:4px;margin:4px 0 14px;max-height:40vh;overflow:auto}.tf-r{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #E2DDCD;font:500 15px HnMon;color:#164A39}.tf-r input{width:18px;height:18px;accent-color:#164A39}

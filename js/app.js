@@ -700,6 +700,15 @@
 
   function go(name, arg) {
     if (name === 'home') TZ_FROM = ''; // upd495
+    if (Store.data && D().profile && !D().typoFix) { // upd514: jednorazowo — odpowiedzi wyglądające na literówki, a policzone jako „inne słowo”: Artur sam zaznacza, które to literówki
+      const cand = (D().mistakes || []).filter(m => { if (m.cat !== 'Słownictwo — inne słowo niż trzeba') return false; const x = /^(.+?) → (.+?) \(/.exec(m.d || ''); return x && isTypoOf(U.norm(x[1]), U.norm(x[2])); });
+      D().typoFix = { at: Date.now(), n: 0 }; Store.save();
+      if (cand.length) setTimeout(() => modal('<h2>Literówki policzone jako błąd</h2><div class="pt-scr">Te odpowiedzi różnią się od słowa jedną–dwiema literami, a były liczone jako „inne słowo”. Zaznacz te, które były zwykłą literówką — przejdą do kategorii „Pisownia”. Zostaw odznaczone prawdziwe pomyłki słów (np. loose / lose).</div><div class="tf-l">' +
+        cand.map((m, k) => '<label class="tf-r"><input type="checkbox" data-tf="' + k + '" checked> <span>' + esc(m.d) + '</span></label>').join('') + '</div><div class="row"><button class="btn primary" id="tfOk">Zapisz</button> <button class="btn" data-esc>Zostaw jak jest</button></div>', (ov, close) => {
+          ov.querySelector('[data-esc]').onclick = close;
+          ov.querySelector('#tfOk').onclick = () => { let n = 0; ov.querySelectorAll('[data-tf]').forEach(c => { if (!c.checked) return; const m = cand[+c.dataset.tf], x = /^(.+?) → (.+?) \(/.exec(m.d); m.cat = 'Pisownia'; m.d = x[2]; m.fixed = 1; n++; }); D().typoFix.n = n; Store.save(); close(); toast('Przeniesione do „Pisowni”: ' + n + '.'); };
+        }), 900);
+    }
     if (!D().gramPath && Store.data && D().profile) { D().gramPath = U.dayKey(); hist().grammar = []; recordLevels('path'); Store.save(); } // upd500: jednorazowo — gramatyka od dziś ze Ścieżki zdań (reset do A1, historia dni bez zmian)
     keyHandler = null;
     hookClose();
@@ -2119,7 +2128,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.215'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.216'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
