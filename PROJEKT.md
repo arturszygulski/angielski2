@@ -1384,3 +1384,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Kliknięcie etapu (zaliczonego lub bieżącego) → okienko: reguła, historia sprawdzianów (`pd.testLog`, każde podejście osobno, migracja z `pd.test`/`pd.exam`), wzory z kropkami (przewijane), przycisk Sprawdzian / Sprawdzian kontrolny (raz dziennie na etap; kontrola nie odbiera zaliczenia ani daty).
 - Lista etapów: przy zaliczonych ✓ i data zaliczenia.
 - Statystyki: nowy dział „Wyniki ścieżki” (`ps`, rząd 3 kol. 4; Kamienie milowe 1×1): poziom, etapy, wzory, sprawdziany, egzaminy, paski poziomów, 14 ostatnich wyników.
+
+## upd512 — v1.214: strona główna — paski gramatyki ze Ścieżki
+- `skLvPct('grammar', i)` przy `gramPath` = część zaliczonych etapów poziomu `L[i]` (`ptLvPct`), zamiast starych odpowiedzi z ćwiczeń (skLv) — reset gramatyki widać też na pierwszej stronie.

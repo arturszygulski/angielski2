@@ -353,7 +353,9 @@
     return all[sk] || (all[sk] = {});
   }
   const LV_N = 40;
-  function skLvPct(sk, i) { const c = skLv(sk)[i]; if (!c || !c[0]) return 0; return Math.round(Math.min(1, c[0] / LV_N) * Math.min(1, (c[1] / c[0]) / PROMO_ACC) * 100); }
+  /* upd512: gramatyka ze Ścieżki — pasek poziomu = część zaliczonych etapów tego poziomu (+ egzamin), nie stare odpowiedzi z ćwiczeń */
+  function ptLvPct(i) { try { const S = ptStages(), lvn = L[i], ss = S.filter(s => s.lv === lvn); if (!ss.length) return 0; const pd = ptD(), ci = ptCurIdx(), d = ss.filter(s => pd.pass[s.id] || S.indexOf(s) < ci).length; return Math.round(d / ss.length * 100); } catch (e) { return 0; } }
+  function skLvPct(sk, i) { if (sk === 'grammar' && D().gramPath) return ptLvPct(i); const c = skLv(sk)[i]; if (!c || !c[0]) return 0; return Math.round(Math.min(1, c[0] / LV_N) * Math.min(1, (c[1] / c[0]) / PROMO_ACC) * 100); }
   function promoteStatus(sk) {
     const f = fairLog(sk).slice(-PROMO_N), ok = f.filter(x => x.ok).length;
     const days = new Set(f.map(x => U.dayKey(x.at))).size;
@@ -2117,7 +2119,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.213'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.214'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
