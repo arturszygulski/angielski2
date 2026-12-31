@@ -1410,3 +1410,6 @@ Wszystkie wg głośności i przełącznika dźwięków.
 ## upd518 — v1.220: jedna zasada zapisu czasu
 - Czas nauki: do 60 min „45 min”, potem „2 h 15 min” (`fmtHM`, zaokrągla) — strona główna (pierścień dnia: „1 h 15” + „min · cel 15 min”, Tydzień z deltą `cmpM`), Statystyki (tooltipy słupków, mapa dni, raporty tygodni, rekordy, średnie dzienne ≥60), podsumowania sesji/porcji, cel dzienny, Krok po kroku.
 - Odstępy w dniach (`fmtDays`): do 6 dni dni, potem tygodnie, od ok. 30 dni miesiące („ostatnio 2 tygodnie temu”). Serie i liczniki dni bez zmian (to liczby dni, nie odstęp). Kafelek „czas nauki” od początku zostaje w samych godzinach. Wykresy zachowują swoje jednostki.
+
+## upd519 — v1.221: strona główna — opisy w blokach Tydzień / Od początku łamią się na 2 linijki
+- `.hn-nr span` z `white-space:normal`, mniejsza czcionka opisu (11px) i wartości w Tygodniu (19px) — „nowych / słów”, „pokonane / błędy” zamiast ucinania przy szerokim „3 h 36 / ▲ 1 h 7 min”. Sprawdzone 1280–1920 px.
