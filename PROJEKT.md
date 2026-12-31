@@ -1406,3 +1406,7 @@ Wszystkie wg głośności i przełącznika dźwięków.
 - Pytanie: znaczek „zdanie z Twoich słów”, polskie słowa z kropkami w linii kontekstu, podkreślenie w zdaniu; kafelek „Słowa w zdaniu”.
 - Ocena: zdanie jak zwykle (AI/lokalnie); `ptWordCheck` — słowo dokładnie → ok (kropka ▲ przez `scaleUpdate`, raz dziennie), literówka/zła forma → bez zmian (wraca wcześniej), brak przy zdaniu ≥80 → „inne słowo”, bez zmian; brak przy <80 → ▼. Kropki wzorów i bliźniaki — nie dotyczy; do trafności gramatyki liczy się.
 - Naprawiony przy okazji błąd (wykryty testem): przypisanie `PTS.ph = 'a'` trafiło za komentarz.
+
+## upd518 — v1.220: jedna zasada zapisu czasu
+- Czas nauki: do 60 min „45 min”, potem „2 h 15 min” (`fmtHM`, zaokrągla) — strona główna (pierścień dnia: „1 h 15” + „min · cel 15 min”, Tydzień z deltą `cmpM`), Statystyki (tooltipy słupków, mapa dni, raporty tygodni, rekordy, średnie dzienne ≥60), podsumowania sesji/porcji, cel dzienny, Krok po kroku.
+- Odstępy w dniach (`fmtDays`): do 6 dni dni, potem tygodnie, od ok. 30 dni miesiące („ostatnio 2 tygodnie temu”). Serie i liczniki dni bez zmian (to liczby dni, nie odstęp). Kafelek „czas nauki” od początku zostaje w samych godzinach. Wykresy zachowują swoje jednostki.

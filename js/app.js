@@ -471,7 +471,7 @@
   function nextIdeasHtml() {
     const l = staleList(0, true).slice(0, 3);
     if (!l.length) return '';
-    const ago = x => x.d == null ? 'dawno albo wcale' : x.d === 0 ? 'dziś już było' : x.d === 1 ? 'ostatnio wczoraj' : 'ostatnio ' + x.d + ' dni temu';
+    const ago = x => x.d == null ? 'dawno albo wcale' : x.d === 0 ? 'dziś już było' : x.d === 1 ? 'ostatnio wczoraj' : 'ostatnio ' + fmtDays(x.d) + ' temu';
     return '<section class="next-ideas"><h2>Co dalej? <span class="small-note">— to, czego najdawniej nie robiłeś</span></h2><div class="games">' +
       l.map((x, i) => '<button class="btn game raised" data-next="' + x.k + '"><span class="num-key">' + (i + 1) + '</span><b>' + esc(USE_NAME[x.k]) + '</b><small>' + esc(NEXT_DESC[x.k] || '') + '</small><small class="pink">' + ago(x) + '</small></button>').join('') + '</div></section>';
   }
@@ -1283,7 +1283,7 @@
       all: { known, sec: tsec, closed: Object.keys(cl).length },
       chips: { sync: syncChipHtml(), ai: aiChipHtml(), g: gChipHtml(), pron: pronChipHtml() },
       goal: { sec, min: st.goalMin, daySec: DAY_MIN_SEC, clock: kClock(), day: kDay(),
-        tip: 'Dziś ' + Math.floor(sec / 60) + ' z ' + st.goalMin + ' min · ' + (sec >= DAY_MIN_SEC ? 'dzień zaliczony ✓' : 'do zaliczenia dnia: ' + Math.ceil((DAY_MIN_SEC - sec) / 60) + ' min') },
+        tip: 'Dziś ' + fmtHM(Math.floor(sec / 60)) + ' z ' + fmtHM(st.goalMin) + ' · ' + (sec >= DAY_MIN_SEC ? 'dzień zaliczony ✓' : 'do zaliczenia dnia: ' + Math.ceil((DAY_MIN_SEC - sec) / 60) + ' min') },
       guideTip: g && g.i < gn ? 'Wróć do planu — krok ' + (g.i + 1) + ' z ' + gn : g ? 'Plan zrobiony — kliknij, a program ułoży kolejne kroki' : 'Program układa plan i prowadzi Cię krok po kroku',
       nav,
       skills: x.skData.map(s => ({ name: s.name, lv: s.lv, per: s.per, small: s.small, dim: !!s.dim, tip: s.tip })),
@@ -2145,7 +2145,7 @@
     setTimeout(qcOldAiWords, 1500); // upd337: od razu kontrola nowych zdań
     if ((D().custom ? Object.keys(D().custom).some(id => needsSimple(D().custom[id])) : false)) setTimeout(fixTextSentences, 3000);
   }
-  const APP_VER = '1.219'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
+  const APP_VER = '1.220'; // wersja programu — +0.001 przy każdej aktualizacji (upd303)
   /* seria zadań jako kropki: zrobione niebieskie, bieżące z obwódką (upd299) */
   function serDots(pos, n, lbl) {
     if (!n || n > 40) return '';
@@ -3244,7 +3244,7 @@
     renderExercise();
     modal(
       '<h2>Blok ' + S.blockNo + ' ukończony</h2>' +
-      '<p class="muted" style="margin:0;font-size:18px">' + (mins >= goal ? 'Cel dzienny zaliczony! ' : '') + 'Dzisiaj: ' + mins + ' z ' + goal + ' minut.</p>' +
+      '<p class="muted" style="margin:0;font-size:18px">' + (mins >= goal ? 'Cel dzienny zaliczony! ' : '') + 'Dzisiaj: ' + fmtHM(mins) + ' z ' + fmtHM(goal) + '.</p>' +
       '<div class="row center"><button class="btn" id="mEnd" data-esc>Zakończ sesję ' + K('Esc') + '</button><button class="btn primary" id="mNext">Kolejny blok · ' + D().settings.blockMin + ' min ' + K('Enter') + '</button></div>',
       (ov, close) => {
         ov.querySelector('#mNext').onclick = () => { close(); S.blockSound = false; S.blockNo++; S.blockStart = S.activeSec; S.paused = false; renderExercise(); };
@@ -3394,7 +3394,7 @@
       r.promos.map(p => '<div class="fb ok" style="margin:0 auto">' + IC.star + '<span><b>Awans!</b> ' + esc(p) + '</span></div>').join('') +
       (r.newBadges && r.newBadges.length ? '<section class="rs-sec" style="align-items:center;text-align:center"><h2>Nowa odznaka!</h2><div class="badges">' + r.newBadges.map(b => badgeHtml(b, true)).join('') + '</div></section>' : '') +
       '<section class="rs-sum"><div class="rs-kpis">' + kpis.join('<div class="rs-sep"></div>') + '</div>' +
-      '<div class="rs-goal"><span>Cel dzienny <b>' + goal + ' min</b></span><div class="bar thin inset gbar"><div style="width:' + goalPct + '%"></div></div><span class="small-note">' + (goalDone ? '✓ zaliczony' : Math.floor(t.sec / 60) + ' z ' + goal + ' min') + '</span></div></section>' +
+      '<div class="rs-goal"><span>Cel dzienny <b>' + fmtHM(goal) + '</b></span><div class="bar thin inset gbar"><div style="width:' + goalPct + '%"></div></div><span class="small-note">' + (goalDone ? '✓ zaliczony' : Math.floor(t.sec / 60) + ' z ' + goal + ' min') + '</span></div></section>' +
       (items.length ? '<section class="rs-sec rs-trouble"><h2>Z czym był kłopot <small>wróci wkrótce · jeśli już umiesz, oznacz</small></h2><div id="rows">' + rowsHtml() + '</div></section>' : '') +
       '<div id="rsNew">' + newHtml() + '</div>' +
       '<div class="row center small-note" id="syncLine">' + syncLineHtml() + '</div>' +
@@ -4036,7 +4036,9 @@
   }
   function mondayOf(t) { const d = new Date(U.startOfDay(t)); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }
   function weekKey(t) { return U.dayKey(mondayOf(t == null ? Date.now() : t)); }
-  function fmtHM(m) { return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '') : m + ' min'; }
+  function fmtHM(m) { m = Math.round(m || 0); return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : '') : m + ' min'; }
+  /* upd518: zasada czasu — do 60 min minuty, potem „2 h 15 min” (fmtHM); odstępy w dniach: do 6 dni dni, potem tygodnie, od ok. 30 dni miesiące */
+  function fmtDays(d) { d = Math.round(d); if (d < 7) return d + ' ' + (d === 1 ? 'dzień' : 'dni'); if (d < 30) { const w = Math.round(d / 7); return w + ' ' + (w === 1 ? 'tydzień' : w < 5 ? 'tygodnie' : 'tygodni'); } const m = Math.round(d / 30); return m + ' ' + (m === 1 ? 'miesiąc' : m < 5 ? 'miesiące' : 'miesięcy'); }
   function fmtClock(m) { return m >= 60 ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : String(m); }
   /* pasek dookoła ikony: każdy dzień bez wejścia = 1/12 okręgu; 1–3 zielony, 4–6 żółty, 7–9 pomarańczowy, 10–12 czerwony (upd233) */
   const GAME_KEYS = ['race', 'cloze', 'order', 'error', 'dictation', 'speak', 'translate', 'particle', 'yg', 'pron'];
@@ -4669,7 +4671,7 @@
     const R = PTS.res, ok = R.filter(z => z.score >= 80).length, S = ptStages(), ci = ptCurIdx(), cur = S[ci], inf = ptStageInfo(cur), L = ptLvName(), min = Math.max(1, Math.round((Date.now() - PTS.t0) / 60000));
     const back = R.filter(z => z.score < 80).map(z => '<div class="pt-li"><span>' + esc(z.pl) + '</span><b>' + z.score + '%</b></div>').slice(0, 6).join('') || '<div class="pt-li"><span>Wszystko zaliczone</span><b>✓</b></div>';
     ptShell('<div class="pt-c"><button class="pt-ic" id="ptBack" title="Wróć do ścieżki (Esc)">' + ptIc(PTI.back) + '</button></div><div class="pt-c pt-ttl"><h1>Ścieżka<br>zdań</h1></div>' +
-      '<div class="pt-c pt-kv" style="grid-column:span 2"><span class="pt-lbl">Porcja · ' + new Date().toLocaleDateString('pl-PL') + '</span><b>' + R.length + ' zdań</b><small>' + min + ' min · ' + ok + ' zaliczonych</small></div>' +
+      '<div class="pt-c pt-kv" style="grid-column:span 2"><span class="pt-lbl">Porcja · ' + new Date().toLocaleDateString('pl-PL') + '</span><b>' + R.length + ' zdań</b><small>' + fmtHM(min) + ' · ' + ok + ' zaliczonych</small></div>' +
       '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Etap ' + (ci + 1) + ' · ' + esc(cur.name) + '</span>' + (inf.ready ? ptDots(inf.three, inf.n, false) + '<small>' + inf.three + ' z ' + inf.n + ' wzorów z 3 kropkami · potrzeba ' + inf.need + '</small>' : '<small>zdania wkrótce</small>') + '</div>' +
       '<div class="pt-c pt-kv pt-sep" style="grid-column:span 2"><span class="pt-lbl">Poziom gramatyki</span><b>' + L.lv + ' · etap ' + L.k + '</b><small>z ' + L.of + '</small></div>' +
       '<div class="pt-sum"><div><span class="pt-lbl">Wynik</span><div class="pt-big">' + ok + ' / ' + R.length + '</div>' +
@@ -6817,7 +6819,7 @@
     else parts.push('Uczysz się tyle samo co w tych samych dniach poprzedniego ' + unit + '.');
     if (sd.bestPeriod && sd.bestPeriod.min > 0) {
       const curMin = sd.C.min;
-      parts.push(curMin >= sd.bestPeriod.min ? 'To już Twój najlepszy ' + sd.rangeWord + '!' : 'Do rekordu (' + Math.round(sd.bestPeriod.min) + ' min) brakuje ' + Math.ceil(sd.bestPeriod.min - curMin) + ' min.');
+      parts.push(curMin >= sd.bestPeriod.min ? 'To już Twój najlepszy ' + sd.rangeWord + '!' : 'Do rekordu (' + fmtHM(sd.bestPeriod.min) + ') brakuje ' + fmtHM(Math.ceil(sd.bestPeriod.min - curMin)) + '.');
     }
     const st = streak(); if (st >= 2) parts.push('Seria: ' + st + ' dni.');
     return parts.join(' ');
@@ -6856,7 +6858,7 @@
     const has = v != null;
     const val = !has ? '—' : k.key === 'acc' ? Math.round(v) + '%' : k.key === 'min' ? fmtDur(v * 60) : fmtNum(v) + k.unit;
     if (sd.mode === 'all') {
-      const sub = k.key === 'acc' ? 'ze wszystkich odpowiedzi' : 'średnio ' + (k.avg < 10 ? (k.avg || 0).toFixed(1).replace('.', ',') : fmtNum(Math.round(k.avg))) + k.perDayUnit;
+      const sub = k.key === 'acc' ? 'ze wszystkich odpowiedzi' : 'średnio ' + (k.key === 'min' && k.avg >= 60 ? fmtHM(k.avg) + ' dziennie' : (k.avg < 10 ? (k.avg || 0).toFixed(1).replace('.', ',') : fmtNum(Math.round(k.avg))) + k.perDayUnit);
       return '<div class="kpi raised"><div class="small-note" style="font-size:15px">' + k.label + '</div>' +
         '<div class="row" style="gap:10px;align-items:baseline"><span class="kpi-val" style="white-space:nowrap' + (val.length > 7 ? ';font-size:34px' : '') + '">' + val + '</span></div>' +
         '<div class="small-note" style="font-size:13px">od ' + new Date(sd.curStart).toLocaleDateString('pl-PL') + ' · ' + sub + '</div></div>';
@@ -6893,9 +6895,9 @@
     const bars = sd.labels.map((lab, i) => {
       const c = sd.curBars[i], p = sd.prevBars[i] || 0;
       const hc = c == null ? 0 : Math.max(c > 0 ? 4 : 0, c / top * H), hp = Math.max(p > 0 ? 4 : 0, p / top * H);
-      const tip = lab + ': ' + (c == null ? '—' : fmtDur(c * 60)) + (sd.mode === 'all' ? '' : ' · ' + sd.prevName.toLowerCase() + ': ' + Math.round(p) + ' min');
+      const tip = lab + ': ' + (c == null ? '—' : fmtDur(c * 60)) + (sd.mode === 'all' ? '' : ' · ' + sd.prevName.toLowerCase() + ': ' + fmtHM(p));
       const av = sd.avgBars ? sd.avgBars[i] : null, ha = av == null ? 0 : Math.max(av > 0 ? 4 : 0, av / top * H);
-      return '<div class="bcol' + (sd.avgBars ? ' b3' : '') + '" tabindex="0" title="' + esc(tip + (av != null ? ' · średnio ' + Math.round(av) + ' min (z ' + sd.avgCnt[i] + ' ' + (sd.avgCnt[i] === 1 ? 'dnia' : 'dni') + ')' : '')) + '"><div class="bp" style="height:' + hp + 'px"></div><div class="bc" style="height:' + hc + 'px;' + (c == null ? 'opacity:0' : '') + '"></div>' + (sd.avgBars ? '<div class="ba" style="height:' + ha + 'px"></div>' : '') + '<div class="btip raised-sm">' + esc(tip) + '</div></div>';
+      return '<div class="bcol' + (sd.avgBars ? ' b3' : '') + '" tabindex="0" title="' + esc(tip + (av != null ? ' · średnio ' + fmtHM(av) + ' (z ' + sd.avgCnt[i] + ' ' + (sd.avgCnt[i] === 1 ? 'dnia' : 'dni') + ')' : '')) + '"><div class="bp" style="height:' + hp + 'px"></div><div class="bc" style="height:' + hc + 'px;' + (c == null ? 'opacity:0' : '') + '"></div>' + (sd.avgBars ? '<div class="ba" style="height:' + ha + 'px"></div>' : '') + '<div class="btip raised-sm">' + esc(tip) + '</div></div>';
     }).join('');
     return '<div class="chart-bars" style="height:' + H + 'px">' + grid + '<div class="goal" style="top:' + goalTop + 'px"></div><div class="bcols">' + bars + '</div></div>' +
       '<div class="blabels">' + sd.labels.map((l, i) => '<span' + (sd.curBars[i] == null ? ' style="opacity:.55"' : '') + '>' + l + '</span>').join('') + '</div>';
@@ -6965,7 +6967,7 @@
         const wk = (w > 0 && mo(t - 7 * U.DAY) !== mo(t) ? ' ml' : '') + (r > 0 && mo(t - U.DAY) !== mo(t) ? ' mt' : '');
         if (t > today) { h += '<div class="cell fut"></div>'; continue; }
         const d = D().days[U.dayKey(t)], m = d ? Math.round((d.sec || 0) / 60) : 0;
-        h += '<div class="cell' + wk + (m ? '' : ' empty') + '" style="background:' + ramp[lvl(m)] + '" title="' + new Date(t).toLocaleDateString('pl-PL') + ': ' + (m ? m + ' min' : 'bez nauki') + '"></div>';
+        h += '<div class="cell' + wk + (m ? '' : ' empty') + '" style="background:' + ramp[lvl(m)] + '" title="' + new Date(t).toLocaleDateString('pl-PL') + ': ' + (m ? fmtHM(m) : 'bez nauki') + '"></div>';
       }
     }
     return '<div class="heat-wrap" style="--hw:' + W + '"><div class="heat heat-m" style="grid-template-columns:' + cols + ';column-gap:' + gap + 'px">' + mon + '</div>' +
@@ -6995,7 +6997,7 @@
           if (t < a || t > z) { g += '<i class="x"></i>'; continue; }
           if (t > today) { g += '<i class="f"></i>'; continue; }
           const d = D().days[U.dayKey(t)], m = d ? Math.round((d.sec || 0) / 60) : 0;
-          g += '<i style="background:' + ramp[lvl(m)] + '" title="' + new Date(t).toLocaleDateString('pl-PL') + ': ' + (m ? m + ' min' : 'bez nauki') + '"></i>';
+          g += '<i style="background:' + ramp[lvl(m)] + '" title="' + new Date(t).toLocaleDateString('pl-PL') + ': ' + (m ? fmtHM(m) : 'bez nauki') + '"></i>';
         }
       }
       html += '<div class="hy-half" style="--w:' + W + '">' + g + '</div>';
@@ -7054,7 +7056,7 @@
     const fv = (x, kk) => kk === 'acc' ? Math.round(x) + '%' : kk === 'min' ? fmtDur(x * 60) : fmtNum(Math.round(x)) + k.unit;
     const val = has ? fv(v, k.key) : '—';
     if (sd.mode === 'all') {
-      const sub = k.key === 'acc' ? 'ze wszystkich odpowiedzi' : 'średnio ' + (k.avg < 10 ? (k.avg || 0).toFixed(1).replace('.', ',') : fmtNum(Math.round(k.avg))) + k.perDayUnit;
+      const sub = k.key === 'acc' ? 'ze wszystkich odpowiedzi' : 'średnio ' + (k.key === 'min' && k.avg >= 60 ? fmtHM(k.avg) + ' dziennie' : (k.avg < 10 ? (k.avg || 0).toFixed(1).replace('.', ',') : fmtNum(Math.round(k.avg))) + k.perDayUnit);
       return '<div class="sk"><span>' + k.label + '</span><b>' + val + '</b><small>' + sub + '</small></div>';
     }
     let delta = '';
@@ -7127,7 +7129,7 @@
     if (!rows.length) return { html: '<div class="small-note">Raporty pojawią się po pierwszym tygodniu nauki.</div>', n: 0 };
     const show = stRepAll ? rows : rows.slice(0, 4);
     return { n: rows.length, html: '<div class="rep2">' + show.map(r =>
-      '<button class="rep2-row" data-rep="' + U.dayKey(r.s) + '" title="Otwórz raport tygodnia"><span>' + weekRangeLabel(r.s) + (r.cur ? ' <small>· w toku</small>' : '') + '</span><b>' + Math.round(r.min) + ' min</b>' +
+      '<button class="rep2-row" data-rep="' + U.dayKey(r.s) + '" title="Otwórz raport tygodnia"><span>' + weekRangeLabel(r.s) + (r.cur ? ' <small>· w toku</small>' : '') + '</span><b>' + fmtHM(r.min) + '</b>' +
       (r.d == null || r.cur || r.d === 0 ? '<em></em>' : '<em class="' + (r.d > 0 ? 'up' : 'dn') + '">' + (r.d > 0 ? '▲ ' : '▼ ') + Math.abs(r.d) + '%</em>') + '</button>').join('') + '</div>' };
   }
   function badgeProg(id) {
@@ -7163,8 +7165,8 @@
     const wd = t => new Date(t).toLocaleDateString('pl-PL', sd.mode === 'week' ? { weekday: 'long' } : { day: 'numeric', month: 'numeric' });
     const kv = (a, b) => '<div class="st-kv"><span>' + a + '</span><b>' + b + '</b></div>';
     return kv(sd.mode === 'week' ? 'Razem w tym tygodniu' : sd.mode === 'month' ? 'Razem w tym miesiącu' : 'Razem od początku', fmtDur(cur.sec)) +
-      kv('Średnio na dzień nauki', per + ' min') + kv('Dni z zaliczonym celem', goalD + ' z ' + n) +
-      (best && best.m ? kv('Najlepszy dzień', wd(best.t) + ' · ' + Math.round(best.m) + ' min') : '');
+      kv('Średnio na dzień nauki', fmtHM(per)) + kv('Dni z zaliczonym celem', goalD + ' z ' + n) +
+      (best && best.m ? kv('Najlepszy dzień', wd(best.t) + ' · ' + fmtHM(best.m)) : '');
   }
   function forecastBars() {
     const c = D().cards, today = U.startOfDay(), n = [0, 0, 0, 0, 0, 0, 0];
@@ -7180,7 +7182,7 @@
     if (!rows.length) return '<div class="small-note">Raporty pojawią się po pierwszym tygodniu nauki.</div>';
     const mx = Math.max.apply(null, rows.map(r => r.min).concat([1]));
     return '<div class="st-rep">' + rows.map(r => '<button class="st-rp" data-rep="' + U.dayKey(r.s) + '" title="Otwórz raport tygodnia"><span>' + weekRangeLabel(r.s) + (r.cur ? ' <small>· w toku</small>' : '') + '</span>' +
-      '<span class="st-rpb"><i style="width:' + Math.round(r.min / mx * 100) + '%"></i></span><b>' + Math.round(r.min) + ' min</b>' +
+      '<span class="st-rpb"><i style="width:' + Math.round(r.min / mx * 100) + '%"></i></span><b>' + fmtHM(r.min) + '</b>' +
       (r.d == null || r.cur || r.d === 0 ? '<em></em>' : '<em class="' + (r.d > 0 ? 'up' : 'dn') + '">' + (r.d > 0 ? '▲ ' : '▼ ') + Math.abs(r.d) + '%</em>') +
       '<span class="st-rpn">' + r.a.newCount + ' nowych' + (r.a.total ? ' · ' + Math.round(r.a.correct / r.a.total * 100) + '%' : '') + '</span></button>').join('') + '</div>';
   }
@@ -7190,7 +7192,7 @@
     if (mode === 'week') { const m0 = mondayOf(today); for (let i = 3; i >= 0; i--) { const s = U.addDays(m0, -7 * i); out.push({ l: new Date(s).toLocaleDateString('pl-PL', { day: 'numeric', month: 'numeric' }), m: aggDays(s, 7).sec / 60, cur: !i }); } }
     else { const d = new Date(today); for (let i = 3; i >= 0; i--) { const a = new Date(d.getFullYear(), d.getMonth() - i, 1), b = new Date(d.getFullYear(), d.getMonth() - i + 1, 1); out.push({ l: MONTHS[a.getMonth()].slice(0, 3).toLowerCase(), m: aggDays(a.getTime(), Math.round((b - a) / U.DAY)).sec / 60, cur: !i }); } }
     const mx = Math.max.apply(null, out.map(o => o.m).concat([1]));
-    return '<div class="st-fbox"><div class="st-lbl">' + (mode === 'week' ? 'Ostatnie 4 tygodnie' : 'Ostatnie 4 miesiące') + '</div><div class="st-fc st-l4">' + out.map(o => '<div title="' + o.l + ': ' + Math.round(o.m) + ' min"><small>' + Math.round(o.m) + '</small><i style="height:' + Math.round(o.m / mx * 56) + 'px;background:' + (o.cur ? 'linear-gradient(180deg,#7BA3D6,#43699C)' : '#B9B2A8') + '"></i><span>' + o.l + '</span></div>').join('') + '</div></div>';
+    return '<div class="st-fbox"><div class="st-lbl">' + (mode === 'week' ? 'Ostatnie 4 tygodnie' : 'Ostatnie 4 miesiące') + '</div><div class="st-fc st-l4">' + out.map(o => '<div title="' + o.l + ': ' + fmtHM(o.m) + '"><small>' + Math.round(o.m) + '</small><i style="height:' + Math.round(o.m / mx * 56) + 'px;background:' + (o.cur ? 'linear-gradient(180deg,#7BA3D6,#43699C)' : '#B9B2A8') + '"></i><span>' + o.l + '</span></div>').join('') + '</div></div>';
   }
   function recordsKv() {
     const h = recordsFlat(); if (h.indexOf('rec2') < 0) return h;
@@ -8712,9 +8714,9 @@
     const g = GUIDE, n = g ? g.steps.length : 0, p = Math.max(0, Math.min(100, pct || 0));
     const tip = g && g.i < n ? 'Wróć do planu — krok ' + (g.i + 1) + ' z ' + n : g ? 'Plan zrobiony — kliknij, a program ułoży kolejne kroki' : 'Program układa plan i prowadzi Cię krok po kroku';
     const C = 2 * Math.PI * 87;
-    return '<div class="kring" title="Cel dzienny ' + goalMin + ' min — dziś ' + Math.floor((sec || 0) / 60) + ' min (' + p + '%)"><span class="grv"></span><span class="mid"></span>' +
+    return '<div class="kring" title="Cel dzienny ' + fmtHM(goalMin) + ' — dziś ' + fmtHM(Math.floor((sec || 0) / 60)) + ' (' + p + '%)"><span class="grv"></span><span class="mid"></span>' +
       ringProgress(p, sec, goalMin) + // upd350: jasnoniebieski do zaliczenia dnia (5 min), potem cały niebieski; początek równo na 12; pełny pierścień przy celu
-      ringTicks() + ringMark(goalMin) + '<div class="kin" title="Dziś ' + Math.floor((sec || 0) / 60) + ' z ' + goalMin + ' min · ' + ((sec || 0) >= DAY_MIN_SEC ? 'dzień zaliczony ✓' : 'do zaliczenia dnia: ' + Math.ceil((DAY_MIN_SEC - (sec || 0)) / 60) + ' min') + '"><div class="ktm"><small id="kDay">' + kDay() + '</small><b id="kClock">' + kClock() + '</b></div><i class="kh"></i><div class="kmn' + ((sec || 0) < DAY_MIN_SEC ? ' pre' : '') + '"><b>' + Math.floor((sec || 0) / 60) + '</b><span>z ' + goalMin + ' min</span></div></div></div>';
+      ringTicks() + ringMark(goalMin) + '<div class="kin" title="Dziś ' + fmtHM(Math.floor((sec || 0) / 60)) + ' z ' + fmtHM(goalMin) + ' · ' + ((sec || 0) >= DAY_MIN_SEC ? 'dzień zaliczony ✓' : 'do zaliczenia dnia: ' + Math.ceil((DAY_MIN_SEC - (sec || 0)) / 60) + ' min') + '"><div class="ktm"><small id="kDay">' + kDay() + '</small><b id="kClock">' + kClock() + '</b></div><i class="kh"></i><div class="kmn' + ((sec || 0) < DAY_MIN_SEC ? ' pre' : '') + '"><b>' + Math.floor((sec || 0) / 60) + '</b><span>z ' + goalMin + ' min</span></div></div></div>';
   }
   /* zegar i dzień w kółku celu (upd314) */
   const DOW = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
@@ -8818,7 +8820,7 @@
     if (AI.enabled()) { const dl = daysSinceUse('listen'); if (dl == null || dl >= 2) add({ type: 'listen', title: 'Audycja', mode: 'listen', why: 'Słuchanie dłuższego tekstu — ' + (dl == null ? 'dawno albo wcale' : 'ostatnio ' + dl + ' dni temu') + '.' }); }
     // dawno nie było
     staleList(2).forEach(x => {
-      const ago = x.d == null ? 'dawno albo wcale' : 'ostatnio ' + x.d + ' dni temu';
+      const ago = x.d == null ? 'dawno albo wcale' : 'ostatnio ' + fmtDays(x.d) + ' temu';
       if (x.k === 'listen' && AI.enabled()) add({ type: 'listen', title: 'Audycja', mode: 'listen', why: 'Słuchanie dłuższego tekstu — ' + ago + '.' });
       else if (GUIDE_BLOCK.includes(x.k)) { const q = guideBlock(x.k, per); if (q) add({ type: x.k, title: USE_NAME[x.k], mode: 'play', why: 'Dawno nie było — ' + ago + '.', queue: q }); }
     });
@@ -8889,8 +8891,8 @@
     const today = U.startOfDay(); let tm = 0;
     Object.keys(D().cards).forEach(id => { const x = D().cards[id]; if (x.state !== 'review') return; const it = itemFor(id); if (!it || !typeEnabled(it.type)) return; if (daysBetween(today, x.due) <= 1) tm++; });
     const lw = D().days[U.dayKey(U.addDays(today, -7))], lwm = lw ? Math.round((lw.sec || 0) / 60) : 0, tdm = Math.round((td.sec || 0) / 60), wd = new Date(today).toLocaleDateString('pl-PL', { weekday: 'long' });
-    const cmp = lwm ? (tdm >= lwm ? ' · więcej niż ' + (wd === 'niedziela' || wd === 'środa' || wd === 'sobota' ? 'zeszła ' : 'zeszły ') + wd + ' (+' + (tdm - lwm) + ' min)' : ' · zeszły tydzień tego dnia: ' + lwm + ' min') : '';
-    return '<div class="gs-kp">' + kp(mins + ' min', 'nauki') + kp('+' + fmtNum(g.xp), 'XP') + kp(tot ? Math.round(ok / tot * 100) + '%' : '—', 'trafność') + kp(nw, nw === 1 ? 'nowe słowo' : 'nowych słów') + kp(rv, rv === 1 ? 'powtórka' : 'powtórek') + '</div>' +
+    const cmp = lwm ? (tdm >= lwm ? ' · więcej niż ' + (wd === 'niedziela' || wd === 'środa' || wd === 'sobota' ? 'zeszła ' : 'zeszły ') + wd + ' (+' + fmtHM(tdm - lwm) + ')' : ' · zeszły tydzień tego dnia: ' + fmtHM(lwm)) : '';
+    return '<div class="gs-kp">' + kp(fmtHM(mins), 'nauki') + kp('+' + fmtNum(g.xp), 'XP') + kp(tot ? Math.round(ok / tot * 100) + '%' : '—', 'trafność') + kp(nw, nw === 1 ? 'nowe słowo' : 'nowych słów') + kp(rv, rv === 1 ? 'powtórka' : 'powtórek') + '</div>' +
       '<div class="gs-list">' + rows + '</div><div class="gs-next">Jutro czeka: <b>' + tm + ' ' + (tm === 1 ? 'powtórka' : tm % 10 >= 2 && tm % 10 <= 4 && (tm % 100 < 12 || tm % 100 > 14) ? 'powtórki' : 'powtórek') + '</b>' + cmp + '</div>';
   }
   function plLit(n) { const d = n % 10, t = n % 100; return n === 1 ? 'literę' : d >= 2 && d <= 4 && (t < 12 || t > 14) ? 'litery' : 'liter'; }
@@ -8910,7 +8912,7 @@
     app.innerHTML =
       '<div class="wrap narrow gd-wrap">' +
       '<header class="ex-head"><button class="btn" id="gEnd" title="' + (done ? '' : 'Plan zostaje zapisany — wrócisz do tego kroku') + '">' + IC.back + ' Wróć ' + K('Esc') + '</button>' +
-      '<div class="ex-title"><b>Krok po kroku</b><span>' + mins + ' min · +' + g.xp + ' XP</span></div><div style="width:150px"></div></header>' +
+      '<div class="ex-title"><b>Krok po kroku</b><span>' + fmtHM(mins) + ' · +' + g.xp + ' XP</span></div><div style="width:150px"></div></header>' +
       (done
         ? '<div class="gd-blk"><section class="gd-frame"><div class="gd-ic inset" style="color:#5E9670">' + IC.check + '</div><div class="gd-tx gs-tx"><div class="gd-now">Gotowe · ' + g.steps.filter(x => x.res && !x.res.skip && x.res.total !== 0).length + ' z ' + n + ' ' + (n === 1 ? 'kroku' : 'kroków') + ' · ' + new Date(g.at).toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'numeric' }) + '</div><h1>Plan na dziś zrobiony!</h1>' + guideSummary(g, mins) + '</div></section>' +
           '<div class="gd-btns"><button class="btn primary gd-go" id="gHome">Wróć na stronę główną ' + K('Enter') + '</button></div></div>'
@@ -8933,7 +8935,7 @@
       if (plainKey(e, 'KeyP') && $('#gSkip')) { e.preventDefault(); $('#gSkip').click(); }
     };
     /* nowy design (upd389): bieżący krok 8×2, oś kroków r4 c1–6, Pomiń c7, Dalej c8 */
-    nmod({ title: 'Krok po kroku', sub: mins + ' min · +' + g.xp + ' XP', wrap: '.wrap.gd-wrap', back: '#gEnd', cls: 'xg' + (done ? ' xg-done' : ''), hlines: [], // upd434: biały pas — bez kresek przy kolorowym polu
+    nmod({ title: 'Krok po kroku', sub: fmtHM(mins) + ' · +' + g.xp + ' XP', wrap: '.wrap.gd-wrap', back: '#gEnd', cls: 'xg' + (done ? ' xg-done' : ''), hlines: [], // upd434: biały pas — bez kresek przy kolorowym polu
      
       cells: [['.gd-frame', 1, 2, done ? 6 : 8, done ? 3 : 2, 'hx-gframe'], ['.gd-steps', 1, 4, 6, 1, 'hx-gsteps'], ['#gSkip', 7, 4, 1, 1, 'hx-gskip hx-sep'], ['#gGo', 8, 4, 1, 1, 'hx-ggo'], ['#gHome', 7, 4, 2, 1, 'hx-ggo']],
       after: r => { const s = r.querySelector('.gd-steps'); if (s) s.style.setProperty('--n', g.steps.length); } }, () => renderGuide());
@@ -9252,9 +9254,9 @@
     let insight;
     if (!minC) insight = cur2 ? 'Ten tydzień dopiero się zaczyna — raport zapełni się po pierwszych sesjach.' : 'W tym tygodniu nie było nauki.';
     else {
-      insight = (cur2 ? 'Do tej pory w tym tygodniu: ' : 'W tym tygodniu: ') + Math.round(minC) + ' min nauki' +
+      insight = (cur2 ? 'Do tej pory w tym tygodniu: ' : 'W tym tygodniu: ') + fmtHM(minC) + ' nauki' +
         (dm == null ? ' — w poprzednim nie było nauki.' : dm > 0 ? ' — o ' + dm + '% więcej niż tydzień wcześniej.' : dm < 0 ? ' — o ' + Math.abs(dm) + '% mniej niż tydzień wcześniej.' : ' — tyle samo co tydzień wcześniej.');
-      if (bestMin > 0) insight += minC > bestMin ? ' To Twój najlepszy tydzień!' : ' To ' + Math.round(minC / bestMin * 100) + '% Twojego rekordu (' + Math.round(bestMin) + ' min, od ' + new Date(R.best.s).toLocaleDateString('pl-PL', { day: 'numeric', month: 'numeric' }) + ').';
+      if (bestMin > 0) insight += minC > bestMin ? ' To Twój najlepszy tydzień!' : ' To ' + Math.round(minC / bestMin * 100) + '% Twojego rekordu (' + fmtHM(bestMin) + ', od ' + new Date(R.best.s).toLocaleDateString('pl-PL', { day: 'numeric', month: 'numeric' }) + ').';
       else insight += ' To Twój pierwszy pełny tydzień — kolejne będą miały z czym się porównać.';
     }
     const delta = (c, p, pts, unit) => {
@@ -9265,9 +9267,9 @@
     };
     const kpi = (label, val, d, sub) => '<div class="kpi raised"><div class="small-note" style="font-size:15px">' + label + '</div><div class="row" style="gap:10px;align-items:baseline"><span class="kpi-val">' + val + '</span>' + d + '</div><div class="small-note" style="font-size:13px">' + sub + '</div></div>';
     const bestBar = bestMin > 0 && minC > 0
-      ? '<div class="bar thin inset" title="Ten tydzień na tle rekordu"><div style="width:' + Math.min(100, minC / Math.max(bestMin, minC) * 100) + '%"></div></div><div class="small-note" style="font-size:12px">' + (minC > bestMin ? 'nowy rekord tygodnia' : 'rekord: ' + Math.round(bestMin) + ' min') + '</div>' : '';
+      ? '<div class="bar thin inset" title="Ten tydzień na tle rekordu"><div style="width:' + Math.min(100, minC / Math.max(bestMin, minC) * 100) + '%"></div></div><div class="small-note" style="font-size:12px">' + (minC > bestMin ? 'nowy rekord tygodnia' : 'rekord: ' + fmtHM(bestMin)) + '</div>' : '';
     const kpis =
-      '<div class="kpi raised"><div class="small-note" style="font-size:15px">Minuty nauki</div><div class="row" style="gap:10px;align-items:baseline"><span class="kpi-val">' + Math.round(minC) + ' min</span>' + delta(minC, minP, false, ' min') + '</div><div class="small-note" style="font-size:13px">tydzień wcześniej: ' + Math.round(minP) + ' min</div>' + bestBar + '</div>' +
+      '<div class="kpi raised"><div class="small-note" style="font-size:15px">Minuty nauki</div><div class="row" style="gap:10px;align-items:baseline"><span class="kpi-val">' + fmtHM(minC) + '</span>' + delta(minC, minP, false, ' min') + '</div><div class="small-note" style="font-size:13px">tydzień wcześniej: ' + Math.round(minP) + ' min</div>' + bestBar + '</div>' +
       kpi('Dni nauki', R.a.days + '/7', delta(R.a.days, R.p.days, true).replace(' pkt', ''), 'tydzień wcześniej: ' + R.p.days + '/7') +
       kpi('Trafność', accC == null ? '—' : Math.round(accC) + '%', delta(accC, accP, true), 'tydzień wcześniej: ' + (accP == null ? '—' : Math.round(accP) + '%')) +
       kpi('Nowe słowa', fmtNum(R.a.newCount), delta(R.a.newCount, R.p.newCount), 'powtórek: ' + fmtNum(R.reviews) + ' · XP: ' + fmtNum(R.a.xp));
@@ -9279,7 +9281,7 @@
         '<div class="bar thin inset"><div style="width:' + (ca || 0) + '%;background:' + SK_COLORS[k] + '"></div></div><div class="small-note" style="font-size:12px">' + (c[1] ? c[1] + ' odpowiedzi' : '') + (pa != null ? (c[1] ? ' · ' : '') + 'tydzień wcześniej ' + Math.round(pa) + '%' : '') + '</div></div>';
     }).join('');
     const hi = [];
-    if (R.bestDay) hi.push(['Najlepszy dzień', WEEKDAYS[(R.bestDay.i + 1) % 7] + ' — ' + Math.round(R.bestDay.min) + ' min']);
+    if (R.bestDay) hi.push(['Najlepszy dzień', WEEKDAYS[(R.bestDay.i + 1) % 7] + ' — ' + fmtHM(R.bestDay.min)]);
     if (R.boss) hi.push(['Boss tygodnia', R.boss.won ? (R.boss.clean ? 'pokonany bez błędu' : 'pokonany') : 'nie tym razem (' + (R.boss.hits || 0) + '/' + (R.boss.max || '?') + ')']);
     if (R.audio.length) hi.push(['Audycje', R.audio.length + ' · średnio ' + Math.round(R.audio.reduce((s2, x) => s2 + x.score / x.n, 0) / R.audio.length * 100) + '% poprawnych']);
     if (R.known) hi.push(['Oznaczone „Umiem to”', String(R.known)]);
@@ -9324,7 +9326,7 @@
     const max = Math.max(1, Math.max.apply(null, rows.map(r => r.min)));
     return '<div class="col" style="gap:8px">' + rows.map(r =>
       '<button class="btn rep-row inset" data-rep="' + U.dayKey(r.s) + '"><span class="rr-l">' + weekRangeLabel(r.s) + (r.cur ? ' <span class="small-note">· w toku</span>' : '') + '</span>' +
-      '<span class="rr-bar"><i style="width:' + (r.min / max * 100) + '%"></i></span><b>' + Math.round(r.min) + ' min</b>' +
+      '<span class="rr-bar"><i style="width:' + (r.min / max * 100) + '%"></i></span><b>' + fmtHM(r.min) + '</b>' +
       (r.d == null || r.cur ? '<span class="delta"></span>' : '<span class="delta ' + (r.d >= 0 ? 'up' : 'down') + '">' + (r.d >= 0 ? '▲ ' : '▼ ') + Math.abs(r.d) + '%</span>') + '</button>').join('') + '</div>';
   }
 

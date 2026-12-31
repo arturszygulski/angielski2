@@ -33,6 +33,8 @@
   const cell = (b, c, r, w, h, bg, cls, inner, attrs) =>
     '<' + (attrs && attrs.tag || 'section') + ' class="hn-c ' + (cls || '') + '" data-b="' + b + '" style="grid-column:' + c + '/span ' + w + ';grid-row:' + r + '/span ' + h + ';background:' + bg + '"' + (attrs && attrs.a || '') + '>' + inner + '</' + (attrs && attrs.tag || 'section') + '>';
   const nrs = rows => '<div class="hn-nrs">' + rows.map(r => '<div class="hn-nr"><b>' + r[0] + (r[2] || '') + '</b><span>' + r[1] + '</span></div>').join('') + '</div>';
+  const fmM = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : ''); // upd518
+  const cmpM = d => d > 0 ? '<small class="up">▲ ' + fmM(d) + '</small>' : d < 0 ? '<small>▼ ' + fmM(-d) + '</small>' : '<small class="eq">=</small>';
   const cmp = d => d > 0 ? '<small class="up">▲ ' + d + '</small>' : d < 0 ? '<small>▼ ' + (-d) + '</small>' : '<small class="eq">=</small>';
 
   function goalRing(c) {
@@ -50,7 +52,7 @@
     if (f < 1) { const a = f * 2 * Math.PI; t += '<circle cx="' + (100 + R * Math.sin(a)).toFixed(1) + '" cy="' + (100 - R * Math.cos(a)).toFixed(1) + '" r="6" fill="#F7F3E3" stroke="#164A39" stroke-width="2.5"/>'; }
     return '<div class="hn-rb" title="' + esc(c.goal.tip) + '"><svg viewBox="0 0 200 200" width="100%" height="100%" style="overflow:visible" aria-hidden="true">' + t + '</svg>' +
       '<div class="hn-in"><span class="hn-clk" id="kClock">' + esc(c.goal.clock) + '</span><span class="hn-tm" id="kDay">' + esc(c.goal.day) + '</span>' +
-      '<b style="color:' + col + '">' + Math.floor(sec / 60) + '</b><small>z ' + gm + ' minut</small></div></div>';
+      (tm => '<b style="color:' + col + '"' + (tm >= 60 ? ' class="hn-bh"' : '') + '>' + (tm < 60 ? tm : Math.floor(tm / 60) + ' h' + (tm % 60 ? ' ' + tm % 60 : '')) + '</b><small>' + (tm < 60 ? 'z ' + gm + ' minut' : (tm % 60 ? 'min · ' : '') + 'cel ' + gm + ' min') + '</small>')(Math.floor(sec / 60)) + '</div></div>';
   }
 
   function idleRing(n, dark) {
@@ -77,7 +79,7 @@
     o += cell('P', 5, 1, 1, 1, '#F7F3E3', 'hn-sep', '<div class="hn-lbl">Plan na dziś</div>' + nrs([[c.plan.due, 'powtórki'], [c.plan.newW, 'nowych słów'], [c.plan.newX, 'ćwiczeń']]));
     const a = c.week.a, b = c.week.b;
     o += cell('WK', 6, 1, 1, 1, '#F7F3E3', 'hn-sep hn-wk', '<div class="hn-lbl" title="Ostatnie 7 dni w porównaniu z 7 dniami wcześniej">Tydzień</div>' +
-      nrs([[a.min, 'minut', cmp(a.min - b.min)], [a.nw, 'nowych słów', cmp(a.nw - b.nw)], [a.closed, 'poprawione', cmp(a.closed - b.closed)]]));
+      nrs([[a.min < 60 ? a.min : Math.floor(a.min / 60) + ' h' + (a.min % 60 ? ' ' + a.min % 60 : ''), a.min < 60 ? 'minut' : a.min % 60 ? 'min nauki' : 'nauki', cmpM(a.min - b.min)], [a.nw, 'nowych słów', cmp(a.nw - b.nw)], [a.closed, 'poprawione', cmp(a.closed - b.closed)]]));
     const al = c.all, h = Math.floor(al.sec / 3600);
     o += cell('A', 7, 1, 1, 1, '#F7F3E3', 'hn-sep hn-al', '<div class="hn-lbl" title="Od pierwszego dnia nauki">Od początku</div>' +
       nrs([[al.known, 'umiem słów'], [h ? h + ' h' : Math.round(al.sec / 60) + ' min', 'czas nauki'], [al.closed, 'pokonane błędy']]));
