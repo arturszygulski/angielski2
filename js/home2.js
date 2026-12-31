@@ -38,21 +38,24 @@
   const cmp = d => d > 0 ? '<small class="up">▲ ' + d + '</small>' : d < 0 ? '<small>▼ ' + (-d) + '</small>' : '<small class="eq">=</small>';
 
   function goalRing(c) {
-    const sec = c.goal.sec || 0, gm = c.goal.min || 15, p = Math.max(0, Math.min(1, sec / (gm * 60))), early = sec < c.goal.daySec;
+    const sec = c.goal.sec || 0, gm = c.goal.min || 15, p = Math.max(0, Math.min(1, sec / 3600)), early = sec < c.goal.daySec, gi = gm >= 60 ? 0 : gm; // upd520: tarcza = 60 minut jak zegar; trójkąt celu zamiast kreski
     const R = 88, C = 2 * Math.PI * R, col = early ? '#B5523B' : '#164A39';
     let t = '';
     for (let i = 0; i < 60; i++) {
+      if (i === gi) continue;
       const a = i * Math.PI / 30, big = i % 5 === 0, r1 = 97, r2 = big ? 104 : 100.5;
       t += '<line x1="' + (100 + r1 * Math.sin(a)).toFixed(2) + '" y1="' + (100 - r1 * Math.cos(a)).toFixed(2) + '" x2="' + (100 + r2 * Math.sin(a)).toFixed(2) + '" y2="' + (100 - r2 * Math.cos(a)).toFixed(2) + '" stroke="#164A39" stroke-opacity="' + (big ? .5 : .25) + '" stroke-width="' + (big ? 1.6 : 1) + '" stroke-linecap="round"/>';
     }
     t += '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="rgba(22,74,57,.15)" stroke-width="10"/>';
     if (p >= 1) t += '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="10"/>';
     else if (p > 0) t += '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + Math.max(0.5, C * p).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 100 100)"/>';
-    const f = c.goal.daySec / 60 / gm;
+    { const ag = gi * Math.PI / 30, ux = Math.sin(ag), uy = -Math.cos(ag), px = -uy, py = ux, P = (r, s) => (100 + r * ux + s * px).toFixed(1) + ',' + (100 + r * uy + s * py).toFixed(1);
+      t += '<path d="M' + P(R + 7, 0) + ' L' + P(R + 18, 7) + ' L' + P(R + 18, -7) + ' Z" fill="#164A39" stroke="#F9D56E" stroke-width="1.2" stroke-linejoin="round"><title>Cel dnia: ' + gm + ' min</title></path>'; }
+    const f = c.goal.daySec / 3600;
     if (f < 1) { const a = f * 2 * Math.PI; t += '<circle cx="' + (100 + R * Math.sin(a)).toFixed(1) + '" cy="' + (100 - R * Math.cos(a)).toFixed(1) + '" r="6" fill="#F7F3E3" stroke="#164A39" stroke-width="2.5"/>'; }
     return '<div class="hn-rb" title="' + esc(c.goal.tip) + '"><svg viewBox="0 0 200 200" width="100%" height="100%" style="overflow:visible" aria-hidden="true">' + t + '</svg>' +
       '<div class="hn-in"><span class="hn-clk" id="kClock">' + esc(c.goal.clock) + '</span><span class="hn-tm" id="kDay">' + esc(c.goal.day) + '</span>' +
-      (tm => '<b style="color:' + col + '"' + (tm >= 60 ? ' class="hn-bh"' : '') + '>' + (tm < 60 ? tm : Math.floor(tm / 60) + ' h' + (tm % 60 ? ' ' + tm % 60 : '')) + '</b><small>' + (tm < 60 ? 'z ' + gm + ' minut' : (tm % 60 ? 'min · ' : '') + 'cel ' + gm + ' min') + '</small>')(Math.floor(sec / 60)) + '</div></div>';
+      (tm => '<b style="color:' + col + '"' + (tm >= 60 ? ' class="hn-bh"' : '') + '>' + (tm < 60 ? tm : Math.floor(tm / 60) + '<span class="hn-hu">h</span>' + (tm % 60 ? tm % 60 : '')) + '</b><small>' + (tm < 60 ? 'z ' + gm + ' minut' : (tm % 60 ? 'min · ' : '') + 'cel ' + gm + ' min') + '</small>')(Math.floor(sec / 60)) + '</div></div>';
   }
 
   function idleRing(n, dark) {

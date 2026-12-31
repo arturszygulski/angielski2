@@ -1413,3 +1413,7 @@ Wszystkie wg głośności i przełącznika dźwięków.
 
 ## upd519 — v1.221: strona główna — opisy w blokach Tydzień / Od początku łamią się na 2 linijki
 - `.hn-nr span` z `white-space:normal`, mniejsza czcionka opisu (11px) i wartości w Tygodniu (19px) — „nowych / słów”, „pokonane / błędy” zamiast ucinania przy szerokim „3 h 36 / ▲ 1 h 7 min”. Sprawdzone 1280–1920 px.
+
+## upd520 — v1.222: zegar dnia na stronie głównej = tarcza 60 minut
+- Łuk = rzeczywiste minuty nauki (sec/3600), po 60 min pełne koło (bez drugiego pierścienia). Biała kropka = minimum dnia (DAY_MIN_SEC) na tarczy 60-min; trójkąt celu (wierzchołkiem do środka) zamiast kreski minutowej przy celu (cel ≥60 → na górze).
+- Środek po godzinie: „1h15” z mniejszym „h” (.hn-hu, 0,5em, ciasne odstępy), cyfry 80px.
